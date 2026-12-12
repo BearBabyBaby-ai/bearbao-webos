@@ -831,7 +831,7 @@ function viewFlightBad(c){var F=flights(),f=function(L){return L.filter(function
 $('qf').onsubmit=function(e){e.preventDefault();var v=$('q').value;
  if(PEND&&PEND.pw){if(!v)return;CONN.pw=v;pwMode(false);$('q').value='';var f=PEND.run;PEND=null;f();return}
  if(PEND&&PEND.uia&&/^\s*[0-9０-９]{3,8}\s*$/.test(v)){$('q').value='';uiaSend(v);return}
- PEND=null;ask(v)};
+ PEND=null;$('q').value='';ask(v)};
 
 /* ---------- 輸入欄共用：連線密碼只在輸入框輸入，只留在這次開啟的頁面 ---------- */
 var FIN_URL='https://script.google.com/macros/s/AKfycbzjADnV9ZbjE6EX_tramnZmo-CuYcOsQQuWNPwU_Mn7VNBveMi17Q3xcEcaIitVlsjB/exec';
