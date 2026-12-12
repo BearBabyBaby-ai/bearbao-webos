@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, shell, ipcMain, net } = require('electron');
+const { app, BrowserWindow, Menu, shell, ipcMain, net, clipboard, nativeImage } = require('electron');
 const { autoUpdater } = require('electron-updater');
 const path = require('path');
 const fs = require('fs');
@@ -74,6 +74,9 @@ function cloudRoot() {
   return '';
 }
 
+ipcMain.handle('clip:image', async (e, b64) => {
+  try { const im = nativeImage.createFromBuffer(Buffer.from(String(b64), 'base64')); if (im.isEmpty()) return 'fail'; clipboard.writeImage(im); return 'ok'; } catch (err) { return 'fail'; }
+});
 ipcMain.handle('fs:places', async () => {
   const P = [];
   const add = (name, key) => { try { const p = app.getPath(key); if (exists(p)) P.push({ name, path: p, kind: 'user' }); } catch (e) {} };

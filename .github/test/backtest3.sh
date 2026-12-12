@@ -17,7 +17,7 @@ home(){ cdp "(()=>{let n=0;while(n<60&&window.__wbBack&&window.__wbBack()!=='exi
 back(){ adb shell input keyevent 4; sleep 3; }
 HOMEST='"vt":"顯示區","mo":false,"item":""'
 step(){ N=$((N+1)); local name="$1" want="$2"; back; local F S; F=$(fg); S=$(cdp "$ST" 2>/dev/null || echo GONE); shot "$(printf %02d $N)_$name"; echo "STEP $name want=$want fg=$F state=$S"
-  case "$F" in *$PKG*) ;; *) R="$R | $name:跳離APP"; echo "::error title=$LB::$name 跳離APP"; adb shell am start -W -n $PKG/.MainActivity >/dev/null; waitpage 'typeof window.__wbBack=="function"'; inject; return;; esac
+  case "$F" in *$PKG*) ;; *) R="$R | $name:跳離APP"; echo "::error title=$LB::$name 跳離APP"; adb logcat -d -t 300 | grep -iE "webos|chromium|AndroidRuntime|FATAL|ActivityTaskManager|crash|died" | tail -40 | sed "s/^/LOG /"; adb shell am start -W -n $PKG/.MainActivity >/dev/null; waitpage 'typeof window.__wbBack=="function"'; inject; return;; esac
   if echo "$S" | grep -q "$want"; then R="$R | $name:OK"; else R="$R | $name:不對"; fi; }
 inject(){ cdp "fetch('$PAGE?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{h=h.replace(/<head>/i,'<head><base href=\"https://raw.githubusercontent.com/BearBabyBaby-ai/bearbao-webos/main/\">');window.__H=h;setTimeout(()=>{document.open();document.write(window.__H);document.close()},100);return h.length})" ; sleep 3; waitpage 'typeof window.__wbCp=="object"&&document.querySelectorAll(".item").length>0'; sleep 20; wrap; }
 adb uninstall $PKG >/dev/null 2>&1
@@ -27,7 +27,7 @@ waitpage 'typeof window.__wbBack=="function"&&document.querySelectorAll(".item")
 inject; webview_off
 echo "HOME $(cdp "$ST")"; shot 00_home
 # 1 Banner 分海、航班、天氣：點開 → 返回回首頁
-for K in qTide qFl qWx; do home; tap "document.getElementById('$K')"; echo "$K $(cdp "$ST")"; shot "q_$K"
+for K in qTide qFl qWx qFl qFl; do home; tap "document.getElementById('$K')"; echo "$K $(cdp "$ST")"; shot "q_$K"
   [ $K = qTide ] && echo "TIDEFIT $(cdp "(()=>{const t=document.querySelector('#dv table');if(!t)return 'no table';const d=document.getElementById('dv').getBoundingClientRect(),r=t.getBoundingClientRect();return t.className+' tableRight='+Math.round(r.right)+' dvRight='+Math.round(d.right)+' innerW='+innerWidth})()")"
   step ${K}_back "$HOMEST"; done
 # 2 查詢後返回
