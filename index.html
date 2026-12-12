@@ -336,6 +336,85 @@ td{padding:11px 14px;white-space:nowrap;font-weight:400}
 #pqx .acts button{height:auto;min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid var(--line);font-size:15px;background:var(--card);color:var(--ink)}
 #pqx .acts .pri{background:linear-gradient(100deg,#34c3a0,#4b9ff0);border-color:transparent;color:#fff}
 #pqx .acts .sec{background:var(--card)}
+/* ===== 手機端（直式窄螢幕）===== */
+html.m,html.m body{height:auto;min-height:100%}
+.m .fit{position:static;display:block;overflow:visible}
+.m .stage{position:relative;width:auto!important;height:auto;min-height:100vh;transform:none!important;left:auto!important;top:auto!important;display:flex;flex-direction:column;gap:12px;padding:10px 10px 86px;background-attachment:fixed}
+.m .stage>.abs{position:relative;left:auto!important;top:auto!important;width:auto!important;height:auto!important}
+/* banner：時間日期一列，快速資訊三格 */
+.m .banner{order:0;flex-direction:column;align-items:stretch;padding:14px 12px 12px;gap:12px;border-radius:24px}
+.m .banner:before{left:auto;right:-60px;top:-130px}
+.m .clock{min-width:0;gap:12px}
+.m .clock .t{font-size:46px;letter-spacing:1px}
+.m .clock>div:last-child{flex:1;min-width:0;padding:6px 12px}
+.m .clock .d{font-size:18px}
+.m .clock .l{font-size:14px;overflow:hidden;text-overflow:ellipsis}
+.m .quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.m .q{width:auto;height:auto;display:grid;grid-template-columns:30px minmax(0,1fr);align-items:center;column-gap:6px;row-gap:4px;padding:9px 9px 10px;border-radius:18px}
+.m .q>div:last-child{display:contents}
+.m .q .ic{width:30px;height:30px}
+.m .q .k{font-size:13px}
+.m .q .v,.m .q .s{grid-column:1/-1;white-space:normal;overflow-wrap:anywhere}
+.m .q .v{font-size:16px;line-height:1.3}
+.m .q .s{font-size:12px;line-height:1.4}
+.m .q:hover{transform:none}
+/* 各區塊依序往下排 */
+.m .p1,.m .p3,.m .p4,.m .p5{padding-top:12px;padding-bottom:10px}
+.m .p1{order:1;max-height:290px!important;overflow-y:auto}
+.m .p4{order:2}
+.m .p3{order:3}
+.m .p5{order:4;overflow:visible!important}
+.m .p5 .none{margin:22px 0}
+.m .items{grid-template-columns:1fr 1fr;gap:8px;padding:0 12px}
+.m .item[data-i="7"]{display:none}
+.m .item[data-i="6"]{grid-column:1/-1}
+.m .item .n{font-size:16px;letter-spacing:.04em}
+.m .item:hover{transform:none}
+.m .ri{margin:0 10px 6px}
+.m .cal{padding:0 12px}
+.m .cg div{height:36px;line-height:36px;margin:2px 3px;font-size:17px}
+.m .cg div:hover{transform:none}
+.m .di:hover{transform:none}
+/* 輸入欄固定在下方 */
+.m .stage>.inp{position:fixed!important;left:10px!important;right:10px;bottom:10px;top:auto!important;width:auto!important;height:60px!important;z-index:60;gap:8px;padding:0 6px}
+.m .inp img{width:42px;height:42px}
+.m .inp input{min-width:0;font-size:16px}
+.m .inp .btn{height:44px;padding:0 18px;font-size:16px}
+/* 顯示區：平常收起，開啟時蓋滿畫面（輸入欄留在下方），手機返回鍵關閉 */
+.m .stage>.p2{display:none}
+.m.mo body{overflow:hidden}
+.m.mo .stage>.p2{display:block;position:fixed!important;left:0!important;top:0!important;right:0;bottom:80px;width:auto!important;height:auto!important;z-index:50;border-radius:0 0 24px 24px}
+.m #vx{display:none!important}
+.m .ph{height:52px;font-size:18px}
+.m #dv{top:52px}
+.m .dv{margin:12px}
+.m .dv .vk{margin:16px 16px 0}
+.m .dv .vb{padding:10px 16px 18px}
+.m .dv .vt{font-size:26px}
+.m .dv .vr{flex-wrap:wrap}
+.m .dv .vl div{flex-direction:column;gap:2px}
+.m #dv .res{padding:4px 12px 18px}
+.m #dv .tb{display:block;overflow-x:auto}
+.m .form,.m .seatf{grid-template-columns:84px minmax(0,1fr)}
+.m .form input,.m .form select{min-width:0;width:100%}
+.m .acts{flex-wrap:wrap}
+.m .cap{flex-wrap:wrap}
+/* WebOS 自己的畫面 */
+.m .mbar{padding:10px 10px 8px;overflow-x:auto;scrollbar-width:none}
+.m .mbar::-webkit-scrollbar{display:none}
+.m .tab{flex:1 0 auto;padding:0 12px;font-size:15px}
+.m .mbody{padding:4px 10px 16px}
+.m .kps,.m .kps.k4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.m .frow{flex-wrap:wrap}
+.m .fsum{margin-left:0;padding-left:0}
+.m .br{grid-template-columns:62px minmax(0,1fr) 78px}
+.m .dh{flex-wrap:wrap;row-gap:2px}
+.m .dh b{min-width:0}
+.m .mwrap{margin:0 10px 10px}
+.m .mwrap.split{flex-direction:column}
+.m .mwrap.split .rlist{flex:0 0 40%;overflow-y:auto}
+.m .mside{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:58%}
+.m #dv iframe{inset:0 6px 6px 6px;width:calc(100% - 12px);height:calc(100% - 6px)}
 </style>
 </head>
 <body>
@@ -387,8 +466,14 @@ td{padding:11px 14px;white-space:nowrap;font-weight:400}
 var $=function(id){return document.getElementById(id)};
 var f=$('f'),s=$('s');
 /* 寬度滿版：高度固定 900，螢幕比 16:10 寬時舞台跟著加寬（左右兩欄寬度不變，中間顯示區、輸入欄、banner 加寬） */
-function fit(){var cw=f.clientWidth,ch=f.clientHeight;if(!cw||!ch)return;var W=Math.max(1440,Math.floor(900*cw/ch)),k=Math.min(cw/W,ch/900);s.style.width=W+'px';s.style.setProperty('--W',W+'px');s.style.transform='scale('+k+')';s.style.left=((cw-W*k)/2)+'px';s.style.top=((ch-900*k)/2)+'px';}
-new ResizeObserver(fit).observe(f);fit();
+/* 手機端：直式窄螢幕改用手機版面（不縮放、上下捲動），顯示區開啟時蓋滿畫面，手機返回鍵關閉 */
+var MOB=false,RT=document.documentElement;
+function isMo(){return RT.classList.contains('mo')}
+function fit(){var cw=window.innerWidth,ch=window.innerHeight;if(!cw||!ch)return;var m=cw<560||(cw<900&&ch>cw);
+ if(m!==MOB){MOB=m;RT.classList.toggle('m',m);if(!m)RT.classList.remove('mo')}
+ if(MOB){s.style.width='';s.style.removeProperty('--W');s.style.transform='';s.style.left='';s.style.top='';return}
+ cw=f.clientWidth;ch=f.clientHeight;if(!cw||!ch)return;var W=Math.max(1440,Math.floor(900*cw/ch)),k=Math.min(cw/W,ch/900);s.style.width=W+'px';s.style.setProperty('--W',W+'px');s.style.transform='scale('+k+')';s.style.left=((cw-W*k)/2)+'px';s.style.top=((ch-900*k)/2)+'px';}
+new ResizeObserver(fit).observe(f);window.addEventListener('resize',fit);fit();
 
 /* ---------- 共用 ---------- */
 var W='日一二三四五六';
@@ -479,7 +564,7 @@ function renderUpcoming(){var t=now(),end=addDays(t.key,90),seen={},h='';
   h+='<div class="ri ev '+cc+'" data-d="'+it.date+'" data-t="'+esc(it.title)+'"><div class="rd">'+it.date+(it.sp&&isHM(it.time)?' '+it.time:'')+'</div><div class="rt">'+esc(it.title)+'</div></div>'});
  $('ul').innerHTML=h||'<div class="none">近期沒有資訊</div>';
  Array.prototype.forEach.call($('ul').querySelectorAll('.ri'),function(e){e.onclick=function(){var d=e.getAttribute('data-d').split('/');
-  SY=+d[0];SM=+d[1]-1;SD=+d[2];Y=SY;M=SM;var L=BYDAY[e.getAttribute('data-d')]||[];SEL=0;L.forEach(function(x,i){if(x.title==e.getAttribute('data-t'))SEL=i});MODE='day';cal()}})}
+  SY=+d[0];SM=+d[1]-1;SD=+d[2];Y=SY;M=SM;var L=BYDAY[e.getAttribute('data-d')]||[];SEL=0;L.forEach(function(x,i){if(x.title==e.getAttribute('data-t'))SEL=i});MODE='day';cal();if(MOB){$('vt').textContent=dlab(selKey());mOpen()}}})}
 
 /* ---------- 日曆＋右下當日 ---------- */
 var T0=now(),Y=T0.y,M=T0.m-1,SY=T0.y,SM=T0.m-1,SD=T0.d,SEL=0,MODE='day';
@@ -498,15 +583,18 @@ function showDay(){var k=selKey();$('dt').textContent=dlab(k);
  var L=BYDAY[k]||[],h='';if(!L.length)h='<div class="none">這一天沒有資訊</div>';
  L.forEach(function(r,i){h+='<div class="di k-'+r.cat+(i==SEL?' on':'')+'" data-i="'+i+'"><div class="dk">'+r.cat+'</div><div class="dtm">'+(isHM(r.time)?r.time:'整天')+'</div><div class="dtx">'+esc(r.title)+'</div></div>'});
  var dl=$('dl');dl.innerHTML=h;
- Array.prototype.forEach.call(dl.querySelectorAll('.di'),function(e){e.onclick=function(){SEL=+e.getAttribute('data-i');MODE='day';showDay()}});
+ Array.prototype.forEach.call(dl.querySelectorAll('.di'),function(e){e.onclick=function(){SEL=+e.getAttribute('data-i');MODE='day';showDay();if(MOB){$('vt').textContent=dlab(selKey());mOpen()}}});
  if(MODE=='day')showDayView()}
 function showDayView(){var k=selKey(),L=BYDAY[k]||[],r=L[SEL];setHead('顯示區','');
  if(!r){$('dv').innerHTML='<div class="none">這一天沒有資訊</div>';return}
  var tm=isHM(r.time)?r.time:(r.time||'整天'),lines=r.det.map(function(d){return'<div><b>'+esc(d[0])+'</b><span>'+esc(d[1])+'</span></div>'}).join('');
  if(r.url)lines+='<div><b>導航</b><span><a href="'+esc(r.url)+'" target="_blank" rel="noopener">開啟地圖</a></span></div>';
  $('dv').innerHTML='<div class="dv k-'+r.cat+'"><div class="vk">'+r.cat+'</div><div class="vb"><div class="vt">'+esc(r.title)+'</div><div class="vr"><span>'+dlab(k)+'</span><span>'+esc(tm)+'</span></div>'+(lines?'<div class="vl">'+lines+'</div>':'')+'</div></div>'}
-function setHead(t,tag,back){$('dv').classList.remove('full');$('vt').textContent=t;$('vtag').textContent=tag||'';$('vx').hidden=!back}
-$('vx').onclick=function(){MODE='day';$('q').value='';Array.prototype.forEach.call(document.querySelectorAll('.item.on'),function(e){e.classList.remove('on')});showDay()};
+function mOpen(){if(MOB&&!isMo()){RT.classList.add('mo');try{history.pushState({mo:1},'')}catch(e){}}}
+function setHead(t,tag,back){$('dv').classList.remove('full');$('vt').textContent=t;$('vtag').textContent=tag||'';$('vx').hidden=!back;if(back)mOpen()}
+window.addEventListener('popstate',function(){if(isMo()){RT.classList.remove('mo');goHome()}});
+$('vx').onclick=function(){if(isMo()){history.back();return}goHome()};
+function goHome(){MODE='day';$('q').value='';Array.prototype.forEach.call(document.querySelectorAll('.item.on'),function(e){e.classList.remove('on')});showDay()}
 
 /* ---------- 項目 ---------- */
 var SYS=[['收支','#f08c2e','https://bearbabybaby-ai.github.io/bearbao/#finance'],['地圖','#17b384','https://bearbabybaby-ai.github.io/bearbao/#map'],
