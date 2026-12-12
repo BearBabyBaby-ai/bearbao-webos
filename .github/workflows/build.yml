@@ -21,6 +21,13 @@ jobs:
           cp app/loader.html app/desktop/www/index.html
           cp index.html app/desktop/www/app.html
           cp img/* app/desktop/www/img/
+      - name: 建立發布版本
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          V="$(node -p "require('./app/desktop/package.json').version")"
+          gh release view "v$V" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create "v$V" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "熊寶WebOS v$V" --notes "Windows 安裝檔：BearbaoWebOS-Setup-$V.exe（未簽章，安裝時若出現警告請按「其他資訊」→「仍要執行」）。手機 APP：BearbaoWebOS-v$V.apk。首頁內容每次開啟會自動抓最新版；程式本身有新版會自動下載，關閉時安裝。"
       - name: 打包 Windows 安裝檔並發布
         working-directory: app/desktop
         shell: bash
