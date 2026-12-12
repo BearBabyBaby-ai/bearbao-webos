@@ -1738,13 +1738,15 @@ document.addEventListener('click',function(e){var dv=$('dv');if(!dv||!dv.contain
  var r=e.target.closest('[data-ri]');if(r){var x=RW[+r.getAttribute('data-ri')];if(x)showDetail(x[0],x[1]);return}
  var it=e.target.closest('[data-ii]');if(it){var y=IX[+it.getAttribute('data-ii')];if(y)itemDetail(y)}});
 /* ---- 查詢結果下方：「一鍵複製內容轉圖片」「輸出發表用文字」兩個按鈕（照熊寶工作中：點表格、點資料框都不複製；只有選單、輸入密碼的不加） ---- */
-var CP_SEP='\n----------------------------------------\n\n';
+var CP_LAST={};var CP_SEP='\n----------------------------------------\n\n';
 /* 取元素文字：<br> 與區塊元素換行，按鈕、看路線、這兩個按鈕本身都不算 */
 function cpTxt(el){var out='';(function walk(n){if(n.nodeType==3){out+=n.nodeValue.replace(/\s+/g,' ');return}if(n.nodeType!=1)return;var t=n.tagName;
  if(t=='BR'){out+='\n';return}if(t=='BUTTON'||t=='SCRIPT'||t=='STYLE'||t=='IMG'||t=='IFRAME'||n.classList.contains('cpr')||n.classList.contains('rtb')||n.classList.contains('rtl')||n.hidden)return;
- var blk=/^(DIV|P|H\d|LI|TR|UL|OL|SECTION)$/.test(t);if(blk&&out&&!/\n$/.test(out))out+='\n';
+ var pc=n.parentNode&&n.parentNode.classList?n.parentNode.classList:null,line=t=='SPAN'&&pc&&pc.contains('sm'),gap=/(^| )(agr|itr|card)( |$)/.test(n.className||'');
+ var blk=line||/^(DIV|P|H\d|LI|TR|UL|OL|SECTION)$/.test(t);if(blk&&out&&!/\n$/.test(out))out+='\n';
  for(var c=n.firstChild;c;c=c.nextSibling)walk(c);
- if(t=='TD'||t=='TH')out+='\t';if(blk&&!/\n$/.test(out))out+='\n'})(el);
+ if(t=='I'&&!/：$/.test(out))out+='：';if(t=='SPAN'&&n.classList.contains('tg'))out+=' ';
+ if(t=='TD'||t=='TH')out+='\t';if(blk&&!/\n$/.test(out))out+='\n';if(gap)out+='\n'})(el);
  return out.split('\n').map(function(l){return l.replace(/\t+$/,'').replace(/[ \t]+$/,'').replace(/^ +/,'')}).join('\n').replace(/\n{3,}/g,'\n\n').trim()}
 function cpCell(c){return cpTxt(c).replace(/\t/g,' ').replace(/ +\n/g,'\n').trim()}
 /* 表格整理成：表頭＋每列（分組列另外標出） */
@@ -1763,9 +1765,9 @@ function cpTitle(){var t=($('vt').textContent||'').trim(),g=($('vtag').textConte
 /* 發表用文字：標題、空一行，表格每一列一段（第一欄一行，其他欄「欄名：內容」），各段之間分隔線 */
 function cpPub(res){var P=cpParts(res),out=[],cur=[];var flush=function(){if(cur.length){out.push(cur.join('\n'));cur=[]}};
  P.forEach(function(p){if(p.k=='h'){flush();cur.push(p.s);return}
-  if(p.k=='t'){var h=p.t.head,ls=[];p.t.rows.forEach(function(r){if(r.g!=null){ls.push('【'+r.g+'】');return}var c=r.c.map(function(v){return v.replace(/\n/g,'、')});
+  if(p.k=='t'){var h=p.t.head,ls=[],last=cur.length?cur[cur.length-1]:'';p.t.rows.forEach(function(r){if(r.g!=null){ls.push('【'+r.g+'】');return}var c=r.c.map(function(v){return v.replace(/\n/g,'、')});if(c.length>1&&c[0]&&c[0]==last)c[0]='';
     if(c.length==2&&h.length==2){ls.push(c[0]+'：'+c[1]);return}
-    var line=[c[0]];c.slice(1).forEach(function(v,i){if(v&&v!='—')line.push((h[i+1+(h.length>c.length?h.length-c.length:0)]||'')?(h[i+1+(h.length>c.length?h.length-c.length:0)]+'：'+v):v)});ls.push(line.join('\n'));ls.push('')});
+    var line=c[0]?[c[0]]:[];c.slice(1).forEach(function(v,i){if(v&&v!='—')line.push((h[i+1+(h.length>c.length?h.length-c.length:0)]||'')?(h[i+1+(h.length>c.length?h.length-c.length:0)]+'：'+v):v)});ls.push(line.join('\n'));ls.push('')});
    while(ls.length&&!ls[ls.length-1])ls.pop();cur.push(ls.join('\n').replace(/\n{3,}/g,'\n\n'));flush();return}
   if(p.k=='c'){flush();out.push(p.s);return}
   cur.push(p.s)});flush();
@@ -1814,16 +1816,16 @@ function cpImg(cv){var N=window.BosNative;
  try{return navigator.clipboard.write([new ClipboardItem({'image/png':new Promise(function(res,rej){cv.toBlob(function(b){b?res(b):rej()},'image/png')})})]).then(function(){return true},function(){return false})}catch(e){return Promise.resolve(false)}}
 /* 只有選單（先選鄉市）、輸入密碼、找不到的不加 */
 function cpWant(res){if(!res||PEND&&PEND.pw)return false;var T=res.querySelectorAll('table'),pk=res.querySelectorAll('table.pk');if(pk.length&&pk.length==T.length&&!res.querySelector('.card'))return false;
- var s=cpTxt(res);if(!s||s.length<6)return false;if(!T.length&&!res.querySelector('.card,.dv')&&/^(找不到|查不到|沒有|請輸入|連線密碼)/.test(s.replace(/^.*\n/,'')))return false;return true}
+ var s=cpTxt(res);if(!s||s.length<6)return false;if(!T.length&&!res.querySelector('.card,.dv,.agl,.itl')&&/找不到|查不到|暫時無法讀取|請在下方輸入框輸入連線密碼/.test(s))return false;return true}
 function cpRow(){var dv=$('dv'),res=dv&&dv.querySelector('.res');if(!res||res.querySelector('.cpr')||!cpWant(res))return;
  var row=document.createElement('div');row.className='cpr';
  var b1=document.createElement('button');b1.type='button';b1.className='cpb cpi';b1.textContent='一鍵複製內容轉圖片';
  var b2=document.createElement('button');b2.type='button';b2.className='cpb cpt';b2.textContent='輸出發表用文字';
  b1.onclick=function(e){e.stopPropagation();var cv;try{cv=cpCanvas(res)}catch(er){cv=null}if(!cv){cpFlash(b1,'圖片複製失敗','一鍵複製內容轉圖片');return}
-  cpImg(cv).then(function(ok){cpFlash(b1,ok?'已複製成圖片，可直接貼上':'圖片複製失敗','一鍵複製內容轉圖片')})};
- b2.onclick=function(e){e.stopPropagation();var s=cpPub(res);cpText(s).then(function(ok){cpFlash(b2,ok?'已複製發表用文字':'複製失敗','輸出發表用文字')})};
+  cpImg(cv).then(function(ok){CP_LAST.img=ok;cpFlash(b1,ok?'已複製成圖片，可直接貼上':'圖片複製失敗','一鍵複製內容轉圖片')})};
+ b2.onclick=function(e){e.stopPropagation();var s=cpPub(res);cpText(s).then(function(ok){CP_LAST.txt=ok;cpFlash(b2,ok?'已複製發表用文字':'複製失敗','輸出發表用文字')})};
  row.appendChild(b1);row.appendChild(b2);res.appendChild(row)}
-window.__wbCp={pub:function(){var r=$('dv').querySelector('.res');return r?cpPub(r):''},img:function(){var r=$('dv').querySelector('.res');if(!r)return'';var c=cpCanvas(r);return c.width+'x'+c.height},row:function(){return!!$('dv').querySelector('.cpr')}};
+window.__wbCp={pub:function(){var r=$('dv').querySelector('.res');return r?cpPub(r):''},img:function(){var r=$('dv').querySelector('.res');if(!r)return'';var c=cpCanvas(r);return c.width+'x'+c.height},row:function(){return!!$('dv').querySelector('.cpr')},last:function(){return JSON.stringify(CP_LAST)}};
 })();
 </script>
 </body>
