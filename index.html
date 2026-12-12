@@ -415,6 +415,16 @@ html.m,html.m body{height:auto;min-height:100%}
 .m .mwrap.split .rlist{flex:0 0 40%;overflow-y:auto}
 .m .mside{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:58%}
 .m #dv iframe{inset:0 6px 6px 6px;width:calc(100% - 12px);height:calc(100% - 6px)}
+/* 查詢結果表格：手機改卡片 */
+.m #dv .res table.mc,.m #dv .res table.mc tbody,.m #dv .res table.mc tr,.m #dv .res table.mc td{display:block;width:auto}
+.m #dv .res table.mc tr:first-child{display:none}
+.m #dv .res table.mc tr{margin:0 0 10px;padding:10px 14px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
+.m #dv .res table.mc td{display:grid;grid-template-columns:96px minmax(0,1fr);column-gap:10px;padding:4px 0;border:0;text-align:left;white-space:normal;overflow-wrap:anywhere;background:none}
+.m #dv .res table.mc td:before{content:attr(data-l);color:#9fb3cf;font-size:14px}
+.m #dv .res table.mc td:first-child{display:block;font-size:17px;font-weight:700;padding:2px 0 6px;color:#fff}
+.m #dv .res table.mc td:first-child:before{display:none}
+/* 顯示區開啟時，輸入欄後面墊底色，不露出下面的畫面 */
+.m.mo body:after{content:"";position:fixed;left:0;right:0;bottom:0;height:80px;background:#0b1224;z-index:55}
 </style>
 </head>
 <body>
@@ -646,7 +656,11 @@ function renderWxChip(){var x=curWx();if(!x){$('qWv').textContent='暫時無法�
 $('qTide').onclick=function(){viewTide()};$('qFl').onclick=function(){viewFlights()};$('qWx').onclick=function(){viewWx()};
 
 /* ---------- 中間顯示：分海、航班、天氣 ---------- */
-function show(title,html,tag){MODE='q';Array.prototype.forEach.call(document.querySelectorAll('.item.on'),function(e){e.classList.remove('on')});setHead(title,tag||'',true);$('dv').innerHTML='<div class="res">'+html+'</div>';$('dv').scrollTop=0}
+function show(title,html,tag){MODE='q';Array.prototype.forEach.call(document.querySelectorAll('.item.on'),function(e){e.classList.remove('on')});setHead(title,tag||'',true);$('dv').innerHTML='<div class="res">'+html+'</div>';if(MOB)mCards($('dv'));$('dv').scrollTop=0}
+/* 手機：查詢結果的表格改成一列一張卡片，每格前面標上欄名 */
+function mCards(box){Array.prototype.forEach.call(box.querySelectorAll('.res table'),function(t){var rows=t.rows;if(!rows.length)return;var h=rows[0],hs=h.querySelectorAll('th');if(!hs.length||hs.length!==h.cells.length)return;var L=Array.prototype.map.call(hs,function(e){return e.textContent.trim()});
+ for(var i=1;i<rows.length;i++){if(rows[i].cells.length!==L.length)return}
+ t.classList.add('mc');for(var j=1;j<rows.length;j++)Array.prototype.forEach.call(rows[j].cells,function(c,k){c.setAttribute('data-l',L[k])})})}
 function tideTable(from,days){var R=tideRows(),out='',to=addDays(from,days-1),by={};R.forEach(function(x){if(x.date>=from&&x.date<=to)(by[x.date]=by[x.date]||[]).push(x)});
  var ks=Object.keys(by).sort();if(!ks.length)return'<div class="hint">這段日期沒有分海資料</div>';
  out='<table class="tb"><tr><th>日期</th><th>緩慢分海</th><th>緩慢合海</th><th>參考安全通行</th><th>日出／日沒</th></tr>';
