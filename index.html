@@ -425,16 +425,22 @@ html.m,html.m body{height:auto;min-height:100%}
 .m .mside{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:58%}
 .m #dv iframe{inset:0 6px 6px 6px;width:calc(100% - 12px);height:calc(100% - 6px)}
 /* 查詢結果表格：手機改卡片 */
-.m #dv .res table.mc,.m #dv .res table.mc tbody,.m #dv .res table.mc tr,.m #dv .res table.mc td{display:block;width:auto}
-.m #dv .res table.mc tr:first-child{display:none}
-.m #dv .res table.mc tr{margin:0 0 10px;padding:10px 14px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
-.m #dv .res table.mc td{display:grid;grid-template-columns:96px minmax(0,1fr);column-gap:10px;padding:4px 0;border:0;text-align:left;white-space:normal;overflow-wrap:anywhere;background:none}
-.m #dv .res table.mc td:before{content:attr(data-l);color:#9fb3cf;font-size:14px}
-.m #dv .res table.mc td:first-child{display:block;font-size:17px;font-weight:700;padding:2px 0 6px;color:#fff}
-.m #dv .res table.mc td:first-child:before{display:none}
 /* 顯示區開啟時，輸入欄後面墊底色，不露出下面的畫面 */
 .m.mo body:after{content:"";position:fixed;left:0;right:0;bottom:0;height:80px;background:#0b1224;z-index:55}
-</style>
+
+.m #dv table.mt{display:table;width:100%;max-width:100%;margin:0;border-spacing:0 4px;font-size:14px;table-layout:auto}
+.m #dv table.mt th{font-size:12px;padding:2px 5px;white-space:nowrap;text-align:left}
+.m #dv table.mt td{padding:7px 5px;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.35;font-size:14px}
+.m #dv table.mt td:first-child{white-space:nowrap}
+.m #dv table.mt tr.mg td{background:transparent!important;padding:10px 4px 2px;color:#7fe0c6;font-weight:700;font-size:14px;border:0;box-shadow:none}
+.m #dv table.mt.mr,.m #dv table.mt.mr tbody{display:block;width:auto}
+.m #dv table.mt.mr tr{display:flex;flex-wrap:wrap;gap:2px 12px;margin:0 0 6px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.06)}
+.m #dv table.mt.mr tr:first-child{display:none}
+.m #dv table.mt.mr tr.mg{background:none;padding:6px 2px 0}
+.m #dv table.mt.mr td{display:inline;padding:0;background:none!important;border:0;white-space:normal}
+.m #dv table.mt.mr td:first-child{flex:0 0 100%;font-weight:700;font-size:15px}
+.m #dv table.mt.mr td:not(:first-child):before{content:attr(data-l)' ';color:#9fbccb;font-size:12px}
+.m #dv table.mt.mr tr.mg td:before{content:none}</style>
 </head>
 <body>
 <div class="fit" id="f"><div class="stage" id="s">
@@ -665,11 +671,17 @@ function renderWxChip(){var x=curWx();if(!x){$('qWv').textContent='暫時無法�
 $('qTide').onclick=function(){viewTide()};$('qFl').onclick=function(){viewFlights()};$('qWx').onclick=function(){viewWx()};
 
 /* ---------- 中間顯示：分海、航班、天氣 ---------- */
-function show(title,html,tag){MODE='q';Array.prototype.forEach.call(document.querySelectorAll('.item.on'),function(e){e.classList.remove('on')});setHead(title,tag||'',true);$('dv').innerHTML='<div class="res">'+html+'</div>';if(MOB)mCards($('dv'));$('dv').scrollTop=0}
+function show(title,html,tag){MODE='q';Array.prototype.forEach.call(document.querySelectorAll('.item.on'),function(e){e.classList.remove('on')});setHead(title,tag||'',true);$('dv').innerHTML='<div class="res">'+html+'</div>';if(MOB)mFit($('dv'));$('dv').scrollTop=0}
 /* 手機：查詢結果的表格改成一列一張卡片，每格前面標上欄名 */
-function mCards(box){Array.prototype.forEach.call(box.querySelectorAll('.res table'),function(t){var rows=t.rows;if(!rows.length)return;var h=rows[0],hs=h.querySelectorAll('th');if(!hs.length||hs.length!==h.cells.length)return;var L=Array.prototype.map.call(hs,function(e){return e.textContent.trim()});
- for(var i=1;i<rows.length;i++){if(rows[i].cells.length!==L.length)return}
- t.classList.add('mc');for(var j=1;j<rows.length;j++)Array.prototype.forEach.call(rows[j].cells,function(c,k){c.setAttribute('data-l',L[k])})})}
+function mFit(box){if(!box)return;Array.prototype.forEach.call(box.querySelectorAll('table'),function(t){if(t.getAttribute('data-mf'))return;t.setAttribute('data-mf','1');
+ var R=t.rows;if(R.length<2)return;var hs=R[0].querySelectorAll('th');if(!hs.length||hs.length!==R[0].cells.length)return;var n=hs.length,i;for(i=1;i<R.length;i++)if(R[i].cells.length!==n||R[i].querySelector('[colspan],[rowspan]'))return;
+ var V=[];for(i=1;i<R.length;i++)V.push(R[i].cells[0].textContent.trim());var D=V.filter(function(x,k){return V.indexOf(x)===k});
+ if(n>=3&&D.length<V.length&&D.every(function(x){return x})){var pv=t.previousElementSibling,pt=pv?pv.textContent:'',one=D.length==1&&pt.indexOf(D[0])>=0,last=null,rows=Array.prototype.slice.call(R,1);
+  R[0].deleteCell(0);rows.forEach(function(r,k){if(V[k]!==last&&!one){var g=document.createElement('tr');g.className='mg';var c=document.createElement('td');c.colSpan=n-1;c.textContent=V[k];g.appendChild(c);r.parentNode.insertBefore(g,r)}last=V[k];r.deleteCell(0)});n--}
+ var L=Array.prototype.map.call(R[0].cells,function(e){return e.textContent.trim()});
+ Array.prototype.forEach.call(R,function(r,k){if(!k||r.className=='mg')return;Array.prototype.forEach.call(r.cells,function(c,x){c.setAttribute('data-l',L[x]||'')})});
+ t.classList.add('mt');var chk=function(){var p=t.parentNode;if(p&&t.getBoundingClientRect().width>p.clientWidth+1)t.classList.add('mr')};chk();if(window.requestAnimationFrame)requestAnimationFrame(chk)})}
+(function(){if(!window.MutationObserver)return;var tm=null;new MutationObserver(function(){if(!MOB)return;clearTimeout(tm);tm=setTimeout(function(){mFit($('dv'))},0)}).observe(document.getElementById('dv')||document.body,{childList:true,subtree:true})})();
 function tideTable(from,days){var R=tideRows(),out='',to=addDays(from,days-1),by={};R.forEach(function(x){if(x.date>=from&&x.date<=to)(by[x.date]=by[x.date]||[]).push(x)});
  var ks=Object.keys(by).sort();if(!ks.length)return'<div class="hint">這段日期沒有分海資料</div>';
  out='<table class="tb"><tr><th>日期</th><th>緩慢分海</th><th>緩慢合海</th><th>參考安全通行</th><th>日出／日沒</th></tr>';
