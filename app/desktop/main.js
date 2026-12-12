@@ -1,25 +1,47 @@
-const { app, BrowserWindow, Menu, shell } = require('electron');
+const { app, BrowserWindow, Menu, shell, ipcMain, net } = require('electron');
 const { autoUpdater } = require('electron-updater');
 const path = require('path');
+const fs = require('fs');
+const fsp = fs.promises;
+const os = require('os');
+const { execFile } = require('child_process');
 
 if (!app.requestSingleInstanceLock()) { app.quit(); }
 let win = null;
+const RAW = 'https://raw.githubusercontent.com/BearBabyBaby-ai/bearbao-webos/main/';
 
-function create() {
+/* 首頁線上更新：每次開啟先抓 GitHub 上最新版首頁存到程式資料夾再開；抓不到（離線）就開內建版本 */
+async function latestPage() {
+  const local = path.join(__dirname, 'www', 'app.html');
+  try {
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 8000);
+    const r = await net.fetch(RAW + 'index.html?t=' + Date.now(), { cache: 'no-store', signal: ctl.signal });
+    clearTimeout(t);
+    if (!r.ok) throw 0;
+    let h = await r.text();
+    if (h.indexOf('熊寶') < 0 || h.indexOf('</html>') < 0) throw 0;
+    h = h.replace(/<head>/i, '<head><base href="' + RAW + '">');
+    const f = path.join(app.getPath('userData'), 'latest.html');
+    await fsp.writeFile(f, h, 'utf8');
+    return f;
+  } catch (e) { return local; }
+}
+
+async function create() {
   win = new BrowserWindow({
     width: 1440, height: 900, minWidth: 960, minHeight: 600,
     backgroundColor: '#0b1a26', title: '熊寶WebOS',
     icon: path.join(__dirname, 'icon.png'),
     autoHideMenuBar: true,
-    webPreferences: { contextIsolation: true }
+    webPreferences: { contextIsolation: true, preload: path.join(__dirname, 'preload.js') }
   });
   Menu.setApplicationMenu(null);
   win.maximize();
-  win.loadFile(path.join(__dirname, 'www', 'index.html'));
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:\/\//.test(url)) shell.openExternal(url);
     return { action: 'deny' };
   });
+  win.loadFile(await latestPage());
 }
 
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
@@ -33,3 +55,150 @@ app.whenReady().then(() => {
 });
 
 app.on('window-all-closed', () => app.quit());
+
+/* ================= 檔案總管、雲端、複製搬移 ================= */
+function ok(p) { return typeof p === 'string' && path.isAbsolute(p); }
+function exists(p) { try { fs.accessSync(p); return true; } catch (e) { return false; } }
+
+/* Google 雲端硬碟電腦版的「我的雲端硬碟」位置 */
+function cloudRoot() {
+  const names = ['我的雲端硬碟', 'My Drive'];
+  const cands = [];
+  if (process.platform === 'win32') {
+    for (let c = 68; c <= 90; c++) { const d = String.fromCharCode(c) + ':\\'; names.forEach(n => cands.push(d + n)); }
+  }
+  const h = os.homedir();
+  names.forEach(n => cands.push(path.join(h, n)));
+  cands.push(path.join(h, 'Google Drive', '我的雲端硬碟'), path.join(h, 'Google Drive', 'My Drive'), path.join(h, 'Google Drive'));
+  for (const c of cands) if (exists(c)) return c;
+  return '';
+}
+
+ipcMain.handle('fs:places', async () => {
+  const P = [];
+  const add = (name, key) => { try { const p = app.getPath(key); if (exists(p)) P.push({ name, path: p, kind: 'user' }); } catch (e) {} };
+  add('桌面', 'desktop'); add('下載', 'downloads'); add('文件', 'documents'); add('圖片', 'pictures'); add('影片', 'videos'); add('音樂', 'music');
+  if (process.platform === 'win32') {
+    for (let c = 67; c <= 90; c++) { const d = String.fromCharCode(c) + ':\\'; if (exists(d)) P.push({ name: String.fromCharCode(c) + ' 槽', path: d, kind: 'drive' }); }
+  } else P.push({ name: '根目錄', path: '/', kind: 'drive' });
+  return { places: P, cloud: cloudRoot(), downloads: app.getPath('downloads'), home: os.homedir() };
+});
+
+ipcMain.handle('fs:list', async (e, dir) => {
+  if (!ok(dir)) throw new Error('位置不正確');
+  const ents = await fsp.readdir(dir, { withFileTypes: true });
+  const out = [];
+  for (const d of ents) {
+    if (/^(desktop\.ini|thumbs\.db|\$RECYCLE\.BIN|System Volume Information)$/i.test(d.name) || d.name.startsWith('~$')) continue;
+    const p = path.join(dir, d.name);
+    let st = null; try { st = await fsp.stat(p); } catch (x) {}
+    out.push({ name: d.name, path: p, dir: st ? st.isDirectory() : d.isDirectory(), size: st ? st.size : 0, mtime: st ? st.mtimeMs : 0 });
+  }
+  return out;
+});
+
+/* 快速搜尋：先用 Windows 搜尋索引（很快），再補搜指定位置底下的檔名 */
+function winIndex(q, root) {
+  return new Promise(resolve => {
+    if (process.platform !== 'win32') return resolve([]);
+    const lit = s => s.replace(/'/g, "''");
+    const like = lit(q).replace(/\[/g, '[[]').replace(/%/g, '[%]').replace(/_/g, '[_]');
+    let where = "System.FileName LIKE '%" + like + "%'";
+    if (root) where += " AND SCOPE='file:" + lit(root) + "'";
+    const ps = "[Console]::OutputEncoding=[Text.Encoding]::UTF8;$c=New-Object -ComObject ADODB.Connection;$r=New-Object -ComObject ADODB.Recordset;" +
+      "$c.Open(\"Provider=Search.CollatorDSO;Extended Properties='Application=Windows';\");" +
+      "$r.Open(\"SELECT TOP 400 System.ItemPathDisplay FROM SYSTEMINDEX WHERE " + where.replace(/"/g, '`"').replace(/\$/g, '`$') + "\",$c);" +
+      "while(-not $r.EOF){$r.Fields.Item('System.ItemPathDisplay').Value;$r.MoveNext()}";
+    const enc = Buffer.from(ps, 'utf16le').toString('base64');
+    execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-EncodedCommand', enc], { windowsHide: true, timeout: 15000, maxBuffer: 8 * 1024 * 1024, encoding: 'utf8' },
+      (err, out) => resolve(err ? [] : String(out || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean)));
+  });
+}
+async function walk(root, q, limit, ms) {
+  const end = Date.now() + ms, out = [], stack = [root], ql = q.toLowerCase();
+  const skip = /^(node_modules|\$RECYCLE\.BIN|System Volume Information|Windows|ProgramData|AppData|\.git|Program Files|Program Files \(x86\))$/i;
+  while (stack.length && out.length < limit && Date.now() < end) {
+    const d = stack.pop(); let ents;
+    try { ents = await fsp.readdir(d, { withFileTypes: true }); } catch (e) { continue; }
+    for (const x of ents) {
+      const p = path.join(d, x.name);
+      if (x.name.toLowerCase().indexOf(ql) >= 0) out.push(p);
+      if (x.isDirectory() && !skip.test(x.name) && !x.name.startsWith('.')) stack.push(p);
+      if (out.length >= limit) break;
+    }
+  }
+  return out;
+}
+ipcMain.handle('fs:search', async (e, q, root) => {
+  q = String(q || '').trim(); if (!q) return [];
+  const words = q.split(/\s+/).filter(Boolean);
+  const first = words.slice().sort((a, b) => b.length - a.length)[0];
+  const r = root && ok(root) ? root : '';
+  const hits = await winIndex(first, r);
+  const extra = await walk(r || os.homedir(), first, 400, r ? 8000 : 5000);
+  const seen = new Set(), all = [];
+  for (const p of hits.concat(extra)) { const k = p.toLowerCase(); if (!seen.has(k)) { seen.add(k); all.push(p); } }
+  const lw = words.map(w => w.toLowerCase());
+  const res = [];
+  for (const p of all) {
+    const n = path.basename(p).toLowerCase();
+    if (!lw.every(w => n.indexOf(w) >= 0)) continue;
+    let st = null; try { st = await fsp.stat(p); } catch (x) { continue; }
+    res.push({ name: path.basename(p), path: p, dir: st.isDirectory(), size: st.size, mtime: st.mtimeMs, folder: path.dirname(p) });
+    if (res.length >= 300) break;
+  }
+  return res;
+});
+
+/* 複製、搬移：同名不覆蓋，自動加 (2)、(3)… */
+function freeName(dest) {
+  if (!exists(dest)) return dest;
+  const dir = path.dirname(dest), ext = path.extname(dest), base = path.basename(dest, ext);
+  for (let i = 2; ; i++) { const p = path.join(dir, base + ' (' + i + ')' + ext); if (!exists(p)) return p; }
+}
+async function doCopy(src, destDir, move) {
+  if (!ok(src) || !ok(destDir)) throw new Error('位置不正確');
+  const rs = path.resolve(src), rd = path.resolve(destDir);
+  if ((rd + path.sep).toLowerCase().startsWith((rs + path.sep).toLowerCase())) throw new Error('不能放進自己裡面');
+  if (move && path.dirname(rs).toLowerCase() === rd.toLowerCase()) return rs;
+  const to = freeName(path.join(rd, path.basename(rs)));
+  if (move) {
+    try { await fsp.rename(rs, to); return to; } catch (e) { if (e.code !== 'EXDEV' && e.code !== 'EPERM') throw e; }
+    await fsp.cp(rs, to, { recursive: true, errorOnExist: true, force: false, preserveTimestamps: true });
+    await fsp.rm(rs, { recursive: true, force: false });
+    return to;
+  }
+  await fsp.cp(rs, to, { recursive: true, errorOnExist: true, force: false, preserveTimestamps: true });
+  return to;
+}
+ipcMain.handle('fs:copy', async (e, srcs, destDir, move) => {
+  const res = [];
+  for (const s of (Array.isArray(srcs) ? srcs : [])) {
+    try { res.push({ src: s, to: await doCopy(s, destDir, !!move) }); } catch (x) { res.push({ src: s, error: String(x && x.message || x) }); }
+  }
+  return res;
+});
+
+/* 讀取、寫入（文字檔）；Google 文件類捷徑開瀏覽器；其他檔案用電腦預設程式開 */
+const TEXT = /\.(txt|csv|tsv|json|md|html?|css|js|xml|log|ini|yml|yaml|srt)$/i;
+ipcMain.handle('fs:read', async (e, p) => {
+  if (!ok(p)) throw new Error('位置不正確');
+  if (/\.(gdoc|gsheet|gslides|gform|gdraw|gmap|gsite)$/i.test(p)) {
+    let url = '';
+    try { const j = JSON.parse(await fsp.readFile(p, 'utf8')); url = j.url || (j.doc_id ? 'https://drive.google.com/open?id=' + j.doc_id : ''); } catch (x) {}
+    if (/^https:\/\/(docs|drive)\.google\.com\//.test(url)) { shell.openExternal(url); return { opened: true }; }
+  }
+  const st = await fsp.stat(p);
+  if (!TEXT.test(p) || st.size > 2 * 1024 * 1024) { const r = await shell.openPath(p); if (r) throw new Error(r); return { opened: true }; }
+  return { text: await fsp.readFile(p, 'utf8'), size: st.size, mtime: st.mtimeMs };
+});
+ipcMain.handle('fs:write', async (e, p, text, isNew) => {
+  if (!ok(p)) throw new Error('位置不正確');
+  if (isNew) p = freeName(p);
+  else if (!TEXT.test(p)) throw new Error('這種檔案不能直接寫入');
+  await fsp.writeFile(p, String(text == null ? '' : text), 'utf8');
+  return { path: p };
+});
+ipcMain.handle('fs:open', async (e, p) => { if (!ok(p)) return '位置不正確'; return shell.openPath(p); });
+ipcMain.handle('fs:reveal', async (e, p) => { if (ok(p)) shell.showItemInFolder(p); return true; });
+ipcMain.handle('fs:web', async (e, u) => { if (/^https:\/\/drive\.google\.com\//.test(String(u))) shell.openExternal(u); return true; });
