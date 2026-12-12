@@ -1,0 +1,39 @@
+name: 手機 APP 返回鍵深度實測
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [34, 35]
+        nav: [key, gesture]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 開啟模擬器加速
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: 取得 APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          V="$(node -p "require('./app/desktop/package.json').version")"
+          gh release download "v$V" --repo "$GITHUB_REPOSITORY" --pattern "*.apk" --dir new
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: for f in new/*.apk; do bash app/test/backtest2.sh "$f" api${{ matrix.api }} ${{ matrix.nav }}; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: back-${{ matrix.api }}-${{ matrix.nav }}
+          path: shots
