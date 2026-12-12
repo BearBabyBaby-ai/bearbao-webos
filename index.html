@@ -594,7 +594,7 @@ function mOpen(){if(MOB&&!isMo()){RT.classList.add('mo');try{history.pushState({
 function setHead(t,tag,back){$('dv').classList.remove('full');$('vt').textContent=t;$('vtag').textContent=tag||'';$('vx').hidden=!back;if(back)mOpen()}
 window.addEventListener('popstate',function(){if(isMo()){RT.classList.remove('mo');goHome()}});
 $('vx').onclick=function(){if(isMo()){history.back();return}goHome()};
-function goHome(){MODE='day';$('q').value='';Array.prototype.forEach.call(document.querySelectorAll('.item.on'),function(e){e.classList.remove('on')});showDay()}
+function goHome(){MODE='day';if(PEND&&PEND.pw){PEND=null;pwMode(false)}PEND=null;$('q').value='';Array.prototype.forEach.call(document.querySelectorAll('.item.on'),function(e){e.classList.remove('on')});showDay()}
 
 /* ---------- 項目 ---------- */
 var SYS=[['收支','#f08c2e','https://bearbabybaby-ai.github.io/bearbao/#finance'],['地圖','#17b384','https://bearbabybaby-ai.github.io/bearbao/#map'],
