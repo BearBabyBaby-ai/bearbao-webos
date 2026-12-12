@@ -20,7 +20,7 @@ jobs:
           mkdir -p app/desktop/www/img
           cp app/loader.html app/desktop/www/index.html
           cp index.html app/desktop/www/app.html
-          cp img/* app/desktop/www/img/
+          cp -r img/. app/desktop/www/img/
       - name: 建立發布版本
         shell: bash
         env:
@@ -54,7 +54,7 @@ jobs:
           mkdir -p app/android/www/img
           cp app/loader.html app/android/www/index.html
           cp index.html app/android/www/app.html
-          cp img/* app/android/www/img/
+          cp -r img/. app/android/www/img/
       - name: 打包手機 APP
         working-directory: app/android
         run: |
