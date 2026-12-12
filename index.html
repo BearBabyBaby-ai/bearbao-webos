@@ -433,6 +433,8 @@ html.m,html.m body{height:auto;min-height:100%}
 .m #dv table.mt td{padding:7px 5px;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.35;font-size:14px}
 .m #dv table.mt td:first-child{white-space:nowrap}
 .m #dv table.mt tr.mg td{background:transparent!important;padding:10px 4px 2px;color:#7fe0c6;font-weight:700;font-size:14px;border:0;box-shadow:none}
+.m #dv table.mt.ms td{font-size:12.5px;padding:6px 3px}
+.m #dv table.mt.ms th{font-size:11px;padding:2px 3px}
 .m #dv table.mt.mr,.m #dv table.mt.mr tbody{display:block;width:auto}
 .m #dv table.mt.mr tr{display:flex;flex-wrap:wrap;gap:2px 12px;margin:0 0 6px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.06)}
 .m #dv table.mt.mr tr:first-child{display:none}
@@ -680,7 +682,7 @@ function mFit(box){if(!box)return;Array.prototype.forEach.call(box.querySelector
   R[0].deleteCell(0);rows.forEach(function(r,k){if(V[k]!==last&&!one){var g=document.createElement('tr');g.className='mg';var c=document.createElement('td');c.colSpan=n-1;c.textContent=V[k];g.appendChild(c);r.parentNode.insertBefore(g,r)}last=V[k];r.deleteCell(0)});n--}
  var L=Array.prototype.map.call(R[0].cells,function(e){return e.textContent.trim()});
  Array.prototype.forEach.call(R,function(r,k){if(!k||r.className=='mg')return;Array.prototype.forEach.call(r.cells,function(c,x){c.setAttribute('data-l',L[x]||'')})});
- t.classList.add('mt');var chk=function(){var p=t.parentNode;if(p&&t.getBoundingClientRect().width>p.clientWidth+1)t.classList.add('mr')};chk();if(window.requestAnimationFrame)requestAnimationFrame(chk)})}
+ t.classList.add('mt');var chk=function(){var p=t.parentNode,ov=function(){return p&&t.getBoundingClientRect().width>p.clientWidth+1};if(!ov())return;t.classList.add('ms');if(ov())t.classList.add('mr')};chk();if(window.requestAnimationFrame)requestAnimationFrame(chk)})}
 (function(){if(!window.MutationObserver)return;var tm=null;new MutationObserver(function(){if(!MOB)return;clearTimeout(tm);tm=setTimeout(function(){mFit($('dv'))},0)}).observe(document.getElementById('dv')||document.body,{childList:true,subtree:true})})();
 function tideTable(from,days){var R=tideRows(),out='',to=addDays(from,days-1),by={};R.forEach(function(x){if(x.date>=from&&x.date<=to)(by[x.date]=by[x.date]||[]).push(x)});
  var ks=Object.keys(by).sort();if(!ks.length)return'<div class="hint">這段日期沒有分海資料</div>';
