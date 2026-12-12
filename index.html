@@ -181,6 +181,16 @@ td{padding:11px 14px;white-space:nowrap;font-weight:400}
 .ri.ev.c-ac .rd{color:#b79cff}.ri.ev.c-ac{box-shadow:inset 4px 0 0 #b79cff}
 .ri.ev.c-rm .rd{color:#5fe0c0}.ri.ev.c-rm{box-shadow:inset 4px 0 0 #5fe0c0}
 .p1,.p3,.p4,.p5{padding-top:14px}
+.k-公告 .dk,.k-公告 .vk{background:#e8590c}
+.k-分海 .dk{background:#0ea5a4}.k-潮汐 .dk{background:#2b7de9}.k-日出 .dk{background:#f08c00}.k-天氣 .dk{background:#4c6ef5}.k-航班 .dk{background:#7950f2}
+.di[data-i="-1"] .dtx{color:#dfe9f5}
+.ri.ev.c-nt .rd{color:#ffa94d}.ri.ev.c-nt{box-shadow:inset 4px 0 0 #ffa94d}
+#dv h3.dh{font-size:18px;margin:4px 0 10px}
+.gfl{display:flex;flex-direction:column;gap:6px}
+.gf{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.06);cursor:pointer}
+.gf:hover{background:rgba(255,255,255,.12)}
+.gf .tgx{margin:2px 0 0;flex:none}
+.gm{min-width:0}.gm b{display:block;font-weight:600;word-break:break-all}.gm small{display:block;opacity:.7;font-size:12px;word-break:break-all}
 /* ===== 中間顯示區：WebOS 自己的畫面 ===== */
 #dv{overflow-x:hidden}
 #dv.full{overflow:hidden}
@@ -526,7 +536,8 @@ function lunar(){try{var o={};new Intl.DateTimeFormat('zh-TW-u-ca-chinese',{time
 /* ---------- 讀資料（直接讀，不存裝置） ---------- */
 var S1='1LOr4_3ugTHvTIi4UIfgVz2atVFh2K32zh7YKrrHxTwk',S2='1SS3x2PrqsQgKs7cVdF-IA4-rt6bYgJgFwPwfXzq0Z6Q';
 var SRC={tide:[S1,'1122135459','奎壁山摩西分海'],arr:[S1,'536522867','抵達航班'],dep:[S1,'1862901921','出發航班'],
- special:[S1,'2116605762','特殊日期'],act:[S1,'1977832611','活動列表'],food:[S1,'1582663006','美食清單'],spot:[S1,'2085392869','景點'],temple:[S1,'2137991614','廟宇'],rem:[S2,'0','重要資訊提醒']};
+ special:[S1,'2116605762','特殊日期'],act:[S1,'1977832611','活動列表'],food:[S1,'1582663006','美食清單'],spot:[S1,'2085392869','景點'],temple:[S1,'2137991614','廟宇'],rem:[S2,'0','重要資訊提醒'],
+ notice:[S1,'101','公告'],gov:[S1,'777030','公務單位'],shop:[S1,'1777099957','其他店家'],prod:[S1,'1700000027','名產'],port:[S1,'777001','港口'],boat:[S1,'777010','交通船資訊'],tour:[S1,'1358738412','行程業者'],film:[S1,'766082711','電影拍攝場景']};
 function csv(t){var rows=[],row=[],cur='',q=false,i,c;t=t.replace(/\r/g,'');
  for(i=0;i<t.length;i++){c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){cur+='"';i++}else q=false}else cur+=c}
   else if(c=='"')q=true;else if(c==','){row.push(cur);cur=''}else if(c=='\n'){row.push(cur);rows.push(row);row=[];cur=''}else cur+=c}
@@ -580,6 +591,8 @@ function buildItems(){var L=[],t=now();
   ['內容','地點','單位','備註'].forEach(function(k){var v=clean(r[k]);if(v)det.push([k,v])});var c0=clean(r['類別']);if(c0&&c0!='活動')det.unshift(['類別',c0]);
   var url=clean(r['GPS引導']);var tm=fmtTime(r['時間']);
   expandDates(r['適用日期']).forEach(function(k){addItem(L,{date:k,time:tm,cat:'活動',title:name,det:det.slice(),url:/^https?:\/\//.test(url)?url:''})})});
+ (D.notice||[]).forEach(function(r){var name=clean(r['標題']);if(!name)return;var a=normDate(r['開始日期']),b=normDate(r['結束日期'])||a;if(!a)return;if(b<a)b=a;var det=[];if(clean(r['內容']))det.push(['內容',clean(r['內容'])]);var u=clean(r['連結']);
+  for(var k=a,i=0;k<=b&&i<120;k=addDays(k,1),i++)addItem(L,{date:k,time:'',cat:'公告',title:name,det:det.slice(),url:/^https?:\/\//.test(u)?u:''})});
  for(var y=t.y-1;y<=t.y+1;y++)[1,3,5,7,9,11].forEach(function(m){var a=m==1?11:m-2;addItem(L,{date:y+'/'+p2(m)+'/25',time:'',cat:'提醒',title:p2(a)+'-'+p2(a+1)+'月統一發票開獎',det:[]})});
  L.sort(function(a,b){return(a.date+(isHM(a.time)?a.time:'00:00')).localeCompare(b.date+(isHM(b.time)?b.time:'00:00'))});
  ITEMS=L;BYDAY={};L.forEach(function(it){(BYDAY[it.date]=BYDAY[it.date]||[]).push(it)})}
@@ -587,7 +600,7 @@ function buildItems(){var L=[],t=now();
 /* ---------- 左上：近期活動・重要資訊（今天起 90 天，同名只列下一次） ---------- */
 function renderUpcoming(){var t=now(),end=addDays(t.key,90),seen={},h='';
  ITEMS.forEach(function(it){if(it.date<t.key||it.date>end)return;var g=it.cat+normT(it.title);if(seen[g])return;seen[g]=1;
-  var cc={'生日':'c-bd','搶票':'c-tk','節日':'c-hd','活動':'c-ac'}[it.cat]||'c-rm';
+  var cc={'生日':'c-bd','搶票':'c-tk','節日':'c-hd','活動':'c-ac','公告':'c-nt'}[it.cat]||'c-rm';
   h+='<div class="ri ev '+cc+'" data-d="'+it.date+'" data-t="'+esc(it.title)+'"><div class="rd">'+it.date+(it.sp&&isHM(it.time)?' '+it.time:'')+'</div><div class="rt">'+esc(it.title)+'</div></div>'});
  $('ul').innerHTML=h||'<div class="none">近期沒有資訊</div>';
  Array.prototype.forEach.call($('ul').querySelectorAll('.ri'),function(e){e.onclick=function(){var d=e.getAttribute('data-d').split('/');
@@ -607,19 +620,26 @@ function cal(){var t=now();$('cm').textContent=Y+' 年 '+(M+1)+' 月';
 $('cp').onclick=function(){M--;if(M<0){M=11;Y--}cal()};
 $('cn').onclick=function(){M++;if(M>11){M=0;Y++}cal()};
 function showDay(){var k=selKey();$('dt').textContent=dlab(k);
- var L=BYDAY[k]||[],h='';if(!L.length)h='<div class="none">這一天沒有資訊</div>';
+ var L=BYDAY[k]||[],h='',FX=dayFacts(k);if(!L.length&&!FX.length)h='<div class="none">這一天沒有資訊</div>';
  L.forEach(function(r,i){h+='<div class="di k-'+r.cat+(i==SEL?' on':'')+'" data-i="'+i+'"><div class="dk">'+r.cat+'</div><div class="dtm">'+(isHM(r.time)?r.time:'整天')+'</div><div class="dtx">'+esc(r.title)+'</div></div>'});
+ FX.forEach(function(r){h+='<div class="di k-'+r.cat+(SEL==-1?' on':'')+'" data-i="-1" title="'+esc(r.text)+'"><div class="dk">'+r.cat+'</div><div class="dtm">'+(isHM(r.time)?r.time:'')+'</div><div class="dtx">'+esc(r.text)+'</div></div>'});
  var dl=$('dl');dl.innerHTML=h;
  Array.prototype.forEach.call(dl.querySelectorAll('.di'),function(e){e.onclick=function(){SEL=+e.getAttribute('data-i');MODE='day';showDay();if(MOB){$('vt').textContent=dlab(selKey());mOpen()}}});
  if(MODE=='day')showDayView()}
 function showDayView(){var k=selKey(),L=BYDAY[k]||[],r=L[SEL];setHead('顯示區','');
- if(!r){$('dv').innerHTML='<div class="none">這一天沒有資訊</div>';return}
+ if(!r){$('dv').innerHTML='<div class="res">'+dayOverview(k,1)+'</div>';if(MOB)mFit($('dv'));return}
  var tm=isHM(r.time)?r.time:(r.time||'整天'),lines=r.det.map(function(d){return'<div><b>'+esc(d[0])+'</b><span>'+esc(d[1])+'</span></div>'}).join('');
  if(r.url)lines+='<div><b>導航</b><span><a href="'+esc(r.url)+'" target="_blank" rel="noopener">開啟地圖</a></span></div>';
  $('dv').innerHTML='<div class="dv k-'+r.cat+'"><div class="vk">'+r.cat+'</div><div class="vb"><div class="vt">'+esc(r.title)+'</div><div class="vr"><span>'+dlab(k)+'</span><span>'+esc(tm)+'</span></div>'+(lines?'<div class="vl">'+lines+'</div>':'')+'</div></div>'}
 function mOpen(){if(MOB&&!isMo()){RT.classList.add('mo');try{history.pushState({mo:1},'')}catch(e){}}}
 function setHead(t,tag,back){$('dv').classList.remove('full');$('vt').textContent=t;$('vtag').textContent=tag||'';$('vx').hidden=!back;if(back)mOpen()}
-window.addEventListener('popstate',function(){if(isMo()){RT.classList.remove('mo');goHome()}});
+function atHome(){return MODE=='day'&&!isMo()&&!document.querySelector('.item.on')}
+function backHome(){if(isMo())RT.classList.remove('mo');goHome()}
+window.addEventListener('popstate',function(){if(!atHome())backHome()});
+/* 手機 APP 的實體返回鍵：顯示區開著就關掉回首頁；已在首頁才離開 APP（不靠網頁歷史紀錄，避免返回鍵被跳過） */
+(function(){var tries=0;function hook(){try{var C=window.Capacitor;if(!C){if(++tries<20)setTimeout(hook,300);return}
+ var AP=(C.Plugins&&C.Plugins.App)||(C.registerPlugin&&C.registerPlugin('App'));if(!AP||!AP.addListener){if(++tries<20)setTimeout(hook,300);return}
+ AP.addListener('backButton',function(){if(!atHome()){backHome();return}if(AP.exitApp)AP.exitApp()})}catch(e){}}hook()})();
 $('vx').onclick=function(){if(isMo()){history.back();return}goHome()};
 function goHome(){MODE='day';if(PEND&&PEND.pw){PEND=null;pwMode(false)}PEND=null;$('q').value='';Array.prototype.forEach.call(document.querySelectorAll('.item.on'),function(e){e.classList.remove('on')});showDay()}
 
@@ -664,7 +684,7 @@ function sky(c){return c===0?'晴':c<=2?'晴時多雲':c===3?'陰':c<=48?'有霧
 function wv(h){return h==null||isNaN(h)?'':Number(h).toFixed(1)+' 公尺'}
 var WX=null;
 function loadWx(){return Promise.all([get(OMF).then(JSON.parse),get(OMM).then(JSON.parse).catch(function(){return null})]).then(function(a){var F=a[0],M=a[1],H=F.hourly,Dd=F.daily,mh={},md={};
- if(M&&M.hourly)M.hourly.time.forEach(function(t,i){mh[t]=M.hourly.wave_height[i]});if(M&&M.daily)M.daily.time.forEach(function(t,i){md[t]=M.daily.wave_height_max[i]});
+ try{if(M&&M.hourly&&M.hourly.wave_height)M.hourly.time.forEach(function(t,i){mh[t]=M.hourly.wave_height[i]});if(M&&M.daily&&M.daily.wave_height_max)M.daily.time.forEach(function(t,i){md[t]=M.daily.wave_height_max[i]})}catch(e){}
  WX={h:H.time.map(function(t,i){return{date:t.slice(0,10).replace(/-/g,'/'),time:t.slice(11,16),wx:sky(H.weather_code[i]),temp:Math.round(H.temperature_2m[i]),rain:H.precipitation_probability[i],wd:dirOf(H.wind_direction_10m[i]),bf:bft(H.wind_speed_10m[i]),wave:mh[t]}}),
   d:Dd.time.map(function(t,i){return{date:t.replace(/-/g,'/'),wx:sky(Dd.weather_code[i]),hi:Math.round(Dd.temperature_2m_max[i]),lo:Math.round(Dd.temperature_2m_min[i]),rain:Dd.precipitation_probability_max[i],wd:dirOf(Dd.wind_direction_10m_dominant[i]),bf:bft(Dd.wind_speed_10m_max[i]),wave:md[t]}})}})}
 function curWx(){if(!WX)return null;var t=now(),cur=t.key+' '+p2(t.h)+':00',c=null;WX.h.forEach(function(x){if(x.date+' '+x.time<=cur)c=x});return c||WX.h[0]}
@@ -766,6 +786,48 @@ function templeCards(L){return L.map(function(o){var ly=clean(o['元宵活動日
 function itemRows(L){if(!L.length)return'<div class="hint">沒有資訊</div>';var h='<table class="tb"><tr><th>日期</th><th>時間</th><th>類別</th><th>內容</th></tr>';
  L.forEach(function(x){h+='<tr><td>'+dlab(x.date)+'</td><td>'+(isHM(x.time)?x.time:esc(x.time||'整天'))+'</td><td>'+x.cat+'</td><td class="w">'+esc(x.title)+'</td></tr>'});return h+'</table>'}
 function itemsIn(from,days,toks,cat){var to=addDays(from,days-1);return ITEMS.filter(function(x){return x.date>=from&&x.date<=to&&(!cat||x.cat==cat)&&(!toks.length||toks.some(function(w){return(x.title+' '+x.det.map(function(d){return d[1]}).join(' ')).indexOf(w)>=0}))})}
+
+/* ---------- 某一天（或一段日期）的全部資訊：提醒活動、分海、潮汐、日出日落、天氣、航班、收支 ---------- */
+function tideIn(from,to){return tideRows().filter(function(x){return x.date>=from&&x.date<=to})}
+function dayFacts(k){var out=[],R=tideIn(k,k),sp=R.map(function(x){return x.sep}).filter(isHM),sf=R.map(function(x){return x.safe}).filter(Boolean),r=R.filter(function(x){return x.rise||x.set})[0];
+ if(sp.length||sf.length)out.push({cat:'分海',time:sp[0]||'',text:(sp.length?'緩慢分海 '+sp.join('、'):'')+(sf.length?(sp.length?'・':'')+'安全通行 '+sf.join('、'):'')});
+ var lo=R.filter(function(x){return/乾潮/.test(x.st)&&isHM(x.time)}).map(function(x){return x.time}),hi=R.filter(function(x){return/滿潮/.test(x.st)&&isHM(x.time)}).map(function(x){return x.time});
+ if(lo.length||hi.length)out.push({cat:'潮汐',time:(lo.concat(hi).sort()[0])||'',text:(lo.length?'乾潮 '+lo.join('、'):'')+(hi.length?(lo.length?'・':'')+'滿潮 '+hi.join('、'):'')});
+ if(r)out.push({cat:'日出',time:r.rise||'',text:'日出 '+(r.rise||'—')+'・日落 '+(r.set||'—')});
+ var w=WX&&WX.d.filter(function(x){return x.date==k})[0];if(w)out.push({cat:'天氣',time:'',text:w.wx+' '+w.lo+'～'+w.hi+'°C・降雨 '+(w.rain==null?'—':w.rain+'%')+'・'+w.wd+' '+w.bf+' 級'+(wv(w.wave)?'・浪高 '+wv(w.wave):'')});
+ if(k==now().key){var F=flights(),all=F.A.concat(F.P);if(all.length){var nb=all.filter(function(x){return bad(x.rm)}).length;out.push({cat:'航班',time:'',text:'抵達 '+F.A.length+' 班・出發 '+F.P.length+' 班'+(nb?'・延誤或取消 '+nb+' 班':'・正常')})}}
+ return out}
+function ledIn(from,to){if(!FIN||!FIN.ledger)return null;return FIN.ledger.filter(function(l){var d=normDate(l['日期']);return d&&d>=from&&d<=to}).sort(function(a,b){return normDate(a['日期']).localeCompare(normDate(b['日期']))})}
+function dayOverview(from,days){var to=addDays(from,days-1),h='',n=0,sec=function(t,x){h+='<h3>'+t+'</h3>'+x;n++};
+ var I=itemsIn(from,days,[],null);if(I.length)sec('提醒・活動',itemRows(I));
+ if(tideIn(from,to).some(function(x){return isHM(x.sep)||x.safe||x.rise}))sec('分海・日出日落',tideTable(from,days));
+ var TL=tideIn(from,to).filter(function(x){return/乾潮|滿潮/.test(x.st)&&isHM(x.time)});
+ if(TL.length)sec('潮汐',(days==1?'<table class="tb"><tr><th>時間</th><th>潮汐</th></tr>'+TL.map(function(x){return'<tr><td>'+x.time+'</td><td>'+x.st+'</td></tr>'}).join(''):'<table class="tb"><tr><th>日期</th><th>時間</th><th>潮汐</th></tr>'+TL.map(function(x){return'<tr><td>'+dlab(x.date)+'</td><td>'+x.time+'</td><td>'+x.st+'</td></tr>'}).join(''))+'</table>');
+ var WL=WX?WX.d.filter(function(x){return x.date>=from&&x.date<=to}):[];
+ if(WL.length)sec('天氣',(days==1?'':'')+'<table class="tb"><tr><th>日期</th><th>天氣</th><th>溫度</th><th>降雨</th><th>風向</th><th>風級</th><th>最大浪高</th></tr>'+WL.map(function(x){return'<tr><td>'+dlab(x.date)+'</td><td>'+x.wx+'</td><td>'+x.lo+'～'+x.hi+'°C</td><td>'+(x.rain==null?'—':x.rain+'%')+'</td><td>'+x.wd+'</td><td>'+x.bf+' 級</td><td>'+(wv(x.wave)||'—')+'</td></tr>'}).join('')+'</table>');
+ var tk=now().key;if(tk>=from&&tk<=to){var F=flights(),all=F.A.concat(F.P);if(all.length){var B=all.filter(function(x){return bad(x.rm)});
+  sec('今日航班','<div class="hint">抵達 '+F.A.length+' 班、出發 '+F.P.length+' 班'+(B.length?'，延誤或取消 '+B.length+' 班：':'，都正常。')+'</div>'+(B.length?flTable(B.filter(function(x){return x.dir=='抵達'}),'抵達')+flTable(B.filter(function(x){return x.dir=='起飛'}),'起飛').replace('<div class="hint">沒有資料</div>',''):'').replace(/^<div class="hint">沒有資料<\/div>/,''))}}
+ var LL=ledIn(from,to);if(LL&&LL.length){var si=0,so=0;LL.forEach(function(l){var a=ledAmt(l);if(l['收支']==='收入')si+=a;else so+=a});
+  sec('收支','<div class="hint">收入 '+si.toLocaleString()+' 元、支出 '+so.toLocaleString()+' 元</div><table class="tb"><tr><th>日期</th><th>收支</th><th>項目</th><th>金額</th></tr>'+LL.map(function(l){return'<tr><td>'+dlab(normDate(l['日期']))+'</td><td>'+esc(l['收支'])+'</td><td class="w">'+esc(l['項目'])+'</td><td>'+esc(l['金額'])+'</td></tr>'}).join('')+'</table>')}
+ if(!n){var lastT=tideRows().map(function(x){return x.date}).sort().pop()||'';h='<div class="hint">這段日期目前沒有任何資料'+(lastT&&from>lastT?'（分海資料到 '+lastT+'，天氣只有未來 7 天）':'')+'</div>'}
+ return(days==1?'<h3 class="dh">'+dlab(from)+'</h3>':'<h3 class="dh">'+dlab(from)+'～'+dlab(to)+'</h3>')+h}
+function viewDay(from,days){show(days==1?dayWord(from)+'的資訊':'日期資訊',dayOverview(from,days),'')}
+/* 某類提醒在指定期間沒有時，列出之後最近的幾筆，不顯示「沒有」 */
+function itemsOrNext(from,days,toks,cat){var L=itemsIn(from,days,toks,cat);if(L.length)return itemRows(L);
+ var nx=itemsIn(addDays(from,days),365,toks,cat).slice(0,10);if(!nx.length)return'<div class="hint">這段日期沒有'+(cat||'相關資訊')+'，之後一年內也沒有</div>';
+ return'<div class="hint">這段日期沒有'+(cat||'相關資訊')+'，之後最近的是：</div>'+itemRows(nx)}
+/* 全域搜尋的其他資料：公務單位、其他店家、名產、港口、交通船、行程業者、電影取景 */
+var GS=[['gov','公務單位','名稱',['次類別','電話','服務時間','地址']],['shop','其他店家','名稱',['類別','電話','營業時間','地址']],['prod','名產','名稱',['簡易說明','推薦','備註']],
+ ['port','港口','景點名稱',['次類別','地址','簡易說明']],['boat','交通船','航線',['營運單位','船名','官方時刻表／航線資料']],['tour','行程業者','名稱',['類別','代表服務','推薦行程','電話','營業時間']],['film','電影取景','地點名稱',['作品名稱','地址','簡易說明']]];
+function hitAll(o,toks){var tx=rowText(o);return toks.length&&toks.every(function(w){return tx.indexOf(w)>=0})}
+function hitAny(o,toks){var tx=rowText(o);return toks.some(function(w){return w.length>=2&&tx.indexOf(w)>=0})}
+function genCards(g,L){return L.map(function(o){var nm=clean(o[g[2]])||clean(o['名稱']),bits=g[3].map(function(k){return clean(o[k])}).filter(Boolean),u=clean(o['短網址'])||clean(o['完整網址']);
+ var m=bits.map(function(b){return/^https?:\/\//.test(b)?'<a href="'+esc(b)+'" target="_blank" rel="noopener">官方資料</a>':esc(b)}).join('　');
+ return'<div class="card"><div class="t">'+esc(nm)+'</div><div class="m">'+(o['區域(鄉市)']?'<span class="tg">'+esc(o['區域(鄉市)'])+'</span>':'')+m+(/^https?:\/\//.test(u)?' <a href="'+esc(u)+'" target="_blank" rel="noopener">地圖</a>':'')+'</div></div>'}).join('')}
+function searchOthers(toks,reg,n,strict){var out=[];GS.forEach(function(g){var L=(D[g[0]]||[]).filter(function(o){return(clean(o[g[2]])||clean(o['名稱']))&&(!reg||!o['區域(鄉市)']||String(o['區域(鄉市)']).indexOf(reg)>=0)});
+  var A=L.filter(function(o){return hitAll(o,toks)});if(!A.length&&!strict)A=L.filter(function(o){return hitAny(o,toks)});
+  if(g[0]=='film'){var seen={};A=A.filter(function(o){var k=clean(o['地點名稱'])+clean(o['作品名稱']);if(seen[k])return false;seen[k]=1;return true})}
+  if(A.length)out.push([g,A.slice(0,n||6)])});return out}
 function ask(raw){var q=raw.trim();if(!q){$('vx').onclick();return}
  var P=parseDate(q),r=P.rest,has=function(re){return re.test(q)},reg=null,cty=null;
  REG.forEach(function(x){if(!reg&&q.indexOf(x)>=0){reg=x;r=r.replace(x,' ')}});CITY.forEach(function(x){if(!cty&&q.indexOf(x[0])>=0){cty=x[1];r=r.replace(x[0],' ')}});
@@ -793,19 +855,25 @@ function ask(raw){var q=raw.trim();if(!q){$('vx').onclick();return}
  if((has(/延誤|誤點|延遲|晚到|晚飛|停飛/)||has(/取消|準時|準點/)&&has(/航班|班機|飛機|班次|飛/))&&!has(/提醒|活動/)){viewFlightBad(cty);return}
  if(has(/航班|班機|飛機|機場|起飛|降落|抵達|飛/)){var pd=q.match(/凌晨|清晨|早上|上午|中午|下午|傍晚|晚上/);if(pd){var PR={凌晨:['00:00','05:59'],清晨:['05:00','07:59'],早上:['05:00','11:59'],上午:['05:00','11:59'],中午:['11:00','13:59'],下午:['12:00','17:59'],傍晚:['16:00','18:59'],晚上:['18:00','23:59']}[pd[0]];FPER=PR}else FPER=null;viewFlights(cty,(has(/起飛|出發|離開|飛往|飛去|回台|回臺/)||/飛(?:往|去|到|回)?(?:台|臺|松山|高雄|嘉義|金門|七美)/.test(q))&&!has(/抵達|降落|到澎湖|飛澎湖|來澎湖/)?'起飛':has(/抵達|降落|到澎湖|飛澎湖|來澎湖/)?'抵達':null);return}
  if(has(/吃|美食|餐|早餐|午餐|晚餐|宵夜|小吃|咖啡|飲料|冰|火鍋|海鮮|麵|飯|甜點|餐廳/)){var tk=tokens(r.replace(/美食|好吃|吃/g,' '));var L=pick(D.food||[],tk,reg,12);
-  show('美食',L.length?foodCards(L):'<div class="hint">找不到符合的店家</div>',(reg||'')+(tk.length?(reg?'・':'')+tk.join(' '):''));return}
- if(has(/廟|宮|殿|寺|主祀|拜拜|乞龜/)){var tk2=tokens(r.replace(/廟宇|廟|拜拜/g,' '));var L2=pick(D.temple||[],tk2,reg,12);show('廟宇',L2.length?templeCards(L2):'<div class="hint">找不到符合的廟宇</div>',reg||'');return}
+  if(L.length||!tk.length){show('美食',L.length?foodCards(L):'<div class="hint">找不到符合的店家</div>',(reg||'')+(tk.length?(reg?'・':'')+tk.join(' '):''));return}}
+ if(has(/廟|宮|殿|寺|主祀|拜拜|乞龜/)){var tk2=tokens(r.replace(/廟宇|廟|拜拜/g,' '));var L2=pick(D.temple||[],tk2,reg,12);if(L2.length||!tk2.length){show('廟宇',L2.length?templeCards(L2):'<div class="hint">找不到符合的廟宇</div>',reg||'');return}}
  if(has(/天氣|下雨|降雨|雨|溫度|氣溫|幾度|冷|熱|颳風|風大|風速|晴|陰|風浪|浪高|浪大/)){viewWx(P.key,P.days);return}
- if(has(/景點|好玩|走走|逛|看海|夕陽|玩/)){var tk3=tokens(r.replace(/景點|好玩|走走|玩/g,' '));var L3=pick(D.spot||[],tk3,reg,12);show('景點',L3.length?spotCards(L3):'<div class="hint">找不到符合的景點</div>',reg||'');return}
- var cat=has(/生日/)?'生日':has(/搶票|機票/)?'搶票':has(/節日|假日|放假|連假/)?'節日':has(/活動|行程/)?'活動':has(/提醒/)?'提醒':null;
- if(P.key&&!isQuestion(q)&&!cat){var title=r.replace(/[，,。]/g,' ').replace(/\s+/g,' ').trim();if(title){saveRem(P.key,P.time,title);return}}
- if(P.key||cat||has(/有什麼事|有啥事|行程|安排|近期|最近|接下來/)){var from=P.key||now().key,days=P.key?P.days:90,tk4=cat?[]:tokens(r.replace(/有什麼事|有啥事|行程|安排|近期|最近|接下來|事情|事/g,' '));
-  var L4=itemsIn(from,days,tk4,cat);show(cat||'近期資訊',(days==1?'<h3>'+dlab(from)+'</h3>':'<h3>'+dayWord(from)+'起 '+days+' 天</h3>')+itemRows(L4),'');return}
+ if(has(/景點|好玩|走走|逛|看海|夕陽|玩/)){var tk3=tokens(r.replace(/景點|好玩|走走|玩/g,' '));var L3=pick(D.spot||[],tk3,reg,12);if(L3.length||!tk3.length){show('景點',L3.length?spotCards(L3):'<div class="hint">找不到符合的景點</div>',reg||'');return}}
+ var cat=has(/生日/)?'生日':has(/搶票|機票/)?'搶票':has(/節日|假日|放假|連假/)?'節日':has(/活動/)?'活動':has(/提醒/)?'提醒':null;
+ var GEN=/資訊|資料|狀況|情況|訊息|消息|行程|安排|事情|事|全部|所有|一整天|整天|概況|總覽|那天|當天|這天|那一天|這一天/g;
+ if(P.key&&!isQuestion(q)&&!cat){var title=r.replace(/[，,。]/g,' ').replace(/\s+/g,' ').trim();if(title&&tokens(title.replace(GEN,' ')).length){saveRem(P.key,P.time,title);return}}
+ if(P.key||cat||has(/有什麼事|有啥事|行程|安排|近期|最近|接下來/)){var from=P.key||now().key,days=P.key?P.days:90,tk4=cat?[]:tokens(r.replace(/有什麼事|有啥事|近期|最近|接下來/g,' ').replace(GEN,' '));
+  if(P.key&&!cat&&!tk4.length){viewDay(from,days);return}
+  if(!(cat||P.key)&&tk4.length&&!itemsIn(from,days+365,tk4,null).length){}else{
+  show(cat||'近期資訊',(days==1?'<h3>'+dlab(from)+'</h3>':'<h3>'+dayWord(from)+'起 '+days+' 天</h3>')+itemsOrNext(from,days,tk4,cat),'');return}}
  var tk5=tokens(r);if(!tk5.length){showHelp();return}
- var F=pick(D.food||[],tk5,reg,6),S=pick(D.spot||[],tk5,reg,6),T=pick(D.temple||[],tk5,reg,6),I=ITEMS.filter(function(x){return x.date>=now().key&&tk5.some(function(w){return x.title.indexOf(w)>=0})}).slice(0,20);
- var h='';if(I.length)h+='<h3>近期資訊</h3>'+itemRows(I);if(F.length)h+='<h3>美食</h3>'+foodCards(F);if(S.length)h+='<h3>景點</h3>'+spotCards(S);if(T.length)h+='<h3>廟宇</h3>'+templeCards(T);
- if(!h){showHelp('找不到「'+tk5.join(' ')+'」的相關資訊。');return}
- show('查詢結果',h,tk5.join(' '))}
+ var F=pick(D.food||[],tk5,reg,6),S=pick(D.spot||[],tk5,reg,6),T=pick(D.temple||[],tk5,reg,6),itx=function(x){return x.title+' '+x.det.map(function(d){return d[1]}).join(' ')},
+  I=ITEMS.filter(function(x){return x.date>=now().key&&tk5.some(function(w){return itx(x).indexOf(w)>=0})}).slice(0,20);
+ if(!I.length)I=ITEMS.filter(function(x){return tk5.some(function(w){return itx(x).indexOf(w)>=0})}).slice(-10);
+ var h='';if(I.length)h+='<h3>提醒・活動</h3>'+itemRows(I);if(F.length)h+='<h3>美食</h3>'+foodCards(F);if(S.length)h+='<h3>景點</h3>'+spotCards(S);if(T.length)h+='<h3>廟宇</h3>'+templeCards(T);
+ searchOthers(tk5,reg,6).forEach(function(x){h+='<h3>'+x[0][1]+'</h3>'+genCards(x[0],x[1])});
+ if(!h&&reg){var tk6=tk5.concat([reg]);searchOthers(tk6,null,6,true).forEach(function(x){h+='<h3>'+x[0][1]+'</h3>'+genCards(x[0],x[1])});var F6=pick(D.food||[],tk6,null,6).filter(function(o){return hitAll(o,tk6)}),S6=pick(D.spot||[],tk6,null,6).filter(function(o){return hitAll(o,tk6)});if(F6.length)h+='<h3>美食</h3>'+foodCards(F6);if(S6.length)h+='<h3>景點</h3>'+spotCards(S6)}
+ withDrive(tk5,h,tk5.join(' '),function(){showHelp('找不到「'+tk5.join(' ')+'」的相關資訊。')})}
 var HELP=['這幾天天氣如何','最近有啥活動','明天分海','現在漲潮還是退潮','今天幾點日落','12/20-12/22 天氣','下午飛台北的航班','有沒有延誤','AE361','馬公早餐','白沙景點','天后宮','午餐 120','12/20 載媽咪去上課','明天台北到澎湖還有位嗎 2人','集章 姓名 手機 Email','幫我更新一下'];
 function showHelp(pre){show('查詢結果','<div class="hint">'+(pre?esc(pre):'看不懂這句。')+'直接用一般講話打就可以，例如：</div><table class="tb">'+HELP.map(function(x){return'<tr><td class="w">'+esc(x)+'</td></tr>'}).join('')+'</table>','')}
 /* 更新：一般講話都聽得懂（幫我更新一下、有新版嗎、重新整理…）；句子有別的內容（更新提醒、航班更新）照一般查詢 */
@@ -988,11 +1056,11 @@ function viewStamp(q){var ml=(q.match(/[^@\s，,、]+@[^@\s，,、]+\.[^@\s，,�
  .catch(function(e){show('集章','<div class="hint">'+esc(errText(e,'查詢失敗，請稍後再試'))+'</div>','')})}
 
 /* ---------- 讀取與更新 ---------- */
-function refreshDated(){return Promise.all(['special','rem','act'].map(function(k){return load(k).then(function(r){D[k]=objs(r)}).catch(function(){})})).then(function(){buildItems();renderUpcoming();if(MODE=='day')cal();else{var keep=MODE;cal();MODE=keep}})}
+function refreshDated(){return Promise.all(['special','rem','act','notice'].map(function(k){return load(k).then(function(r){D[k]=objs(r)}).catch(function(){})})).then(function(){buildItems();renderUpcoming();if(MODE=='day')cal();else{var keep=MODE;cal();MODE=keep}})}
 function refreshBanner(){load('tide').then(function(r){D.tide=r;renderTideChip()}).catch(function(){if(!D.tide)$('qTv').textContent='暫時無法讀取'});
  loadWx().then(renderWxChip).catch(function(){if(!WX)renderWxChip()})}
 function refreshFlights(){Promise.all([load('arr').then(function(r){D.arr=r}),load('dep').then(function(r){D.dep=r})]).then(renderFlChip).catch(function(){if(!D.arr)$('qFv').textContent='暫時無法讀取'})}
-function refreshPlaces(){['food','spot','temple'].forEach(function(k){load(k).then(function(r){D[k]=objs(r)}).catch(function(){})})}
+function refreshPlaces(){['food','spot','temple','gov','shop','prod','port','boat','tour','film'].forEach(function(k){load(k).then(function(r){D[k]=objs(r)}).catch(function(){})})}
 cal();refreshDated();refreshBanner();refreshFlights();refreshPlaces();
 setInterval(refreshFlights,60000);setInterval(function(){refreshBanner();renderTideChip();renderWxChip()},300000);setInterval(function(){refreshDated()},600000);setInterval(function(){renderTideChip();renderFlChip();renderWxChip()},30000);
 var PQ_HTML="<div class=\"pqh\"><h1>澎湖報價系統</h1><p>輸入需求，右側即時產生成本分析表與給客人看的報價。尚未設定的價格以「—」顯示。</p></div>\n<div class=\"pqm\">\n<div class=\"col\">\n <div class=\"sec\"><h2><i>1</i>客人與日期</h2>\n  <div class=\"grid\">\n   <label>代表人<input id=\"cname\"></label>\n   <label>出發日<input id=\"d1\" type=\"date\"></label>\n   <label>回程日<input id=\"d2\" type=\"date\"></label>\n   <label>報價版本<input id=\"ver\" value=\"\" placeholder=\"例如：客製化-v1\"></label>\n  </div>\n  <div class=\"grid\" style=\"margin-top:6px\">\n   <label class=\"chk\"><input type=\"checkbox\" id=\"oldc\">老顧客優惠</label>\n   <label class=\"chk\"><input type=\"checkbox\" id=\"early\">早鳥優惠</label>\n   <label class=\"chk\"><input type=\"checkbox\" id=\"firework_d1\">第一天為煙火施放日</label>\n  </div>\n  <p class=\"hint\" id=\"dayhint\"></p>\n </div>\n\n <div class=\"sec\"><h2><i>2</i>交通</h2>\n  <div class=\"seg\" id=\"trans\"></div>\n  <div class=\"grid\" id=\"transf\"></div>\n </div>\n\n <div class=\"sec\"><h2><i>3</i>總人數(人別)</h2>\n  <div class=\"rp\" id=\"ppl\"></div>\n  <p class=\"hint\" id=\"pplhint\"></p>\n </div>\n\n <div class=\"sec\"><h2><i>4</i>住宿與機車</h2>\n  <div class=\"grid\" style=\"margin-bottom:10px\">\n   <label>機車分攤<select id=\"bikemode\"><option value=\"room\">依房型各自配車</option><option value=\"total\">依總人數配車</option><option value=\"none\">需求未標房型</option></select></label>\n   <p class=\"hint\" style=\"grid-column:1/-1;margin:0\">每間可獨立選擇不同民宿、晚數與房型；先填入住人別，系統會依所選民宿與人數篩選適合的房型並判斷機車台數。</p>\n  </div>\n  <p class=\"statbar\" id=\"roomhint\"></p>\n  <div id=\"rooms\"></div>\n  <button id=\"addroom\">＋ 新增房間</button>\n </div>\n\n <div class=\"sec\"><h2><i>5</i>選擇行程</h2>\n  <div class=\"filters\" id=\"cats\"></div>\n  <label style=\"margin-bottom:10px\">搜尋（支援同義詞：海牧、七望、夜釣、浮潛、新揚等）<input id=\"pqQ\" placeholder=\"例如：七美、海牧、七望、夜釣、浮潛\"></label>\n  <div class=\"tripbox\" id=\"trips\"></div>\n  <p class=\"hint\" id=\"offseason_hint\" style=\"color:#B71C1C\"></p>\n </div>\n\n <div class=\"sec\"><h2><i>6</i>已選行程</h2>\n  <div class=\"picked\" id=\"picked\"></div>\n  <div id=\"schedwarn\"></div>\n </div>\n\n <div class=\"sec\"><h2><i>7</i>其他</h2>\n  <div class=\"grid\">\n   <label>單購保險（人數）<input id=\"ins\" type=\"number\" min=\"0\" value=\"0\"></label>\n   <label>優惠截止日<input id=\"pqDl\" type=\"date\" value=\"2026-12-10\"></label>\n  </div>\n  <div class=\"grid\" style=\"margin-top:10px;grid-template-columns:minmax(0,1fr)\">\n   <label>報價贈送項目（一行一項）<textarea id=\"gift\" rows=\"3\">贈澎湖機場到配合民宿來回接送各乙次\n贈澎湖QR導航精美地圖\n贈澎湖離島免稅卡</textarea></label>\n   <label>需注意事項（一行一項）<textarea id=\"memo\" rows=\"6\">因每年機票、住宿、行程費用均會變動，如{年}當年度業者有公告變動將會提前告知並重新確認相關報價。\n上述費用為半自由行模式，需自行前往觀看景點、購買美食小吃。\n機票價格係依各航空公司公告為準，若因國際原油價格波動致使票價調整，相關票價差額（包含增加或減少）將於辦理登機手續時，由機場櫃檯人員依實際情況辦理補收或退還。</textarea></label>\n  </div>\n </div>\n</div>\n\n<div class=\"out\">\n <div class=\"ticket\">\n  <div class=\"tk-top\"><div class=\"code\" id=\"code\"></div><div class=\"fl\" id=\"fl\"></div></div>\n  <div class=\"tk-tabs\" role=\"tablist\">\n   <button role=\"tab\" aria-selected=\"true\" data-t=\"cost\">一、成本分析表</button>\n   <button role=\"tab\" aria-selected=\"false\" data-t=\"cust\">二、給客人看的報價</button>\n  </div>\n  <div class=\"tk-body\" id=\"pcost\">\n   <div class=\"sub-hd\">每位估價明細（依總人數人別與房型拆算）</div>\n   <div class=\"scroll\"><table id=\"ctab\"></table></div>\n   <div class=\"sub-hd\">每間房間費用明細</div>\n   <div class=\"scroll\"><table id=\"ctab_room\"></table></div>\n   <div class=\"sub-hd\">總費用計算與金額對照</div>\n   <div class=\"scroll\"><table id=\"ctab_calc\"></table></div>\n   <p class=\"hint\" id=\"miss_hint\" style=\"color:#B71C1C;margin-top:8px\"></p>\n  </div>\n  <div class=\"tk-body\" id=\"pcust\" hidden><pre id=\"ctext\"></pre></div>\n  <div class=\"acts\">\n   <button class=\"pri\" id=\"copy\">複製目前內容</button>\n   <button id=\"save\">存入報價記錄</button>\n   <button id=\"reset\">清空重填</button>\n  </div>\n  <p class=\"note\">範例資料：柯婷淯 0522-0525 台中搭機 5 人。「存入報價記錄」接上資料後才會生效。</p>\n </div>\n</div>\n</div>\n<div class=\"toast\" id=\"toast\"></div>\n\n";
@@ -1343,6 +1411,26 @@ function fileGo(F){var i=fmIdx();MODE='sys';Array.prototype.forEach.call(documen
  fmOpen(function(){if(F.open=='cloud'){if(FX.cloud)fmGo(FX.cloudDir||FX.cloud);else fmNoCloud();return}if(F.open)return;
   if(F.cloud&&!FX.cloud){fmNoCloud();return}FX.sroot=F.cloud?'雲端硬碟':'';fmSearch(F.q,F.cloud?FX.cloud:'')})}
 NATIVE['檔案總管']=function(){fmOpen()};
+/* 全域搜尋也找雲端硬碟（電腦程式才有）：WebOS、2026 gemini 兩個資料夾底下所有檔名 */
+var GDIRS=['2026 gemini','WebOS'],GQN=0;
+function cloudBase(){if(!hasFs())return Promise.resolve('');if(FX.cloud)return Promise.resolve(FX.cloud);
+ return bosfs.places().then(function(o){if(!FX.cloud){FX.cloud=o.cloud||'';FX.cloudDir=FX.cloudDir||FX.cloud}if(!FX.dl)FX.dl=o.downloads||'';return FX.cloud}).catch(function(){return''})}
+function driveFind(toks){return cloudBase().then(function(c){if(!c||!toks.length)return[];var q=toks.join(' ');
+ return Promise.all(GDIRS.map(function(d){return bosfs.search(q,joinP(c,d)).catch(function(){return[]})})).then(function(R){var seen={},out=[];
+  R.forEach(function(L){(L||[]).forEach(function(x){var k=String(x.path).toLowerCase();if(!seen[k]){seen[k]=1;out.push(x)}})});
+  return out.sort(function(a,b){return(a.dir!=b.dir)?(a.dir?-1:1):(b.mtime||0)-(a.mtime||0)})})})}
+var GFL=[];
+function driveRows(L){GFL=L.slice(0,40);return'<div class="gfl">'+GFL.map(function(x,i){var e=fmExt(x),c=FMC[e]||'#5a7d99';return'<div class="gf" data-gf="'+i+'" title="'+esc(x.path)+'"><span class="tgx" style="background:'+c+'">'+esc(e)+'</span><div class="gm"><b>'+esc(x.name)+'</b><small>'+esc(fmName(x.folder))+'・'+fmTime(x.mtime)+'</small></div></div>'}).join('')+'</div>'+(L.length>40?'<div class="hint">另外還有 '+(L.length-40)+' 個，打更完整的名稱可以縮小範圍</div>':'')}
+function fileAt(x){var i=fmIdx();MODE='sys';Array.prototype.forEach.call(document.querySelectorAll('.item'),function(e){e.classList.toggle('on',+e.getAttribute('data-i')==i)});setHead('檔案總管','',true);
+ fmOpen(function(){var d=x.dir?x.path:x.folder;fmGo(d).then(function(){if(x.dir)return;for(var k=0;k<FX.items.length;k++)if(FX.items[k].path==x.path){FX.sel={};FX.sel[k]=1;fmRender();var r=fmEl()&&fmEl().querySelector('[data-fi="'+k+'"]');if(r&&r.scrollIntoView)r.scrollIntoView({block:'center'});break}})})}
+document.addEventListener('click',function(e){var r=e.target.closest&&e.target.closest('[data-gf]');if(!r)return;var x=GFL[+r.getAttribute('data-gf')];if(x)fileAt(x)});
+/* 查詢結果先出來，雲端硬碟的檔案找到後再補上；兩邊都沒有才說找不到 */
+function withDrive(toks,h,tag,none){if(!hasFs()){if(h)show('查詢結果',h,tag);else none();return}
+ var my=++GQN;show('查詢結果',h+'<div class="gdz"><h3>雲端硬碟檔案</h3><div class="hint">搜尋中…</div></div>',tag);
+ driveFind(toks).then(function(L){if(my!=GQN||MODE!='q')return;var z=$('dv').querySelector('.gdz');if(!z)return;
+  if(L.length){z.innerHTML='<h3>雲端硬碟檔案</h3>'+driveRows(L);return}
+  if(h){z.parentNode.removeChild(z);return}none()}).catch(function(){if(my!=GQN)return;if(h){var z=$('dv').querySelector('.gdz');if(z)z.parentNode.removeChild(z)}else none()})}
+
 })();
 </script>
 </body>
