@@ -856,10 +856,10 @@ function ask(raw){var q=raw.trim();if(!q){$('vx').onclick();return}
  if((has(/延誤|誤點|延遲|晚到|晚飛|停飛/)||has(/取消|準時|準點/)&&has(/航班|班機|飛機|班次|飛/))&&!has(/提醒|活動/)){viewFlightBad(cty);return}
  if(has(/航班|班機|飛機|機場|起飛|降落|抵達|飛/)){var pd=q.match(/凌晨|清晨|早上|上午|中午|下午|傍晚|晚上/);if(pd){var PR={凌晨:['00:00','05:59'],清晨:['05:00','07:59'],早上:['05:00','11:59'],上午:['05:00','11:59'],中午:['11:00','13:59'],下午:['12:00','17:59'],傍晚:['16:00','18:59'],晚上:['18:00','23:59']}[pd[0]];FPER=PR}else FPER=null;viewFlights(cty,(has(/起飛|出發|離開|飛往|飛去|回台|回臺/)||/飛(?:往|去|到|回)?(?:台|臺|松山|高雄|嘉義|金門|七美)/.test(q))&&!has(/抵達|降落|到澎湖|飛澎湖|來澎湖/)?'起飛':has(/抵達|降落|到澎湖|飛澎湖|來澎湖/)?'抵達':null);return}
  if(has(/吃|美食|餐|早餐|午餐|晚餐|宵夜|小吃|咖啡|飲料|冰|火鍋|海鮮|麵|飯|甜點|餐廳/)){var tk=tokens(r.replace(/美食|好吃|吃/g,' '));var L=pick(D.food||[],tk,reg,12);
-  if(L.length||!tk.length){show('美食',L.length?foodCards(L):'<div class="hint">找不到符合的店家</div>',(reg||'')+(tk.length?(reg?'・':'')+tk.join(' '):''));return}}
- if(has(/廟|宮|殿|寺|主祀|拜拜|乞龜/)){var tk2=tokens(r.replace(/廟宇|廟|拜拜/g,' '));var L2=pick(D.temple||[],tk2,reg,12);if(L2.length||!tk2.length){show('廟宇',L2.length?templeCards(L2):'<div class="hint">找不到符合的廟宇</div>',reg||'');return}}
+  if(L.length||!tk.length){show('美食',L.length?foodCards(L):'<div class="hint">找不到符合的店家</div>',(reg||'')+(tk.length?(reg?'・':'')+tk.join(' '):''));if(L.length)driveTail(tk);return}}
+ if(has(/廟|宮|殿|寺|主祀|拜拜|乞龜/)){var tk2=tokens(r.replace(/廟宇|廟|拜拜/g,' '));var L2=pick(D.temple||[],tk2,reg,12);if(L2.length||!tk2.length){show('廟宇',L2.length?templeCards(L2):'<div class="hint">找不到符合的廟宇</div>',reg||'');if(L2.length)driveTail(tk2);return}}
  if(has(/天氣|下雨|降雨|雨|溫度|氣溫|幾度|冷|熱|颳風|風大|風速|晴|陰|風浪|浪高|浪大/)){viewWx(P.key,P.days);return}
- if(has(/景點|好玩|走走|逛|看海|夕陽|玩/)){var tk3=tokens(r.replace(/景點|好玩|走走|玩/g,' '));var L3=pick(D.spot||[],tk3,reg,12);if(L3.length||!tk3.length){show('景點',L3.length?spotCards(L3):'<div class="hint">找不到符合的景點</div>',reg||'');return}}
+ if(has(/景點|好玩|走走|逛|看海|夕陽|玩/)){var tk3=tokens(r.replace(/景點|好玩|走走|玩/g,' '));var L3=pick(D.spot||[],tk3,reg,12);if(L3.length||!tk3.length){show('景點',L3.length?spotCards(L3):'<div class="hint">找不到符合的景點</div>',reg||'');if(L3.length)driveTail(tk3);return}}
  var cat=has(/生日/)?'生日':has(/搶票|機票/)?'搶票':has(/節日|假日|放假|連假/)?'節日':has(/活動/)?'活動':has(/提醒/)?'提醒':null;
  var GEN=/資訊|資料|狀況|情況|訊息|消息|行程|安排|事情|事|全部|所有|一整天|整天|概況|總覽|那天|當天|這天|那一天|這一天/g;
  if(P.key&&!isQuestion(q)&&!cat){var title=r.replace(/[，,。]/g,' ').replace(/\s+/g,' ').trim();if(title&&tokens(title.replace(GEN,' ')).length){saveRem(P.key,P.time,title);return}}
@@ -868,7 +868,7 @@ function ask(raw){var q=raw.trim();if(!q){$('vx').onclick();return}
   if(!(cat||P.key)&&tk4.length&&!itemsIn(from,days+365,tk4,null).length){}else{
   show(cat||'近期資訊',(days==1?'<h3>'+dlab(from)+'</h3>':'<h3>'+dayWord(from)+'起 '+days+' 天</h3>')+itemsOrNext(from,days,tk4,cat),'');return}}
  var tk5=tokens(r);if(!tk5.length){showHelp();return}
- var F=pick(D.food||[],tk5,reg,6),S=pick(D.spot||[],tk5,reg,6),T=pick(D.temple||[],tk5,reg,6),itx=function(x){return x.title+' '+x.det.map(function(d){return d[1]}).join(' ')},
+ var hitT=function(o){var tx=rowText(o);return tk5.some(function(w){return tx.indexOf(w)>=0})},F=pick(D.food||[],tk5,reg,6).filter(hitT),S=pick(D.spot||[],tk5,reg,6).filter(hitT),T=pick(D.temple||[],tk5,reg,6).filter(hitT),itx=function(x){return x.title+' '+x.det.map(function(d){return d[1]}).join(' ')},
   I=ITEMS.filter(function(x){return x.date>=now().key&&tk5.some(function(w){return itx(x).indexOf(w)>=0})}).slice(0,20);
  if(!I.length)I=ITEMS.filter(function(x){return tk5.some(function(w){return itx(x).indexOf(w)>=0})}).slice(-10);
  var h='';if(I.length)h+='<h3>提醒・活動</h3>'+itemRows(I);if(F.length)h+='<h3>美食</h3>'+foodCards(F);if(S.length)h+='<h3>景點</h3>'+spotCards(S);if(T.length)h+='<h3>廟宇</h3>'+templeCards(T);
@@ -1435,6 +1435,8 @@ function gasFind(toks){return fetch(GAS_DRIVE,{method:'POST',body:JSON.stringify
  var L=(o.files||[]).map(function(f){return{name:f.name,url:f.url,folder:f.folder||'',dir:!!f.dir,mtime:f.time,gx:GM[f.mime]||'',path:(f.folder?f.folder+'/':'')+f.name}});
  L.more=o.more||0;return L})}
 function gasRows(L){GFL=L.slice(0,40);return'<div class="gfl">'+GFL.map(function(x,i){var e=x.gx||fmExt(x),c=FMC[e]||'#5a7d99';var fd=String(x.folder).split('/');return'<div class="gf" data-gf="'+i+'" title="'+esc(x.path)+'"><span class="tgx" style="background:'+c+'">'+esc(e)+'</span><div class="gm"><b>'+esc(x.name)+'</b><small>'+esc(fd[fd.length-1]||'')+'・'+fmTime(x.mtime)+'</small></div></div>'}).join('')+'</div>'+(L.more>0?'<div class="hint">另外還有 '+L.more+' 個，打更完整的名稱可以縮小範圍</div>':'')}
+function driveTail(toks){if(!toks.length||!(hasFs()||CONN.pw))return;var my=++GQN,fs=hasFs(),dv=$('dv').querySelector('.res')||$('dv'),z=document.createElement('div');z.className='gdz';z.innerHTML='<h3>雲端硬碟檔案</h3><div class="hint">搜尋中…</div>';dv.appendChild(z);
+ (fs?driveFind(toks):gasFind(toks)).then(function(L){if(my!=GQN||MODE!='q'||!z.parentNode)return;if(L.length)z.innerHTML='<h3>雲端硬碟檔案</h3>'+(fs?driveRows(L):gasRows(L));else z.parentNode.removeChild(z)}).catch(function(){if(z.parentNode)z.parentNode.removeChild(z)})}
 function withDrive(toks,h,tag,none){var my=++GQN,fs=hasFs();
  if(!fs&&!CONN.pw){var q0=toks.join(' ');show('查詢結果',(h||'<div class="hint">系統資料裡找不到「'+esc(q0)+'」。</div>')+'<div class="gdz"><h3>雲端硬碟檔案</h3><div class="hint">要一起搜雲端硬碟，請在下方輸入框輸入連線密碼後按送出。</div></div>',tag);PEND={pw:1,run:function(){ask(q0)}};pwMode(true);return}
  show('查詢結果',h+'<div class="gdz"><h3>雲端硬碟檔案</h3><div class="hint">搜尋中…</div></div>',tag);
