@@ -646,7 +646,7 @@ function ask(raw){var q=raw.trim();if(!q){$('vx').onclick();return}
  r=r.replace(/[市鄉]/g,' ');
  if(wantUpdate(q)){doUpdate();return}
  var FA=fileAsk(q);if(FA){fileGo(FA);return}
- if(fmShown()&&hasFs()&&!FM.edit&&!has(/天氣|下雨|溫度|航班|班機|飛機|機位|分海|潮|日出|日落|提醒|集章|美食|吃|景點|廟|活動|行程|生日|節日|搶票/)){var cr=inCloud(FM.cur);FM.sroot=cr?'雲端硬碟':'';fmSearch(q.trim(),cr?FM.cloud:'');return}
+ if(fmShown()&&hasFs()&&!FX.edit&&!has(/天氣|下雨|溫度|航班|班機|飛機|機位|分海|潮|日出|日落|提醒|集章|美食|吃|景點|廟|活動|行程|生日|節日|搶票|支出|收入|收支|花了|花費|花多少|開銷|開支|消費|記帳|餘額|存款|發票|兌獎|對獎|油價|油耗|里程/)){var cr=inCloud(FX.cur);FX.sroot=cr?'雲端硬碟':'';fmSearch(q.trim(),cr?FX.cloud:'');return}
  if(P.bad){show('查詢結果','<div class="hint">日期不正確，請再確認一次</div>');return}
  if(isZhuyin(q)){show('查詢結果','<div class="hint">看起來輸入法沒有切到中文，請切換後再打一次</div>');return}
  if(has(/集章|蓋章|集點|章數|幾個章/)){viewStamp(q);return}
@@ -655,6 +655,7 @@ function ask(raw){var q=raw.trim();if(!q){$('vx').onclick();return}
  if(AR.test(P.rest.trim())&&!isQuestion(q)){var t2=P.rest.trim().replace(AR,'').replace(/[，,。]/g,' ').replace(/^要\s*/,'').replace(/\s+/g,' ').trim();
   if(t2&&P.key){saveRem(P.key,P.time,t2);return}if(t2){show('新增提醒','<div class="hint">要提醒哪一天？請連同日期一起打，例如：「提醒我 12/25 '+esc(t2)+'」或「明天提醒我'+esc(t2)+'」。</div>','');return}}
  var LG=!isQuestion(q)&&!flightCode(q)?ledgerSegs(q):null;if(LG){saveLedger(LG);return}
+ var FQ=finAsk(q,P);if(FQ){FQ();return}
  if(has(/日出|日落|日沒|太陽.{0,4}(?:下山|出來|升起)|天亮|天黑/)&&!has(/分海|摩西|潮/)){viewSun(P.key||now().key,P.key?P.days:1);return}
  if(has(/漲潮|退潮|滿潮|乾潮/)&&(has(/現在|目前|正在/)||has(/什麼時候|幾點|何時|時間/))&&P.days==1){tideAns(q,P.key||now().key);return}
  if(has(/奎壁/)&&has(/走|步道|通行|過去|露出|能去|可去/))q+=' 分海';
@@ -775,6 +776,33 @@ function saveLedger(L){var pre='<table class="tb"><tr><th>日期</th><th>項目<
    var V=ledgerItems(L),i=0;function next(){if(i>=V.length)return Promise.resolve();var v=V[i++];return finCall('saveLedger',{item:v}).then(function(){if(FIN&&FIN.ledger)FIN.ledger.push(v);return next()})}
    return next().then(function(){show('記帳','<h3>已記帳</h3>'+ledTable(V),'');$('q').value=''})})
   .catch(function(e){show('記帳','<h3>沒有記進去</h3>'+pre+'<div class="hint">'+esc(errText(e,'記帳失敗，請稍後再試'))+'</div>','');if(!CONN.pw){PEND={pw:1,run:function(){saveLedger(L)}};pwMode(true)}})})}
+
+/* ---------- 輸入欄：查收支（今天支出、這個月花了多少、上個月收入、11月餐費、最近7天支出）與財務各頁（發票、兌獎、油價、油耗、餘額） ---------- */
+var LEDQ=/支出|收入|收支|花了|花掉|花費|花多少|花在|花錢|開銷|開支|消費|記帳|帳目|帳本|進帳|賺了|賺多少|入帳/;
+function finAsk(q,P){var t=now();
+ if(LEDQ.test(q)){var from,days,mk=q.match(/上(?:個)?月|(這|本)(?:個)?月|(?:(\d{4})\s*年\s*)?(?<![\d\/個每])(\d{1,2}|十[一二]?|[一二三四五六七八九])\s*月\s*份?(?![\d\/日號])/),wk=q.match(/上(?:週|周|星期|禮拜)|(?:這|本)(?:週|周|星期|禮拜)/);
+  if(mk){var y=t.y,mo;if(/^上/.test(mk[0])){mo=t.m-1;if(mo<1){mo=12;y--}}else if(mk[1])mo=t.m;else{mo=nOf(mk[3]);if(mk[2])y=+mk[2];else if(mo>t.m)y--}
+   if(mo>=1&&mo<=12){from=dk(y,mo,1);days=new Date(y,mo,0).getDate()}}
+  if(!from&&wk){var mon=addDays(t.key,-((t.wd+6)%7));from=/^上/.test(wk[0])?addDays(mon,-7):mon;days=7}
+  if(!from&&P.key){from=P.key;days=P.days;if(days>1&&from==t.key&&!/未來|接下來|之後/.test(q))from=addDays(t.key,-(days-1));if(from>addDays(t.key,31))from=(+from.slice(0,4)-1)+from.slice(4)}
+  if(!from){from=t.key.slice(0,8)+'01';days=new Date(t.y,t.m,0).getDate()}
+  var typ=/收入|進帳|賺|入帳/.test(q)&&!/支出|花|開銷|開支|消費/.test(q)?'收入':/支出|花|開銷|開支|消費/.test(q)&&!/收入|進帳|賺|入帳/.test(q)?'支出':'';
+  var rr=P.rest.replace(mk?mk[0]:'@@',' ').replace(wk?wk[0]:'@@',' ').replace(/支出|收入|收支|花了|花掉|花費|花多少|花在|花錢|開銷|開支|消費|記帳|帳目|帳本|進帳|賺了|賺多少|賺|入帳|多少錢|多少|總共|一共|合計|加起來|明細|清單|紀錄|記錄|幾筆|筆數|那天|當天|的|了|是|錢|共/g,' ');
+  var tk=tokens(rr).filter(function(w){return!/^[上這本今昨前明]$/.test(w)});
+  return function(){ledQuery(from,days,typ,tk)}}
+ var tab=/油價|汽油|柴油|92|95|98/.test(q)&&/油/.test(q)?'oil':/油耗|里程|公里數|加油紀錄|加油記錄/.test(q)?'fuel':/發票|兌獎|對獎|中獎|開獎/.test(q)&&!/提醒/.test(q)?(/開獎|兌獎|對獎/.test(q)?'ov':'inv'):/餘額|存款|還剩多少錢|剩多少錢|現金還有|有多少錢|戶頭/.test(q)?'ov':'';
+ if(tab)return function(){FS.tab=tab;for(var i=0;i<SYS.length;i++)if(SYS[i][0]==='收支'){openSys(i);return}};return null}
+function ledQuery(from,days,typ,tk){var to=addDays(from,days-1),lab=days==1?dlab(from):from+'～'+to,head=(typ||'收支')+'・'+lab+(tk.length?'・'+tk.join(' '):'');
+ function run(){var all=fLed().filter(function(l){var d=normDate(l['日期']);return d&&d>=from&&d<=to}).filter(function(l){return!typ||l['收支']===typ});
+  var L=tk.length?all.filter(function(l){var s=[l['項目'],l['類別'],l['付款方式'],l['備註']].join(' ');return tk.some(function(w){return s.indexOf(w)>=0})}):all;
+  L.sort(function(a,b){return String(normDate(a['日期'])).localeCompare(String(normDate(b['日期'])))});
+  var out=L.filter(function(l){return l['收支']!=='收入'}).reduce(function(s,l){return s+ledAmt(l)},0),inc=L.filter(function(l){return l['收支']==='收入'}).reduce(function(s,l){return s+ledAmt(l)},0);
+  var V=L.map(function(l){var o={};Object.keys(l).forEach(function(k){o[k]=l[k]});o['日期']=normDate(l['日期']);return o});
+  var k='<div class="kps k4">'+(typ!=='收入'?kpi('支出','$'+money(out),L.filter(function(l){return l['收支']!=='收入'}).length+' 筆','#ff8f5a'):'')+(typ!=='支出'?kpi('收入','$'+money(inc),L.filter(function(l){return l['收支']==='收入'}).length+' 筆','#3dd9b5'):'')+'</div>';
+  show('收支',k+(V.length?ledTable(V):'<div class="hint">這段期間沒有'+(typ||'收支')+'紀錄</div>'),head)}
+ if(!CONN.pw){show('收支','<div class="hint">要看收支，請在下方輸入框輸入連線密碼後按送出。</div>',head);PEND={pw:1,run:function(){ledQuery(from,days,typ,tk)}};pwMode(true);return}
+ if(FIN){run();return}show('收支','<div class="hint">讀取中…</div>',head);
+ finCall('bootstrap',{}).then(function(d){FIN=d;run()}).catch(function(e){show('收支','<div class="hint">'+esc(errText(e,'讀取失敗，請稍後再試'))+'</div>',head);if(!CONN.pw){PEND={pw:1,run:function(){ledQuery(from,days,typ,tk)}};pwMode(true)}})}
 
 /* ---------- 輸入欄：查機位（例：明天台北到澎湖還有位嗎 2人、後天回台中有位子嗎） ---------- */
 var SEAT_URL='https://script.google.com/macros/s/AKfycbwEl9v8HBc5eFZUDz8t9-zm5MQyj5W8nKheXkytVJJo_Gx10DhfIw64mOfp4HK0lYIV/exec';
