@@ -27,14 +27,15 @@ waitpage 'typeof window.__wbBack=="function"&&document.querySelectorAll(".item")
 inject; webview_off
 echo "HOME $(cdp "$ST")"; shot 00_home
 # 0 輸入框中文：查不到東西（要連線密碼時）輸入框仍是一般文字欄，中文輸入法能用；打中文當查詢；返回會取消等密碼
-imet(){ adb shell dumpsys input_method | grep -m2 -oE "inputType=0x[0-9a-f]+|mInputShown=[a-z]+" | tr '\n' ' '; }
-QS='(()=>{const q=document.getElementById("q");return q.type+"|"+q.className+"|"+q.placeholder})()'
-home; tap "document.getElementById('q')"; echo "IME_HOME $(imet) $(cdp "$QS")"; adb shell input keyevent 111; sleep 1
-home; ask 風華; echo "PWPROMPT $(cdp "$ST") Q=$(cdp "$QS")"; tap "document.getElementById('q')"; echo "IME_PW $(imet)"; shot ime_pw
-adb shell input keyevent 111; sleep 1
+imet(){ adb shell dumpsys input_method | grep -oE "mInputShown=[a-z]+|inputType=0x[0-9a-f]+ imeOptions|EditorInfo\{[^}]{0,80}" | tr '\n' ' ' | head -c 600; }
+QS='(()=>{const q=document.getElementById("q");return q.type+"|"+q.className+"|"+q.placeholder+"|focus="+(document.activeElement===q)})()'
+unf(){ cdp "(()=>{document.getElementById('q').blur();return 1})()" >/dev/null; sleep 2; }
+home; tap "document.getElementById('q')"; echo "IME_HOME $(imet) Q=$(cdp "$QS")"; shot ime_home; unf
+home; ask 風華; echo "PWPROMPT $(cdp "$ST") Q=$(cdp "$QS")"; tap "document.getElementById('q')"; sleep 2; echo "IME_PW $(imet) Q=$(cdp "$QS")"; shot ime_pw; unf
 cdp "(()=>{const q=document.getElementById('q');q.value='天后宮';q.dispatchEvent(new Event('input'));document.getElementById('qf').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));q.blur();return 1})()" >/dev/null; sleep 6
 echo "ZH_IN_PW $(cdp "$ST") Q=$(cdp "$QS")"
-home; ask 風華; back; echo "PW_BACK $(cdp "$ST") Q=$(cdp "$QS")"
+home; ask 風華; step pw_back "$HOMEST"; echo "PW_BACK Q=$(cdp "$QS")"
+home; ask 風華; tap "document.getElementById('q')"; sleep 2; back; echo "PW_KB_BACK1 fg=$(fg) $(cdp "$ST") Q=$(cdp "$QS")"; step pw_kb_back2 "$HOMEST"
 # 1 Banner 分海、航班、天氣：點開 → 返回回首頁
 for K in qTide qFl qWx qFl qFl; do home; tap "document.getElementById('$K')"; echo "$K $(cdp "$ST")"; shot "q_$K"
   [ $K = qTide ] && echo "TIDEFIT $(cdp "(()=>{const t=document.querySelector('#dv table');if(!t)return 'no table';const d=document.getElementById('dv').getBoundingClientRect(),r=t.getBoundingClientRect();return t.className+' tableRight='+Math.round(r.right)+' dvRight='+Math.round(d.right)+' innerW='+innerWidth})()")"
