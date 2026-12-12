@@ -503,6 +503,11 @@ html.m,html.m body{height:auto;min-height:100%}
 .ri .rt,.ri.ev .rt{font-size:16px}
 .ri.ev .rd{width:146px}
 .rhd span{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.45}
+/* 看路線：查詢結果標題旁一個選項 */
+#dv .res .rtl{display:flex;justify-content:flex-end;margin:2px 0 6px}
+#dv .res .rtb{display:inline-block;padding:4px 14px;border-radius:16px;background:#ef6c00;color:#fff;font-size:15px;font-weight:400;cursor:pointer;margin-left:10px;vertical-align:middle;letter-spacing:0;white-space:nowrap}
+#dv .res .rtl .rtb{margin-left:0}
+#dv .res .rtb:hover{background:#f57c00}
 </style>
 </head>
 <body>
@@ -925,13 +930,15 @@ function hitAny(o,toks){var tx=rowText(o);return toks.some(function(w){return w.
 function genCards(g,L){return L.map(function(o){var nm=clean(o[g[2]])||clean(o['名稱']),bits=g[3].map(function(k){return clean(o[k])}).filter(Boolean),u=clean(o['短網址'])||clean(o['完整網址']);
  var m=bits.map(function(b){return/^https?:\/\//.test(b)?'<a href="'+esc(b)+'" target="_blank" rel="noopener">官方資料</a>':esc(b)}).join('　');
  return'<div class="card"><div class="t">'+esc(nm)+'</div><div class="m">'+(o['區域(鄉市)']?'<span class="tg">'+esc(o['區域(鄉市)'])+'</span>':'')+m+(/^https?:\/\//.test(u)?' <a href="'+esc(u)+'" target="_blank" rel="noopener">地圖</a>':'')+'</div></div>'}).join('')}
+/* 分類標題；電影取景旁放「看路線」（同一部作品只放一個） */
+function secHead(x){var h='<h3>'+x[0][1];if(x[0][0]=='film'){var W=[];x[1].forEach(function(o){var w=clean(o['作品名稱']);if(w&&W.indexOf(w)<0)W.push(w)});h+=W.map(function(w){return rtChip('film',w,W.length>1?'看「'+w+'」路線':'看路線')}).join('')}return h+'</h3>'}
 function searchOthers(toks,reg,n,strict){var out=[];GS.forEach(function(g){var L=(D[g[0]]||[]).filter(function(o){return(clean(o[g[2]])||clean(o['名稱']))&&(!reg||!o['區域(鄉市)']||String(o['區域(鄉市)']).indexOf(reg)>=0)});
   var nm=function(o){return clean(o[g[2]])||clean(o['名稱'])},N=L.filter(function(o){return allIn(nm(o),toks)}),C=L.filter(function(o){return allIn(fieldsText(o,CATF),toks)}),A,t;
   if(N.length&&!C.length){A=N;t=1}else{A=N.concat(L.filter(function(o){return N.indexOf(o)<0&&allIn(rowText(o),toks)}));t=2}
   if(!A.length){var pt=toks.filter(function(w){return w.replace(/[^\u3400-\u9fff]/g,'').length>=2});if(pt.length==toks.length){A=L.filter(function(o){var s=' '+pyStr(nm(o))+' ';return pt.every(function(w){return s.indexOf(' '+pyStr(w)+' ')>=0})});t=3}}
   if(!A.length&&!strict){A=L.filter(function(o){return hitAny(o,toks)});t=4}
   if(g[0]=='film'){var seen={};A=A.filter(function(o){var k=clean(o['地點名稱'])+clean(o['作品名稱']);if(seen[k])return false;seen[k]=1;return true})}
-  if(A.length)out.push([g,A.slice(0,n||6),t])});return out}
+  if(A.length)out.push([g,n?A.slice(0,n):A,t])});return out}
 function ask(raw){var q=raw.trim();if(!q){$('vx').onclick();return}
  var P=parseDate(q),r=P.rest,has=function(re){return re.test(q)},reg=null,cty=null;
  var r0=r;REG.forEach(function(x){if(!reg&&q.indexOf(x)>=0){reg=x;r=r.replace(new RegExp(x+'(?:市區|市|鄉)?'),' ')}});CITY.forEach(function(x){if(!cty&&q.indexOf(x[0])>=0){cty=x[1];r=r.replace(x[0],' ')}});
@@ -983,10 +990,10 @@ function ask(raw){var q=raw.trim();if(!q){$('vx').onclick();return}
  var PR=placeSearch({q:q,tk:tk5,tk0:ntoks(r0.replace(/其他店家/g,' ')),reg:reg,force:oth});if(PR){showPlace(PR);driveTail(tk5);return}
  if(!tk5.length){show(reg,'<div class="hint">'+reg+'目前沒有資料</div>','');return}
  var h='',A=actSearch(tk5);if(A.length)h+='<h3>之後的活動・提醒</h3>'+itemRows(A);
- var OT=searchOthers(tk5,reg,6),best=OT.reduce(function(m,x){return Math.min(m,x[2])},9);
- OT.forEach(function(x){if(x[2]<=3||(!h&&best==4))h+='<h3>'+x[0][1]+'</h3>'+genCards(x[0],x[1])});
+ var OT=searchOthers(tk5,reg,0),best=OT.reduce(function(m,x){return Math.min(m,x[2])},9);
+ OT.forEach(function(x){if(x[2]<=3||(!h&&best==4))h+=secHead(x)+genCards(x[0],x[1])});
  if(h&&!A.length&&best>=3)h=tierHint(best,tk5)+h;
- if(!h&&reg){var tk6=tk5.concat([reg]);searchOthers(tk6,null,6,true).forEach(function(x){h+='<h3>'+x[0][1]+'</h3>'+genCards(x[0],x[1])})}
+ if(!h&&reg){var tk6=tk5.concat([reg]);searchOthers(tk6,null,0,true).forEach(function(x){h+=secHead(x)+genCards(x[0],x[1])})}
  withDrive(tk5,h,tk5.join(' '),function(){showHelp('找不到「'+tk5.join(' ')+'」的相關資訊。')})}
 var HELP=['這幾天天氣如何','最近有啥活動','明天分海','現在漲潮還是退潮','今天幾點日落','12/20-12/22 天氣','下午飛台北的航班','有沒有延誤','AE361','馬公早餐','白沙景點','天后宮','午餐 120','12/20 載媽咪去上課','明天台北到澎湖還有位嗎 2人','集章 姓名 手機 Email','幫我更新一下'];
 function showHelp(pre){show('查詢結果','<div class="hint">'+(pre?esc(pre):'看不懂這句。')+'直接用一般講話打就可以，例如：</div><table class="tb">'+HELP.map(function(x){return'<tr><td class="w">'+esc(x)+'</td></tr>'}).join('')+'</table>','')}
@@ -1382,8 +1389,8 @@ function filmChoose(el,key){var pv=FM.cur;if(pv&&pv.key!==key)vLevel({f:function
 function filmOpen(){mount('film',function(el){el.innerHTML='<div class="mbar"><div class="chips tbar"><span class="fsum">讀取中…</span></div></div><div class="mwrap split"><div class="rlist sc"></div><div class="mbox"></div></div>';
  onWheelX(el.querySelector('.tbar'));
  el.addEventListener('click',function(e){var t=e.target.closest('[data-fw],[data-fs]');if(!t)return;if(t.dataset.fw)filmChoose(el,t.dataset.fw);else{var m=FM.marks[t.dataset.fs];if(m){FM.map.setView(m.getLatLng(),Math.max(FM.map.getZoom(),15));m.openPopup()}}});
- Promise.all([needL(),loadGid('766082711')]).then(function(a){FM.works=filmParse(a[1]);FM.map=newMap(el.querySelector('.mbox'));if(!FM.works.length){el.querySelector('.tbar').innerHTML='<span class="fsum">目前沒有作品資料</span>';return}filmChoose(el,FM.works[0].key)})
- .catch(function(){el.querySelector('.tbar').innerHTML='<span class="fsum">資料暫時無法讀取</span>'})},function(){if(FM.map)setTimeout(function(){FM.map.invalidateSize()},30)})}
+ Promise.all([needL(),loadGid('766082711')]).then(function(a){FM.works=filmParse(a[1]);FM.map=newMap(el.querySelector('.mbox'));if(!FM.works.length){el.querySelector('.tbar').innerHTML='<span class="fsum">目前沒有作品資料</span>';return}if(!filmWant(el))filmChoose(el,FM.works[0].key)})
+ .catch(function(){el.querySelector('.tbar').innerHTML='<span class="fsum">資料暫時無法讀取</span>'})},function(el){filmWant(el);if(FM.map)setTimeout(function(){FM.map.invalidateSize()},30)})}
 
 /* ---------------- 元宵路線（路線設定直接讀元宵系統，站點資料直接讀原表） ---------------- */
 var LLINE={city:'#2252a3',suburb:'#6b4394',north:'#855905',south:'#aa3e23',east:'#08725f'};
@@ -1412,13 +1419,20 @@ function lanChoose(el,key){var pv=LF.cur;if(pv&&pv.key!==key)vLevel({f:function(
  el.querySelector('.tbar').innerHTML=LF.routes.map(function(r){return'<span class="cp'+(r===LF.cur?' on':'')+'" data-lr="'+r.key+'" style="--c:'+(LLINE[r.key]||r.color)+'">'+esc(r.name)+'</span>'}).join('');lanList(el);lanDraw()}
 function lanOpen(){var day=selKey();mount('lan',function(el){LF.day=day;el.innerHTML='<div class="mbar"><div class="chips tbar"><span class="fsum">讀取中…</span></div></div><div class="mwrap split"><div class="rlist sc"></div><div class="mbox"></div></div>';
  el.addEventListener('click',function(e){var t=e.target.closest('[data-lr],[data-ls]');if(!t)return;if(t.dataset.lr)lanChoose(el,t.dataset.lr);else{var m=LF.marks[t.dataset.ls];if(m){LF.map.setView(m.getLatLng(),Math.max(LF.map.getZoom(),15));m.openPopup()}}});
- Promise.all([needL(),lanData()]).then(function(a){LF.routes=a[1]||[];LF.map=newMap(el.querySelector('.mbox'));if(!LF.routes.length){el.querySelector('.tbar').innerHTML='<span class="fsum">目前沒有路線資料</span>';return}lanChoose(el,LF.routes[0].key)})
+ Promise.all([needL(),lanData()]).then(function(a){LF.routes=a[1]||[];LF.map=newMap(el.querySelector('.mbox'));if(!LF.routes.length){el.querySelector('.tbar').innerHTML='<span class="fsum">目前沒有路線資料</span>';return}if(!lanWant(el))lanChoose(el,LF.routes[0].key)})
  .catch(function(){el.querySelector('.tbar').innerHTML='<span class="fsum">資料暫時無法讀取</span>'})},
- function(el){if(LF.day!==day&&LF.cur){LF.day=day;lanList(el);lanDraw()}else if(LF.map)setTimeout(function(){LF.map.invalidateSize()},30)})}
+ function(el){lanWant(el);if(LF.day!==day&&LF.cur){LF.day=day;lanList(el);lanDraw()}else if(LF.map)setTimeout(function(){LF.map.invalidateSize()},30)})}
 
 /* ---------------- 做報價（報價系統同一套計算，直接讀報價參數） ---------------- */
 function quoteOpen(){mount('pq',function(el){el.innerHTML='<div id="pqx">'+PQ_HTML+'</div>';pqStart()})}
 
+/* 從查詢結果按「看路線」：查詢結果記成上一層，開路線畫面並選好那條路線，返回回到查詢結果 */
+function routeGo(sys,key){var nm=sys=='lan'?'元宵路線':'電影取景';vPush(null);MODE='sys';
+ Array.prototype.forEach.call(document.querySelectorAll('.item'),function(e){var x=SYS[+e.getAttribute('data-i')];e.classList.toggle('on',!!x&&x[0]==nm)});
+ setHead(nm,'',true);if(sys=='lan'){LF.want=key;lanOpen()}else{FM.want=key;filmOpen()}}
+function filmWant(el){if(FM.want==null||!FM.works.length)return false;var k=FM.want;FM.want=null;var w=FM.works.filter(function(x){return x.name===k})[0]||(k?FM.works.filter(function(x){return x.name.indexOf(k)>=0})[0]:null);if(!w)return false;VRS=1;try{filmChoose(el,w.key)}finally{VRS=0}return true}
+function lanWant(el){if(LF.want==null||!LF.routes.length)return false;var k=LF.want;LF.want=null;if(!k)return false;
+ var r=LF.routes.filter(function(r){return r.secs.some(function(sec){return sec.stops.some(function(s){var t=s.tk&&LF.T[s.tk];return t&&String(t.town||'').indexOf(k)>=0})})})[0];if(!r)return false;VRS=1;try{lanChoose(el,r.key)}finally{VRS=0}return true}
 var NATIVE={'收支':finOpen,'地圖':mapOpen,'做報價':quoteOpen,'元宵路線':lanOpen,'電影取景':filmOpen};
 
 /* ---------------- 文字太長：滑鼠移上去顯示全文 ---------------- */
@@ -1677,32 +1691,38 @@ var IX=[];function ITX(x){IX.push(x);return IX.length-1}
 function itemDetail(x){var cc=CATC[x.cat]||CATC['提醒'],f=[['日期',dlab(x.date)],['時間',isHM(x.time)?x.time:(x.time||'整天')],['類別',x.cat]].concat(x.det);
  show(x.title,'<div class="card dc"><div class="t" hidden>'+esc(x.title)+'</div><table class="kt" data-mf="1">'+f.filter(function(r){return cv(r[1])}).map(function(r){return'<tr><td style="background:'+cc[0]+';color:#fff">'+esc(r[0])+'</td><td style="background:'+cc[1]+';color:#1b2733">'+esc(r[1])+'</td></tr>'}).join('')+'</table></div>',x.cat)}
 /* 找不到地點時查活動：之後的、依日期、最多 10 筆 */
-function actSearch(tk){var itx=function(x){return x.title+' '+x.det.map(function(d){return d[1]}).join(' ')};return ITEMS.filter(function(x){return x.date>=now().key&&allIn(itx(x),tk)}).slice(0,10)}
+function actSearch(tk){var itx=function(x){return x.title+' '+x.det.map(function(d){return d[1]}).join(' ')};return ITEMS.filter(function(x){return x.date>=now().key&&allIn(itx(x),tk)})}
 /* ---- 元宵：之後還沒結束的廟宇元宵活動，區域分組表格；點廟名看完整元宵資訊和照片 ---- */
 function lanTemples(reg){return(D.temple||[]).filter(function(o){return lanOn(o)&&(!reg||String(o['區域(鄉市)']||'').indexOf(reg)>=0)})}
 function lanHtml(reg){var T=byArea(lanTemples(reg)),tk0=now().key,YI=ITEMS.filter(function(x){return x.date>=tk0&&/元宵/.test(x.title+' '+x.det.map(function(e){return e[1]}).join(' '))});
  var h=(YI.length?'<h3>元宵活動日期</h3>'+itemRows(YI):'')+(T.length?'<h3>參加元宵的廟宇（'+T.length+' 間）</h3>'+areaTable('廟宇',T,['區域','廟名','主祀','元宵日期'],function(o){return[cv(o['廟宇名稱']),cv(o['主祀']),cv(o['元宵活動日期範圍(YYYY/MM/DD-YYYY/MM/DD)'])]}):'');
- return h||'<div class="hint">目前沒有之後的元宵活動資料</div>'}
+ return h?'<div class="rtl">'+rtChip('lan',reg||'')+'</div>'+h:'<div class="hint">目前沒有之後的元宵活動資料</div>'}
 /* ---- 電影取景：作品名稱 → 該作品的地點（依路線段落分組）；沒指定 → 作品列表 ---- */
 function filmRows(){return(D.film||[]).filter(function(x){var n=cv(x['地點名稱']);return cv(x['作品名稱'])&&n&&n!='路線節點'})}
 function filmWorks(q){var L=filmRows(),W=[];L.forEach(function(x){var w=cv(x['作品名稱']);if(W.indexOf(w)<0)W.push(w)});
  var nq=nrm(q),t=q.replace(FILM_RE,' ').replace(/的|澎湖|地點|在哪裡?|哪些|有哪|資訊|推薦|一下|是/g,' '),ws=t.split(/\s+/).map(function(w){return w.replace(/(?:馬公|湖西|白沙|西嶼|望安|七美)(?:市|鄉)?/g,'')}).filter(function(w){return w.length>=2}),fm=FILM_RE.test(q);
  var full=W.filter(function(w){return nq.indexOf(nrm(w))>=0});if(full.length)return full;
- return W.filter(function(w){var seg=w.split(/[\s　]+/);return ws.some(function(x){return seg.indexOf(x)>=0||(fm||x.length>=3)&&(w.indexOf(x)>=0||(fm&&x.indexOf(w)>=0))})})}
+ var R=W.filter(function(w){var seg=w.split(/[\s　]+/);return ws.some(function(x){return seg.indexOf(x)>=0||(fm||x.length>=3)&&(w.indexOf(x)>=0||(fm&&x.indexOf(w)>=0))})});
+ /* 只打作品名稱的兩個字（例如「藍調」）：不是地點名稱就當作品 */
+ if(!R.length&&ws.length==1&&ws[0].length==2&&nrm(t).replace(/\s/g,'')==ws[0]&&!placeNameHit(ws[0]))R=W.filter(function(w){return w.indexOf(ws[0])>=0});return R}
+function placeNameHit(x){return Object.keys(D).some(function(k){return k!='film'&&Array.isArray(D[k])&&D[k].some(function(o){return o&&typeof o=='object'&&Object.keys(o).some(function(f){return/名稱|店名/.test(f)&&String(o[f]||'').indexOf(x)>=0})})})}
+/* 看路線：查詢結果標題旁只放一個，點了開電影取景／元宵路線的那條路線 */
+function rtChip(sys,key,label){return'<span class="rtb" data-rt="'+sys+'" data-rk="'+esc(key||'')+'">'+esc(label||'看路線')+'</span>'}
 function filmHtml(q,reg){var L=filmRows().filter(function(x){return!reg||String(x['區域(鄉市)']).indexOf(reg)>=0}),hit=filmWorks(q);
  if(hit.length==1){var w=hit[0],S=L.filter(function(x){return cv(x['作品名稱'])==w}),f=S[0]||filmRows().filter(function(x){return cv(x['作品名稱'])==w})[0]||{},segs=[];
   S.forEach(function(x){var s=cv(x['段落'])||'其他',g=segs.filter(function(y){return y.n==s})[0];if(!g){g={n:s,L:[]};segs.push(g)}g.L.push(x)});
   var n=0,h='<table class="ft2" data-mf="1"><tr><th>站號</th><th>地點</th><th>劇中場景</th></tr>';
   segs.forEach(function(g){var c=filmSegC(g.n);h+='<tr class="sg"><td colspan="3" style="background:'+c[0]+';color:#fff">'+esc(g.n)+'　'+g.L.length+' 個地點</td></tr>';
    g.L.forEach(function(x){n++;h+='<tr data-ri="'+rwi('電影取景',x)+'"><td style="background:'+c[0]+';color:#fff">'+(n<10?'0':'')+n+'</td><td class="nm" style="background:'+c[1]+'">'+esc(cv(x['地點名稱']))+'<div class="ar2">'+esc(areaOf(x))+'</div></td><td style="background:'+c[1]+'">'+esc(cv(x['劇中場景'])||'—')+'</td></tr>'})});
-  return{title:w+'（'+[cv(f['年份']),cv(f['類型'])].filter(Boolean).join(' ')+'）拍攝場景',tag:n+' 個地點',html:n?h+'</table>':'<div class="hint">'+(reg?reg+' ':'')+'沒有這部作品的拍攝地點</div>'}}
+  return{title:w+'（'+[cv(f['年份']),cv(f['類型'])].filter(Boolean).join(' ')+'）拍攝場景',tag:n+' 個地點',html:n?'<div class="rtl">'+rtChip('film',w)+'</div>'+h+'</table>':'<div class="hint">'+(reg?reg+' ':'')+'沒有這部作品的拍攝地點</div>'}}
  var M={},O=[];(hit.length?L.filter(function(x){return hit.indexOf(cv(x['作品名稱']))>=0}):L).forEach(function(x){var w=cv(x['作品名稱']);if(!M[w]){M[w]={w:w,y:cv(x['年份']),t:cv(x['類型']),n:0};O.push(M[w])}M[w].n++});
  O.sort(function(a,b){return a.y.localeCompare(b.y)||a.w.localeCompare(b.w)});
  if(!O.length)return{title:'拍攝場景',tag:'',html:'<div class="hint">'+(reg?reg+' ':'')+'沒有拍攝場景資料</div>'};
- return{title:(reg?reg+' ':'')+'澎湖拍攝場景',tag:O.length+' 部作品',html:'<table class="ft2" data-mf="1"><tr><th>年份</th><th>類型</th><th>作品</th><th>地點數</th></tr>'+O.map(function(o){var c=FILM_TYPE_C[o.t]||['#455a64','#e7edf0'];return'<tr data-q="'+esc(o.w+' 拍攝場景'+(reg?' '+reg:''))+'"><td style="background:'+c[1]+'">'+esc(o.y||'—')+'</td><td style="background:'+c[0]+';color:#fff">'+esc(o.t||'—')+'</td><td class="nm" style="background:'+c[1]+'">'+esc(o.w)+'</td><td style="background:'+c[1]+'">'+o.n+'</td></tr>'}).join('')+'</table>'}}
+ return{title:(reg?reg+' ':'')+'澎湖拍攝場景',tag:O.length+' 部作品',html:'<div class="rtl">'+rtChip('film',hit.length==1?hit[0]:'')+'</div><table class="ft2" data-mf="1"><tr><th>年份</th><th>類型</th><th>作品</th><th>地點數</th></tr>'+O.map(function(o){var c=FILM_TYPE_C[o.t]||['#455a64','#e7edf0'];return'<tr data-q="'+esc(o.w+' 拍攝場景'+(reg?' '+reg:''))+'"><td style="background:'+c[1]+'">'+esc(o.y||'—')+'</td><td style="background:'+c[0]+';color:#fff">'+esc(o.t||'—')+'</td><td class="nm" style="background:'+c[1]+'">'+esc(o.w)+'</td><td style="background:'+c[1]+'">'+o.n+'</td></tr>'}).join('')+'</table>'}}
 function isFilmAsk(q){return FILM_RE.test(q)&&!/電影院|看電影|電影票/.test(q)||filmWorks(q).length>0}
 /* ---- 點表格列：開資料框；點選項：照那個條件再查 ---- */
 document.addEventListener('click',function(e){var dv=$('dv');if(!dv||!dv.contains(e.target)||e.target.closest('a'))return;
+ var rt=e.target.closest('[data-rt]');if(rt){e.preventDefault();if(PEND&&PEND.pw){PEND=null;pwMode(false)}routeGo(rt.getAttribute('data-rt'),rt.getAttribute('data-rk')||'');return}
  var go=e.target.closest('[data-q],[data-ri],[data-ii]');if(go&&PEND&&PEND.pw){PEND=null;pwMode(false)}
  var p=e.target.closest('[data-q]');if(p){e.preventDefault();ask(p.getAttribute('data-q'));return}
  var r=e.target.closest('[data-ri]');if(r){var x=RW[+r.getAttribute('data-ri')];if(x)showDetail(x[0],x[1]);return}
