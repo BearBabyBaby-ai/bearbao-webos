@@ -283,6 +283,15 @@ td{padding:11px 14px;white-space:nowrap;font-weight:400}
 .mod-fm .fbar{margin:2px 0 0}
 .mod-fm .fpath{flex:1;min-width:0;color:#fff;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:rgba(255,255,255,.06);border-radius:14px;padding:5px 12px}
 .mod-fm .cp.off{opacity:.55}
+.mod-fm .fsrch{flex:0 0 260px;position:relative;display:flex;align-items:center}
+.mod-fm .fq{width:100%;height:32px;border:0;border-radius:16px;background:rgba(255,255,255,.14);color:#fff;font:15px "Huninn",sans-serif;padding:0 32px 0 34px;outline:none;-webkit-appearance:none;appearance:none}
+.mod-fm .fq::-webkit-search-cancel-button{display:none}
+.mod-fm .fq::placeholder{color:#a9c0d0}
+.mod-fm .fq:focus{background:rgba(255,255,255,.22);box-shadow:0 0 0 2px #4b9ff0}
+.mod-fm .fsrch:before{content:"";position:absolute;left:12px;top:50%;width:11px;height:11px;margin-top:-8px;border:2px solid #cfe0ec;border-radius:50%;pointer-events:none}
+.mod-fm .fsrch:after{content:"";position:absolute;left:23px;top:50%;width:7px;height:2px;margin-top:3px;background:#cfe0ec;transform:rotate(45deg);pointer-events:none}
+.mod-fm .fqx{position:absolute;right:6px;width:22px;height:22px;line-height:21px;text-align:center;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:15px;cursor:pointer}
+.mod-fm .fqx:hover{background:rgba(255,255,255,.3)}
 .mod-fm .flist{padding-top:6px}
 .mod-fm .fr{cursor:pointer;user-select:none}
 .mod-fm .fr:hover{background:rgba(255,255,255,.1)}
@@ -1230,9 +1239,10 @@ function joinP(dir,name){var sep=dir.indexOf('\\')>=0?'\\':'/';return dir.replac
 function fmNoFs(){setHead('檔案總管','電腦程式',true);$('dv').classList.remove('full');
  $('dv').innerHTML='<div class="res"><div class="card"><div class="t">檔案總管要在電腦程式裡用</div><div class="m">網頁版不能讀電腦裡的檔案。家裡電腦的熊寶WebOS 程式更新到 1.1.0 就有檔案總管；程式會自己下載新版，關掉再開一次就會裝好。</div></div><div class="acts"><button class="pri" onclick="window.open(\''+DRIVE_WEB+'\',\'_blank\',\'noopener\')">開啟雲端硬碟網頁</button></div></div>'}
 function fmOpen(after){if(!hasFs()){fmNoFs();return}
- mount('fm',function(el){el.innerHTML='<div class="mbar two"><div class="chips plc"></div><div class="frow fbar"><span class="cb2 fup" title="上一層">‹</span><span class="fpath"></span><span class="fsum fcnt"></span></div></div>'+
+ mount('fm',function(el){el.innerHTML='<div class="mbar two"><div class="chips plc"></div><div class="frow fbar"><span class="cb2 fup" title="上一層">‹</span><span class="fpath"></span><label class="fsrch"><input class="fq" type="search" placeholder="搜尋這裡的檔案" autocomplete="off" spellcheck="false"><span class="fqx" title="清除搜尋" hidden>×</span></label><span class="fsum fcnt"></span></div></div>'+
   '<div class="mbody sc flist"></div><div class="fmact"></div><div class="fmmsg" hidden></div>';
   el.addEventListener('click',fmClick);el.addEventListener('dblclick',fmDbl);
+  fmBox(el);
   FX.ready=bosfs.places().then(function(o){FX.places=o.places||[];FX.cloud=o.cloud||'';FX.cloudDir=FX.cloud;FX.dl=o.downloads||'';fmPlaces(el);
    if(!FX.cur)return fmGo(FX.cloud||((FX.places[0]||{}).path)||o.home)}).catch(function(){fmMsg('讀不到電腦的資料夾',1)});
   FX.ready.then(function(){if(after)after()})},
@@ -1242,13 +1252,23 @@ function fmShown(){var m=fmEl();return!!(m&&m.parentNode===$('dv'))}
 function fmPlaces(el){var h='<span class="cp fcl'+(FX.cloud?'':' off')+'" data-pl="__cloud" style="--c:#2f8ce6">雲端硬碟</span>';
  FX.places.forEach(function(p,i){h+='<span class="cp" data-pl="'+i+'" style="--c:'+(p.kind=='drive'?'#8d68ee':'#17b384')+'">'+esc(p.name)+'</span>'});el.querySelector('.plc').innerHTML=h}
 function fmMsg(t,bad){var m=fmEl()&&fmEl().querySelector('.fmmsg');if(!m)return;m.textContent=t;m.className='fmmsg'+(bad?' bad':'');m.hidden=!t;clearTimeout(FX.mt);if(t)FX.mt=setTimeout(function(){m.hidden=true},6000)}
-function fmGo(dir){FX.edit=null;return bosfs.list(dir).then(function(L){FX.cur=dir;FX.view='dir';FX.sel={};if(inCloud(dir))FX.cloudDir=dir;
+function fmGo(dir){FX.edit=null;FX.sdir='';fmQ('');return bosfs.list(dir).then(function(L){FX.cur=dir;FX.view='dir';FX.sel={};if(inCloud(dir))FX.cloudDir=dir;
  FX.items=L.sort(function(a,b){return a.dir!=b.dir?(a.dir?-1:1):a.name.localeCompare(b.name,'zh-Hant',{numeric:true})});fmRender()}).catch(function(){fmMsg('打不開這個資料夾',1)})}
-function fmSearch(q,root){var el=fmEl();FX.edit=null;FX.view='search';FX.sel={};FX.items=[];FX.q=q;fmRender('搜尋中…');
+/* 檔案總管自己的搜尋框：打字就找目前資料夾（含底下所有子資料夾），清空回到原資料夾 */
+function fmQ(v){var el=fmEl();if(!el)return;var i=el.querySelector('.fq');if(i&&i.value!==v)i.value=v;var x=el.querySelector('.fqx');if(x)x.hidden=!v}
+function fmBox(el){var i=el.querySelector('.fq'),x=el.querySelector('.fqx'),t=null;
+ function run(){clearTimeout(t);var q=i.value.trim();x.hidden=!i.value;
+  if(!q){if(FX.view=='search'){var d=FX.sdir||FX.cur;FX.sdir='';fmGo(d)}return}
+  if(!FX.sdir)FX.sdir=FX.cur;var root=FX.sdir||FX.cur;FX.sroot=fmName(root);fmSearch(q,root)}
+ i.addEventListener('input',function(){x.hidden=!i.value;clearTimeout(t);t=setTimeout(run,450)});
+ i.addEventListener('keydown',function(e){if(e.key=='Enter'){e.preventDefault();run()}else if(e.key=='Escape'){i.value='';run()}});
+ x.addEventListener('click',function(){i.value='';run();i.focus()})}
+function fmName(p){if(!p)return'';if(FX.cloud&&inCloud(p)){var r=p.slice(FX.cloud.replace(/[\\\/]$/,'').length).replace(/^[\\\/]+/,'');return'雲端硬碟'+(r?'\\'+r:'')}for(var k=0;k<FX.places.length;k++)if(FX.places[k].path==p)return FX.places[k].name||p;var b=p.split(/[\\\/]/).filter(Boolean);return b.length?b[b.length-1]:p}
+function fmSearch(q,root){var el=fmEl();FX.edit=null;FX.view='search';FX.sel={};FX.items=[];FX.q=q;fmQ(q);fmRender('搜尋中…');
  return bosfs.search(q,root||'').then(function(L){if(FX.view!='search'||FX.q!=q)return;FX.items=L;fmRender()}).catch(function(){fmRender();fmMsg('搜尋失敗，請再試一次',1)})}
 function fmRender(wait){var el=fmEl();if(!el)return;var b=el.querySelector('.flist');
  Array.prototype.forEach.call(el.querySelectorAll('.plc .cp'),function(c){var k=c.dataset.pl,p=k=='__cloud'?FX.cloud:(FX.places[k]||{}).path;c.classList.toggle('on',FX.view=='dir'&&!!p&&(FX.cur==p||(k=='__cloud'&&inCloud(FX.cur)&&!FX.places.some(function(x){return FX.cur==x.path}))))});
- var pathTxt=FX.view=='search'?'搜尋「'+FX.q+'」'+(FX.sroot?'（'+FX.sroot+'）':'（整台電腦）'):(inCloud(FX.cur)?'雲端硬碟'+FX.cur.slice(FX.cloud.replace(/[\\\/]$/,'').length):FX.cur);
+ var pathTxt=FX.view=='search'?'搜尋「'+FX.q+'」'+(FX.sroot?'（'+FX.sroot+(FX.sdir?' 和底下資料夾':'')+'）':'（整台電腦）'):(inCloud(FX.cur)?'雲端硬碟'+FX.cur.slice(FX.cloud.replace(/[\\\/]$/,'').length):FX.cur);
  el.querySelector('.fpath').textContent=pathTxt;el.querySelector('.fpath').className='fpath tipx';
  el.querySelector('.fup').style.visibility=FX.view=='dir'&&parentOf(FX.cur)?'visible':'hidden';
  if(FX.edit){fmEditor(el);return}
