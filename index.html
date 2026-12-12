@@ -273,7 +273,7 @@ function normT(t){return clean(t).replace(/-?搶票日|-?搶票/g,'').replace(/[
 function addItem(list,it){if(!it.date||!it.title)return;var n=normT(it.title);
  for(var i=0;i<list.length;i++){var o=list[i];if(o.date!=it.date)continue;var on=normT(o.title);
   if(on==n||(n.length>1&&on.length>1&&(on.indexOf(n)>=0||n.indexOf(on)>=0)&&o.cat==it.cat)){
-   if(!isHM(o.time)&&isHM(it.time))o.time=it.time;
+   if(!isHM(o.time)&&isHM(it.time)&&(it.sp||!o.sp)){o.time=it.time;if(it.sp)o.sp=1}
    it.det.forEach(function(d){if(!o.det.some(function(e){return e[0]==d[0]}))o.det.push(d)});
    if(!o.url&&it.url)o.url=it.url;return}}
  list.push(it)}
@@ -282,8 +282,8 @@ function buildItems(){var L=[],t=now();
  (D.special||[]).forEach(function(r){var name=clean(r['名稱']),cat0=clean(r['類別']);if(!name||/測試|勿當真/.test(name))return;
   var cat=/搶票/.test(cat0)?'搶票':/節日/.test(cat0)?'節日':/生日/.test(name)?'生日':/花火|煙火|活動/.test(cat0)?'活動':'提醒';
   var det=[];if(clean(r['適用範圍']))det.push(['適用範圍',clean(r['適用範圍'])]);var tm=fmtTime(r['時間']);
-  if(cat=='生日'){var d=normDate(r['日期']);if(d)yearly(d.slice(5),function(k){addItem(L,{date:k,time:tm,cat:cat,title:name,det:det.slice()})});return}
-  expandDates(r['日期']).forEach(function(k){addItem(L,{date:k,time:tm,cat:cat,title:name,det:det.slice()})})});
+  if(cat=='生日'){var d=normDate(r['日期']);if(d)yearly(d.slice(5),function(k){addItem(L,{date:k,time:tm,cat:cat,title:name,det:det.slice(),sp:1})});return}
+  expandDates(r['日期']).forEach(function(k){addItem(L,{date:k,time:tm,cat:cat,title:name,det:det.slice(),sp:1})})});
  (D.rem||[]).forEach(function(r){var name=clean(r['標題']);if(!name||/已完成/.test(r['狀態']||''))return;var c0=clean(r['類別']);
   var cat=/搶票/.test(c0)?'搶票':/生日/.test(c0+name)?'生日':/節日/.test(c0)?'節日':'提醒';
   var det=[];['內容','備註'].forEach(function(k){var v=clean(r[k]);if(v&&v!=name)det.push([k,v])});var tm=fmtTime(r['時間']),rp=clean(r['重複']);
@@ -302,7 +302,7 @@ function buildItems(){var L=[],t=now();
 /* ---------- 左上：近期活動・重要資訊（今天起 90 天，同名只列下一次） ---------- */
 function renderUpcoming(){var t=now(),end=addDays(t.key,90),seen={},h='';
  ITEMS.forEach(function(it){if(it.date<t.key||it.date>end)return;var g=it.cat+normT(it.title);if(seen[g])return;seen[g]=1;
-  h+='<div class="ri ev" data-d="'+it.date+'" data-t="'+esc(it.title)+'"><div class="rd">'+it.date+(isHM(it.time)?' '+it.time:'')+'</div><div class="rt">'+esc(it.title)+'</div></div>'});
+  h+='<div class="ri ev" data-d="'+it.date+'" data-t="'+esc(it.title)+'"><div class="rd">'+it.date+(it.sp&&isHM(it.time)?' '+it.time:'')+'</div><div class="rt">'+esc(it.title)+'</div></div>'});
  $('ul').innerHTML=h||'<div class="none">近期沒有資訊</div>';
  Array.prototype.forEach.call($('ul').querySelectorAll('.ri'),function(e){e.onclick=function(){var d=e.getAttribute('data-d').split('/');
   SY=+d[0];SM=+d[1]-1;SD=+d[2];Y=SY;M=SM;var L=BYDAY[e.getAttribute('data-d')]||[];SEL=0;L.forEach(function(x,i){if(x.title==e.getAttribute('data-t'))SEL=i});MODE='day';cal()}})}
