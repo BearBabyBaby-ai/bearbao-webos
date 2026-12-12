@@ -664,8 +664,8 @@ function mCards(box){Array.prototype.forEach.call(box.querySelectorAll('.res tab
 function tideTable(from,days){var R=tideRows(),out='',to=addDays(from,days-1),by={};R.forEach(function(x){if(x.date>=from&&x.date<=to)(by[x.date]=by[x.date]||[]).push(x)});
  var ks=Object.keys(by).sort();if(!ks.length)return'<div class="hint">這段日期沒有分海資料</div>';
  out='<table class="tb"><tr><th>日期</th><th>緩慢分海</th><th>緩慢合海</th><th>參考安全通行</th><th>日出／日沒</th></tr>';
- ks.forEach(function(k){var L=by[k],sp=L.map(function(x){return x.sep}).filter(isHM).join('、'),mg=L.map(function(x){return x.mer}).filter(isHM).join('、'),sf=L.map(function(x){return x.safe}).filter(Boolean).join('、'),r=L.filter(function(x){return x.rise})[0]||{};
-  out+='<tr'+(k==now().key?' class="hl"':'')+'><td>'+dlab(k)+'</td><td>'+(sp||'—')+'</td><td>'+(mg||'—')+'</td><td>'+esc(sf||'—')+'</td><td>'+(r.rise||'')+(r.set?'／'+r.set:'')+'</td></tr>'});
+ ks.forEach(function(k){var L=by[k],sp=L.map(function(x){return x.sep}).filter(isHM).join('<br>'),mg=L.map(function(x){return x.mer}).filter(isHM).join('<br>'),sf=L.map(function(x){return x.safe}).filter(Boolean).join('\n'),r=L.filter(function(x){return x.rise})[0]||{};
+  out+='<tr'+(k==now().key?' class="hl"':'')+'><td>'+dlab(k)+'</td><td>'+(sp||'—')+'</td><td>'+(mg||'—')+'</td><td>'+esc(sf||'—').replace(/\n/g,'<br>')+'</td><td>'+(r.rise||'')+(r.set?'／'+r.set:'')+'</td></tr>'});
  return out+'</table>'}
 function viewTide(from,days){from=from||now().key;days=days||7;show('分海',(days==1?'<h3>'+dlab(from)+'</h3>':'<h3>'+dayWord(from)+'起 '+days+' 天</h3>')+tideTable(from,days),'奎壁山')}
 function flTable(L,dir){if(!L.length)return'<div class="hint">沒有資料</div>';
