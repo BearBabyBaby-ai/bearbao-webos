@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>熊寶 WebOS</title>
+<link rel="icon" href="img/icon.png">
+<style>html,body{margin:0;height:100%;background:#0b1a26;color:#e6f4f8;font-family:"Microsoft JhengHei","Noto Sans TC",sans-serif}
+body{display:flex;align-items:center;justify-content:center;font-size:18px}</style>
+</head>
+<body>熊寶 WebOS 更新中…
+<script>
+/* 線上更新：每次開啟先抓 GitHub 上最新版首頁；抓不到（離線）就開內建版本 */
+(function(){var RAW='https://raw.githubusercontent.com/BearBabyBaby-ai/bearbao-webos/main/';
+function fallback(){location.replace('app.html')}
+var done=false,tm=setTimeout(function(){if(!done){done=true;fallback()}},8000);
+fetch(RAW+'index.html?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(h){
+ if(done)return;if(h.indexOf('熊寶 WebOS')<0)throw 0;done=true;clearTimeout(tm);
+ h=h.replace(/<head>/i,'<head><base href="'+RAW+'">');document.open();document.write(h);document.close();
+}).catch(function(){if(!done){done=true;clearTimeout(tm);fallback()}});
+})();
+</script>
+</body>
+</html>

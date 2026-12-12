@@ -1,0 +1,64 @@
+name: 打包 Windows 安裝檔與手機 APP
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 準備頁面
+        shell: bash
+        run: |
+          mkdir -p app/desktop/www/img
+          cp app/loader.html app/desktop/www/index.html
+          cp index.html app/desktop/www/app.html
+          cp img/* app/desktop/www/img/
+      - name: 打包 Windows 安裝檔並發布
+        working-directory: app/desktop
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          npm install --no-audit --no-fund
+          npx electron-builder --win nsis --x64 --publish always
+  android:
+    needs: windows
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: 準備頁面
+        run: |
+          mkdir -p app/android/www/img
+          cp app/loader.html app/android/www/index.html
+          cp index.html app/android/www/app.html
+          cp img/* app/android/www/img/
+      - name: 打包手機 APP
+        working-directory: app/android
+        run: |
+          npm install --no-audit --no-fund
+          npx cap add android
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do cp icons/mipmap-$d/* android/app/src/main/res/mipmap-$d/; done
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          V="${GITHUB_REF_NAME#v}"
+          sed -i "s/versionName \"[^\"]*\"/versionName \"$V\"/" android/app/build.gradle
+          npx cap sync android
+          cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/BearbaoWebOS-$GITHUB_REF_NAME.apk"
+      - name: 上傳到同一個發布版本
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "$GITHUB_REF_NAME" "BearbaoWebOS-$GITHUB_REF_NAME.apk" --clobber --repo "$GITHUB_REPOSITORY"
