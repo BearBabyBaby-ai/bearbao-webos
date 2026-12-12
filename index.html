@@ -161,6 +161,13 @@ td:last-child{border-radius:0 12px 12px 0}
 .cap input{height:38px;width:140px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.25);color:#fff;padding:0 12px;font-size:15px;font-family:inherit}
 .cap button{height:38px;padding:0 16px;border-radius:10px;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit}
 .cap[hidden]{display:none}
+
+.ri.ev .rd{font-weight:600}
+.ri.ev.c-bd .rd{color:#ff9ec7}.ri.ev.c-bd{box-shadow:inset 3px 0 0 #ff9ec7}
+.ri.ev.c-tk .rd{color:#ffc857}.ri.ev.c-tk{box-shadow:inset 3px 0 0 #ffc857}
+.ri.ev.c-hd .rd{color:#7fd6ff}.ri.ev.c-hd{box-shadow:inset 3px 0 0 #7fd6ff}
+.ri.ev.c-ac .rd{color:#b79cff}.ri.ev.c-ac{box-shadow:inset 3px 0 0 #b79cff}
+.ri.ev.c-rm .rd{color:#5fe0c0}.ri.ev.c-rm{box-shadow:inset 3px 0 0 #5fe0c0}
 </style>
 </head>
 <body>
@@ -302,7 +309,8 @@ function buildItems(){var L=[],t=now();
 /* ---------- 左上：近期活動・重要資訊（今天起 90 天，同名只列下一次） ---------- */
 function renderUpcoming(){var t=now(),end=addDays(t.key,90),seen={},h='';
  ITEMS.forEach(function(it){if(it.date<t.key||it.date>end)return;var g=it.cat+normT(it.title);if(seen[g])return;seen[g]=1;
-  h+='<div class="ri ev" data-d="'+it.date+'" data-t="'+esc(it.title)+'"><div class="rd">'+it.date+(it.sp&&isHM(it.time)?' '+it.time:'')+'</div><div class="rt">'+esc(it.title)+'</div></div>'});
+  var cc={'生日':'c-bd','搶票':'c-tk','節日':'c-hd','活動':'c-ac'}[it.cat]||'c-rm';
+  h+='<div class="ri ev '+cc+'" data-d="'+it.date+'" data-t="'+esc(it.title)+'"><div class="rd">'+it.date+(it.sp&&isHM(it.time)?' '+it.time:'')+'</div><div class="rt">'+esc(it.title)+'</div></div>'});
  $('ul').innerHTML=h||'<div class="none">近期沒有資訊</div>';
  Array.prototype.forEach.call($('ul').querySelectorAll('.ri'),function(e){e.onclick=function(){var d=e.getAttribute('data-d').split('/');
   SY=+d[0];SM=+d[1]-1;SD=+d[2];Y=SY;M=SM;var L=BYDAY[e.getAttribute('data-d')]||[];SEL=0;L.forEach(function(x,i){if(x.title==e.getAttribute('data-t'))SEL=i});MODE='day';cal()}})}
