@@ -515,6 +515,8 @@ html.m,html.m body{height:auto;min-height:100%}
 #dv .res .cpt{background:#9be7c4;color:#0f3326}
 #dv .res .cpb:hover{filter:brightness(1.06)}
 .m #dv .res .cpb{flex:1 1 0;font-size:15px;padding:10px 8px}
+
+#q.pwh{-webkit-text-security:disc;text-security:disc}
 </style>
 </head>
 <body>
@@ -711,7 +713,7 @@ function vLevel(o){if(VRS||VNEW=='new'||MODE=='day'&&!o.day)return;VH.push(o);if
 function vDrop(fn){for(var i=VH.length-1;i>=0;i--)if(fn(VH[i]))VH.splice(i,1)}
 /* 日曆、近期活動、當天清單：換日期或換一筆前先記下原本的畫面 */
 function vDay(){if(VNEW)VNEW=0;if(MODE=='day'){var s={y:SY,m:SM,d:SD,i:SEL,Y:Y,M:M},cl=MOB&&!isMo();vLevel({day:1,f:function(){SY=s.y;SM=s.m;SD=s.d;SEL=s.i;Y=s.Y;M=s.M;MODE='day';cal();if(cl)RT.classList.remove('mo')}})}else vPush(null)}
-function vBack(){var s=VH.pop();if(!s)return false;if(s.f){VRS=1;try{s.f()}catch(e){}VRS=0;if(MODE!='day')$('vx').hidden=false;return true}var dv=$('dv');if(PEND&&PEND.pw){pwMode(false)}PEND=null;dv.innerHTML='';s.n.forEach(function(x){dv.appendChild(x)});dv.className=s.c;MODE=s.m;$('vt').textContent=s.t;$('vtag').textContent=s.g;$('vx').hidden=false;
+function vBack(){var s=VH.pop();if(!s)return false;if(PEND&&PEND.pw){PEND=null;pwMode(false)}if(s.f){VRS=1;try{s.f()}catch(e){}VRS=0;if(MODE!='day')$('vx').hidden=false;return true}var dv=$('dv');if(PEND&&PEND.pw){pwMode(false)}PEND=null;dv.innerHTML='';s.n.forEach(function(x){dv.appendChild(x)});dv.className=s.c;MODE=s.m;$('vt').textContent=s.t;$('vtag').textContent=s.g;$('vx').hidden=false;
  Array.prototype.forEach.call(document.querySelectorAll('.item'),function(e){e.classList.toggle('on',+e.getAttribute('data-i')==s.i)});dv.scrollTop=s.s;
  requestAnimationFrame(function(){dv.scrollTop=s.s;try{window.dispatchEvent(new Event('resize'))}catch(e){}});return true}
 window.addEventListener('popstate',function(){if(VH.length){vBack();return}if(!atHome())backHome()});
@@ -1043,6 +1045,7 @@ function viewFlightBad(c){var F=flights(),f=function(L){return L.filter(function
  if(A.length)h+='<h3>抵達澎湖</h3>'+flTable(A,'抵達');if(P.length)h+='<h3>從澎湖出發</h3>'+flTable(P,'起飛');
  show('航班',h||'<div class="hint">今天'+(c?c+'的':'')+'班次目前沒有延誤或取消</div>','今日延誤／取消')}
 $('qf').onsubmit=function(e){e.preventDefault();var v=$('q').value;
+ if(PEND&&PEND.pw&&hasZh(v)){PEND=null;pwMode(false)}
  if(PEND&&PEND.pw){if(!v)return;CONN.pw=v;pwMode(false);$('q').value='';var f=PEND.run;PEND=null;VNEW='rep';f();VNEW=0;return}
  if(PEND&&PEND.uia&&/^\s*[0-9０-９]{3,8}\s*$/.test(v)){$('q').value='';VNEW='rep';uiaSend(v);VNEW=0;return}
  PEND=null;$('q').value='';VNEW='new';if(BOOT>0&&v.trim()){AQ=v;show('查詢結果','<div class="hint">資料還在讀取，讀完馬上查「'+esc(v.trim())+'」…</div>','');return}ask(v);VNEW=0};
@@ -1050,7 +1053,10 @@ $('qf').onsubmit=function(e){e.preventDefault();var v=$('q').value;
 /* ---------- 輸入欄共用：連線密碼只在輸入框輸入，只留在這次開啟的頁面 ---------- */
 var FIN_URL='https://script.google.com/macros/s/AKfycbzjADnV9ZbjE6EX_tramnZmo-CuYcOsQQuWNPwU_Mn7VNBveMi17Q3xcEcaIitVlsjB/exec';
 var CONN={url:FIN_URL,pw:''},PEND=null,FIN=null;
-function pwMode(on){var q=$('q');q.type=on?'password':'text';q.placeholder=on?'在這裡輸入連線密碼後按送出':'跟熊寶說…（查詢或輸入）';q.value='';if(on&&q.focus)q.focus()}
+function pwMode(on){var q=$('q');q.type='text';q.classList.toggle('pwm',!!on);q.classList.remove('pwh');['autocomplete','autocorrect','autocapitalize'].forEach(function(a){if(on)q.setAttribute(a,'off');else q.removeAttribute(a)});q.spellcheck=!on;q.placeholder=on?'在這裡輸入連線密碼後按送出':'跟熊寶說…（查詢或輸入）';q.value='';if(on&&q.focus)q.focus()}
+/* 輸入框一律維持一般文字欄，中文輸入法隨時能用；等密碼時只遮住英數字，打了中文就當成一般查詢 */
+function hasZh(v){return/[\u3000-\u9fff\uf900-\ufaff\uff00-\uffef]/.test(v||'')}
+$('q').addEventListener('input',function(){var q=$('q');if(q.classList.contains('pwm'))q.classList.toggle('pwh',!hasZh(q.value))});
 function needPw(title,lines,run){if(CONN.pw){run();return}PEND={pw:1,run:run};pwMode(true);
  show(title,lines+'<div class="hint">第一次寫入要連線密碼，請在下方輸入框輸入連線密碼後按送出，就會寫進去。</div>','')}
 function finCall(action,payload){var body={};Object.keys(payload||{}).forEach(function(k){body[k]=payload[k]});body.action=action;body.token=CONN.pw;
