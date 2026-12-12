@@ -38,10 +38,10 @@ home; ask 鎖港; echo "LIST $(cdp "$ST")"; tap 'document.querySelector("#dv [da
 home; tap 'document.querySelector("#ul .ri")'; echo "EV $(cdp "$ST")"; step ev_back "$HOMEST"
 home; tap 'document.querySelectorAll("#dl .di")[1]||document.querySelector("#dl .di")'; echo "DI $(cdp "$ST")"; step di_back "$HOMEST"
 # 5 一鍵複製：按鈕要在、按了要成功
-home; ask 鎖港; shot cp_list; tap 'document.querySelector("#dv .cpr .cpi")'; sleep 1; echo "CPIMG $(cdp "(()=>{const b=document.querySelector('#dv .cpi');return b?b.textContent:'no button'})()") SIZE $(cdp 'window.__wbCp.img()')"
-tap 'document.querySelector("#dv .cpr .cpt")'; sleep 1; echo "CPTXT $(cdp "(()=>{const b=document.querySelector('#dv .cpt');return b?b.textContent:'no button'})()")"
-echo "CLIP $(adb shell cmd clipboard get-primary-clip 2>/dev/null | head -c 300)"
-for Q in 龍德宮 明天天氣 AE361 藍調 元宵 今天分海 美食 林投牽罟; do home; ask "$Q"; echo "CP[$Q] row=$(cdp 'window.__wbCp.row()') img=$(cdp 'window.__wbCp.img()') pub=$(cdp 'window.__wbCp.pub().slice(0,500)')"; shot "cp_$Q"; done
+home; ask 鎖港; shot cp_list; tap 'document.querySelector("#dv .cpr .cpi")'; shot cp_img_tapped; tap 'document.querySelector("#dv .cpr .cpt")'; echo "CPLAST $(cdp 'window.__wbCp.last()') SIZE $(cdp 'window.__wbCp.img()')"
+echo "CLIP $(adb shell cmd clipboard get-primary-clip 2>&1 | head -c 300)"
+home; ask 龍德宮; tap 'document.querySelector("#dv .cpr .cpi")'; echo "CPLAST2 $(cdp 'window.__wbCp.last()')"
+for Q in 龍德宮 鎖港 明天天氣 AE361 藍調 元宵 今天分海 美食 林投牽罟 天后宮 七美 12/20 生日; do home; ask "$Q"; echo "CP[$Q] row=$(cdp 'window.__wbCp.row()') img=$(cdp 'window.__wbCp.img()') pub=$(cdp 'window.__wbCp.pub().slice(0,500)')"; shot "cp_$Q"; done
 # 6 首頁再按返回 → 離開 APP
 home; back; F=$(fg); case "$F" in *$PKG*) R="$R | 首頁再按:還在APP";; *) R="$R | 首頁再按:離開APP(正確)";; esac
 adb logcat -d | grep -iE "chromium|Console" | tail -40 > "$OUT/logcat.txt"
