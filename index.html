@@ -814,6 +814,43 @@ html.m #ntfbox{right:10px;left:10px;bottom:auto;top:10px;width:auto}
 .inp .mic[hidden]{display:none}
 .inp .mic.on{background:linear-gradient(135deg,#ff7b72,#ff5a3d);animation:micp 1s ease-in-out infinite}
 @keyframes micp{0%,100%{box-shadow:0 0 0 0 rgba(255,90,61,.55)}50%{box-shadow:0 0 0 10px rgba(255,90,61,0)}}
+/* 離線提示、通知按鈕、多選、照片地圖、文件、拍照登錄、能做什麼（淺色活潑，依類別分色） */
+#offbar{position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:210;padding:6px 16px;border-radius:16px;background:#fff3c4;color:#6b4e00;font-size:15px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.ntf .nbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.ntf .nbt{height:34px;padding:0 14px;border-radius:17px;border:0;font-size:15px;font-family:inherit;cursor:pointer;background:#ffe08a;color:#4a3800}
+.ntf .nbt[data-n="done"]{background:#9be7c4;color:#0f3326}
+.ntf .nd{white-space:pre-line}
+.ntf.c-sp{border-left-color:#4fc3f7}.ntf.c-sp .nh{color:#1e88c8}
+.ntf.c-fn{border-left-color:#f0b429}.ntf.c-fn .nh{color:#b07d00}
+.ntf.c-oil{border-left-color:#ff9f43}.ntf.c-oil .nh{color:#d9741a}
+.ntf.c-mo{border-left-color:#ffd166}.ntf.c-mo .nh{color:#c98a00}
+.ntf.c-fl{border-left-color:#ef5a5a}.ntf.c-fl .nh{color:#d23f3f}
+.ntf.c-wx{border-left-color:#26c6da}.ntf.c-wx .nh{color:#12909f}
+.ntf.c-ms{border-left-color:#b39ddb}.ntf.c-ms .nh{color:#7e57c2}
+.clpick .clck,.alt .alck{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid #ffd27a;display:flex;align-items:center;justify-content:center;color:#2b2100;font-size:16px}
+.clpick.on .clck,.alt.on .alck{background:#ffd27a}
+.clpick.lk{opacity:.5}
+.clmulti .acts button[disabled]{opacity:.45}
+.alt{position:relative}
+.alt .alck{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.25)}
+.alt.pk.on{outline:3px solid #ffd27a;outline-offset:-3px}
+.almap{height:62vh;min-height:320px;border-radius:14px;margin-top:10px;overflow:hidden}
+.m .almap{height:58vh}
+.alpin span{display:block;width:44px;height:44px;border-radius:50%;border:3px solid #3fbf74;background:#fffdf5;overflow:hidden;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+.alpin img{width:100%;height:100%;object-fit:cover;display:block}
+.alpop{color:#3b3b3b;font-size:15px;min-width:180px}.alpop b{font-weight:400;font-size:16px;display:block;margin-bottom:4px}
+.alpop .acts{margin-top:8px}.alpop .acts button{height:34px;padding:0 14px;border-radius:17px;border:0;font-size:15px;font-family:inherit;cursor:pointer;background:#ffe08a;color:#4a3800}
+.alpop .acts button.pri{background:#9be7c4;color:#0f3326}
+.alok{margin-top:6px;color:#2a9d78}
+.docbar{margin:4px 0 10px}
+.doctx{white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:16px;line-height:1.6;background:#fffdf5;color:#3b3b3b;border-radius:12px;padding:14px;margin:0}
+.doced{width:100%;min-height:55vh;box-sizing:border-box;border-radius:12px;border:2px solid #f0b429;background:#fff8ec;color:#4a3a28;font-size:16px;line-height:1.6;font-family:inherit;padding:12px}
+.docsheet{overflow:auto;max-height:65vh}
+.t-doc td,.t-doc th{white-space:nowrap}
+.pathumb{max-width:220px;max-height:220px;border-radius:10px;display:block}
+.canb{display:inline-block;margin:3px 6px 3px 0;padding:5px 12px;border-radius:14px;border:0;background:#fff3c4;color:#5a4300;font-size:15px;font-family:inherit;cursor:pointer}
+.canb:hover{background:#ffe08a}
+#dv .res .cps{background:#b3e5fc;color:#0d3a52}
 </style>
 </head>
 <body>
@@ -909,8 +946,12 @@ function csv(t){var rows=[],row=[],cur='',q=false,i,c;t=t.replace(/\r/g,'');
   else if(c=='"')q=true;else if(c==','){row.push(cur);cur=''}else if(c=='\n'){row.push(cur);rows.push(row);row=[];cur=''}else cur+=c}
  if(cur!==''||row.length){row.push(cur);rows.push(row)}
  return rows.filter(function(r){return r.some(function(x){return String(x).trim()!==''})})}
+/* 離線也能看：每次讀到的資料留一份在裝置，沒網路或讀不到時改用上次讀到的 */
+function offKey(u){return'wb.c.'+String(u).replace(/[?&]_=\d+/,'')}
+function offNote(on){var e=document.getElementById('offbar');if(!on){if(e)e.remove();return}if(e)return;e=document.createElement('div');e.id='offbar';e.textContent='目前離線，顯示上次讀到的資料';document.body.appendChild(e)}
 function get(u,ms){var c=new AbortController(),t=setTimeout(function(){c.abort()},ms||20000);
- return fetch(u,{cache:'no-store',signal:c.signal}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(x){if(/^\s*<(!doctype|html)/i.test(x))throw 0;return x}).finally(function(){clearTimeout(t)})}
+ return fetch(u,{cache:'no-store',signal:c.signal}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(x){if(/^\s*<(!doctype|html)/i.test(x))throw 0;
+  try{if(x.length<1500000)localStorage.setItem(offKey(u),x)}catch(e){}offNote(false);return x}).catch(function(e){var x=null;try{x=localStorage.getItem(offKey(u))}catch(_){}if(x!=null){offNote(true);return x}throw e}).finally(function(){clearTimeout(t)})}
 function load(k){var a=SRC[k],ts=Date.now();
  return get('https://docs.google.com/spreadsheets/d/'+a[0]+'/export?format=csv&gid='+a[1]+'&_='+ts).catch(function(){
   return get('https://docs.google.com/spreadsheets/d/'+a[0]+'/gviz/tq?tqx=out:csv&headers=0&sheet='+encodeURIComponent(a[2])+'&_='+ts)}).then(csv)}
@@ -940,6 +981,7 @@ function addItem(list,it){if(!it.date||!it.title)return;var n=normT(it.title);
    if(!o.url&&it.url)o.url=it.url;return}}
  list.push(it)}
 function yearly(md,cb){var t=now();for(var y=t.y-1;y<=t.y+2;y++)cb(y+'/'+md)}
+function xo(a,b){for(var k in b)a[k]=b[k];return a}
 function buildItems(){var L=[],t=now();
  (D.special||[]).forEach(function(r){var name=clean(r['名稱']),cat0=clean(r['類別']);if(!name||/測試|勿當真/.test(name))return;
   var cat=/搶票/.test(cat0)?'搶票':/節日/.test(cat0)?'節日':/生日/.test(name)?'生日':/花火|煙火|活動/.test(cat0)?'活動':'提醒';
@@ -949,10 +991,10 @@ function buildItems(){var L=[],t=now();
  (D.rem||[]).forEach(function(r){var name=clean(r['標題']);if(!name||/已完成/.test(r['狀態']||''))return;var c0=clean(r['類別']);
   var cat=/搶票/.test(c0)?'搶票':/生日/.test(c0+name)?'生日':/節日/.test(c0)?'節日':'提醒';
   var det=[];['內容','備註'].forEach(function(k){var v=clean(r[k]);if(v&&v!=name)det.push([k,v])});var tm=fmtTime(r['時間']),rp=clean(r['重複']);
-  var ds=expandDates(r['提醒日期']);if(!ds.length)return;
-  if(/每年/.test(rp)){yearly(ds[0].slice(5),function(k){addItem(L,{date:k,time:tm,cat:cat,title:name,det:det.slice()})});return}
-  if(/每月/.test(rp)){var dd=ds[0].slice(8);for(var i=-12;i<=24;i++){var mm=t.m+i,yy=t.y+Math.floor((mm-1)/12);mm=((mm-1)%12+12)%12+1;addItem(L,{date:yy+'/'+p2(mm)+'/'+dd,time:tm,cat:cat,title:name,det:det.slice()})}return}
-  ds.forEach(function(k){addItem(L,{date:k,time:tm,cat:cat,title:name,det:det.slice()})})});
+  var ds=expandDates(r['提醒日期']);if(!ds.length)return;var pd=parseInt(clean(r['提前提醒天數']),10)||0,ex={pre:pd>0&&pd<60?pd:0,rid:clean(r['ID']),row:r,rp:/每年|每月/.test(rp)?rp:''};
+  if(/每年/.test(rp)){yearly(ds[0].slice(5),function(k){addItem(L,xo({date:k,time:tm,cat:cat,title:name,det:det.slice()},ex))});return}
+  if(/每月/.test(rp)){var dd=ds[0].slice(8);for(var i=-12;i<=24;i++){var mm=t.m+i,yy=t.y+Math.floor((mm-1)/12);mm=((mm-1)%12+12)%12+1;addItem(L,xo({date:yy+'/'+p2(mm)+'/'+dd,time:tm,cat:cat,title:name,det:det.slice()},ex))}return}
+  ds.forEach(function(k){addItem(L,xo({date:k,time:tm,cat:cat,title:name,det:det.slice()},ex))})});
  (D.act||[]).forEach(function(r){var name=clean(r['名稱']);if(!name)return;var det=[];
   ['內容','地點','單位','備註'].forEach(function(k){var v=clean(r[k]);if(v)det.push([k,v])});var c0=clean(r['類別']);if(c0&&c0!='活動')det.unshift(['類別',c0]);
   var url=clean(r['GPS引導']);var tm=fmtTime(r['時間']);
@@ -1347,18 +1389,22 @@ function viewFlightsAt(a,b){var F=flights(),f=function(L,k){return L.filter(func
 function viewFlightBad(c){var F=flights(),f=function(L){return L.filter(function(x){return bad(x.rm)&&(!c||x.city.indexOf(c)>=0)})},A=f(F.A),P=f(F.P),h='';
  if(A.length)h+='<h3>抵達澎湖</h3>'+flTable(A,'抵達');if(P.length)h+='<h3>從澎湖出發</h3>'+flTable(P,'起飛');
  show('航班',h||'<div class="hint">今天'+(c?c+'的':'')+'班次目前沒有延誤或取消</div>','今日延誤／取消')}
-$('qf').onsubmit=function(e){e.preventDefault();var v=$('q').value;
+$('qf').onsubmit=function(e){e.preventDefault();var v=$('q').value;if(typeof histAdd=='function'&&!(PEND&&PEND.pw))histAdd(v);
  if(PEND&&PEND.pw&&hasZh(v)){PEND=null;pwMode(false)}
  if(PEND&&PEND.pw){if(!v)return;CONN.pw=v;pwMode(false);$('q').value='';var f=PEND.run;PEND=null;VNEW='rep';f();VNEW=0;return}
  if(PEND&&PEND.uia&&/^\s*[0-9０-９]{3,8}\s*$/.test(v)){$('q').value='';VNEW='rep';uiaSend(v);VNEW=0;return}
  if(upWant(v)){PEND=null;$('q').value='';VNEW='new';upStart();VNEW=0;return}
  if(cloudWant(v)){PEND=null;$('q').value='';VNEW='new';cloudStart(/上傳|傳/.test(v));VNEW=0;return}
  if(albumWant(v)){PEND=null;$('q').value='';VNEW='new';albumStart(alCatOf(v));VNEW=0;return}
+ if(typeof moreWant=='function'&&moreWant(v)){PEND=null;$('q').value='';VNEW='new';moreGo(v);VNEW=0;return}
  PEND=null;$('q').value='';VNEW='new';if(BOOT>0&&v.trim()){AQ=v;show('查詢結果','<div class="hint">資料還在讀取，讀完馬上查「'+esc(v.trim())+'」…</div>','');return}ask(v);VNEW=0};
 
 /* ---------- 輸入欄共用：連線密碼只在輸入框輸入，只留在這次開啟的頁面 ---------- */
 var FIN_URL='https://script.google.com/macros/s/AKfycbzjADnV9ZbjE6EX_tramnZmo-CuYcOsQQuWNPwU_Mn7VNBveMi17Q3xcEcaIitVlsjB/exec';
 var CONN={url:FIN_URL,pw:''},PEND=null,FIN=null;
+/* 連線密碼：連線成功後記在這台裝置，下次不用再輸入；被拒絕就清掉重新輸入 */
+function pwKeep(ok){try{if(ok&&CONN.pw)localStorage.setItem('wb.pw',CONN.pw);else localStorage.removeItem('wb.pw')}catch(e){}}
+try{CONN.pw=localStorage.getItem('wb.pw')||''}catch(e){}
 function pwMode(on){var q=$('q');q.type='text';q.classList.toggle('pwm',!!on);q.classList.remove('pwh');['autocomplete','autocorrect','autocapitalize'].forEach(function(a){if(on)q.setAttribute(a,'off');else q.removeAttribute(a)});q.spellcheck=!on;q.placeholder=on?'在這裡輸入連線密碼後按送出':'跟熊寶說…（查詢或輸入）';q.value='';if(on&&q.focus)q.focus()}
 /* 輸入框一律維持一般文字欄，中文輸入法隨時能用；等密碼時只遮住英數字，打了中文就當成一般查詢 */
 function hasZh(v){return/[\u3000-\u9fff\uf900-\ufaff\uff00-\uffef]/.test(v||'')}
@@ -1367,7 +1413,7 @@ function needPw(title,lines,run){if(CONN.pw){run();return}PEND={pw:1,run:run};pw
  show(title,lines+'<div class="hint">第一次寫入要連線密碼，請在下方輸入框輸入連線密碼後按送出，就會寫進去。</div>','')}
 function finCall(action,payload){var body={};Object.keys(payload||{}).forEach(function(k){body[k]=payload[k]});body.action=action;body.token=CONN.pw;
  return fetch(CONN.url,{method:'POST',body:JSON.stringify(body),redirect:'follow'}).then(function(r){return r.json()}).then(function(o){
-  if(!o||!o.ok){if(o&&o.auth===false){CONN.pw='';throw new Error('連線密碼不對，請再輸入一次')}throw new Error(o&&o.error&&/[一-鿿]/.test(o.error)?o.error:'寫入失敗，請稍後再試')}return o.data})}
+  if(!o||!o.ok){if(o&&o.auth===false){CONN.pw='';pwKeep(false);throw new Error('連線密碼不對，請再輸入一次')}throw new Error(o&&o.error&&/[一-鿿]/.test(o.error)?o.error:'寫入失敗，請稍後再試')}pwKeep(true);return o.data})}
 function errText(e,d){return e&&e.message&&/[一-鿿]/.test(e.message)?e.message:d}
 
 /* ---------- 輸入欄：新增重要資訊提醒（例：12/20 載媽咪去上課） ---------- */
@@ -1376,7 +1422,7 @@ function saveRem(k,tm,title){var rep=/每年/.test(title)?'每年':/每月|每�
  var it={'標題':title,'類別':remCat(title),'提醒日期':k,'時間':tm||'09:00','提前提醒天數':'1','重複':rep,'內容':'','備註':''};
  var line='<table class="tb t-rem"><tr><th>日期</th><th>時間</th><th>類別</th><th>內容</th><th>重複</th></tr><tr><td>'+dlab(k)+'</td><td>'+it['時間']+'</td><td>'+it['類別']+'</td><td class="w">'+esc(title)+'</td><td>'+rep+'</td></tr></table>';
  needPw('新增提醒','<h3>要新增的提醒</h3>'+line,function(){show('新增提醒','<h3>新增中…</h3>'+line,'');
-  finCall('saveReminder',{item:it}).then(function(){show('新增提醒','<h3>已新增</h3>'+line,'');$('q').value='';refreshDated()})
+  finCall('saveReminder',{item:it}).then(function(){show('新增提醒','<h3>已新增</h3>'+line,'');$('q').value='';refreshDated();if(typeof wgRefresh=='function')setTimeout(wgRefresh,4000)})
   .catch(function(e){show('新增提醒','<h3>沒有新增</h3>'+line+'<div class="hint">'+esc(errText(e,'新增失敗，請稍後再試'))+'</div>','');if(!CONN.pw){PEND={pw:1,run:function(){saveRem(k,tm,title)}};pwMode(true)}})})}
 
 /* ---------- 輸入欄：記帳（例：午餐 120、昨天加油 500、12/10 薪水 30000） ---------- */
@@ -2331,7 +2377,9 @@ function cpRow(){var dv=$('dv'),res=dv&&dv.querySelector('.res');if(!res||res.qu
  b1.onclick=function(e){e.stopPropagation();var cv;try{cv=cpCanvas(res)}catch(er){cv=null}if(!cv){cpFlash(b1,'圖片複製失敗','一鍵複製內容轉圖片');return}
   cpImg(cv).then(function(ok){CP_LAST.img=ok;cpFlash(b1,ok?'已複製成圖片，可直接貼上':'圖片複製失敗','一鍵複製內容轉圖片')})};
  b2.onclick=function(e){e.stopPropagation();var s=cpPub(res);cpText(s).then(function(ok){CP_LAST.txt=ok;cpFlash(b2,ok?'已複製發表用文字':'複製失敗','輸出發表用文字')})};
- row.appendChild(b1);row.appendChild(b2);res.appendChild(row)}
+ var b3=document.createElement('button');b3.type='button';b3.className='cpb cps';b3.textContent='朗讀';
+ b3.onclick=function(e){e.stopPropagation();if(TTS.on){ttsStop();b3.textContent='朗讀';return}ttsSay(cpPub(res),function(){b3.textContent='朗讀'});b3.textContent='停止朗讀'};
+ row.appendChild(b1);row.appendChild(b2);row.appendChild(b3);res.appendChild(row)}
 window.__wbCp={pub:function(){var r=$('dv').querySelector('.res');return r?cpPub(r):''},img:function(){var r=$('dv').querySelector('.res');if(!r)return'';var c=cpCanvas(r);return c.width+'x'+c.height},row:function(){return!!$('dv').querySelector('.cpr')},last:function(){return JSON.stringify(CP_LAST)},jpg:function(){var r=$('dv').querySelector('.res');return r?cpCanvas(r).toDataURL('image/jpeg',0.6):''}};
 
 /* ================= 熊寶編年史（WebOS 版，2026/12/13 全面改版） =================
@@ -2613,7 +2661,8 @@ function chAuto(){var bt=CH.bt;if(!bt||bt.over||!CH.auto)return;var h=bt.h;
 var chTurn0=chTurn;chTurn=function(a){if(a=='auto'){CH.auto=!CH.auto;chBRender();return}chTurn0(a)};
 NATIVE['熊寶編年史']=chronOpen;
 
-/* ---------------- 圖資上傳：輸入框打「上傳」→ 選圖片 → 先列表（名稱＋類別下拉）→ 上傳原圖到雲端硬碟，並記一筆到行程試算表 ---------------- */
+/* ---------------- 圖資上傳：輸入框打「上傳」→ 選圖片 → 先列表（名稱＋類別下拉）→ 上傳原圖到雲端硬碟，並記一筆到行程試算表 ----------------
+   照片有拍照位置、300 公尺內有編年史的景點或廟宇，上傳好就自動在編年史蓋章。 */
 var UP_CATS=['景點','美食','節慶活動紀錄','收支','公務'],UP_COL={'景點':'#3fbf74','美食':'#f08c2e','節慶活動紀錄':'#9b6ad6','收支':'#e0b324','公務':'#8d9aa6'};
 var UP={L:[],busy:0,bound:0};
 function upWant(v){var s=String(v||'').replace(/\s+/g,'');return/^(?:我要|幫我|要)?(?:上傳|傳)(?:圖資|照片|相片|圖片|圖檔|圖|相簿)?(?:到雲端|上雲端)?$/.test(s)||/^(?:圖資|照片|相片|圖片)上傳$/.test(s)}
@@ -2635,7 +2684,7 @@ function upHtml(){var h='<div class="nocp"></div>',n=UP.L.length,left=UP.L.filte
  h+='<div class="hint">每張選好類別再按上傳，上傳的是原圖原大小，會依類別放進不同資料夾。</div><div class="upl">';
  UP.L.forEach(function(x,i){var c=UP_COL[x.cat]||'rgba(255,255,255,.18)';
   h+='<div class="upr" style="border-left-color:'+c+'">'+(x.thumb?'<img class="upt" src="'+x.thumb+'" alt="">':'<span class="upt"></span>')+'<div class="upi"><div class="upn">'+esc(x.name)+'</div>';
-  if(x.done)h+='<div class="ups ok"><span class="upc" style="background:'+c+'">'+esc(x.cat)+'</span>已上傳</div>';
+  if(x.done)h+='<div class="ups ok"><span class="upc" style="background:'+c+'">'+esc(x.cat)+'</span>已上傳'+(x.stamp?'，編年史蓋了「'+esc(x.stamp)+'」的章':'')+'</div>';
   else{h+='<select data-uc="'+i+'"'+(UP.busy?' disabled':'')+' style="border-color:'+c+'"><option value="">選類別</option>'+UP_CATS.map(function(k){return'<option'+(x.cat==k?' selected':'')+'>'+k+'</option>'}).join('')+'</select>';
    if(x.st)h+='<div class="ups">'+esc(x.st)+'</div>'}
   h+='</div>'+(!x.done&&!UP.busy?'<button class="upx" data-up="del" data-ui="'+i+'" aria-label="移除">×</button>':'')+'</div>'});
@@ -2656,7 +2705,8 @@ function upStart(){upBind();upView(true);upPick()}
 function upOne(x){var rid=x.rid||(x.rid=x.S.id+String(Math.floor(Math.random()*900)+100));
  if(x.fid)return gasCall({op:'uprec',fileId:x.fid,cat:x.cat,side:x.side,date:x.S.date,time:x.S.time,y:x.S.y,m:x.S.m,id:rid});
  return cloudPut(x.f,{cat:x.cat,side:x.side,ext:x.ext,date:x.S.date,time:x.S.time},function(p){x.st='上傳中 '+Math.round(p*100)+'%';upView()})
- .then(function(r){x.fid=r.id;x.st='記錄中…';upView();return gasCall({op:'uprec',fileId:r.id,cat:x.cat,side:x.side,date:x.S.date,time:x.S.time,y:x.S.y,m:x.S.m,id:rid})})}
+ .then(function(r){x.fid=r.id;x.st='記錄中…';upView();return gasCall({op:'uprec',fileId:r.id,cat:x.cat,side:x.side,date:x.S.date,time:x.S.time,y:x.S.y,m:x.S.m,id:rid})})
+ .then(function(o){return(typeof phAuto=='function'?phAuto(x.f):Promise.resolve('')).then(function(n){if(n)x.stamp=n;return o})})}
 function upSend(){var W=UP.L.filter(function(x){return!x.done});if(!W.length)return;
  if(W.some(function(x){return!x.cat})){UP.msg='還有圖片沒選類別';W.forEach(function(x){if(!x.cat)x.st='請選類別'});upView();return}
  if(!CONN.pw){UP.msg='請在下方輸入框輸入連線密碼後按送出，就會開始上傳';upView();PEND={pw:1,run:function(){UP.msg='';upView();upSend()}};pwMode(true);return}
@@ -2674,7 +2724,7 @@ var CL={cur:'',d:null,open:'',edit:'',del:'',mode:null,ups:[],msg:'',busy:0,boun
 var CL_CH=8388608;
 function cloudWant(v){var s=String(v||'').replace(/\s+/g,'');return/^(?:打開|開啟|開|看|進|我的|到)?(?:webos)?(?:雲端|雲端硬碟|雲端檔案|雲端資料夾|google雲端|谷歌雲端|雲端空間)(?:檔案|資料夾)?$/i.test(s)||/^(?:我要|幫我|要)?(?:上傳|傳)(?:檔案|文件)(?:到雲端|上雲端)?$/.test(s)||/^(?:檔案|文件)上傳$/.test(s)||/^webos(?:資料夾|檔案)$/i.test(s)}
 function gasCall(o){o.pw=CONN.pw;return fetch(GAS_DRIVE,{method:'POST',body:JSON.stringify(o),redirect:'follow'}).then(function(r){return r.json()}).then(function(j){
- if(!j||!j.ok){if(j&&/密碼/.test(j.err||'')){CONN.pw='';var e=new Error('連線密碼不對');e.pw=1;throw e}var er=new Error(j&&j.err&&/[一-鿿]/.test(j.err)?j.err:'雲端連線失敗，請稍後再試');if(j&&j.big)er.big=1;throw er}return j})}
+ if(!j||!j.ok){if(j&&/密碼/.test(j.err||'')){CONN.pw='';pwKeep(false);var e=new Error('連線密碼不對');e.pw=1;throw e}var er=new Error(j&&j.err&&/[一-鿿]/.test(j.err)?j.err:'雲端連線失敗，請稍後再試');if(j&&j.big)er.big=1;throw er}pwKeep(true);return j})}
 function clB64(b){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){var s=String(r.result||''),i=s.indexOf(',');ok(i>=0?s.slice(i+1):s)};r.onerror=function(){no(new Error('讀不到這個檔案'))};r.readAsDataURL(b)})}
 /* 直接傳：整個原檔 PUT 進 Google 雲端的上傳通道 */
 function clDirect(url,f,prog){return new Promise(function(ok,no){var x;try{x=new XMLHttpRequest();x.open('PUT',url,true)}catch(e){no(e);return}
@@ -2701,8 +2751,9 @@ function clIcon(x){var e=x.dir?'資料夾':fmExt(x);if(!x.dir&&/^image\//.test(x
 function clSort(a,b){return String(a.name).localeCompare(String(b.name),'zh-Hant',{numeric:true})}
 function clHtml(){var d=CL.d,h='<div class="nocp"></div>';
  if(d){h+='<div class="clpath">'+d.path.map(function(p,i){return(i?'<span class="clsep">›</span>':'')+(i<d.path.length-1?'<button class="clpb" data-cl="go" data-id="'+esc(p.id)+'">'+esc(p.name)+'</button>':'<span class="clpc">'+esc(p.name)+'</span>')}).join('')+'</div>'}
- if(CL.mode){var M=CL.mode;h+='<div class="clmode"><div>'+(M.op=='move'?'搬移':'複製')+'「'+esc(M.name)+'」：進到要放的資料夾再按下面的按鈕</div><div class="acts"><button class="pri" data-cl="here"'+(CL.busy?' disabled':'')+'>'+(M.op=='move'?'搬到這裡':'複製到這裡')+'</button><button class="sec" data-cl="mcancel">取消</button></div></div>'}
- else if(d)h+='<div class="acts clbar"><button class="pri" data-cl="upl">上傳檔案</button><button class="sec" data-cl="new">新增資料夾</button></div>';
+ if(CL.mode){var M=CL.mode;h+='<div class="clmode"><div>'+(M.op=='move'?'搬移':'複製')+(M.ids?esc(M.name):'「'+esc(M.name)+'」')+'：進到要放的資料夾再按下面的按鈕</div><div class="acts"><button class="pri" data-cl="here"'+(CL.busy?' disabled':'')+'>'+(M.op=='move'?'搬到這裡':'複製到這裡')+'</button><button class="sec" data-cl="mcancel">取消</button></div></div>'}
+ else if(d&&CL.sel){var n=Object.keys(CL.sel).length;h+='<div class="clmode clmulti"><div>已選 '+n+' 項</div>'+(CL.del=='*'?'<div class="clacts cldel"><span>選的 '+n+' 項丟進雲端垃圾桶，30 天內可以救回</span><button class="clno" data-cl="mdelok">確定刪除</button><button class="clok" data-cl="dcancel">取消</button></div>':'<div class="acts"><button class="sec" data-cl="mall">全選</button><button class="sec" data-cl="mmove"'+(n?'':' disabled')+'>搬移</button><button class="sec" data-cl="mcopy"'+(n?'':' disabled')+'>複製</button><button class="sec" data-cl="mdel"'+(n?'':' disabled')+'>刪除</button><button class="sec" data-cl="moff">取消多選</button></div>')+'</div>'}
+ else if(d)h+='<div class="acts clbar"><button class="pri" data-cl="upl">上傳檔案</button><button class="sec" data-cl="new">新增資料夾</button><button class="sec" data-cl="mon">多選</button></div>';
  if(CL.ups.length){h+='<div class="clups">'+CL.ups.map(function(u){var c=u.err?'#ef5a5a':u.done?'#3fbf74':'#f0b429';return'<div class="clu"><span class="clbarx"><i style="width:'+Math.round((u.done?1:u.p)*100)+'%;background:'+c+'"></i></span><div class="clun">'+esc(u.name)+'</div><div class="clus" style="color:'+c+'">'+esc(u.err||(u.done?'已上傳到「'+u.to+'」':'上傳中 '+Math.round(u.p*100)+'%'))+'</div></div>'}).join('')+(CL.ups.every(function(u){return u.done||u.err})?'<div class="acts"><button class="sec" data-cl="uclear">清掉上傳清單</button></div>':'')+'</div>'}
  if(CL.msg)h+='<div class="hint">'+esc(CL.msg)+'</div>';
  if(!d)return h;
@@ -2711,11 +2762,12 @@ function clHtml(){var d=CL.d,h='<div class="nocp"></div>';
  if(!L.length)h+='<div class="hint">這個資料夾是空的。</div>';
  h+='<div class="cll">'+L.map(function(x){var id=esc(x.id),sub=(x.dir?'資料夾':fmSize(x.size))+'・'+fmTime(x.time);
   if(CL.edit==x.id)return'<div class="clrow cledit">'+clIcon(x)+'<input class="clin" data-clin="'+id+'" value="'+esc(x.name)+'" maxlength="200"><button class="clok" data-cl="renok" data-id="'+id+'">確定</button><button class="clno" data-cl="ecancel">取消</button></div>';
+  if(CL.sel&&!CL.mode)return'<div class="clrow clpick'+(CL.sel[x.id]?' on':'')+(x.lock?' lk':'')+'" data-cl="pick" data-id="'+id+'" title="'+esc(x.name)+'"><span class="clck">'+(CL.sel[x.id]?'✓':'')+'</span>'+clIcon(x)+'<div class="gm"><b>'+esc(x.name)+'</b><small>'+esc(sub)+'</small></div></div>';
   var r='<div class="clrow'+(CL.open==x.id?' on':'')+'" data-cl="item" data-id="'+id+'" title="'+esc(x.name)+'">'+clIcon(x)+'<div class="gm"><b>'+esc(x.name)+'</b><small>'+esc(sub)+'</small></div>'+(CL.mode?'':'<button class="clmore" data-cl="more" data-id="'+id+'" aria-label="更多">⋯</button>')+'</div>';
   if(CL.open==x.id&&!CL.mode){
    if(CL.del==x.id)r+='<div class="clacts cldel"><span>丟進雲端垃圾桶，30 天內可以救回</span><button class="clno" data-cl="delok" data-id="'+id+'">確定刪除</button><button class="clok" data-cl="dcancel">取消</button></div>';
    else if(x.lock)r+='<div class="clacts"><button data-cl="item" data-id="'+id+'">打開</button><span class="cllk">這個資料夾是固定用的，不能改名、搬移、刪除</span></div>';
-   else r+='<div class="clacts"><button data-cl="item" data-id="'+id+'">打開</button><button data-cl="ren" data-id="'+id+'">改名</button>'+(x.dir?'':'<button data-cl="copy" data-id="'+id+'">複製</button>')+'<button data-cl="move" data-id="'+id+'">搬移</button><button data-cl="del" data-id="'+id+'">刪除</button></div>'}
+   else r+='<div class="clacts"><button data-cl="item" data-id="'+id+'">打開</button>'+(!x.dir&&clDocOk(x)?'<button data-cl="gopen" data-id="'+id+'">在雲端開啟</button>':'')+'<button data-cl="ren" data-id="'+id+'">改名</button>'+(x.dir?'':'<button data-cl="copy" data-id="'+id+'">複製</button>')+'<button data-cl="move" data-id="'+id+'">搬移</button><button data-cl="del" data-id="'+id+'">刪除</button></div>'}
   return r}).join('')+'</div>';
  return h}
 function clFind(id){var d=CL.d;if(!d)return null;for(var i=0;i<d.dirs.length;i++)if(d.dirs[i].id==id)return d.dirs[i];for(i=0;i<d.files.length;i++)if(d.files[i].id==id)return d.files[i];return null}
@@ -2726,7 +2778,7 @@ function clErr(e,run){if(e&&e.pw){CL.busy=0;CL.msg='連線密碼不對，請在�
 /* 進資料夾：push 為真時記下上一層，返回鍵退回上一層資料夾 */
 function clGo(id,push){if(!CONN.pw){clNeedPw(function(){clGo(id,push)});return}
  var prev=CL.d?CL.d.id:null,my=++CL.seq;CL.msg='讀取中…';CL.open='';CL.edit='';CL.del='';clView();
- gasCall({op:'ls',id:id||''}).then(function(j){if(my!=CL.seq||!clOn())return;if(push&&prev&&prev!=j.id)vLevel({f:function(){clGo(prev,false)}});CL.d=j;CL.cur=j.id;CL.msg='';clView();if(CL.q){var Q=CL.q;CL.q=null;clUpload(Q)}}).catch(function(e){if(my!=CL.seq||!clOn())return;clErr(e,function(){clGo(id,push)})})}
+ gasCall({op:'ls',id:id||''}).then(function(j){if(my!=CL.seq||!clOn())return;if(push&&prev&&prev!=j.id)vLevel({f:function(){clGo(prev,false)}});CL.d=j;CL.cur=j.id;CL.msg=CL.after||'';CL.after='';clView();if(CL.q){var Q=CL.q;CL.q=null;clUpload(Q)}}).catch(function(e){if(my!=CL.seq||!clOn())return;clErr(e,function(){clGo(id,push)})})}
 function clOn(){return MODE=='q'&&$('vt').textContent=='雲端檔案'&&!!document.querySelector('#dv .res.clres')}
 function clReload(){if(CL.d)clGo(CL.d.id,false)}
 function clInput(){var i=document.getElementById('clf');if(!i){i=document.createElement('input');i.type='file';i.id='clf';i.multiple=true;i.style.display='none';document.body.appendChild(i);
@@ -2743,7 +2795,15 @@ function clBind(){if(CL.bound)return;CL.bound=1;
  document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-cl]');if(!b||!b.closest('.clres'))return;e.stopPropagation();clClick(b.getAttribute('data-cl'),b.getAttribute('data-id'))})}
 function clClick(k,id){if(CL.busy&&k!='mcancel')return;var x=id?clFind(id):null;
  if(k=='go'){clGo(id,true);return}
- if(k=='item'){if(!x)return;if(x.dir){clGo(x.id,true);return}try{window.open(x.url,'_blank')}catch(er){}return}
+ if(k=='item'){if(!x)return;if(x.dir){clGo(x.id,true);return}if(clDocOk(x)){clDoc(x);return}try{window.open(x.url,'_blank')}catch(er){}return}
+ if(k=='gopen'){if(x)try{window.open(x.url,'_blank')}catch(er){}return}
+ if(k=='mon'){CL.sel={};CL.open='';CL.edit='';CL.del='';clView();return}
+ if(k=='moff'){CL.sel=null;CL.del='';clView();return}
+ if(k=='pick'){if(!x||x.lock){CL.msg=x&&x.lock?'固定用的資料夾不能選':'';clView();return}CL.msg='';if(CL.sel[id])delete CL.sel[id];else CL.sel[id]=1;clView();return}
+ if(k=='mall'){var A=CL.d.dirs.concat(CL.d.files).filter(function(y){return!y.lock}),all=A.every(function(y){return CL.sel[y.id]});CL.sel={};if(!all)A.forEach(function(y){CL.sel[y.id]=1});clView();return}
+ if(k=='mdel'){CL.del='*';clView();return}
+ if(k=='mdelok'){var I=Object.keys(CL.sel);CL.del='';CL.sel=null;clSeq(I.map(function(i){return{op:'trash',id:i}}));return}
+ if(k=='mmove'||k=='mcopy'){var J=Object.keys(CL.sel);if(k=='mcopy')J=J.filter(function(i){var y=clFind(i);return y&&!y.dir});if(!J.length){CL.msg='資料夾不能複製，請選檔案';clView();return}CL.mode={op:k=='mmove'?'move':'copy',ids:J,name:' '+J.length+' 項',from:CL.d.id};CL.sel=null;clView();return}
  if(k=='more'){CL.open=CL.open==id?'':id;CL.del='';CL.edit='';clView();return}
  if(k=='upl'){try{clInput().click()}catch(er){}return}
  if(k=='uclear'){CL.ups=CL.ups.filter(function(u){return!(u.done||u.err)});clView();return}
@@ -2758,14 +2818,39 @@ function clClick(k,id){if(CL.busy&&k!='mcancel')return;var x=id?clFind(id):null;
  if(k=='move'||k=='copy'){if(!x)return;CL.mode={op:k,id:id,name:x.name,from:CL.d.id};CL.open='';clView();return}
  if(k=='mcancel'){CL.mode=null;clView();return}
  if(k=='here'){var M=CL.mode;if(!M)return;if(M.op=='move'&&M.from==CL.d.id){CL.mode=null;CL.msg='已經在這個資料夾裡了';clView();return}
-  CL.mode=null;clDo({op:M.op,id:M.id,to:CL.d.id},function(){CL.msg=''});return}}
-function cloudStart(upl){clBind();CL.open='';CL.edit='';CL.del='';CL.mode=null;CL.msg='';CL.d=null;CL.q=null;
+  CL.mode=null;if(M.ids){var inP={};CL.d.path.forEach(function(p){inP[p.id]=1});var I=M.ids.filter(function(i){return!inP[i]});if(I.length<M.ids.length)CL.msg='資料夾不能搬進自己裡面，那些已略過';if(!I.length){clView();return}clSeq(I.map(function(i){return{op:M.op,id:i,to:CL.d.id}}),I.length<M.ids.length?CL.msg:'');return}clDo({op:M.op,id:M.id,to:CL.d.id},function(){CL.msg=''});return}}
+/* 多選：一項一項處理，處理完重新整理，失敗的列出來 */
+function clSeq(O,note){var i=0,bad=0;CL.busy=1;function next(){if(i>=O.length){CL.busy=0;CL.after=[note||'',bad?bad+' 項沒有處理成功，請再試一次':''].filter(Boolean).join('；');clReload();return}var o=O[i++];CL.msg='處理中 '+i+'／'+O.length+'…';clView();
+ gasCall(o).then(next,function(e){if(e&&e.pw){CL.busy=0;clErr(e,function(){clSeq(O.slice(i-1))});return}bad++;next()})}next()}
+/* 雲端文件：Google 文件、試算表在這裡看；文字檔可以直接改 */
+function clDocOk(x){var m=x.mime||'',n=x.name||'';return m=='application/vnd.google-apps.document'||m=='application/vnd.google-apps.spreadsheet'||/^text\//.test(m)||/json|javascript|xml|csv/.test(m)||/\.(txt|md|csv|json|js|gs|css|html?|xml|log|ini|yml|yaml)$/i.test(n)}
+var DOC={x:null,j:null,ed:false,msg:''};
+function clDocHtml(){var j=DOC.j,x=DOC.x,h='<div class="nocp"></div><div class="docbar acts"><button class="sec" data-doc="open">在雲端開啟</button>';
+ if(j&&j.kind=='text')h+=DOC.ed?'<button class="pri" data-doc="save">儲存</button><button class="sec" data-doc="cancel">取消修改</button>':'<button class="pri" data-doc="edit">修改</button>';
+ if(j&&j.kind!='gsheet')h+='<button class="sec" data-doc="say">朗讀</button>';
+ h+='</div>';if(DOC.msg)h+='<div class="hint">'+esc(DOC.msg)+'</div>';if(!j)return h;
+ if(j.kind=='gsheet'){var R=j.rows||[];if(!R.length)return h+'<div class="hint">這個試算表是空的。</div>';
+  h+='<div class="hint">工作表「'+esc(j.sheet||'')+'」，共 '+j.total+' 列'+(j.total>R.length?'，這裡列出前 '+R.length+' 列，其餘請按「在雲端開啟」':'')+'</div><div class="docsheet"><table class="tb t-doc"><tr>'+R[0].map(function(c){return'<th>'+esc(c)+'</th>'}).join('')+'</tr>'+R.slice(1).map(function(r){return'<tr>'+r.map(function(c){return'<td>'+esc(c)+'</td>'}).join('')+'</tr>'}).join('')+'</table></div>';return h}
+ if(j.kind=='gdoc')h+='<div class="hint">Google 文件在這裡只能看，要改請按「在雲端開啟」，格式才不會跑掉。</div>';
+ if(DOC.ed)return h+'<textarea class="doced" data-docin="1" spellcheck="false">'+esc(j.text||'')+'</textarea>';
+ return h+'<pre class="doctx">'+esc(j.text||'（沒有內容）')+'</pre>'}
+function clDocView(){var r=document.querySelector('#dv .res.docres');if(r&&MODE=='q'){r.innerHTML=clDocHtml();return}show(DOC.x?DOC.x.name:'文件',clDocHtml(),'');var e=document.querySelector('#dv .res');if(e)e.classList.add('docres')}
+function clDoc(x){vLevel({f:function(){CL.sel=null;DOC.x=null;clView(true);clReload()}});DOC={x:x,j:null,ed:false,msg:'讀取中…'};clDocView();
+ gasCall({op:'doc',id:x.id}).then(function(j){if(DOC.x!==x)return;DOC.j=j;DOC.msg='';clDocView()}).catch(function(e){if(DOC.x!==x)return;if(e&&e.pw){DOC.msg='連線密碼不對，請在下方輸入框重新輸入後按送出';clDocView();PEND={pw:1,run:function(){clDoc(x)}};pwMode(true);return}DOC.msg=errText(e,'打不開這個檔案');clDocView()})}
+document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-doc]');if(!b||!b.closest('.docres'))return;e.stopPropagation();var k=b.getAttribute('data-doc'),j=DOC.j;
+ if(k=='open'){try{window.open(DOC.x.url,'_blank')}catch(er){}return}
+ if(k=='edit'){DOC.ed=true;DOC.msg='';clDocView();var t=document.querySelector('[data-docin]');if(t)t.focus();return}
+ if(k=='cancel'){DOC.ed=false;DOC.msg='';clDocView();return}
+ if(k=='say'){if(typeof ttsSay=='function')ttsSay(j&&j.text||'');return}
+ if(k=='save'){var t2=document.querySelector('[data-docin]'),v=t2?t2.value:'';DOC.msg='儲存中…';var keep=v;
+  gasCall({op:'docsave',id:DOC.x.id,text:v,time:j.time}).then(function(r){j.text=keep;j.time=r.time;DOC.ed=false;DOC.msg='已儲存';clDocView()}).catch(function(er){DOC.msg=errText(er,'儲存失敗，請稍後再試');var r=document.querySelector('#dv .res.docres .hint');if(r)r.textContent=DOC.msg;else clDocView()});var h=document.querySelector('#dv .res.docres .hint');if(h)h.textContent=DOC.msg;return}},true);
+function cloudStart(upl){clBind();CL.sel=null;CL.open='';CL.edit='';CL.del='';CL.mode=null;CL.msg='';CL.d=null;CL.q=null;
  clView(true);if(upl){try{clInput().click()}catch(e){}}
  if(!CONN.pw)clNeedPw(function(){clGo('',false)});else clGo('',false)}
 
 /* ---------------- 相簿：看圖資上傳各類別資料夾的照片；可依類別、建立、修改、大小、檔案類別排列；放大、分享、刪除、上傳 ---------------- */
 /* 照片清單、小圖、大圖只放在這次開著的記憶裡，不存裝置 */
-var AL={L:null,cat:'',sort:'time',v:-1,V:[],th:{},big:{},msg:'',busy:0,bound:0,seq:0,tseq:0,del:0,ups:[],pick:0,upCat:'',shr:null,vmsg:''};
+var AL={sel:null,map:0,mapObj:null,L:null,cat:'',sort:'time',v:-1,V:[],th:{},big:{},msg:'',busy:0,bound:0,seq:0,tseq:0,del:0,ups:[],pick:0,upCat:'',shr:null,vmsg:''};
 var AL_SORT=[['cat','類別'],['time','建立'],['mtime','修改'],['size','大小'],['type','檔案類別']];
 var AL_TC={JPG:'#8d68ee',PNG:'#14a9c2',HEIC:'#f08c2e',HEIF:'#e0782a',GIF:'#82a019',WEBP:'#3fbf74',BMP:'#b0703c',TIF:'#7c8ea3'};
 var AL_CRE='(?:景點|美食|節慶活動紀錄|節慶活動|節慶|活動紀錄|收支|公務)';
@@ -2785,12 +2870,14 @@ function alCap(x){var k=AL.sort;return k=='size'?fmSize(x.size):k=='type'?alType
 function alTag(t,c){return'<span class="altg" style="background:'+c+'">'+esc(t)+'</span>'}
 function alHtml(){var h='<div class="nocp"></div>';
  if(AL.v>=0)return h+alViewer();
+ if(AL.map)return h+alMapHtml();
  var L=AL.L||[],n={};L.forEach(function(x){n[x.cat]=(n[x.cat]||0)+1});
  h+='<div class="alcats"><button class="alc'+(AL.cat?'':' on')+'" data-al="cat" data-c="" style="--c:#7c8ea3">全部 '+L.length+'</button>'+UP_CATS.map(function(c){return'<button class="alc'+(AL.cat==c?' on':'')+'" data-al="cat" data-c="'+esc(c)+'" style="--c:'+UP_COL[c]+'">'+esc(c)+' '+(n[c]||0)+'</button>'}).join('')+'</div>';
  h+='<div class="alsort"><span>排列</span>'+AL_SORT.map(function(s){return'<button class="als'+(AL.sort==s[0]?' on':'')+'" data-al="sort" data-s="'+s[0]+'">'+s[1]+'</button>'}).join('')+'</div>';
  if(AL.pick)h+='<div class="clmode"><div>要放進哪個類別？</div><div class="alpk">'+UP_CATS.map(function(c){return'<button data-al="upc" data-c="'+esc(c)+'" style="background:'+UP_COL[c]+'">'+esc(c)+'</button>'}).join('')+'<button class="sec" data-al="upx">取消</button></div></div>';
- else h+='<div class="acts clbar"><button class="pri" data-al="upl">上傳照片'+(AL.cat?'到'+esc(AL.cat):'')+'</button></div>';
- if(AL.ups.length){h+='<div class="clups">'+AL.ups.map(function(u){var c=u.err?'#ef5a5a':u.done?'#3fbf74':'#f0b429';return'<div class="clu"><span class="clbarx"><i style="width:'+Math.round((u.done?1:u.p)*100)+'%;background:'+c+'"></i></span><div class="clun">'+esc(u.name)+'</div><div class="clus" style="color:'+c+'">'+esc(u.err||(u.done?'已上傳到「'+u.cat+'」':u.st||'上傳中 '+Math.round(u.p*100)+'%'))+'</div></div>'}).join('')+(AL.ups.every(function(u){return u.done||u.err})?'<div class="acts"><button class="sec" data-al="uclear">清掉上傳清單</button></div>':'')+'</div>'}
+ else if(AL.sel){var sn=Object.keys(AL.sel).length;h+='<div class="clmode clmulti"><div>已選 '+sn+' 張</div>'+(AL.del=='*'?'<div class="clacts cldel"><span>選的 '+sn+' 張丟進雲端垃圾桶，30 天內可以救回</span><button class="clno" data-al="mdelok">確定刪除</button><button class="clok" data-al="dcancel">取消</button></div>':'<div class="acts"><button class="sec" data-al="mall">全選</button><button class="sec" data-al="mshare"'+(sn&&!AL.busy?'':' disabled')+'>分享</button><button class="sec" data-al="mdel"'+(sn&&!AL.busy?'':' disabled')+'>刪除</button><button class="sec" data-al="moff">取消多選</button></div>')+'</div>'}
+ else h+='<div class="acts clbar"><button class="pri" data-al="upl">上傳照片'+(AL.cat?'到'+esc(AL.cat):'')+'</button><button class="sec" data-al="mon">多選</button><button class="sec" data-al="map">照片地圖</button></div>';
+ if(AL.ups.length){h+='<div class="clups">'+AL.ups.map(function(u){var c=u.err?'#ef5a5a':u.done?'#3fbf74':'#f0b429';return'<div class="clu"><span class="clbarx"><i style="width:'+Math.round((u.done?1:u.p)*100)+'%;background:'+c+'"></i></span><div class="clun">'+esc(u.name)+'</div><div class="clus" style="color:'+c+'">'+esc(u.err||(u.done?'已上傳到「'+u.cat+'」'+(u.stamp?'，編年史蓋了「'+u.stamp+'」的章':''):u.st||'上傳中 '+Math.round(u.p*100)+'%'))+'</div></div>'}).join('')+(AL.ups.every(function(u){return u.done||u.err})?'<div class="acts"><button class="sec" data-al="uclear">清掉上傳清單</button></div>':'')+'</div>'}
  if(AL.msg)h+='<div class="hint">'+esc(AL.msg)+'</div>';
  if(!AL.L)return h;
  var V=AL.V=alList();
@@ -2798,7 +2885,7 @@ function alHtml(){var h='<div class="nocp"></div>';
  var g=null,out='';
  V.forEach(function(x,i){var k=alGroup(x);if(i==0||k!==g){if(i)out+='</div></div>';g=k;var cnt=V.filter(function(y){return alGroup(y)===k}).length;
    out+='<div class="alg">'+(k?'<div class="algh">'+(AL.sort=='cat'?alTag(k,UP_COL[k]):AL.sort=='type'?alTag(k,alTC(k)):esc(k))+'<span>'+cnt+' 張</span></div>':'<div class="algh"><span>由大到小，共 '+cnt+' 張</span></div>')+'<div class="algrid">'}
-  var t=AL.th[x.id];out+='<button class="alt" data-al="open" data-i="'+i+'" title="'+esc(x.name)+'" style="border-color:'+UP_COL[x.cat]+'">'+(t?'<img src="'+t+'" alt="">':'<span class="alph">'+esc(alType(x))+'</span>')+'<span class="altc">'+esc(alCap(x))+'</span></button>'});
+  var t=AL.th[x.id],pk=AL.sel?(AL.sel[x.id]?' pk on':' pk'):'';out+='<button class="alt'+pk+'" data-al="'+(AL.sel?'pick':'open')+'" data-i="'+i+'" title="'+esc(x.name)+'" style="border-color:'+UP_COL[x.cat]+'">'+(t?'<img src="'+t+'" alt="">':'<span class="alph">'+esc(alType(x))+'</span>')+'<span class="altc">'+esc(alCap(x))+'</span>'+(AL.sel?'<span class="alck">'+(AL.sel[x.id]?'✓':'')+'</span>':'')+'</button>'});
  return h+out+'</div></div>'}
 function alViewer(){var V=AL.V,x=V[AL.v];var h='<div class="alv">';
  if(!x)return h+'<div class="hint">'+esc(AL.vmsg||'這裡沒有其他照片了。')+'</div></div>';
@@ -2812,8 +2899,8 @@ function alViewer(){var V=AL.V,x=V[AL.v];var h='<div class="alv">';
  if(AL.vmsg)h+='<div class="hint">'+esc(AL.vmsg)+'</div>';
  return h+'</div>'}
 function alOn(){return MODE=='q'&&$('vt').textContent=='相簿'&&!!document.querySelector('#dv .res.alres')}
-function alView(force){var r=document.querySelector('#dv .res.alres');if(r&&alOn()){r.innerHTML=alHtml();return}
- if(!force)return;show('相簿',alHtml(),'');var x=document.querySelector('#dv .res');if(x)x.classList.add('alres');alBind()}
+function alView(force){var r=document.querySelector('#dv .res.alres');if(r&&alOn()){if(AL.map&&AL.v<0&&AL.mapObj&&!force)return;r.innerHTML=alHtml();if(AL.map&&AL.v<0)alMapInit();return}
+ if(!force)return;show('相簿',alHtml(),'');var x=document.querySelector('#dv .res');if(x)x.classList.add('alres');alBind();if(AL.map&&AL.v<0)alMapInit()}
 function alPw(msg,run){AL.busy=0;AL.msg=msg;alView();PEND={pw:1,run:function(){AL.msg='';run()}};pwMode(true)}
 function alErr(e,run){if(e&&e.pw){alPw('連線密碼不對，請在下方輸入框重新輸入後按送出',run);return}AL.busy=0;AL.msg=errText(e,'雲端連線失敗，請稍後再試');alView()}
 function alLoad(){if(!CONN.pw){alPw('請在下方輸入框輸入連線密碼後按送出，就會打開相簿',alLoad);return}
@@ -2822,7 +2909,7 @@ function alLoad(){if(!CONN.pw){alPw('請在下方輸入框輸入連線密碼後�
 /* 小圖：照目前排列順序，一次 24 張，記在這次的記憶裡 */
 function alThumbs(){var my=++AL.tseq;
  function next(){if(my!=AL.tseq||!alOn()||!AL.L)return;var need=alList().filter(function(x){return!AL.th[x.id]&&!x.nt}).slice(0,24);if(!need.length)return;
-  gasCall({op:'thumbs',ids:need.map(function(x){return x.id})}).then(function(j){var T=j.t||{};need.forEach(function(x){var t=T[x.id];if(t)AL.th[x.id]='data:'+t.m+';base64,'+t.d;else x.nt=1});if(my!=AL.tseq||!alOn())return;if(AL.v<0)alView();next()})
+  gasCall({op:'thumbs',ids:need.map(function(x){return x.id})}).then(function(j){var T=j.t||{};need.forEach(function(x){var t=T[x.id];if(t)AL.th[x.id]='data:'+t.m+';base64,'+t.d;else x.nt=1});if(my!=AL.tseq||!alOn())return;if(AL.v<0&&!AL.map)alView();next()})
   .catch(function(e){if(e&&e.pw){alErr(e,alThumbs);return}need.forEach(function(x){x.nt=1});next()})}
  next()}
 function alBig(x){if(AL.big[x.id]||x.bl)return;x.bl=1;
@@ -2860,7 +2947,7 @@ function alUpload(F,cat){if(!cat)return;var S=upStamp(new Date()),side=upSide();
  function next(){if(i>=U.length){alLoad();return}var u=U[i++];
   cloudPut(u.f,{cat:cat,side:side,ext:u.ext,date:S.date,time:S.time},function(p){u.p=p;u.st='';alView()})
   .then(function(r){u.st='記錄中…';u.p=1;alView();return gasCall({op:'uprec',fileId:r.id,cat:cat,side:side,date:S.date,time:S.time,y:S.y,m:S.m,id:S.id+String(Math.floor(Math.random()*900)+100)})})
-  .then(function(o){u.done=1;if(o&&o.name)u.name=o.name;alView();next()},function(e){if(e&&e.pw){AL.ups=AL.ups.filter(function(x){return U.indexOf(x)<0});alErr(e,function(){alUpload(U.map(function(x){return x.f}),cat)});return}
+  .then(function(o){return(typeof phAuto=='function'?phAuto(u.f):Promise.resolve('')).then(function(n){if(n)u.stamp=n;return o})}).then(function(o){u.done=1;if(o&&o.name)u.name=o.name;alView();next()},function(e){if(e&&e.pw){AL.ups=AL.ups.filter(function(x){return U.indexOf(x)<0});alErr(e,function(){alUpload(U.map(function(x){return x.f}),cat)});return}
    u.err=errText(e,'上傳失敗，請稍後再試');alView();next()})}
  next()}
 function alUpPick(cat){AL.upCat=cat;AL.pick=0;alView();if(!CONN.pw){alPw('請在下方輸入框輸入連線密碼後按送出，再按上傳照片',function(){alLoad()});return}try{alInput().click()}catch(e){}}
@@ -2877,7 +2964,18 @@ function alClick(k,b){var x=AL.v>=0?AL.V[AL.v]:null;
  if(k=='upc'){alUpPick(b.getAttribute('data-c'));return}
  if(k=='upx'){AL.pick=0;alView();return}
  if(k=='uclear'){AL.ups=AL.ups.filter(function(u){return!(u.done||u.err)});alView();return}
+ if(k=='mon'){AL.sel={};AL.del=0;alView();return}
+ if(k=='moff'){AL.sel=null;AL.del=0;alView();return}
+ if(k=='pick'){var y=AL.V[+b.getAttribute('data-i')];if(!y)return;if(AL.sel[y.id])delete AL.sel[y.id];else AL.sel[y.id]=1;alView();return}
+ if(k=='mall'){var A=alList(),all=A.length&&A.every(function(z){return AL.sel[z.id]});AL.sel={};if(!all)A.forEach(function(z){AL.sel[z.id]=1});alView();return}
+ if(k=='map'){vLevel({f:function(){AL.map=0;AL.mapObj=null;alView()}});AL.map=1;AL.mapObj=null;AL.sel=null;alView(true);return}
+ if(k=='stamp'){alStampClick(b);return}
+ if(k=='mapx'){if(VH.length){$('vx').onclick();return}AL.map=0;AL.mapObj=null;alView();return}
+ if(k=='mapopen'){var mi=-1;AL.V=alList();AL.V.forEach(function(z,j){if(z.id==b.getAttribute('data-id'))mi=j});if(mi<0)return;AL.map=0;AL.mapObj=null;vLevel({f:function(){AL.v=-1;AL.map=1;AL.mapObj=null;alView(true)}});alShow(mi);return}
  if(AL.busy)return;
+ if(k=='mdel'){AL.del='*';alView();return}
+ if(k=='mdelok'){alMulti('del');return}
+ if(k=='mshare'){alMulti('share');return}
  if(k=='share'&&x){alShare(x);return}
  if(k=='share2'){alShareNow();return}
  if(k=='dl'){alDl();return}
@@ -2885,27 +2983,84 @@ function alClick(k,b){var x=AL.v>=0?AL.V[AL.v]:null;
  if(k=='del'){AL.del=1;alView();return}
  if(k=='dcancel'){AL.del=0;alView();return}
  if(k=='delok'&&x){alDel(x);return}}
-function albumStart(cat){alBind();AL.v=-1;AL.cat=cat||'';AL.pick=0;AL.msg='';AL.shr=null;AL.vmsg='';AL.del=0;AL.busy=0;alView(true);alLoad()}
+function albumStart(cat){alBind();AL.sel=null;AL.map=0;AL.mapObj=null;AL.v=-1;AL.cat=cat||'';AL.pick=0;AL.msg='';AL.shr=null;AL.vmsg='';AL.del=0;AL.busy=0;alView(true);alLoad()}
 /* 手機首頁「相簿」項目：點了直接開相簿，返回鍵回首頁 */
 NATIVE['相簿']=function(){VNEW='new';albumStart('');VNEW=0};
+
+/* 多選：一次刪除或分享多張 */
+function alMulti(op){var I=Object.keys(AL.sel||{}),X=(AL.L||[]).filter(function(x){return I.indexOf(x.id)>=0});if(!X.length)return;AL.busy=1;AL.del=0;
+ if(op=='del'){var i=0,bad=0;(function next(){if(i>=X.length){AL.busy=0;AL.sel=null;AL.msg=bad?bad+' 張沒有刪掉，請再試一次':'已刪除 '+X.length+' 張，丟進雲端垃圾桶';alView();return}var x=X[i++];AL.msg='刪除中 '+i+'／'+X.length+'…';alView();
+   gasCall({op:'trash',id:x.id}).then(function(){AL.L=AL.L.filter(function(y){return y.id!=x.id});delete AL.th[x.id];delete AL.big[x.id];next()},function(e){if(e&&e.pw){AL.busy=0;alErr(e,function(){alMulti('del')});return}bad++;next()})})();return}
+ var F=[],j=0;(function next(){if(j>=X.length){AL.busy=0;AL.msg='';alSendFiles(F);return}var x=X[j++];AL.msg='準備分享 '+j+'／'+X.length+'…';alView();
+   gasCall({op:'img',id:x.id,s:2400}).then(function(r){F.push({d:r.d,m:r.m||'image/jpeg',name:x.name.replace(/\.[^.]+$/,'')+'.jpg'});next()},function(e){if(e&&e.pw){AL.busy=0;alErr(e,function(){alMulti('share')});return}next()})})()}
+function alSendFiles(F){if(!F.length){AL.msg='照片讀不到，請稍後再試';alView();return}var N=window.BosNative;
+ if(N&&N.shareFiles){var r='';try{r=N.shareFiles(JSON.stringify(F))}catch(e){r='fail'}AL.msg=r==='ok'?'':'分享沒有打開，請再試一次';alView();return}
+ var files=[];try{files=F.map(function(f){return new File([alB2blob(f.d,f.m)],f.name,{type:f.m})})}catch(e){}
+ var ok=false;try{ok=files.length&&navigator.canShare&&navigator.canShare({files:files})}catch(e){}
+ if(ok){navigator.share({files:files}).then(function(){AL.msg='';alView()},function(e){AL.msg=e&&e.name=='AbortError'?'':'這台裝置沒辦法一次分享多張，可以一張一張分享';alView()});return}
+ AL.msg='這台裝置沒辦法一次分享多張，可以一張一張分享';alView()}
+/* 照片地圖：有拍照位置的照片放在地圖上，點了看照片，附近有景點、廟宇可以在編年史蓋章 */
+function alGeo(){return(AL.L||[]).filter(function(x){return(!AL.cat||x.cat==AL.cat)&&isFinite(x.lat)&&isFinite(x.lng)&&x.lat&&x.lng})}
+function alMapHtml(){var G=alGeo(),n=(AL.L||[]).filter(function(x){return!AL.cat||x.cat==AL.cat}).length;
+ return'<div class="acts clbar"><button class="sec" data-al="mapx">回相簿</button></div><div class="hint">'+(AL.L?(G.length?'有拍照位置的 '+G.length+' 張'+(n>G.length?'（另外 '+(n-G.length)+' 張沒有位置）':'')+'，點地圖上的照片可以看大圖、在編年史蓋章':'這裡的照片都沒有拍照位置，手機拍照時開定位才會記下位置'):'讀取中…')+'</div><div id="almap" class="almap"></div>'+(AL.msg?'<div class="hint">'+esc(AL.msg)+'</div>':'')}
+function alMapInit(){var box=document.getElementById('almap');if(!box||!AL.L)return;needL().then(function(){if(!document.getElementById('almap')||!AL.map)return;
+ var G=alGeo(),m=newMap(box,[23.57,119.58],10);AL.mapObj=m;var B=[];
+ G.forEach(function(x){var t=AL.th[x.id],ic=L.divIcon({className:'alpin',html:'<span style="border-color:'+UP_COL[x.cat]+'">'+(t?'<img src="'+t+'" alt="">':'')+'</span>',iconSize:[44,44],iconAnchor:[22,22]});
+  var mk=L.marker([x.lat,x.lng],{icon:ic}).addTo(m);B.push([x.lat,x.lng]);
+  mk.bindPopup('<div class="alpop alres"><b>'+esc(x.name)+'</b><div class="alpn" data-near="'+esc(x.id)+'">找附近景點、廟宇…</div><div class="acts"><button class="pri" data-al="mapopen" data-id="'+esc(x.id)+'">看照片</button></div></div>');
+  mk.on('popupopen',function(){phNear(x.lat,x.lng,300).then(function(r){var e=document.querySelector('[data-near="'+x.id+'"]');if(!e)return;
+   if(!r){e.textContent='300 公尺內沒有編年史的景點或廟宇';return}var done=(CH.st||chLoad()).stamp[r.x.id];
+   e.innerHTML='附近：'+esc(r.x.name)+'（約 '+r.d+' 公尺）'+(done?'，編年史已蓋過章':'<div class="acts"><button class="sec" data-al="stamp" data-sid="'+esc(r.x.id)+'">在編年史蓋章</button></div>')})})});
+ if(B.length==1)m.setView(B[0],15);else if(B.length)m.fitBounds(B,{padding:[30,30]});setTimeout(function(){try{m.invalidateSize()}catch(e){}},200)}).catch(function(){AL.msg='地圖載入失敗，請稍後再試';AL.mapObj=null;alView()})}
+function alStampClick(b){var id=b.getAttribute('data-sid');phPlaces().then(function(P){var x=P.spot[id]||P.temple[id];if(!x)return;var ok=phStamp(x,'拍照到訪');var p=b.parentNode;if(p)p.outerHTML='<div class="alok">'+(ok?'已在編年史蓋「'+esc(x.name)+'」的章':'編年史已蓋過章')+'</div>'})}
 
 /* ---------- 時間到跳通知 ----------
    搶票跳三次：前一天、前一小時、時間到。
    對象：搶票、重要資訊提醒（含輸入框新增的）、生日、節日。活動、公告不跳。
    一次性：時間到跳一次；每年（生日、節日、重複＝每年）：每年同一天跳。沒寫時間的當天 08:00 跳。
    手機 APP：排進手機系統通知，APP 關著也會跳（每次開 APP 重排一年內的）。
-   電腦程式、網頁：開著時時間到跳 Windows／瀏覽器通知，畫面右下也跳熊寶提醒卡。網頁不跳生日（同近期活動）。 */
+   電腦程式、網頁：開著時時間到跳 Windows／瀏覽器通知，畫面右下也跳熊寶提醒卡。網頁不跳生日（同近期活動）。
+   提前提醒：搶票前一天、前一小時；生日前一天；重要資訊提醒照「提前提醒天數」；標題有出團、帶團的前一天。分海時間到才跳（潮汐不提前）。
+   通知上有「完成」「稍後再提醒」：完成會把那筆提醒標成已完成；稍後再提醒 10 分鐘後再跳。每年、每月重複的只有稍後再提醒。
+   每月 1 號早上 8 點：上個月收支摘要。油價有調整：開著時跳一次。
+   早上 7 點摘要、航班延誤取消、風浪大雨：手機 APP 由背景程式負責；電腦程式、網頁開著時跳。 */
 var NTF={list:[],last:Date.now(),tm:null,nat:false,asked:false};
 var NTF_CAT={'搶票':1,'提醒':1,'生日':1,'節日':1};
 function ntfTs(it){var a=it.date.split('/'),hm=(isHM(it.time)?it.time:'08:00').split(':');return Date.UTC(+a[0],+a[1]-1,+a[2],+hm[0]-8,+hm[1])}
 function ntfId(s){var h=7;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return(Math.abs(h)%2000000000)+1}
+function ntfTour(t){return/出團|帶團/.test(t||'')}
+function ntfPlan(it){if(it.cat=='搶票')return[[864e5,'前一天'],[36e5,'前一小時'],[0,'']];var P=[[0,'']];
+ if(it.cat=='生日')P.unshift([864e5,'前一天']);else if(it.pre)P.unshift([it.pre*864e5,it.pre==1?'前一天':'前 '+it.pre+' 天']);
+ if(ntfTour(it.title)&&!P.some(function(p){return p[0]==864e5}))P.unshift([864e5,'前一天']);return P}
+function ntfSplit(t0,t1){var L=[];try{tideRows().forEach(function(x){if(!isHM(x.sep))return;var d=isHM(x.time)&&x.sep<x.time?addDays(x.date,1):x.date,a=d.split('/'),hm=x.sep.split(':'),ts=Date.UTC(+a[0],+a[1]-1,+a[2],+hm[0]-8,+hm[1]);
+  if(ts<=t0-60000||ts>t1)return;L.push({id:ntfId('分海|'+d+' '+x.sep),ts:ts,date:d,time:x.sep,cat:'分海',pre:'',title:'奎壁山分海'})})}catch(e){}
+ var seen={};return L.filter(function(n){if(seen[n.id])return false;seen[n.id]=1;return true})}
+function ntfMonth(t0,t1){var L=[],d=new Date(t0+8*36e5),y=d.getUTCFullYear(),m=d.getUTCMonth();for(var i=0;i<13;i++){var mm=m+i+1,yy=y+Math.floor(mm/12);mm=mm%12;var ts=Date.UTC(yy,mm,1,0,0);if(ts<=t0||ts>t1)continue;
+  var pm=mm==0?12:mm,py=mm==0?yy-1:yy;L.push({id:ntfId('收支月報|'+py+'/'+pm),ts:ts,date:yy+'/'+p2(mm+1)+'/01',time:'08:00',cat:'收支',pre:'',title:py+' 年 '+pm+' 月收支摘要',q:'上個月收支',body:'點開看 '+pm+' 月的收入、支出'})}return L}
 function ntfItems(days){var t0=Date.now(),t1=t0+days*864e5,seen={},L=[];
- ITEMS.forEach(function(it){if(!NTF_CAT[it.cat])return;if(IS_WEB&&it.cat=='生日')return;var ts=ntfTs(it);if(ts<=t0-60000||ts>t1)return;
+ ITEMS.forEach(function(it){if(!NTF_CAT[it.cat]&&!ntfTour(it.title))return;if(IS_WEB&&it.cat=='生日')return;var ts=ntfTs(it);if(ts>t1)return;
   var k=it.title+'|'+it.date;if(seen[k])return;seen[k]=1;
-  var P=it.cat=='搶票'?[[864e5,'前一天'],[36e5,'前一小時'],[0,'']]:[[0,'']];
-  P.forEach(function(p){var at=ts-p[0];if(at<=t0-60000)return;L.push({id:ntfId(k+(p[1]?'|'+p[1]:'')),ts:at,date:it.date,time:isHM(it.time)?it.time:'',cat:it.cat,pre:p[1],title:it.title})})});
+  ntfPlan(it).forEach(function(p){var at=ts-p[0];if(at<=t0-60000||at>t1)return;L.push({id:ntfId(k+(p[1]?'|'+p[1]:'')),ts:at,date:it.date,time:isHM(it.time)?it.time:'',cat:NTF_CAT[it.cat]?it.cat:'提醒',pre:p[1],title:it.title,rid:it.rid&&!it.rp?it.rid:''})})});
+ L=L.concat(ntfSplit(t0,t1),ntfApp()?ntfMonth(t0,t1):[]);
  L.sort(function(a,b){return a.ts-b.ts});return L}
-function ntfBody(n){return n.cat+(n.pre?'（'+n.pre+'提醒）':'')+'・'+n.date+(n.time?' '+n.time:'')}
+/* 完成：把那筆重要資訊提醒標成已完成（整筆送回，其他欄位不變） */
+function ntfDone(rid,title){var tries=0;(function go(){var r=(D.rem||[]).filter(function(x){return clean(x['ID'])==rid})[0];
+  if(!r){if(++tries<30){setTimeout(go,1000);return}ntfMsg('找不到「'+title+'」這筆提醒，可能已經改過了');return}
+  var it={};for(var k in r)it[k]=r[k];it['狀態']='已完成';
+  var run=function(){finCall('saveReminder',{item:it}).then(function(){ntfMsg('「'+title+'」已標成完成');refreshDated();if(typeof wgRefresh=='function')setTimeout(wgRefresh,4000)}).catch(function(e){ntfMsg(errText(e,'沒有標成完成，請稍後再試'));if(!CONN.pw){PEND={pw:1,run:run};pwMode(true)}})};
+  if(!CONN.pw){PEND={pw:1,run:run};pwMode(true);ntfMsg('要把「'+title+'」標成完成，請在下方輸入框輸入連線密碼後按送出');return}run()})()}
+function ntfMsg(t){ntfCard({id:0,cat:'訊息',title:t,date:'',time:'',pre:'',msg:1})}
+/* 稍後再提醒：10 分鐘後再跳一次（另一組編號，重排時不會被清掉） */
+var NTF_SNZ=2000000001;
+function ntfSnooze(n){var at=Date.now()+6e5,m={id:NTF_SNZ+Math.floor(Math.random()*100000000),ts:at,date:n.date,time:n.time,cat:n.cat,pre:'稍後',title:n.title,rid:n.rid||'',q:n.q||''};
+ var call=ntfCap();if(call&&NTF.nat){call('schedule',{notifications:[ntfNat(m)]}).catch(function(){});return}
+ setTimeout(function(){ntfCard(m);ntfSys(m)},6e5)}
+function ntfNat(n){return{id:n.id,title:n.title,body:ntfBody(n),channelId:'bear',actionTypeId:n.rid?'rem':'snz',schedule:{at:new Date(n.ts).toISOString(),allowWhileIdle:true},extra:{date:n.date,time:n.time,title:n.title,cat:n.cat,rid:n.rid||'',q:n.q||''}}}
+function ntfAct(a){var x=a&&a.notification&&a.notification.extra;if(!x)return;var id=a.actionId;
+ if(id=='done'&&x.rid){ntfDone(x.rid,x.title);return}if(id=='snooze'){ntfSnooze({date:x.date,time:x.time||'',cat:x.cat||'提醒',title:x.title,rid:x.rid,q:x.q});return}
+ ntfGo(x)}
+function ntfGo(n){if(n.q){var go=function(){if(BOOT>0){setTimeout(go,500);return}VNEW='new';ask(n.q);VNEW=0};go();return}if(n.date)ntfOpen(n.date,n.title)}
+function ntfBody(n){if(n.body)return n.body;return n.cat+(n.pre?'（'+n.pre+'提醒）':'')+'・'+n.date+(n.time?' '+n.time:'')}
 /* 手機 APP：原生排程（新版 APP 才有通知外掛；舊版沒有就改用開著時跳） */
 function ntfCap(){var C=window.Capacitor;if(!C)return null;
  if(typeof C.nativePromise=='function'&&C.PluginHeaders&&C.PluginHeaders.some(function(p){return p.name=='LocalNotifications'}))return function(m,o){return C.nativePromise('LocalNotifications',m,o||{})};
@@ -2913,22 +3068,25 @@ function ntfCap(){var C=window.Capacitor;if(!C)return null;
 function ntfNative(L){var call=ntfCap();if(!call)return Promise.resolve(false);
  var sig=L.map(function(n){return n.id+':'+n.ts}).join(',');if(NTF.sig===sig)return Promise.resolve(true);
  return (NTF.perm?Promise.resolve():call('requestPermissions').catch(function(){return{}})).then(function(){NTF.perm=1;
-  return call('createChannel',{id:'bear',name:'熊寶提醒',description:'搶票、重要資訊、生日、節日',importance:5,visibility:1,vibration:true}).catch(function(){})})
+  return call('createChannel',{id:'bear',name:'熊寶提醒',description:'搶票、重要資訊、生日、節日、分海、收支摘要',importance:5,visibility:1,vibration:true}).catch(function(){})})
+ .then(function(){if(NTF.types)return;NTF.types=1;return call('registerActionTypes',{types:[{id:'rem',actions:[{id:'done',title:'完成'},{id:'snooze',title:'稍後再提醒'}]},{id:'snz',actions:[{id:'snooze',title:'稍後再提醒'}]}]}).catch(function(){})})
  .then(function(){return call('getPending').catch(function(){return{notifications:[]}})})
- .then(function(p){var old=((p&&p.notifications)||[]).map(function(n){return{id:n.id}});return old.length?call('cancel',{notifications:old}).catch(function(){}):0})
- .then(function(){var A=L.filter(function(n){return n.ts>Date.now()+5000}).slice(0,200).map(function(n){return{id:n.id,title:n.title,body:ntfBody(n),channelId:'bear',schedule:{at:new Date(n.ts).toISOString(),allowWhileIdle:true},extra:{date:n.date,title:n.title}}});
+ .then(function(p){var old=((p&&p.notifications)||[]).filter(function(n){return n.id<NTF_SNZ}).map(function(n){return{id:n.id}});return old.length?call('cancel',{notifications:old}).catch(function(){}):0})
+ .then(function(){var A=L.filter(function(n){return n.ts>Date.now()+5000}).slice(0,200).map(ntfNat);
   return A.length?call('schedule',{notifications:A}):0})
- .then(function(){NTF.sig=sig;if(!NTF.natL){NTF.natL=1;try{var C=window.Capacitor,P=C.Plugins&&C.Plugins.LocalNotifications;if(P&&P.addListener)P.addListener('localNotificationActionPerformed',function(a){var x=a&&a.notification&&a.notification.extra;if(x&&x.date)ntfOpen(x.date,x.title)})}catch(e){}}return true})
+ .then(function(){NTF.sig=sig;if(!NTF.natL){NTF.natL=1;try{var C=window.Capacitor,P=C.Plugins&&C.Plugins.LocalNotifications;if(P&&P.addListener)P.addListener('localNotificationActionPerformed',ntfAct)}catch(e){}}return true})
  .catch(function(){return false})}
 /* 網頁、電腦程式：系統通知權限在第一次點畫面時詢問（瀏覽器規定要由使用者動作觸發） */
 function ntfAsk(){if(NTF.asked)return;NTF.asked=true;try{if(window.Notification&&Notification.permission=='default')Notification.requestPermission()}catch(e){}}
 function ntfSys(n){try{if(!window.Notification||Notification.permission!='granted')return;var x=new Notification(n.title,{body:ntfBody(n),icon:'img/icon.png',tag:String(n.id),requireInteraction:true});
- x.onclick=function(){try{if(window.bosfs&&window.bosfs.show)window.bosfs.show();window.focus()}catch(e){}ntfOpen(n.date,n.title);x.close()}}catch(e){}}
+ x.onclick=function(){try{if(window.bosfs&&window.bosfs.show)window.bosfs.show();window.focus()}catch(e){}ntfGo(n);x.close()}}catch(e){}}
 function ntfCard(n){var box=$('ntfbox');if(!box){box=document.createElement('div');box.id='ntfbox';document.body.appendChild(box)}
- var cc={'生日':'c-bd','搶票':'c-tk','節日':'c-hd'}[n.cat]||'c-rm',e=document.createElement('div');e.className='ntf '+cc;
- e.innerHTML='<img src="img/icon.png" alt=""><div class="nb"><div class="nh">熊寶提醒・'+esc(n.cat)+(n.pre?'（'+esc(n.pre)+'）':'')+'</div><div class="nt">'+esc(n.title)+'</div><div class="nd">'+n.date+(n.time?' '+n.time:'')+'</div></div><button type="button" class="nx" aria-label="關閉">×</button>';
+ var cc={'生日':'c-bd','搶票':'c-tk','節日':'c-hd','分海':'c-sp','收支':'c-fn','油價':'c-oil','摘要':'c-mo','航班':'c-fl','天氣':'c-wx','訊息':'c-ms'}[n.cat]||'c-rm',e=document.createElement('div');e.className='ntf '+cc;
+ var btn=n.msg?'':(n.rid?'<button type="button" class="nbt" data-n="done">完成</button>':'')+(n.date&&!n.once?'<button type="button" class="nbt" data-n="snooze">稍後再提醒</button>':'');
+ e.innerHTML='<img src="img/icon.png" alt=""><div class="nb"><div class="nh">熊寶'+(n.msg?'':'提醒・'+esc(n.cat)+(n.pre?'（'+esc(n.pre)+'）':''))+'</div><div class="nt">'+esc(n.title)+'</div>'+(n.body?'<div class="nd">'+esc(n.body)+'</div>':n.date?'<div class="nd">'+n.date+(n.time?' '+n.time:'')+'</div>':'')+(btn?'<div class="nbs">'+btn+'</div>':'')+'</div><button type="button" class="nx" aria-label="關閉">×</button>';
  e.querySelector('.nx').onclick=function(ev){ev.stopPropagation();e.remove()};
- e.onclick=function(){e.remove();ntfOpen(n.date,n.title)};box.appendChild(e)}
+ Array.prototype.forEach.call(e.querySelectorAll('.nbt'),function(b){b.onclick=function(ev){ev.stopPropagation();e.remove();if(b.getAttribute('data-n')=='done')ntfDone(n.rid,n.title);else ntfSnooze(n)}});
+ e.onclick=function(){e.remove();if(!n.msg)ntfGo(n)};box.appendChild(e);if(n.msg)setTimeout(function(){e.remove()},8000)}
 function ntfOpen(date,title){try{var d=date.split('/');vDay();SY=+d[0];SM=+d[1]-1;SD=+d[2];Y=SY;M=SM;var L=BYDAY[date]||[];SEL=0;L.forEach(function(x,i){if(x.title==title)SEL=i});MODE='day';cal();if(MOB){$('vt').textContent=dlab(selKey());mOpen()}}catch(e){}}
 function ntfTick(){var t=Date.now(),a=NTF.last;NTF.last=t;NTF.list.forEach(function(n){if(n.ts>a&&n.ts<=t){ntfCard(n);ntfSys(n)}})}
 function ntfSchedule(){NTF.list=ntfItems(400);
@@ -2936,6 +3094,33 @@ function ntfSchedule(){NTF.list=ntfItems(400);
   NTF.list=NTF.list.filter(function(n){return n.ts<=Date.now()+40*864e5});if(!NTF.tm)NTF.tm=setInterval(ntfTick,15000)})}
 document.addEventListener('click',ntfAsk,true);document.addEventListener('keydown',ntfAsk,true);
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&NTF.tm)ntfTick()});
+
+/* ---------- 電腦程式、網頁開著時：早上摘要、航班延誤取消、風浪大雨、油價調整、每月收支摘要 ----------
+   手機 APP 的早上摘要、航班、風浪由背景程式跳，這裡不重複跳。 */
+function ntfApp(){return!!window.BosNative}
+function ntfFlag(k,v){try{if(v==null)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}return null}
+function ntfPush(n){var call=ntfCap();if(call&&NTF.nat){n.ts=Date.now()+2000;call('schedule',{notifications:[ntfNat(n)]}).catch(function(){ntfCard(n)});return}ntfCard(n);ntfSys(n)}
+function ntfMorningText(){var t=now(),k=t.key,P=[];
+ var T=tideRows().filter(function(x){return x.date==k&&isHM(x.time)&&/滿潮|乾潮/.test(x.st)}).map(function(x){return x.st+' '+x.time});if(T.length)P.push('潮汐 '+T.join('、'));
+ var S=tideRows().filter(function(x){return x.date==k&&isHM(x.sep)}).map(function(x){return x.sep});if(S.length)P.push('分海 '+S.join('、'));
+ if(WX){var w=WX.d.filter(function(x){return x.date==k})[0];if(w)P.push('天氣 '+w.wx+' '+w.lo+'～'+w.hi+'度，降雨 '+(w.rain==null?'-':w.rain+'%')+'，'+w.wd+' '+w.bf+' 級'+(w.wave!=null?'，浪 '+wv(w.wave):''))}
+ try{var F=flights(),b=F.A.concat(F.P).filter(function(x){return bad(x.rm)});P.push(b.length?'航班 '+b.length+' 班延誤或取消':'航班 目前正常')}catch(e){}
+ var R=(BYDAY[k]||[]).filter(function(x){return NTF_CAT[x.cat]&&!(IS_WEB&&x.cat=='生日')}).map(function(x){return(isHM(x.time)?x.time+' ':'')+x.title});if(R.length)P.push('今天 '+R.join('、'));
+ return P.join('\n')}
+function ntfWebTick(){if(ntfApp()||BOOT>0)return;var t=now(),k=t.key;
+ if(t.h>=7&&t.h<12&&ntfFlag('wb.mor')!=k){ntfFlag('wb.mor',k);ntfPush({id:ntfId('早安|'+k),cat:'摘要',title:'熊寶早安・'+dlab(k),body:ntfMorningText(),date:k,time:'',pre:'',once:1})}
+ try{var F=flights(),seen=NTF.fl||(NTF.fl={});F.A.concat(F.P).forEach(function(x){if(!bad(x.rm))return;var key=k+x.no+x.rm;if(seen[key])return;seen[key]=1;if(!NTF.flInit)return;
+   ntfPush({id:ntfId('航班|'+key),cat:'航班',title:x.no+' '+(x.dir=='抵達'?x.city+'→澎湖':'澎湖→'+x.city)+' '+x.rm,body:'原定 '+x.sch+(x.chg?'，改 '+x.chg:''),date:'',time:'',pre:'',once:1})});NTF.flInit=1}catch(e){}
+ try{if(WX){var w=WX.d.filter(function(x){return x.date==k})[0];if(w){var bad2=[];if(w.bf>=7)bad2.push('風 '+w.bf+' 級');if(w.wave!=null&&w.wave>=2.5)bad2.push('浪 '+wv(w.wave));if(w.rain!=null&&w.rain>=80&&/雨/.test(w.wx))bad2.push('降雨 '+w.rain+'%');
+   if(bad2.length&&ntfFlag('wb.wx')!=k){ntfFlag('wb.wx',k);ntfPush({id:ntfId('天氣|'+k),cat:'天氣',title:'今天'+bad2.join('、')+'，出門注意',body:w.wx+' '+w.lo+'～'+w.hi+'度',date:'',time:'',pre:'',once:1})}}}}catch(e){}}
+function ntfOil(){if(!FIN||!FIN.oil||FIN.oil.length<1)return;var R=FIN.oil.slice().sort(function(a,b){return String(normDate(a['生效日期'])).localeCompare(String(normDate(b['生效日期'])))}),z=R[R.length-1],y=R[R.length-2],d=normDate(z['生效日期']);
+ if(!d||ntfFlag('wb.oilN')==d)return;var first=ntfFlag('wb.oilN')==null;ntfFlag('wb.oilN',d);if(first||d<addDays(now().key,-7))return;
+ var K=['92無鉛','95無鉛','98無鉛','超級柴油'],tx=K.map(function(k){var a=parseFloat(z[k]),b=y?parseFloat(y[k]):NaN;if(isNaN(a))return'';return k.replace('無鉛','')+' '+a+(isNaN(b)||a==b?'':'（'+(a>b?'+':'')+(Math.round((a-b)*10)/10)+'）')}).filter(Boolean).join('、');
+ ntfPush({id:ntfId('油價|'+d),cat:'油價',title:d.slice(5)+' 起油價調整',body:tx,date:'',time:'',pre:'',once:1,q:'油價'})}
+function ntfMonthCard(){if(ntfApp())return;var t=now();if(t.d>3)return;var ym=t.y+'/'+t.m;if(ntfFlag('wb.mon')==ym)return;ntfFlag('wb.mon',ym);var pm=t.m==1?12:t.m-1;
+ ntfPush({id:ntfId('收支月報|'+ym),cat:'收支',title:pm+' 月收支摘要',body:'點開看 '+pm+' 月的收入、支出',date:'',time:'',pre:'',once:1,q:'上個月收支'})}
+setInterval(function(){ntfWebTick();ntfOil()},60000);
+setTimeout(function(){ntfWebTick();ntfMonthCard();if(CONN.pw&&!FIN)finCall('bootstrap',{}).then(function(d){FIN=d;ntfOil()}).catch(function(){})},12000);
 
 /* ---------- 手機端語音輸入 ----------
    輸入框旁的麥克風：按一下開始聽，講完自動填進輸入框並送出（跟打字送出一樣）；聽的時候再按一下停止。
@@ -2961,12 +3146,163 @@ function vcStart(){
  var R=vcWeb();if(!R)return;var r=new R();VC.rec=r;r.lang='zh-TW';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;var fin='';
  r.onstart=function(){vcState(true)};
  r.onresult=function(e){var t='';for(var i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)fin+=e.results[i][0].transcript;else t+=e.results[i][0].transcript}$('q').value=fin+t};
- r.onerror=function(e){VC.rec=null;if(e.error=='not-allowed'||e.error=='service-not-allowed')vcHint('需要麥克風權限才能用語音輸入');else if(e.error=='no-speech')vcHint('沒有聽到聲音，請再說一次');else vcState(false)};
+ r.onerror=function(e){VC.rec=null;if(e.error=='not-allowed'||e.error=='service-not-allowed')vcHint('需要麥克風權限才能用語音輸入');else if(e.error=='no-speech')vcHint('沒有聽到聲音，請再說一次');else if(e.error=='network'&&!vcPhone())vcHint('這個瀏覽器不能語音輸入，Windows 可以按 Win + H');else vcState(false)};
  r.onend=function(){VC.rec=null;if(VC.on){var v=fin||$('q').value;vcDone(v)}};
  try{r.start()}catch(e){vcState(false)}}
 function vcStop(){if(vcNative()){try{window.BosNative.voiceStop()}catch(e){}vcState(false);return}if(VC.rec){try{VC.rec.stop()}catch(e){}}else vcState(false)}
-(function(){var b=$('qmic');if(!b)return;if(!vcPhone()||!(vcNative()||vcWeb())){b.remove();return}
+/* 電腦：電腦程式用 Windows 內建的語音輸入（Win + H）；電腦瀏覽器能辨識的（Chrome、Edge）直接用瀏覽器的 */
+(function(){var b=$('qmic');if(!b)return;
+ if(window.bosfs){b.hidden=false;b.title='語音輸入';b.onclick=function(){try{$('q').focus()}catch(e){}vcHint('請按鍵盤 Win + H 開始說話，說完會打進輸入框')};return}
+ if(!(vcNative()||vcWeb())){b.remove();return}
  b.hidden=false;b.onclick=function(){if(VC.on)vcStop();else vcStart()}})();
+
+/* ---------------- 其他功能：能做什麼、最近新增、輸入紀錄、朗讀、拍發票、拍照登錄、編年史自動蓋章、鎖屏與小工具 ---------------- */
+
+/* ---- 輸入紀錄：按鍵盤上鍵、下鍵（手機在輸入框往上滑）叫出前面打過的字；只放在這次開著的記憶裡，不存裝置 ---- */
+var HIST={L:[],i:-1,draft:''};
+function histAdd(v){v=String(v||'').trim();if(!v)return;var L=HIST.L;if(L[L.length-1]!==v)L.push(v);if(L.length>100)L.shift();HIST.i=-1;HIST.draft=''}
+function histStep(d){var L=HIST.L,q=$('q');if(!L.length||q.classList.contains('pwm'))return false;
+ if(HIST.i<0){if(d>0)return false;HIST.draft=q.value;HIST.i=L.length}
+ var n=HIST.i+d;if(n<0)n=0;if(n>=L.length){HIST.i=-1;q.value=HIST.draft;return true}HIST.i=n;q.value=L[n];
+ try{q.setSelectionRange(q.value.length,q.value.length)}catch(e){}return true}
+$('q').addEventListener('keydown',function(e){if(e.isComposing||e.keyCode==229)return;if(e.key=='ArrowUp'){if(histStep(-1))e.preventDefault()}else if(e.key=='ArrowDown'){if(histStep(1))e.preventDefault()}});
+(function(){var y0=null,x0=0;var q=$('q');q.addEventListener('touchstart',function(e){var t=e.touches[0];y0=t.clientY;x0=t.clientX},{passive:true});
+ q.addEventListener('touchend',function(e){if(y0==null)return;var t=e.changedTouches[0],dy=t.clientY-y0,dx=Math.abs(t.clientX-x0);y0=null;if(dx>40)return;if(dy<-35)histStep(-1);else if(dy>35&&HIST.i>=0)histStep(1)},{passive:true})})();
+
+/* ---- 朗讀：手機 APP 用手機內建的文字轉語音；電腦程式、網頁用瀏覽器內建的 ---- */
+var TTS={on:false,done:null};
+function ttsClean(t){return String(t||'').replace(/https?:\/\/\S+/g,'').replace(/[｜|]/g,'，').replace(/\n{2,}/g,'\n').trim()}
+function ttsSay(t,done){t=ttsClean(t);if(!t)return;ttsStop();TTS.on=true;TTS.done=done||null;var N=window.BosNative;
+ if(N&&N.speak){try{N.speak(t)}catch(e){}var ms=Math.min(600000,t.length*260+1500);TTS.tm=setTimeout(ttsEnd,ms);return}
+ var S=window.speechSynthesis;if(!S){TTS.on=false;return}var P=t.match(/[^。！？\n]{1,180}[。！？\n]?/g)||[t],V=(S.getVoices()||[]).filter(function(v){return/zh[-_](TW|Hant)/i.test(v.lang)})[0]||(S.getVoices()||[]).filter(function(v){return/^zh/i.test(v.lang)})[0];
+ P.forEach(function(s,i){var u=new SpeechSynthesisUtterance(s);u.lang='zh-TW';if(V)u.voice=V;u.rate=1;if(i==P.length-1){u.onend=ttsEnd;u.onerror=ttsEnd}S.speak(u)})}
+function ttsEnd(){TTS.on=false;if(TTS.tm){clearTimeout(TTS.tm);TTS.tm=null}var d=TTS.done;TTS.done=null;if(d)try{d()}catch(e){}}
+function ttsStop(){var N=window.BosNative;if(N&&N.stopSpeak){try{N.stopSpeak()}catch(e){}}try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}ttsEnd()}
+
+/* ---- 能做什麼：依類別列出可以直接打的話 ---- */
+var CAN=[
+ ['查詢',['這幾天天氣如何','明天分海','現在漲潮還是退潮','今天幾點日落','下午飛台北的航班','有沒有延誤','白沙景點','馬公早餐','天后宮','最近有啥活動','油價']],
+ ['記帳、收支',['午餐 120','昨天加油 500','12/10 薪水 30000','這個月花了多少','上個月收支','拍發票']],
+ ['提醒',['12/20 載媽咪去上課','12/25 14:00 搶票','每年 3/5 媽媽生日','最近新增了什麼']],
+ ['照片、檔案',['上傳','相簿','景點相簿','雲端檔案','登錄景點 某某咖啡','登錄美食 某某炒麵','登錄廟宇 某某宮']],
+ ['工具',['做報價','元宵路線','電影取景','地圖','熊寶編年史','熊熊澎湖之旅','鎖屏','朗讀']],
+ ['小技巧',['按鍵盤上鍵叫出剛打過的字（手機在輸入框往上滑）','查詢結果下方可以一鍵複製成圖片、輸出發表用文字、朗讀','時間到會跳通知，提醒通知上可以按完成或稍後再提醒']]];
+var CAN_COL=['#3fbf74','#f0b429','#ff8a65','#8d68ee','#14a9c2','#82a019'];
+function canHtml(){return'<div class="hint">直接用一般講話打在下方輸入框，例如：</div><table class="tb t-can"><tr><th>類別</th><th>可以這樣打</th></tr>'+CAN.map(function(c,i){
+ return'<tr><td><span class="tgx" style="background:'+CAN_COL[i]+'">'+esc(c[0])+'</span></td><td class="w">'+c[1].map(function(x){return i<5?'<button type="button" class="canb" data-can="'+esc(x)+'">'+esc(x)+'</button>':'<div>'+esc(x)+'</div>'}).join('')+'</td></tr>'}).join('')+'</table>'}
+document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-can]');if(!b)return;e.stopPropagation();var v=b.getAttribute('data-can');if(/某某/.test(v)){var q=$('q');q.value=v.replace(/某某.*$/,'');try{q.focus()}catch(er){}return}$('q').value=v;$('qf').onsubmit({preventDefault:function(){}})},true);
+
+/* ---- 最近新增了什麼：最近 14 天新增的提醒、記帳、照片，依時間排 ---- */
+function newTs(v){var s=clean(v);if(!s)return'';var m=/(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?/.exec(s);if(!m)return'';return m[1]+'/'+p2(+m[2])+'/'+p2(+m[3])+(m[4]?' '+p2(+m[4])+':'+m[5]:'')}
+function newShow(){var from=addDays(now().key,-13),R=[];
+ (D.rem||[]).forEach(function(r){var t=newTs(r['建立時間']);if(t&&t.slice(0,10)>=from)R.push({t:t,c:'提醒',x:clean(r['標題'])+(clean(r['提醒日期'])?'（'+clean(r['提醒日期'])+(clean(r['時間'])?' '+clean(r['時間']):'')+'）':'')})});
+ var fin=function(){if(FIN&&FIN.ledger)FIN.ledger.forEach(function(l){var t=newTs(l['建立時間']||l['新增時間']||'');if(t&&t.slice(0,10)>=from)R.push({t:t,c:'記帳',x:[clean(l['類別']||l['分類']),clean(l['項目']||l['說明']||l['備註']),clean(l['金額'])].filter(Boolean).join(' ')})});
+  (AL.L||[]).forEach(function(x){var t=alDay(x.time)+' '+alHm(x.time);if(t.slice(0,10)>=from)R.push({t:t,c:'照片',x:x.cat+'・'+x.name})});
+  R.sort(function(a,b){return a.t<b.t?-1:a.t>b.t?1:0});var col={'提醒':'#ff8a65','記帳':'#f0b429','照片':'#8d68ee'};
+  var h=R.length?'<table class="tb t-new"><tr><th>新增時間</th><th>類別</th><th>內容</th></tr>'+R.map(function(r){return'<tr><td>'+esc(r.t)+'</td><td><span class="tgx" style="background:'+col[r.c]+'">'+r.c+'</span></td><td class="w">'+esc(r.x)+'</td></tr>'}).join('')+'</table>':'<div class="hint">最近 14 天沒有新增的提醒、記帳、照片。</div>';
+  if(!CONN.pw)h+='<div class="hint">記帳和照片要連線後才看得到，輸入連線密碼後再查一次就會列出來。</div>';
+  show('最近新增',h,from+'～'+now().key)};
+ if(!CONN.pw){fin();return}show('最近新增','<div class="hint">整理中…</div>','');
+ Promise.all([FIN?Promise.resolve():finCall('bootstrap',{}).then(function(d){FIN=d}).catch(function(){}),AL.L?Promise.resolve():gasCall({op:'album'}).then(function(j){AL.L=j.photos||[]}).catch(function(){})]).then(fin)}
+
+/* ---- 拍發票：拍好的發票照片送去待判讀，判讀、存進收支、對獎在載入發票時處理 ---- */
+var INV={L:[],busy:0};
+function invInput(){var i=document.getElementById('invf');if(!i){i=document.createElement('input');i.type='file';i.id='invf';i.accept='image/*';i.multiple=true;i.setAttribute('capture','environment');i.style.display='none';document.body.appendChild(i);
+ i.onchange=function(){var F=Array.prototype.slice.call(i.files||[]);i.value='';if(F.length)invAdd(F)}}return i}
+function invScale(f,max){return new Promise(function(ok,no){var u='';try{u=URL.createObjectURL(f)}catch(e){no(e);return}var im=new Image();im.onload=function(){var w=im.naturalWidth,h=im.naturalHeight,k=Math.min(1,max/Math.max(w,h)),cv=document.createElement('canvas');cv.width=Math.round(w*k);cv.height=Math.round(h*k);
+  cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);try{URL.revokeObjectURL(u)}catch(e){}var d=cv.toDataURL('image/jpeg',0.92);ok({b64:d.slice(d.indexOf(',')+1),thumb:cv.width>0?d:''})};
+  im.onerror=function(){no(new Error('這張照片讀不到'))};im.src=u})}
+function invHtml(){var h='<div class="nocp"></div>';if(!INV.L.length)h+='<div class="hint">還沒有拍發票。</div>';
+ else h+='<div class="upl">'+INV.L.map(function(x){var c=x.err?'#ef5a5a':x.done?'#3fbf74':'#f0b429';return'<div class="upr" style="border-left-color:'+c+'">'+(x.th?'<img class="upt" src="'+x.th+'" alt="">':'<span class="upt"></span>')+'<div class="upi"><div class="upn">發票 '+x.n+'</div><div class="ups" style="color:'+c+'">'+esc(x.err||(x.done?'已送出，等待判讀':x.st||'準備中'))+'</div></div></div>'}).join('')+'</div>';
+ if(INV.msg)h+='<div class="hint">'+esc(INV.msg)+'</div>';
+ if(!INV.busy)h+='<div class="acts"><button class="pri" data-inv="pick">'+(INV.L.length?'再拍一張':'拍發票')+'</button></div>';return h}
+function invView(force){var r=document.querySelector('#dv .res.invres');if(r&&MODE=='q'){r.innerHTML=invHtml();return}if(!force)return;show('拍發票',invHtml(),'');var x=document.querySelector('#dv .res');if(x)x.classList.add('invres')}
+function invAdd(F){var base=INV.L.length;F.forEach(function(f,i){INV.L.push({f:f,n:base+i+1,st:'',done:0,err:''})});invView(true);invSend()}
+function invSend(){if(INV.busy)return;var W=INV.L.filter(function(x){return!x.done&&!x.err});if(!W.length)return;
+ if(!CONN.pw){INV.msg='請在下方輸入框輸入連線密碼後按送出，就會把發票送出';invView();PEND={pw:1,run:function(){INV.msg='';invView();invSend()}};pwMode(true);return}
+ INV.busy=1;INV.msg='';var i=0;(function next(){if(i>=W.length){INV.busy=0;var ok=INV.L.filter(function(x){return x.done}).length;INV.msg=ok?'送出的發票會在載入發票時判讀、存進收支、對獎':'';invView();return}var x=W[i++];x.st='縮成清楚的大圖…';invView();
+  invScale(x.f,3000).then(function(r){x.th=r.thumb;x.st='送出中…';invView();return finCall('pendingAdd',{image:r.b64,mime:'image/jpeg'})}).then(function(){x.done=1;x.st='';invView();next()},function(e){if(!CONN.pw){INV.busy=0;x.st='';INV.msg='連線密碼不對，請在下方輸入框重新輸入後按送出';invView();PEND={pw:1,run:function(){INV.msg='';invSend()}};pwMode(true);return}x.err=errText(e,'送出失敗，請稍後再試');invView();next()})})()}
+document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-inv]');if(!b||INV.busy)return;e.stopPropagation();try{invInput().click()}catch(er){}},true);
+function invStart(){INV.L=[];INV.msg='';invView(true);try{invInput().click()}catch(e){}}
+
+/* ---- 照片的拍照位置（JPG 的 EXIF）---- */
+function exifGps(f){return new Promise(function(ok){if(!f||!/jpe?g/i.test((f.type||'')+' '+(f.name||''))){ok(null);return}var r=new FileReader();r.onload=function(){try{ok(exifParse(new DataView(r.result)))}catch(e){ok(null)}};r.onerror=function(){ok(null)};r.readAsArrayBuffer(f.slice(0,262144))})}
+function exifParse(v){if(v.byteLength<4||v.getUint16(0)!=0xFFD8)return null;var o=2,n=v.byteLength;while(o<n-10){var m=v.getUint16(o);if((m&0xFF00)!=0xFF00)return null;var len=v.getUint16(o+2);if(m==0xFFE1&&v.getUint32(o+4)==0x45786966)return exifTiff(v,o+10);if(m==0xFFDA)return null;o+=2+len}return null}
+function exifTiff(v,t){var le=v.getUint16(t)==0x4949,u16=function(p){return v.getUint16(p,le)},u32=function(p){return v.getUint32(p,le)},ifd=t+u32(t+4),cnt=u16(ifd),gps=0,i;
+ for(i=0;i<cnt;i++){var e=ifd+2+i*12;if(u16(e)==0x8825)gps=t+u32(e+8)}if(!gps)return null;cnt=u16(gps);var G={};
+ for(i=0;i<cnt;i++){var e2=gps+2+i*12,tag=u16(e2),typ=u16(e2+2),c=u32(e2+4),vo=e2+8;if(typ==2)G[tag]=String.fromCharCode(v.getUint8(vo));else if(typ==5){var p=t+u32(vo),a=[];for(var k=0;k<c&&k<3;k++)a.push(u32(p+k*8)/(u32(p+k*8+4)||1));G[tag]=a}}
+ if(!G[2]||!G[4])return null;var dm=function(a){return a[0]+(a[1]||0)/60+(a[2]||0)/3600},lat=dm(G[2]),lng=dm(G[4]);if(G[1]=='S')lat=-lat;if(G[3]=='W')lng=-lng;if(!lat&&!lng)return null;return{lat:lat,lng:lng}}
+
+/* ---- 編年史蓋章：照片位置 300 公尺內最近的景點或廟宇 ---- */
+var PH={P:null,pp:null};
+function phPlaces(){if(PH.P)return Promise.resolve(PH.P);if(PH.pp)return PH.pp;PH.pp=Promise.all([rowsOf('spot'),rowsOf('temple')]).then(function(){PH.P=chBuild();PH.pp=null;return PH.P},function(e){PH.pp=null;throw e});return PH.pp}
+function phDist(a,b,c,d){var r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return Math.sqrt(x*x+y*y)*6371000}
+function phNear(lat,lng,max){return phPlaces().then(function(P){var best=null,bd=max||300;[P.spot,P.temple].forEach(function(M){for(var id in M){var x=M[id];if(!x.lat||!x.lng)continue;var d=phDist(lat,lng,x.lat,x.lng);if(d<bd){bd=d;best=x}}});return best?{x:best,d:Math.round(bd)}:null})}
+function phStamp(x,why){if(!CH.st)CH.st=chLoad();if(CH.st.stamp[x.id])return false;CH.st.stamp[x.id]=chToday();chLog(x.reg,x.id,(why||'拍照到訪')+x.name);chSave();if(CH.ready&&CH.el)try{chRender()}catch(e){}return true}
+function phAuto(f){return exifGps(f).then(function(g){if(!g)return'';return phNear(g.lat,g.lng,300).then(function(r){return r&&phStamp(r.x,'拍照到訪')?r.x.name:''})}).catch(function(){return''})}
+
+/* ---- 拍照登錄：打「登錄景點 名稱」→ 拍照或選照片 → 用照片位置（沒有就用現在位置）→ 存進拍照存檔 ---- */
+var REG_C=[['馬公市',23.5667,119.5833],['湖西鄉',23.5833,119.66],['白沙鄉',23.666,119.586],['西嶼鄉',23.602,119.5078],['望安鄉',23.3697,119.5039],['七美鄉',23.2017,119.429]];
+function regOf(lat,lng){var b=null,bd=1e9;REG_C.forEach(function(r){var d=phDist(lat,lng,r[1],r[2]);if(d<bd){bd=d;b=r[0]}});return bd<60000?b:''}
+var PA={cat:'',name:'',note:'',f:null,th:'',lat:null,lng:null,src:'',msg:'',busy:0,done:0};
+function paWant(v){return/^\s*(?:拍照)?(?:登錄|登記|新增|記錄)(景點|美食|廟宇)(?:\s+|：|:)?(.*)$/.exec(String(v||''))}
+function paInput(){var i=document.getElementById('paf');if(!i){i=document.createElement('input');i.type='file';i.id='paf';i.accept='image/*';i.setAttribute('capture','environment');i.style.display='none';document.body.appendChild(i);
+ i.onchange=function(){var f=i.files&&i.files[0];i.value='';if(f)paPhoto(f)}}return i}
+function paHtml(){var h='<div class="nocp"></div>',c={'景點':'#3fbf74','美食':'#f08c2e','廟宇':'#e0b324'}[PA.cat]||'#7c8ea3';
+ h+='<table class="tb t-pa"><tr><th>類別</th><td><span class="tgx" style="background:'+c+'">'+esc(PA.cat)+'</span></td></tr><tr><th>名稱</th><td class="w">'+esc(PA.name||'（還沒打名稱）')+'</td></tr>'+(PA.note?'<tr><th>說明</th><td class="w">'+esc(PA.note)+'</td></tr>':'')+
+  '<tr><th>照片</th><td>'+(PA.th?'<img class="pathumb" src="'+PA.th+'" alt="">':'還沒有照片')+'</td></tr><tr><th>位置</th><td>'+(PA.lat!=null?esc(regOf(PA.lat,PA.lng)||'澎湖以外')+'　'+PA.lat.toFixed(6)+', '+PA.lng.toFixed(6)+'（'+PA.src+'）':'還沒有位置')+'</td></tr></table>';
+ if(PA.msg)h+='<div class="hint">'+esc(PA.msg)+'</div>';
+ if(PA.done||PA.busy)return h;
+ h+='<div class="acts"><button class="'+(PA.f?'sec':'pri')+'" data-pa="pick">'+(PA.f?'換照片':'拍照或選照片')+'</button><button class="sec" data-pa="here">用現在位置</button>'+(PA.f&&PA.lat!=null&&PA.name?'<button class="pri" data-pa="save">登錄</button>':'')+'</div>';return h}
+function paView(force){var r=document.querySelector('#dv .res.pares');if(r&&MODE=='q'){r.innerHTML=paHtml();return}if(!force)return;show('拍照登錄',paHtml(),'');var x=document.querySelector('#dv .res');if(x)x.classList.add('pares')}
+function paStart(m){var rest=String(m[2]||'').trim(),sp=rest.split(/\s+(?:說明|備註)[:：]?\s*/);PA={cat:m[1],name:(sp[0]||'').slice(0,60),note:(sp[1]||'').slice(0,300),f:null,th:'',lat:null,lng:null,src:'',msg:'',busy:0,done:0};
+ if(!PA.name)PA.msg='名稱請直接打在後面，例如「登錄'+PA.cat+' 某某店」；要加說明就打「登錄'+PA.cat+' 某某店 說明 招牌好吃」';paView(true);if(PA.name)try{paInput().click()}catch(e){}}
+function paPhoto(f){PA.f=f;PA.msg='讀取照片中…';paView();invScale(f,480).then(function(r){PA.th=r.thumb;paView()},function(){});
+ exifGps(f).then(function(g){if(g){PA.lat=g.lat;PA.lng=g.lng;PA.src='照片拍攝位置';PA.msg=''}else{PA.msg='這張照片沒有拍攝位置，改用現在位置…';paHere()}paView()})}
+function paHere(){if(!navigator.geolocation){PA.msg='這台裝置不能定位';paView();return}PA.msg='定位中…';paView();
+ navigator.geolocation.getCurrentPosition(function(p){PA.lat=p.coords.latitude;PA.lng=p.coords.longitude;PA.src='現在位置';PA.msg='';paView()},function(){PA.msg='定位失敗，請打開定位權限再按「用現在位置」';paView()},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}
+function paSave(){if(!CONN.pw){PA.msg='請在下方輸入框輸入連線密碼後按送出，就會登錄';paView();PEND={pw:1,run:function(){PA.msg='';paSave()}};pwMode(true);return}
+ PA.busy=1;PA.msg='登錄中…';paView();invScale(PA.f,2400).then(function(r){return gasCall({op:'photoadd',cat:PA.cat,name:PA.name,note:PA.note,lat:PA.lat,lng:PA.lng,reg:regOf(PA.lat,PA.lng),data:r.b64,mime:'image/jpeg'})})
+ .then(function(){PA.busy=0;PA.done=1;PA.msg='已登錄到「'+PA.cat+'」';paView();return phNear(PA.lat,PA.lng,300).then(function(n){if(n&&phStamp(n.x,'拍照到訪')){PA.msg+='，編年史也蓋了「'+n.x.name+'」的章';paView()}}).catch(function(){})},
+  function(e){PA.busy=0;if(e&&e.pw){PA.msg='連線密碼不對，請在下方輸入框重新輸入後按送出';paView();PEND={pw:1,run:function(){PA.msg='';paSave()}};pwMode(true);return}PA.msg=errText(e,'登錄失敗，請稍後再試');paView()})}
+document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-pa]');if(!b||PA.busy)return;e.stopPropagation();var k=b.getAttribute('data-pa');
+ if(k=='pick'){try{paInput().click()}catch(er){}return}if(k=='here'){paHere();return}if(k=='save')paSave()},true);
+
+/* ---- 鎖屏日曆、桌面小工具（手機 APP）---- */
+function lkCall(m,o){var C=window.Capacitor;if(!C||typeof C.nativePromise!='function')return Promise.reject(new Error('none'));return C.nativePromise('BearLock',m,o||{})}
+function lkHtml(st,msg){var h='<div class="nocp"></div>';
+ if(!st)return h+'<div class="hint">'+esc(msg||'鎖屏日曆和桌面小工具要在手機 APP 才能設定。')+'</div>';
+ h+='<table class="tb t-lk"><tr><th>鎖屏日曆</th><td>'+(st.on?'<span class="tgx" style="background:#3fbf74">開著</span>':'<span class="tgx" style="background:#8d9aa6">關著</span>')+'</td></tr><tr><th>鎖屏照片</th><td>'+(st.hasPhoto?'已選':'還沒選')+'</td></tr><tr><th>桌面小工具</th><td class="w">在手機桌面長按空白處 → 小工具 → 熊寶WebOS「熊寶貼心提醒」</td></tr></table>';
+ if(msg)h+='<div class="hint">'+esc(msg)+'</div>';
+ h+='<div class="acts"><button class="pri" data-lk="pick">'+(st.hasPhoto?'換鎖屏照片':'選鎖屏照片')+'</button>'+(st.hasPhoto?(st.on?'<button class="sec" data-lk="off">關閉鎖屏日曆</button>':'<button class="sec" data-lk="on">開啟鎖屏日曆</button>'):'')+'</div>';return h}
+function lkShow(st,msg){var r=document.querySelector('#dv .res.lkres');if(r&&MODE=='q'){r.innerHTML=lkHtml(st,msg);return}show('鎖屏與小工具',lkHtml(st,msg),'');var x=document.querySelector('#dv .res');if(x)x.classList.add('lkres')}
+function lkStart(){lkShow(null,'讀取中…');lkCall('status').then(function(s){lkShow(s,'')},function(){lkShow(null)})}
+document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-lk]');if(!b)return;e.stopPropagation();var k=b.getAttribute('data-lk');
+ var P=k=='pick'?lkCall('pick'):lkCall('enable',{on:k=='on'});lkShow({on:false,hasPhoto:false},'處理中…');
+ P.then(function(s){lkShow(s,k=='pick'?'鎖屏日曆已設定好':k=='on'?'鎖屏日曆已開啟':'鎖屏日曆已關閉')},function(er){lkCall('status').then(function(s){lkShow(s,er&&er.message&&/[一-鿿]/.test(er.message)?er.message:'沒有完成，請再試一次')},function(){lkShow(null)})})},true);
+/* 小工具、鎖屏、通知點進來時，APP 叫這個打開對應的畫面 */
+window.__bosView=function(v){if(BOOT>0)return'wait';try{VNEW='new';
+ if(v=='calendar'||v=='home'){goHome()}else if(v=='split'){ask('今天分海')}else if(v=='wx'){ask('這幾天天氣如何')}else if(v=='flight'){ask('有沒有延誤')}else goHome();VNEW=0}catch(e){VNEW=0}return'ok'};
+/* 小工具風浪卡的「自動地區」：用手機定位找最近的鄉市 */
+(function(){var N=window.BosNative;if(!N||!N.widgetArea||!navigator.geolocation)return;setTimeout(function(){try{navigator.geolocation.getCurrentPosition(function(p){var r=regOf(p.coords.latitude,p.coords.longitude);if(r)try{N.widgetArea(r)}catch(e){}},function(){},{timeout:20000,maximumAge:1800000})}catch(e){}},8000)})();
+function wgRefresh(){try{if(window.BosNative&&window.BosNative.widgetRefresh)window.BosNative.widgetRefresh()}catch(e){}}
+
+/* ---- 輸入框指令分派 ---- */
+function moreWant(v){var s=String(v||'').replace(/\s+/g,'');
+ return/^(?:你|熊寶|webos)?(?:能|可以|會)(?:做|幹)?(?:什麼|啥|甚麼|哪些)(?:事|功能)?[?？]?$|^(?:功能|說明|使用說明|help|指令|功能列表|怎麼用)$/i.test(s)
+  ||/^(?:最近|最新)(?:新增|加)(?:了)?(?:什麼|啥|甚麼|哪些)?(?:資料|東西)?[?？]?$/.test(s)
+  ||/^(?:朗讀|唸給我聽|念給我聽|讀給我聽|唸出來|念出來|停止朗讀|不要唸了|停止)$/.test(s)
+  ||/^(?:拍|掃|登錄|上傳)發票$|^發票拍照$/.test(s)
+  ||!!paWant(v)
+  ||/^(?:鎖屏|鎖屏日曆|鎖定畫面|小工具|桌面小工具|鎖屏小工具|鎖屏(?:與|和|跟)?小工具)(?:設定)?$/.test(s)}
+function moreGo(v){var s=String(v||'').replace(/\s+/g,'');
+ if(/最近|最新/.test(s)&&/新增|加/.test(s)){newShow();return}
+ if(/^(?:停止朗讀|不要唸了|停止)$/.test(s)){ttsStop();return}
+ if(/朗讀|唸|念|讀給/.test(s)){var r=$('dv').querySelector('.res');ttsSay(r?(typeof cpPub=='function'?cpPub(r):r.innerText):'');return}
+ if(/發票/.test(s)){invStart();return}
+ var m=paWant(v);if(m){paStart(m);return}
+ if(/鎖屏|鎖定|小工具/.test(s)){lkStart();return}
+ show('能做什麼',canHtml(),'')}
 })();
 </script>
 </body>

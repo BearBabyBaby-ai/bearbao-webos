@@ -11,6 +11,7 @@ import android.os.Bundle;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
+import android.speech.tts.TextToSpeech;
 import android.util.Base64;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
@@ -23,6 +24,7 @@ import com.getcapacitor.BridgeActivity;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.util.ArrayList;
+import java.util.Locale;
 import org.json.JSONObject;
 
 /* 手機實體返回鍵：由 APP 本身攔下，問頁面（window.__wbBack）。
@@ -30,15 +32,25 @@ import org.json.JSONObject;
    一鍵複製內容轉圖片：頁面呼叫 BosNative.copyImage(PNG base64)，由 APP 放進手機剪貼簿。
    相簿分享：頁面呼叫 BosNative.shareImage(base64, 類型, 檔名)，由 APP 打開手機的分享選單，分享照片本身。
    語音輸入：頁面呼叫 BosNative.voiceStart()／voiceStop()；第一次會請使用者授權麥克風，用手機的語音辨識（中文），
-   結果回傳給頁面 window.__voice(類型, 文字)：start 開始聽、part 聽到一半、final 結果、err 錯誤、deny 沒授權、end 結束。 */
+   結果回傳給頁面 window.__voice(類型, 文字)：start 開始聽、part 聽到一半、final 結果、err 錯誤、deny 沒授權、end 結束。
+   朗讀：BosNative.speak(文字)／stopSpeak()，用手機內建的文字轉語音（中文）。
+   桌面小工具「熊寶貼心提醒」與鎖屏月曆（從熊寶系統搬來）：點小工具帶 xbView 開 APP，交給頁面 window.__bosView(項目)。
+   背景通知：每天早上 7 點摘要、航班延誤取消、天氣風浪異常（BgNotify），不用開 APP。 */
 public class MainActivity extends BridgeActivity {
     private ActivityResultLauncher<String> micPerm;
     private ActivityResultLauncher<Intent> voiceAct;
     private SpeechRecognizer sr;
+    private TextToSpeech tts;
+    private boolean ttsOk = false;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(BearLockPlugin.class);
         super.onCreate(savedInstanceState);
+        try { LockCalendar.schedule(getApplicationContext()); } catch (Throwable e) { }
+        try { BgNotify.scheduleMorning(getApplicationContext()); } catch (Throwable e) { }
+        try { ReminderWidget.refresh(getApplicationContext()); } catch (Throwable e) { }
+        viewJs(getIntent(), 0);
         micPerm = registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
             if (granted) startVoice(); else voiceJs("deny", "");
         });
@@ -68,8 +80,37 @@ public class MainActivity extends BridgeActivity {
     }
 
     @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        viewJs(intent, 0);
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        try { ReminderWidget.refresh(getApplicationContext()); } catch (Throwable e) { }
+        try { LockCalendar.refreshAsync(getApplicationContext()); } catch (Throwable e) { }
+    }
+
+    /* 點桌面小工具開 APP：等頁面準備好再交給 window.__bosView，最多試 12 次 */
+    private void viewJs(final Intent intent, final int tries) {
+        final String v = intent == null ? null : intent.getStringExtra("xbView");
+        if (v == null || v.isEmpty() || tries > 12) return;
+        WebView w = getBridge() != null ? getBridge().getWebView() : null;
+        if (w == null) { new android.os.Handler(getMainLooper()).postDelayed(() -> viewJs(intent, tries + 1), 800); return; }
+        w.postDelayed(() -> w.evaluateJavascript(
+            "(function(){try{return window.__bosView?window.__bosView(" + JSONObject.quote(v) + "):'wait'}catch(e){return 'wait'}})()",
+            r -> {
+                if (r != null && r.contains("ok")) { intent.removeExtra("xbView"); return; }
+                viewJs(intent, tries + 1);
+            }), tries == 0 ? 1500 : 800);
+    }
+
+    @Override
     public void onDestroy() {
         if (sr != null) { try { sr.destroy(); } catch (Exception e) { } sr = null; }
+        if (tts != null) { try { tts.shutdown(); } catch (Exception e) { } tts = null; }
         super.onDestroy();
     }
 
@@ -134,7 +175,59 @@ public class MainActivity extends BridgeActivity {
         });
     }
 
+    private void doSpeak(final String text) {
+        if (tts != null && ttsOk) {
+            tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "webos");
+            return;
+        }
+        if (tts != null) return;
+        tts = new TextToSpeech(getApplicationContext(), st -> {
+            if (st == TextToSpeech.SUCCESS) {
+                int r = tts.setLanguage(Locale.TAIWAN);
+                if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) tts.setLanguage(Locale.CHINESE);
+                ttsOk = true;
+                tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "webos");
+            } else {
+                tts = null;
+            }
+        });
+    }
+
     public class BosNative {
+        @JavascriptInterface
+        public String speak(String text) {
+            final String t = text == null ? "" : text.length() > 3900 ? text.substring(0, 3900) : text;
+            runOnUiThread(() -> doSpeak(t));
+            return "ok";
+        }
+
+        @JavascriptInterface
+        public String stopSpeak() {
+            runOnUiThread(() -> { if (tts != null) { try { tts.stop(); } catch (Exception e) { } } });
+            return "ok";
+        }
+
+        /* 頁面告訴小工具「目前所在地區」（定位），小工具的風浪卡自動地區用 */
+        @JavascriptInterface
+        public String widgetArea(String auto) {
+            try {
+                WidgetData.prefs(MainActivity.this).edit().putString("xb.autoArea", auto == null ? "" : auto).apply();
+                ReminderWidget.refresh(getApplicationContext());
+            } catch (Throwable e) { }
+            return "ok";
+        }
+
+        /* 頁面的提醒有新增或修改時，請小工具與鎖屏重新讀 */
+        @JavascriptInterface
+        public String widgetRefresh() {
+            try {
+                WidgetData.memReminders = null;
+                ReminderWidget.refresh(getApplicationContext());
+                LockCalendar.refreshAsync(getApplicationContext());
+            } catch (Throwable e) { }
+            return "ok";
+        }
+
         @JavascriptInterface
         public String voiceStart() {
             runOnUiThread(() -> {
@@ -190,6 +283,47 @@ public class MainActivity extends BridgeActivity {
                 it.setType(mime == null || mime.isEmpty() ? "image/*" : mime);
                 it.putExtra(Intent.EXTRA_STREAM, u);
                 it.setClipData(ClipData.newRawUri("", u));
+                it.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                Intent ch = Intent.createChooser(it, "分享照片");
+                ch.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                runOnUiThread(() -> startActivity(ch));
+                return "ok";
+            } catch (Exception e) {
+                return "fail:" + e.getMessage();
+            }
+        }
+
+        @JavascriptInterface
+        public String shareFiles(String json) {
+            try {
+                org.json.JSONArray a = new org.json.JSONArray(json);
+                File dir = new File(getCacheDir(), "share");
+                dir.mkdirs();
+                File[] old = dir.listFiles();
+                if (old != null) for (File f : old) f.delete();
+                ArrayList<Uri> us = new ArrayList<>();
+                ClipData cd = null;
+                for (int i = 0; i < a.length(); i++) {
+                    JSONObject o = a.getJSONObject(i);
+                    String d = o.optString("d", "");
+                    int c = d.indexOf(',');
+                    if (d.startsWith("data:") && c > 0) d = d.substring(c + 1);
+                    byte[] data = Base64.decode(d, Base64.DEFAULT);
+                    String n = o.optString("name", "").replaceAll("[\\\\/:*?\"<>|]", "_").trim();
+                    if (n.isEmpty()) n = "photo" + (i + 1) + ".jpg";
+                    File f = new File(dir, (i + 1) + "_" + n);
+                    FileOutputStream w = new FileOutputStream(f);
+                    w.write(data);
+                    w.close();
+                    Uri u = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".fileprovider", f);
+                    us.add(u);
+                    if (cd == null) cd = ClipData.newRawUri("", u); else cd.addItem(new ClipData.Item(u));
+                }
+                if (us.isEmpty()) return "fail:empty";
+                Intent it = new Intent(Intent.ACTION_SEND_MULTIPLE);
+                it.setType("image/*");
+                it.putParcelableArrayListExtra(Intent.EXTRA_STREAM, us);
+                it.setClipData(cd);
                 it.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 Intent ch = Intent.createChooser(it, "分享照片");
                 ch.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
