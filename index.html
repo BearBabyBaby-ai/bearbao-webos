@@ -1048,10 +1048,15 @@ $('cn').onclick=function(){M++;if(M>11){M=0;Y++}cal()};
 function showDay(){var k=selKey();$('dt').textContent=dlab(k);
  var L=BYDAY[k]||[],h='',FX=dayFacts(k);if(!L.length&&!FX.length)h='<div class="none">'+(BOOT>0?'讀取中…':'這一天沒有資訊')+'</div>';
  L.forEach(function(r,i){h+='<div class="di k-'+r.cat+(i==SEL?' on':'')+'" data-i="'+i+'"><div class="dk">'+r.cat+'</div><div class="dtm">'+(isHM(r.time)?r.time:'整天')+'</div><div class="dtx">'+esc(r.title)+'</div></div>'});
- FX.forEach(function(r){h+='<div class="di k-'+r.cat+(SEL==-1?' on':'')+'" data-i="-1" title="'+esc(r.text)+'"><div class="dk">'+r.cat+'</div><div class="dtm">'+(isHM(r.time)?r.time:'')+'</div><div class="dtx">'+esc(r.text)+'</div></div>'});
+ FX.forEach(function(r){h+='<div class="di k-'+r.cat+'" data-i="-1" data-f="'+r.cat+'" title="'+esc(r.text)+'"><div class="dk">'+r.cat+'</div><div class="dtm">'+(isHM(r.time)?r.time:'')+'</div><div class="dtx">'+esc(r.text)+'</div></div>'});
  var dl=$('dl');dl.innerHTML=h;
- Array.prototype.forEach.call(dl.querySelectorAll('.di'),function(e){e.onclick=function(){var ni=+e.getAttribute('data-i');if(!(MODE=='day'&&ni==SEL))vDay();SEL=ni;MODE='day';showDay();if(MOB){$('vt').textContent=dlab(selKey());mOpen()}}});
+ Array.prototype.forEach.call(dl.querySelectorAll('.di'),function(e){e.onclick=function(){var fc=e.getAttribute('data-f');if(fc){vDay();factView(selKey(),fc);return}var ni=+e.getAttribute('data-i');if(!(MODE=='day'&&ni==SEL))vDay();SEL=ni;MODE='day';showDay();if(MOB){$('vt').textContent=dlab(selKey());mOpen()}}});
  if(MODE=='day')showDayView()}
+/* 右下重要資訊：點哪一項就開那一項（分海、潮汐、日出日落、天氣、航班），不是整天資料 */
+function factView(k,c){if(c=='分海')return viewTide(k,1);if(c=='日出')return viewSun(k,1);if(c=='航班')return viewFlights();
+ if(c=='潮汐'){var TL=tideIn(k,k).filter(function(x){return/乾潮|滿潮/.test(x.st)&&isHM(x.time)});show('潮汐','<h3>'+dlab(k)+'</h3>'+(TL.length?'<table class="tb t-tide"><tr><th>時間</th><th>潮汐</th></tr>'+TL.map(function(x){return'<tr class="'+tdc(x.st)+'"><td>'+x.time+'</td><td>'+x.st+'</td></tr>'}).join('')+'</table>':'<div class="hint">這一天沒有潮汐資料</div>'),'奎壁山');return}
+ if(c=='天氣'){viewWx(k,1);var w=WX&&WX.d.filter(function(x){return x.date==k})[0],r=$('dv').querySelector('.res');if(w&&r)r.insertAdjacentHTML('afterbegin','<h3>'+dlab(k)+'</h3><table class="tb t-wx"><tr><th>日期</th><th>天氣</th><th>溫度</th><th>降雨</th><th>風向</th><th>風級</th><th>最大浪高</th></tr><tr><td>'+dlab(k)+'</td><td>'+w.wx+'</td><td>'+w.lo+'～'+w.hi+'°C</td><td>'+rainCell(w)+'</td><td>'+w.wd+'</td><td>'+w.bf+' 級</td><td>'+(wv(w.wave)||'—')+'</td></tr></table>');if(MOB)mFit($('dv'));return}
+ viewDay(k,1)}
 function showDayView(){var k=selKey(),L=BYDAY[k]||[],r=L[SEL];setHead('顯示區','');$('vx').hidden=!VH.length;Array.prototype.forEach.call(document.querySelectorAll('.item.on'),function(e){e.classList.remove('on')});
  if(!r){$('dv').innerHTML='<div class="res">'+dayOverview(k,1)+'</div>';if(MOB)mFit($('dv'));return}
  var tm=isHM(r.time)?r.time:(r.time||'整天'),lines=r.det.map(function(d){return'<div><b>'+esc(d[0])+'</b><span>'+esc(d[1])+'</span></div>'}).join('');
@@ -2310,14 +2315,16 @@ document.addEventListener('click',function(e){var dv=$('dv');if(!dv||!dv.contain
  var it=e.target.closest('[data-ii]');if(it){var y=IX[+it.getAttribute('data-ii')];if(y)itemDetail(y)}});
 /* 有日期的表格：每一天一個顏色（隔天換色）；同一天多筆時電腦版日期合併成一格 */
 var DAY_C=[['#a87b00','#fff4c7'],['#00897b','#dcf3ef'],['#6741d9','#ece4ff'],['#e8590c','#ffe8d6'],['#2e7d32','#e4f3e1'],['#0c8599','#dcf5f7'],['#8f5b00','#fbefd5'],['#c2255c','#fde4ee']];
+/* 本身有類別顏色的列（滿潮乾潮、收入支出、各航空公司）保留原色；手機分組標題也用該類顏色 */
+var SEM_RE=/\b(r-(hi|lo|in|out)|a-(ae|ur|da|ot))\b/,SEM_C={'r-hi':['#d32f2f','#fde3e1'],'r-lo':['#1565c0','#e2edfa'],'r-in':['#2e7d32','#e4f3e1'],'r-out':['#d9480f','#ffe8d1'],'a-ae':['#6741d9','#ece4ff'],'a-ur':['#2b8a3e','#e3f4e6'],'a-da':['#d9480f','#ffe8d6'],'a-ot':['#455a64','#e7edf0']};
 function dayTint(root){Array.prototype.forEach.call(root.querySelectorAll('table.tb:not(.it):not([data-dt])'),function(t){t.setAttribute('data-dt','1');
  var TR=Array.prototype.slice.call(t.rows),h=TR[0];
- if(t.querySelector('tr.mg')){var gi=-1,gc=null;TR.forEach(function(r){if(r.classList.contains('mg')){gi++;gc=DAY_C[gi%DAY_C.length];var c=r.cells[0];c.style.setProperty('background',gc[0],'important');c.style.setProperty('color','#fff','important');c.style.setProperty('border-radius','10px','important');c.style.setProperty('padding','5px 12px','important');return}
-  if(gc&&r.cells.length&&r.cells[0].tagName=='TD'&&!/\br-(hi|lo|in|out)\b/.test(r.className)){r.style.setProperty('--c',gc[0]);r.style.setProperty('--l',gc[1])}});return}
+ if(t.querySelector('tr.mg')){var gi=-1,gc=null;TR.forEach(function(r){if(r.classList.contains('mg')){gi++;gc=DAY_C[gi%DAY_C.length];var nx=r.nextElementSibling,sc=nx&&SEM_C[(nx.className.match(SEM_RE)||[])[0]];if(sc)gc=sc;var c=r.cells[0];c.style.setProperty('background',gc[0],'important');c.style.setProperty('color','#fff','important');c.style.setProperty('border-radius','10px','important');c.style.setProperty('padding','5px 12px','important');return}
+  if(gc&&r.cells.length&&r.cells[0].tagName=='TD'&&!SEM_RE.test(r.className)){r.style.setProperty('--c',gc[0]);r.style.setProperty('--l',gc[1])}});return}
  if(!h||!h.cells.length||!/日期$/.test(h.cells[0].textContent.trim()))return;
  var R=TR.filter(function(r){return r.cells.length>1&&r.cells[0].tagName=='TD'}),cnt={},ord=[];R.forEach(function(r){var k=r.cells[0].textContent.trim();if(!cnt[k]){cnt[k]=0;ord.push(k)}cnt[k]++});
  if(ord.length<2)return;
- var sem=function(r){return/\br-(hi|lo|in|out)\b/.test(r.className)},merge=!MOB&&!document.documentElement.classList.contains('m');if(merge)t.classList.add('dm');
+ var sem=function(r){return SEM_RE.test(r.className)},merge=!MOB&&!document.documentElement.classList.contains('m');if(merge)t.classList.add('dm');
  var first={};R.forEach(function(r){var k=r.cells[0].textContent.trim(),c=DAY_C[ord.indexOf(k)%DAY_C.length],d=r.cells[0];
   if(sem(r)){d.style.background=c[0];d.style.color='#fff'}else{r.style.setProperty('--c',c[0]);r.style.setProperty('--l',c[1])}
   d.classList.add('dd');if(merge){if(first[k]){d.parentNode.removeChild(d);first[k].rowSpan++}else{first[k]=d;d.style.background=c[0];d.style.color='#fff'}}})})}
