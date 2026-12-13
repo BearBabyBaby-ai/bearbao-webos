@@ -7,6 +7,8 @@ const os = require('os');
 const { execFile } = require('child_process');
 
 if (!app.requestSingleInstanceLock()) { app.quit(); }
+/* Windows 通知要有程式身分才會跳出來 */
+if (process.platform === 'win32') app.setAppUserModelId('com.bearbaby.webos');
 let win = null;
 const RAW = 'https://raw.githubusercontent.com/BearBabyBaby-ai/bearbao-webos/main/';
 
@@ -55,6 +57,9 @@ app.whenReady().then(() => {
 });
 
 app.on('window-all-closed', () => app.quit());
+
+/* 點提醒通知時把視窗叫到最前面 */
+ipcMain.handle('win:show', async () => { if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } return true; });
 
 /* ================= 檔案總管、雲端、複製搬移 ================= */
 function ok(p) { return typeof p === 'string' && path.isAbsolute(p); }

@@ -75,6 +75,8 @@ jobs:
           mkdir -p android/app/src/main/res/xml
           printf '<?xml version="1.0" encoding="utf-8"?>\n<paths xmlns:android="http://schemas.android.com/apk/res/android">\n  <external-path name="my_images" path="." />\n  <cache-path name="my_cache_images" path="." />\n</paths>\n' > android/app/src/main/res/xml/file_paths.xml
           grep -q 'fileprovider' android/app/src/main/AndroidManifest.xml
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />\n    <queries>\n        <intent><action android:name="android.speech.RecognitionService" /></intent>\n        <intent><action android:name="android.speech.action.RECOGNIZE_SPEECH" /></intent>\n    </queries>\n</manifest>#' android/app/src/main/AndroidManifest.xml
+          grep -q 'RECORD_AUDIO' android/app/src/main/AndroidManifest.xml
           for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do cp icons/mipmap-$d/* android/app/src/main/res/mipmap-$d/; done
           rm -rf android/app/src/main/res/mipmap-anydpi-v26
           V="$(node -p "require('../desktop/package.json').version")"

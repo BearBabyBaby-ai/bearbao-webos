@@ -795,6 +795,25 @@ html.m,html.m body{height:auto;min-height:100%}
 .alsh .acts button{height:38px;padding:0 16px;border-radius:19px;border:0;font-size:15px;cursor:pointer;font-family:inherit;background:rgba(255,255,255,.14);color:#fff}
 .alsh .acts button.pri{background:#3fbf74}
 @media (max-width:700px){.algrid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}.alnv{width:34px;height:54px}.alc{padding:0 11px;font-size:15px}.alinfo{grid-template-columns:1fr 1fr}}
+/* 時間到跳的熊寶提醒卡（淺色、依類別分色） */
+#ntfbox{position:fixed;right:20px;bottom:110px;z-index:200;display:flex;flex-direction:column;gap:10px;width:340px;max-width:calc(100vw - 20px)}
+.ntf{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:#fffdf5;color:#3b3b3b;box-shadow:0 10px 28px rgba(0,0,0,.28);border-left:8px solid #5fe0c0;cursor:pointer;animation:ntfin .35s ease-out}
+.ntf img{width:46px;height:46px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 3px #ffd166}
+.ntf .nb{flex:1;min-width:0}
+.ntf .nh{font-size:14px;color:#2a9d78}
+.ntf .nt{font-size:19px;line-height:1.35;word-break:break-all}
+.ntf .nd{font-size:15px;color:#666}
+.ntf .nx{flex:none;width:34px;height:34px;border-radius:50%;border:0;background:#f1ece0;color:#555;font-size:22px;line-height:1;cursor:pointer}
+.ntf.c-bd{border-left-color:#ff7b72}.ntf.c-bd .nh{color:#e0574d}
+.ntf.c-tk{border-left-color:#ffc857}.ntf.c-tk .nh{color:#c98a00}
+.ntf.c-hd{border-left-color:#9be15d}.ntf.c-hd .nh{color:#4f9a1d}
+@keyframes ntfin{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+html.m #ntfbox{right:10px;left:10px;bottom:auto;top:10px;width:auto}
+/* 手機輸入框旁的語音輸入 */
+.inp .mic{flex:none;width:44px;height:44px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#ffb347,#ff8a3d);box-shadow:0 4px 12px rgba(255,138,61,.45);cursor:pointer;padding:0}
+.inp .mic[hidden]{display:none}
+.inp .mic.on{background:linear-gradient(135deg,#ff7b72,#ff5a3d);animation:micp 1s ease-in-out infinite}
+@keyframes micp{0%,100%{box-shadow:0 0 0 0 rgba(255,90,61,.55)}50%{box-shadow:0 0 0 10px rgba(255,90,61,0)}}
 </style>
 </head>
 <body>
@@ -824,7 +843,7 @@ html.m,html.m body{height:auto;min-height:100%}
  <div id="dv"></div>
 </div>
 
-<form class="abs inp" id="qf" autocomplete="off"><img src="img/pet.jpg" alt=""><input id="q" placeholder="跟熊寶說…（查詢或輸入）"><button class="btn" type="submit">送出</button></form>
+<form class="abs inp" id="qf" autocomplete="off"><img src="img/pet.jpg" alt=""><input id="q" placeholder="跟熊寶說…（查詢或輸入）"><button class="mic" id="qmic" type="button" hidden aria-label="語音輸入"><svg viewBox="0 0 24 24" width="24" height="24"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="#fff"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button><button class="btn" type="submit">送出</button></form>
 
 <div class="abs pn p3" style="left:calc(var(--W,1440px) - 332px);top:142px;width:308px;height:346px">
  <div class="cal">
@@ -1482,7 +1501,7 @@ function viewStamp(q){var ml=(q.match(/[^@\s，,、]+@[^@\s，,、]+\.[^@\s，,�
  .catch(function(e){show('集章','<div class="hint">'+esc(errText(e,'查詢失敗，請稍後再試'))+'</div>','')})}
 
 /* ---------- 讀取與更新 ---------- */
-function refreshDated(){return Promise.all(['special','rem','act','notice'].map(function(k){return load(k).then(function(r){D[k]=objs(r)}).catch(function(){})})).then(function(){buildItems();renderUpcoming();if(MODE=='day')cal();else{var keep=MODE;cal();MODE=keep}})}
+function refreshDated(){return Promise.all(['special','rem','act','notice'].map(function(k){return load(k).then(function(r){D[k]=objs(r)}).catch(function(){})})).then(function(){buildItems();renderUpcoming();try{ntfSchedule()}catch(e){}if(MODE=='day')cal();else{var keep=MODE;cal();MODE=keep}})}
 function refreshBanner(){return Promise.all([load('tide').then(function(r){D.tide=r;renderTideChip()}).catch(function(){if(!D.tide)$('qTv').textContent='暫時無法讀取'}),
  loadWx().then(function(){renderWxChip();dlOnly()}).catch(function(){if(!WX)renderWxChip()})])}
 function refreshFlights(){return Promise.all([load('arr').then(function(r){D.arr=r}),load('dep').then(function(r){D.dep=r})]).then(function(){renderFlChip();dlOnly()}).catch(function(){if(!D.arr)$('qFv').textContent='暫時無法讀取'})}
@@ -2869,6 +2888,83 @@ function alClick(k,b){var x=AL.v>=0?AL.V[AL.v]:null;
 function albumStart(cat){alBind();AL.v=-1;AL.cat=cat||'';AL.pick=0;AL.msg='';AL.shr=null;AL.vmsg='';AL.del=0;AL.busy=0;alView(true);alLoad()}
 /* 手機首頁「相簿」項目：點了直接開相簿，返回鍵回首頁 */
 NATIVE['相簿']=function(){VNEW='new';albumStart('');VNEW=0};
+
+/* ---------- 時間到跳通知 ----------
+   對象：搶票、重要資訊提醒（含輸入框新增的）、生日、節日。活動、公告不跳。
+   一次性：時間到跳一次；每年（生日、節日、重複＝每年）：每年同一天跳。沒寫時間的當天 08:00 跳。
+   手機 APP：排進手機系統通知，APP 關著也會跳（每次開 APP 重排一年內的）。
+   電腦程式、網頁：開著時時間到跳 Windows／瀏覽器通知，畫面右下也跳熊寶提醒卡。網頁不跳生日（同近期活動）。 */
+var NTF={list:[],last:Date.now(),tm:null,nat:false,asked:false};
+var NTF_CAT={'搶票':1,'提醒':1,'生日':1,'節日':1};
+function ntfTs(it){var a=it.date.split('/'),hm=(isHM(it.time)?it.time:'08:00').split(':');return Date.UTC(+a[0],+a[1]-1,+a[2],+hm[0]-8,+hm[1])}
+function ntfId(s){var h=7;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return(Math.abs(h)%2000000000)+1}
+function ntfItems(days){var t0=Date.now(),t1=t0+days*864e5,seen={},L=[];
+ ITEMS.forEach(function(it){if(!NTF_CAT[it.cat])return;if(IS_WEB&&it.cat=='生日')return;var ts=ntfTs(it);if(ts<=t0-60000||ts>t1)return;
+  var k=it.title+'|'+it.date;if(seen[k])return;seen[k]=1;
+  L.push({id:ntfId(k),ts:ts,date:it.date,time:isHM(it.time)?it.time:'',cat:it.cat,title:it.title})});
+ L.sort(function(a,b){return a.ts-b.ts});return L}
+function ntfBody(n){return n.cat+'・'+n.date+(n.time?' '+n.time:'')}
+/* 手機 APP：原生排程（新版 APP 才有通知外掛；舊版沒有就改用開著時跳） */
+function ntfCap(){var C=window.Capacitor;if(!C)return null;
+ if(typeof C.nativePromise=='function'&&C.PluginHeaders&&C.PluginHeaders.some(function(p){return p.name=='LocalNotifications'}))return function(m,o){return C.nativePromise('LocalNotifications',m,o||{})};
+ var P=C.Plugins&&C.Plugins.LocalNotifications;if(P&&P.schedule)return function(m,o){return P[m](o||{})};return null}
+function ntfNative(L){var call=ntfCap();if(!call)return Promise.resolve(false);
+ var sig=L.map(function(n){return n.id+':'+n.ts}).join(',');if(NTF.sig===sig)return Promise.resolve(true);
+ return (NTF.perm?Promise.resolve():call('requestPermissions').catch(function(){return{}})).then(function(){NTF.perm=1;
+  return call('createChannel',{id:'bear',name:'熊寶提醒',description:'搶票、重要資訊、生日、節日',importance:5,visibility:1,vibration:true}).catch(function(){})})
+ .then(function(){return call('getPending').catch(function(){return{notifications:[]}})})
+ .then(function(p){var old=((p&&p.notifications)||[]).map(function(n){return{id:n.id}});return old.length?call('cancel',{notifications:old}).catch(function(){}):0})
+ .then(function(){var A=L.filter(function(n){return n.ts>Date.now()+5000}).slice(0,200).map(function(n){return{id:n.id,title:n.title,body:ntfBody(n),channelId:'bear',schedule:{at:new Date(n.ts).toISOString(),allowWhileIdle:true},extra:{date:n.date,title:n.title}}});
+  return A.length?call('schedule',{notifications:A}):0})
+ .then(function(){NTF.sig=sig;if(!NTF.natL){NTF.natL=1;try{var C=window.Capacitor,P=C.Plugins&&C.Plugins.LocalNotifications;if(P&&P.addListener)P.addListener('localNotificationActionPerformed',function(a){var x=a&&a.notification&&a.notification.extra;if(x&&x.date)ntfOpen(x.date,x.title)})}catch(e){}}return true})
+ .catch(function(){return false})}
+/* 網頁、電腦程式：系統通知權限在第一次點畫面時詢問（瀏覽器規定要由使用者動作觸發） */
+function ntfAsk(){if(NTF.asked)return;NTF.asked=true;try{if(window.Notification&&Notification.permission=='default')Notification.requestPermission()}catch(e){}}
+function ntfSys(n){try{if(!window.Notification||Notification.permission!='granted')return;var x=new Notification(n.title,{body:ntfBody(n),icon:'img/icon.png',tag:String(n.id),requireInteraction:true});
+ x.onclick=function(){try{if(window.bosfs&&window.bosfs.show)window.bosfs.show();window.focus()}catch(e){}ntfOpen(n.date,n.title);x.close()}}catch(e){}}
+function ntfCard(n){var box=$('ntfbox');if(!box){box=document.createElement('div');box.id='ntfbox';document.body.appendChild(box)}
+ var cc={'生日':'c-bd','搶票':'c-tk','節日':'c-hd'}[n.cat]||'c-rm',e=document.createElement('div');e.className='ntf '+cc;
+ e.innerHTML='<img src="img/icon.png" alt=""><div class="nb"><div class="nh">熊寶提醒・'+esc(n.cat)+'</div><div class="nt">'+esc(n.title)+'</div><div class="nd">'+n.date+(n.time?' '+n.time:'')+'</div></div><button type="button" class="nx" aria-label="關閉">×</button>';
+ e.querySelector('.nx').onclick=function(ev){ev.stopPropagation();e.remove()};
+ e.onclick=function(){e.remove();ntfOpen(n.date,n.title)};box.appendChild(e)}
+function ntfOpen(date,title){try{var d=date.split('/');vDay();SY=+d[0];SM=+d[1]-1;SD=+d[2];Y=SY;M=SM;var L=BYDAY[date]||[];SEL=0;L.forEach(function(x,i){if(x.title==title)SEL=i});MODE='day';cal();if(MOB){$('vt').textContent=dlab(selKey());mOpen()}}catch(e){}}
+function ntfTick(){var t=Date.now(),a=NTF.last;NTF.last=t;NTF.list.forEach(function(n){if(n.ts>a&&n.ts<=t){ntfCard(n);ntfSys(n)}})}
+function ntfSchedule(){NTF.list=ntfItems(400);
+ ntfNative(NTF.list).then(function(ok){NTF.nat=ok;if(ok){if(NTF.tm){clearInterval(NTF.tm);NTF.tm=null}return}
+  NTF.list=NTF.list.filter(function(n){return n.ts<=Date.now()+40*864e5});if(!NTF.tm)NTF.tm=setInterval(ntfTick,15000)})}
+document.addEventListener('click',ntfAsk,true);document.addEventListener('keydown',ntfAsk,true);
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&NTF.tm)ntfTick()});
+
+/* ---------- 手機端語音輸入 ----------
+   輸入框旁的麥克風：按一下開始聽，講完自動填進輸入框並送出（跟打字送出一樣）；聽的時候再按一下停止。
+   手機 APP：用手機本身的語音辨識（第一次會請你授權麥克風）；手機瀏覽器：用瀏覽器的語音辨識（瀏覽器會問麥克風權限）。 */
+var VC={on:false,rec:null,ph:''};
+function vcPhone(){return !!window.Capacitor||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)}
+function vcNative(){try{return!!(window.BosNative&&typeof window.BosNative.voiceStart=='function')}catch(e){return false}}
+function vcWeb(){return window.SpeechRecognition||window.webkitSpeechRecognition||null}
+function vcState(on,msg){VC.on=on;var b=$('qmic');if(b)b.classList.toggle('on',on);var q=$('q');
+ if(on){if(!VC.ph)VC.ph=q.placeholder;q.placeholder=msg||'聆聽中…請說話'}else if(VC.ph){q.placeholder=VC.ph;VC.ph=''}}
+function vcHint(t){vcState(false);var q=$('q'),p=VC.ph||q.placeholder;q.placeholder=t;setTimeout(function(){if(!VC.on&&q.placeholder==t)q.placeholder=p},4000)}
+function vcDone(text){vcState(false);text=String(text||'').trim();if(!text)return;$('q').value=text;try{$('qf').onsubmit({preventDefault:function(){}})}catch(e){}}
+/* APP 本身回傳：start 開始聽、part 聽到一半、final 最後結果、err 錯誤、deny 沒授權 */
+window.__voice=function(type,text){
+ if(type=='start'){vcState(true);return}
+ if(type=='part'){if(VC.on&&text)$('q').value=text;return}
+ if(type=='final'){vcDone(text);return}
+ if(type=='deny'){vcHint('需要麥克風權限才能用語音輸入');return}
+ if(type=='err'){$('q').value='';vcHint(text||'沒有聽清楚，請再說一次');return}
+ if(type=='end'){if(VC.on)vcState(false)}};
+function vcStart(){
+ if(vcNative()){vcState(true,'準備中…');try{window.BosNative.voiceStart()}catch(e){vcHint('語音輸入目前無法使用')}return}
+ var R=vcWeb();if(!R)return;var r=new R();VC.rec=r;r.lang='zh-TW';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;var fin='';
+ r.onstart=function(){vcState(true)};
+ r.onresult=function(e){var t='';for(var i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)fin+=e.results[i][0].transcript;else t+=e.results[i][0].transcript}$('q').value=fin+t};
+ r.onerror=function(e){VC.rec=null;if(e.error=='not-allowed'||e.error=='service-not-allowed')vcHint('需要麥克風權限才能用語音輸入');else if(e.error=='no-speech')vcHint('沒有聽到聲音，請再說一次');else vcState(false)};
+ r.onend=function(){VC.rec=null;if(VC.on){var v=fin||$('q').value;vcDone(v)}};
+ try{r.start()}catch(e){vcState(false)}}
+function vcStop(){if(vcNative()){try{window.BosNative.voiceStop()}catch(e){}vcState(false);return}if(VC.rec){try{VC.rec.stop()}catch(e){}}else vcState(false)}
+(function(){var b=$('qmic');if(!b)return;if(!vcPhone()||!(vcNative()||vcWeb())){b.remove();return}
+ b.hidden=false;b.onclick=function(){if(VC.on)vcStop();else vcStart()}})();
 })();
 </script>
 </body>
