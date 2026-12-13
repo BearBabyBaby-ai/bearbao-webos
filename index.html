@@ -664,6 +664,14 @@ html.m,html.m body{height:auto;min-height:100%}
 .m .mod-chron .cgfield .fe .cmon,.m .mod-chron .cgfield .fh img{width:72px;height:72px}
 .m .mod-chron .cgfield .fe .cmon.boss{width:86px;height:86px}
 .m .mod-chron .cgpg span{flex-basis:100px}
+
+.mod-chron .cglist{border-top:2px dashed #eadcc0;margin-top:10px}
+.mod-chron .cgli{display:flex;align-items:center;gap:8px;padding:6px 6px;border-radius:10px;cursor:pointer}
+.mod-chron .cgli:hover{background:#fff3d6}
+.mod-chron .cgtag{flex:none;min-width:40px;text-align:center;font-size:12.5px;padding:2px 6px;border-radius:999px;color:#fff}
+.mod-chron .cgtag.sp{background:#1c9bd6}.mod-chron .cgtag.tp{background:#d9480f}
+.mod-chron .cgln{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#3b3125;font-size:14.5px}
+.mod-chron .cgls{flex:none;font-size:12.5px;color:#8a7a62}.mod-chron .cgls.ok{color:#2f9e44}
 </style>
 </head>
 <body>
@@ -2132,8 +2140,10 @@ function chRegCard(r){var p=chProg(r),B=CH.P.by[r],bs=CH_BOSS[r],can=p.s>=p.need
  return'<div class="cgcard"><div class="cgh" style="--c:'+CH_COL[r]+'">'+r+'</div><div class="cgsub">妖怪 Lv.'+lo+'–'+hi+'　點地圖上的景點收妖、廟宇參拜結緣</div>'+
  '<div class="cgpg"><span>景點集章 '+p.s+'／'+p.S+'</span><i><s style="width:'+(p.S?Math.round(p.s/p.S*100):0)+'%;background:'+CH_COL[r]+'"></s></i></div><div class="cgpg"><span>廟宇參拜 '+p.t+'／'+p.T+'</span><i><s style="width:'+(p.T?Math.round(p.t/p.T*100):0)+'%;background:'+CH_COL[r]+'"></s></i></div>'+
  '<div class="cgboss" style="--c:'+CH_MON[bs.k].c+'">'+chMonSvg(CH_MON[bs.k].c,1)+'<div><div class="cmn">首領 '+bs.n+' Lv.'+(hi+3)+'</div><div class="cms">'+(p.boss?'已打倒，'+r+'已平定':can?'可以挑戰了':'景點集章 '+p.need+' 個後出現（還差 '+(p.need-p.s)+' 個）')+'</div></div></div>'+
- '<div class="cgbtns"><button class="cgb boss" data-cboss="'+r+'"'+(can?'':' disabled')+'>'+(p.boss?'再戰首領':'挑戰首領')+'（腳力 3）</button></div>'+
+ '<div class="cgbtns"><button class="cgb boss" data-cboss="'+r+'"'+(can?'':' disabled')+'>'+(p.boss?'再戰首領':'挑戰首領')+'（腳力 3）</button></div>'+chList(r)+
  (foods.length?'<div class="cgfood"><div class="cgh2">美食補給（生命回滿、腳力 +3、下三場攻擊 +15%）</div>'+foods.map(function(x){var ate=CH.st.eat[x.id]===chToday(),pc=chFoodPrice(r);return'<div class="cgfi"><div><div class="cmn">'+esc(x.name)+'</div>'+(x.dish?'<div class="cms">'+esc(x.dish)+'</div>':'')+'</div><button class="cgb sm" data-ceat="'+x.id+'"'+(ate?' disabled':'')+'>'+(ate?'今天吃過了':'吃 '+pc+' 金幣')+'</button></div>'}).join('')+'</div>':'')+'</div>'}
+function chList(r){var B=CH.P.by[r],s=CH.st.stamp,row=function(x){var sp=x.t=='spot',m=sp?CH_MON[x.mk]:null;return'<div class="cgli" data-cpick="'+x.id+'"><span class="cgtag '+(sp?'sp':'tp')+'">'+(sp?'Lv.'+x.lv:'廟')+'</span><span class="cgln">'+esc(x.name)+'</span><span class="cgls'+(s[x.id]?' ok':'')+'">'+(s[x.id]?(sp?'已集章':'已參拜'):(sp?esc(m.n):''))+'</span></div>'};
+ return'<div class="cglist"><div class="cgh2">景點（'+B.spot.length+'）</div>'+B.spot.map(row).join('')+'<div class="cgh2">廟宇（'+B.temple.length+'）</div>'+B.temple.map(row).join('')+'</div>'}
 function chFoods(r){var L=CH.P.by[r].food.slice(),d=chToday(),seed=parseInt(chHash(d+r),36);L.sort(function(a,b){return(parseInt(chHash(a.id+seed),36)%997)-(parseInt(chHash(b.id+seed),36)%997)});return L.slice(0,4)}
 function chFoodPrice(r){return 20+CH_BASE[r]*3}
 function chMonSvg(c,boss){return'<svg class="cmon'+(boss?' boss':'')+'" viewBox="0 0 64 64"><path d="M8 40c0-16 11-28 24-28s24 12 24 28c0 8-4 14-8 14-3 0-4-4-8-4s-5 4-8 4-4-4-8-4-5 4-8 4c-4 0-8-6-8-14z" fill="'+c+'"/>'+(boss?'<path d="M18 16l4-10 5 8 5-10 5 10 5-8 4 10z" fill="#ffd43b" stroke="#e8890c" stroke-width="1.5"/>':'')+'<circle cx="24" cy="32" r="7" fill="#fff"/><circle cx="40" cy="32" r="7" fill="#fff"/><circle cx="25" cy="33" r="3.2" fill="#212529"/><circle cx="41" cy="33" r="3.2" fill="#212529"/><path d="M26 44q6 4 12 0" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>'}
@@ -2159,8 +2169,9 @@ function chBear(b){var s=CH.st,h=chHero();
  b.innerHTML='<div class="cgpad"><div class="cgcard"><div class="cgh" style="--c:#e8890c">熊寶 Lv.'+s.lv+'　'+chTitle(s.lv)+'</div><div class="cgstat"><span>生命 '+h.hp+'</span><span>攻擊 '+h.atk+'</span><span>防禦 '+h.def+'</span></div><div class="cgh2">寶物（打敗妖怪有機會掉落，比身上的好就自動換上）</div>'+gear+'</div>'+
  '<div class="cgcard"><div class="cgh" style="--c:#7b4fc9">妖怪圖鑑 '+Object.keys(s.mon).length+'／'+Object.keys(CH_MON).length+'</div><div class="cgmons">'+mon+'</div></div></div>'}
 /* ---------- 點擊 ---------- */
-function chClick(e){var t=e.target.closest('[data-ctab],[data-creg],[data-cfight],[data-cpray],[data-cboss],[data-ceat],[data-cteam],[data-cup],[data-cform],[data-cact],[data-cpart],[data-cend]');if(!t||t.disabled)return;var d=t.dataset;
+function chClick(e){var t=e.target.closest('[data-ctab],[data-creg],[data-cfight],[data-cpray],[data-cboss],[data-ceat],[data-cteam],[data-cup],[data-cform],[data-cact],[data-cpart],[data-cend],[data-cpick]');if(!t||t.disabled)return;var d=t.dataset;
  if(d.ctab){if(!CH.bt)chGo(d.ctab);return}
+ if(d.cpick){chPick(d.cpick);return}
  if(d.creg){if(d.creg==CH.reg)return;var pv=CH.reg,ps=CH.sel;vLevel({f:function(){CH.reg=pv;CH.sel=ps;chRender()}});CH.reg=d.creg;CH.sel=null;chRender();return}
  if(d.cfight){var x=CH.P.spot[d.cfight];if(x)chFight(x,false);return}
  if(d.cboss){chBossFight(d.cboss);return}
