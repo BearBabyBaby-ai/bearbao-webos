@@ -620,12 +620,14 @@ html.m,html.m body{height:auto;min-height:100%}
 
 /* 同一天合併日期的表格：同一天的各列連成一塊（列與列之間細線），不同天之間才留空隙 */
 #dv .tb.dm{border-spacing:0}
-#dv .tb.dm td{border-top:1px solid rgba(27,39,51,.10);background-clip:padding-box}
+#dv .tb.dm td{border-top:0;background-clip:padding-box!important}
 #dv .tb.dm tr.gs td{border-top:7px solid transparent}
+#dv .tb.dm tr:not(.gs):not(.hl) td:not(.dd){box-shadow:inset 0 1px 0 rgba(27,39,51,.12)}
 #dv .tb.dm tr:not(.gs) td:last-child{border-top-right-radius:0}
 #dv .tb.dm tr:not(.ge) td:last-child{border-bottom-right-radius:0}
 #dv .tb.dm td:not(.dd):not(:last-child){border-radius:0}
 #dv .tb.dm td.dd{border-radius:10px 0 0 10px;border-top:7px solid transparent}
+.clacts.dlcf{padding:10px 0 4px;margin-top:4px}
 
 /* ===== 熊寶編年史（WebOS 版）：淺色活潑，圓體，不用粗體、藍字、粉紅 ===== */
 .mod-chron .cgame{position:absolute;inset:0 10px 10px 10px;display:flex;flex-direction:column;background:linear-gradient(160deg,#fff8e6 0%,#eefaf3 55%,#e9f7fb 100%);border-radius:16px;color:#3b3125;font-family:"Huninn",sans-serif;font-weight:400;overflow:hidden}
@@ -1398,6 +1400,7 @@ function ask(raw){var q=raw.trim();if(!q){$('vx').onclick();return}
  if(isZhuyin(q)){show('查詢結果','<div class="hint">看起來輸入法沒有切到中文，請切換後再打一次</div>');return}
  if(has(/集章|蓋章|集點|章數|幾個章/)){viewStamp(q);return}
  if(has(/機位|座位|有位|空位|候補|訂位|剩幾位|還有位|(?:航班|班機|飛機|機票|飛)[^，,。]*(?:位置|位子)/)){viewSeat(seatArgs(q,P));return}
+ if(delWants(q)&&!/怎麼|如何|為什麼|為啥|能不能刪|可以刪嗎/.test(q)){delAsk(P,q);return}
  var AR=/^(?:請)?(?:幫我|幫忙)?\s*(?:新增提醒|加(?:一?個)?提醒|設(?:一?個)?提醒|提醒我|提醒|記得要?|記住)\s*/;
  if(AR.test(P.rest.trim())&&!isQuestion(q)){var t2=P.rest.trim().replace(AR,'').replace(/[，,。]/g,' ').replace(/^要\s*/,'').replace(/\s+/g,' ').trim();
   if(t2&&P.key){saveRem(P.key,P.time,t2);return}if(t2){show('新增提醒','<div class="hint">要提醒哪一天？請連同日期一起打，例如：「提醒我 12/25 '+esc(t2)+'」或「明天提醒我'+esc(t2)+'」。</div>','');return}}
@@ -1512,6 +1515,41 @@ function saveRem(k,tm,title){var rep=/每年/.test(title)?'每年':/每月|每�
  needPw('新增提醒','<h3>要新增的提醒</h3>'+line,function(){show('新增提醒','<h3>新增中…</h3>'+line,'');
   finCall('saveReminder',{item:it}).then(function(){show('新增提醒','<h3>已新增</h3>'+line,'');$('q').value='';refreshDated();if(typeof wgRefresh=='function')setTimeout(wgRefresh,4000)})
   .catch(function(e){show('新增提醒','<h3>沒有新增</h3>'+line+'<div class="hint">'+esc(errText(e,'新增失敗，請稍後再試'))+'</div>','');if(!CONN.pw){PEND={pw:1,run:function(){saveRem(k,tm,title)}};pwMode(true)}})})}
+
+/* ---------- 輸入欄：刪除有日期的資料（例：12/08 搶票資料刪除、刪掉明天的提醒、把 12/20 載老媽的提醒拿掉） ---------- */
+var NOCP='<span class="nocp"></span>',DEL_RE=/刪除|刪掉|刪了|刪去|移除|拿掉|去掉|不要了|取消掉/,DL=null;
+function delWants(q){return DEL_RE.test(q)&&!/相簿|照片|相片|圖片|雲端|檔案|資料夾|支出|收入|收支|記帳|花了|發票|加油|油耗/.test(q)}
+function delCands(P,q){var from=P.key,to=addDays(from,(P.days||1)-1),rest=(P.rest||q).replace(DEL_RE,' ');
+ var cat=/搶票|機票/.test(rest)?'搶票':/生日/.test(rest)?'生日':/節日|假日|節慶/.test(rest)?'節日':null;
+ var toks=rest.replace(/搶票日?|機票|生日|節日|假日|節慶|提醒|資料|紀錄|記錄|項目|行程|活動|這筆|那筆|這個|那個|全部|所有|請|幫我|幫忙|麻煩|拜託|可以|可不可以|把|將|的|要|給|一下|吧|了|嗎|呢|幫/g,' ').split(/[\s，,。、]+/).filter(function(w){return w.length>1});
+ var C=[],hit=function(name,det){var t=name+' '+(det||'');return!toks.length||toks.some(function(w){return t.indexOf(w)>=0})};
+ var catOf=function(c0,name){return/搶票/.test(c0)?'搶票':/生日/.test(c0+name)?'生日':/節日/.test(c0)?'節日':'提醒'};
+ var push=function(o,k){if(k>=from&&k<=to&&(!cat||o.cat==cat))C.push(xo({date:k},o))};
+ (D.special||[]).forEach(function(r){var name=clean(r['名稱']),c0=clean(r['類別']),raw=clean(r['日期']);if(!name||!raw||/測試|勿當真/.test(name))return;
+  var c=catOf(c0,name),o={src:'sp',name:name,raw:raw,cat:c,time:fmtTime(r['時間']),rep:c=='生日'?'每年':''};if(!hit(name,r['適用範圍']))return;
+  if(c=='生日'){var d=normDate(raw);if(d)yearly(d.slice(5),function(k){push(o,k)});return}
+  expandDates(raw).forEach(function(k){push(o,k)})});
+ (D.rem||[]).forEach(function(r){var name=clean(r['標題']),id=clean(r['ID']),rp=clean(r['重複']);if(!name||!id||/已完成/.test(r['狀態']||''))return;
+  var ds=expandDates(r['提醒日期']);if(!ds.length||!hit(name,clean(r['內容'])+' '+clean(r['備註'])))return;
+  var o={src:'rem',name:name,id:id,cat:catOf(clean(r['類別']),name),time:fmtTime(r['時間']),rep:/每年/.test(rp)?'每年':/每月/.test(rp)?'每月':''};
+  if(o.rep=='每年'){yearly(ds[0].slice(5),function(k){push(o,k)});return}
+  if(o.rep=='每月'){var t=now(),dd=ds[0].slice(8);for(var i=-12;i<=24;i++){var mm=t.m+i,yy=t.y+Math.floor((mm-1)/12);mm=((mm-1)%12+12)%12+1;push(o,yy+'/'+p2(mm)+'/'+dd)}return}
+  ds.forEach(function(k){push(o,k)})});
+ C.sort(function(a,b){return(a.date+' '+(a.time||'')).localeCompare(b.date+' '+(b.time||''))||a.name.localeCompare(b.name)});
+ var seen={};return C.filter(function(x){var u=x.src+'|'+(x.id||x.name+x.raw);if(seen[u])return false;seen[u]=1;return true})}
+function delTable(C,st){return'<table class="tb t-rem"><tr><th>日期</th><th>時間</th><th>類別</th><th>內容</th><th>重複</th>'+(st?'<th>結果</th>':'')+'</tr>'+C.map(function(x,i){return'<tr><td>'+dlab(x.date)+'</td><td>'+(x.time||'—')+'</td><td>'+x.cat+'</td><td class="w">'+esc(x.name)+'</td><td>'+(x.rep||'不重複')+'</td>'+(st?'<td>'+esc(st[i]||'')+'</td>':'')+'</tr>'}).join('')+'</table>'}
+function delAsk(P,q){if(!P.key){show('刪除資料',NOCP+'<div class="hint">要刪除哪一天的資料？請連同日期一起打，例如：「12/08 搶票刪除」或「刪掉明天的提醒」。</div>','');return}
+ var C=delCands(P,q);DL={C:C};
+ if(!C.length){show('刪除資料',NOCP+'<h3>'+(P.days>1?dlab(P.key)+' 起 '+P.days+' 天':dlab(P.key))+'</h3><div class="hint">這段日期找不到符合的提醒、搶票、生日或節日資料。</div>','');return}
+ var rp=C.some(function(x){return x.rep});
+ show('刪除資料',NOCP+'<h3>要刪除的資料（'+C.length+' 筆）</h3>'+delTable(C)+'<div class="clacts cldel dlcf"><span>'+(rp?'有重複的（每年、每月）會整筆刪掉，以後也不會再出現。':'刪除後就不會再顯示、也不會再提醒。')+'</span><button class="clno" data-dl="ok">確定刪除</button><button class="clok" data-dl="no">取消</button></div>','')}
+function delRun(){if(!DL||!DL.C||DL.busy)return;var C=DL.C,st=[],i=0,bad=0;DL.busy=1;
+ needPw('刪除資料','<h3>要刪除的資料</h3>'+delTable(C),function(){
+  (function next(){if(i>=C.length){DL.busy=0;DL=null;show('刪除資料',NOCP+'<h3>'+(bad?(C.length-bad)+' 筆已刪除，'+bad+' 筆沒有刪掉':'已刪除 '+C.length+' 筆')+'</h3>'+delTable(C,st),'');if(!bad)$('q').value='';refreshDated();if(typeof wgRefresh=='function')setTimeout(wgRefresh,4000);return}
+   var x=C[i++];show('刪除資料',NOCP+'<h3>刪除中 '+i+'／'+C.length+'…</h3>'+delTable(C,st),'');
+   var pr=x.src=='rem'?finCall('deleteReminder',{id:x.id}):gasCall({op:'spdel',name:x.name,date:x.raw}).then(function(j){if(j.del==null)throw new Error('雲端程式還沒更新，這筆要等更新後才能刪');if(!j.del)throw new Error('雲端已經沒有這筆')});
+   pr.then(function(){st[i-1]='已刪除';next()},function(e){if(e&&e.pw||!CONN.pw){DL.busy=0;PEND={pw:1,run:delRun};pwMode(true);return}bad++;st[i-1]=errText(e,'刪除失敗');next()})})()})}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-dl]');if(!b)return;if(b.dataset.dl=='ok')delRun();else{DL=null;show('刪除資料',NOCP+'<div class="hint">已取消，沒有刪除任何資料。</div>','')}});
 
 /* ---------- 輸入欄：記帳（例：午餐 120、昨天加油 500、12/10 薪水 30000） ---------- */
 var FOOD=/早餐|午餐|晚餐|早午餐|消夜|宵夜|點心|飲料|咖啡|奶茶|紅茶|便當|麵|飯|吃|雞排|鹹酥雞|炸物|小吃|冰|甜點|豆花|冰淇淋|雞肉串|炸粿|糕|火鍋|燒烤|海鮮|滷味|餅|粥|湯|漢堡|披薩|酒/,
