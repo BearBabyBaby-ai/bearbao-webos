@@ -1645,13 +1645,15 @@ function mapDraw(){if(!MP.map)return;MP.layer.clearLayers();var L0=MP.pick||mapP
 /* 隨機挑選（照熊熊綜合系統批次生圖：從目前篩選的美食或景點隨機挑 12 筆） */
 function mapShuf(a){var o=a.slice();for(var i=o.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=o[i];o[i]=o[j];o[j]=t}return o}
 function mapRand(el){var pool=mapPool();if(!MP.ok||!pool.length)return;if(!MP.pick)vLevel({mpick:1,f:function(){mapUnpick(el)}});vDrop(function(x){return x.msel});
- MP.pick=mapShuf(pool).slice(0,12);MP.sel=null;mapBar(el);mapDraw();mapPickList(el);MP.map.fitBounds(MP.pick.map(function(d){return[d.lat,d.lng]}),{padding:[40,40],maxZoom:15})}
+ MP.pick=mapShuf(pool).slice(0,12);MP.sel=null;mapBar(el);mapDraw();mapPickList(el);mapFitPick()}
 function mapUnpick(el){MP.pick=null;MP.sel=null;var sd=el.querySelector('.mside');sd.hidden=true;mapBar(el);mapDraw()}
 function mapPickList(el){var sd=el.querySelector('.mside');MP.sel=null;
  sd.innerHTML='<span class="mx" data-mclose>✕</span><div class="mh"><b>隨機挑選 '+MP.pick.length+' 筆</b></div><div class="mt">'+esc(MP.type+'・'+(MP.reg||'全部鄉市'))+'</div><div class="mrbtn"><span data-mrand="1">再抽一次</span></div>'+
   MP.pick.map(function(d,i){return'<div class="mn2" data-pk="'+i+'"><i style="background:'+d.c+'">'+d.g+'</i><span class="tipx">'+esc(d.name)+'</span><em>'+esc([d.reg,d.vil].filter(Boolean).join('・'))+'</em></div>'}).join('');
  sd.hidden=false;sd.scrollTop=0}
-function mapSel(d){var el=MODS.map.el,sd=el.querySelector('.mside'),pv=sd.hidden?null:MP.sel;if(pv!==d){var lst=!!(MP.pick&&!pv&&!sd.hidden);vLevel({msel:1,f:function(){if(pv)mapSel(pv);else if(lst&&MP.pick){mapPickList(el);MP.map.fitBounds(MP.pick.map(function(d){return[d.lat,d.lng]}),{padding:[40,40],maxZoom:15})}else{sd.hidden=true;MP.sel=null}}})}MP.sel=d;
+/* 隨機挑選的 12 筆要避開右側（手機在下方）的清單框，全部露在框外 */
+function mapFitPick(){if(!MP.pick||!MP.pick.length)return;var sd=MODS.map.el.querySelector('.mside'),o={paddingTopLeft:[40,40],paddingBottomRight:[40,40],maxZoom:15};if(sd&&!sd.hidden){if(MOB)o.paddingBottomRight=[40,sd.offsetHeight+30];else o.paddingBottomRight=[sd.offsetWidth+40,40]}MP.map.fitBounds(MP.pick.map(function(d){return[d.lat,d.lng]}),o)}
+function mapSel(d){var el=MODS.map.el,sd=el.querySelector('.mside'),pv=sd.hidden?null:MP.sel;if(pv!==d){var lst=!!(MP.pick&&!pv&&!sd.hidden);vLevel({msel:1,f:function(){if(pv)mapSel(pv);else if(lst&&MP.pick){mapPickList(el);mapFitPick()}else{sd.hidden=true;MP.sel=null}}})}MP.sel=d;
  var near=MP.all.filter(function(x){return x!==d&&x.home}).map(function(x){return[x,dist(d,x)]}).filter(function(x){return x[1]<2500}).sort(function(a,b){return a[1]-b[1]}).slice(0,8);
  sd.innerHTML='<span class="mx" data-mclose>✕</span><div class="mh"><span class="gtag" style="background:'+d.c+'">'+d.g+'</span><b>'+esc(d.name)+'</b></div><div class="mt" style="color:'+d.c+'">'+esc(d.t)+'</div>'+picHtml(d.o||{})+
   d.P.map(function(x){return'<div class="mf"><span>'+esc(x[0])+'</span>'+esc(x[1])+'</div>'}).join('')+'<a class="mgo" href="'+navUrl(d.lat,d.lng)+'" target="_blank" rel="noopener">導航前往</a>'+
