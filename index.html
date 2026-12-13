@@ -128,6 +128,15 @@ td{padding:11px 14px;white-space:nowrap;font-weight:400}
 .k-活動 .dk,.k-活動 .vk{background:#8b6cf0}
 .k-提醒 .dk,.k-提醒 .vk{background:#1fbf98}
 .cap{right:26px;bottom:6px;font-size:12px;color:#a9b8d6}
+/* 月曆格子寫名稱：數字在上、名稱在下（小一號、單行截斷） */
+.cg div{display:flex;flex-direction:column;align-items:center;justify-content:center;height:38px;line-height:1;margin:1px 2px;border-radius:12px}
+.cg div .cn{font-size:16px;line-height:20px}
+.cg div .cl{display:block;max-width:100%;padding:0 2px;font-size:11px;line-height:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}
+.cg .cl.c-bd{color:#ff8f86}.cg .cl.c-hd{color:#a8e86e}.cg .cl.c-tk{color:#ffd166}.cg .cl.c-ac{color:#c4adff}.cg .cl.c-rm{color:#6ee6c8}
+.cg .sl .cl{color:#fff}
+.cg .lb.dot:after{display:none}
+.cg .dot:after{bottom:2px}
+.csel{margin-top:4px}
 .q{cursor:pointer}
 .ri{cursor:pointer;transition:transform .12s,background .12s}.ri:hover{background:rgba(255,255,255,.1);transform:translateX(3px)}
 .item:hover{filter:brightness(1.1);transform:translateY(-2px) rotate(-.6deg)}.item.on{box-shadow:0 0 0 3px #fff,0 6px 14px rgba(0,0,0,.3)}
@@ -475,7 +484,10 @@ html.m,html.m body{height:auto;min-height:100%}
 .m #dv table.mt.mr td{display:inline;padding:0;background:none!important;border:0;white-space:normal}
 .m #dv table.mt.mr td:first-child{flex:0 0 100%;font-weight:400;font-size:15px}
 .m #dv table.mt.mr td:not(:first-child):before{content:attr(data-l)' ';color:#9fbccb;font-size:12px}
-.m #dv table.mt.mr tr.mg td:before{content:none}/* ===== 查詢結果呈現：深色格白字、淺色格黑字；不用藍字、粗體、粉紅 ===== */
+.m #dv table.mt.mr tr.mg td:before{content:none}.m .cg div{height:46px;line-height:1;margin:2px 2px;font-size:17px}
+.m .cg div .cn{font-size:17px;line-height:22px}
+.m .cg div .cl{font-size:12px;line-height:15px}
+/* ===== 查詢結果呈現：深色格白字、淺色格黑字；不用藍字、粗體、粉紅 ===== */
 #dv .res table.at,#dv .res table.pk,#dv .res table.ft2,#dv .res table.kt,#dv .res table.it{width:100%;border-collapse:separate;border-spacing:0 3px;font-size:16px;margin:4px 0 10px}
 #dv .res table.at th,#dv .res table.pk th,#dv .res table.ft2 th,#dv .res table.it th{text-align:left;font-weight:400;font-size:14px;color:#c9d6df;padding:4px 10px;white-space:nowrap}
 #dv .res table.at td,#dv .res table.pk td,#dv .res table.ft2 td,#dv .res table.kt td,#dv .res table.it td{padding:9px 10px;color:#1b2733;vertical-align:top;white-space:normal;overflow-wrap:anywhere;line-height:1.45}
@@ -1035,11 +1047,16 @@ function renderUpcoming(){var t=now(),end=addDays(t.key,90),seen={},h='';
 /* ---------- 日曆＋右下當日 ---------- */
 var T0=now(),Y=T0.y,M=T0.m-1,SY=T0.y,SM=T0.m-1,SD=T0.d,SEL=0,MODE='day';
 function selKey(){return SY+'/'+p2(SM+1)+'/'+p2(SD)}
+/* 月曆：節慶、特殊日期、生日直接在格子寫名稱（字小一號、太長截斷，滑鼠移上看全名）；網頁版不列生日 */
+function calLab(k){var L=(BYDAY[k]||[]).filter(function(x){return(x.cat=='生日'&&!IS_WEB)||x.cat=='節日'||x.cat=='搶票'||(x.sp&&x.cat!='生日')});if(!L.length)return null;
+ var P={'生日':0,'節日':1,'搶票':2};L=L.slice().sort(function(a,b){return(P[a.cat]==null?3:P[a.cat])-(P[b.cat]==null?3:P[b.cat])});
+ var C={'生日':'c-bd','節日':'c-hd','搶票':'c-tk','活動':'c-ac'},a=L[0],nm=clean(a.title).replace(/\s*[-－]?\s*搶票日?$/,'');
+ return{s:nm,c:C[a.cat]||'c-rm',t:L.map(function(x){return clean(x.title)}).join('、')}}
 function cal(){var t=now();$('cm').textContent=Y+' 年 '+(M+1)+' 月';
  var g=$('cg');g.innerHTML='';var f1=new Date(Y,M,1).getDay(),dn=new Date(Y,M+1,0).getDate(),pd=new Date(Y,M,0).getDate();
  for(var i=0;i<42;i++){var e=document.createElement('div'),d=i-f1+1,y=Y,m=M;
   if(d<1){d=pd+d;m=M-1;e.className='o'}else if(d>dn){d=d-dn;m=M+1;e.className='o'}
-  var dt=new Date(y,m,d);y=dt.getFullYear();m=dt.getMonth();e.textContent=d;var k=y+'/'+p2(m+1)+'/'+p2(d);
+  var dt=new Date(y,m,d);y=dt.getFullYear();m=dt.getMonth();var k=y+'/'+p2(m+1)+'/'+p2(d),cl=calLab(k);e.innerHTML='<span class="cn">'+d+'</span>'+(cl?'<span class="cl '+cl.c+'">'+esc(cl.s)+'</span>':'');if(cl){e.title=cl.t;e.className+=' lb'}
   if(k==t.key)e.className+=' td';if(y==SY&&m==SM&&d==SD)e.className+=' sl';if(BYDAY[k])e.className+=' dot';
   (function(y,m,d){e.onclick=function(){if(!(MODE=='day'&&y==SY&&m==SM&&d==SD))vDay();SY=y;SM=m;SD=d;SEL=0;Y=y;M=m;MODE='day';cal()}})(y,m,d);g.appendChild(e)}
  $('cs').textContent='已選 '+dlab(selKey());showDay()}
@@ -1058,7 +1075,7 @@ function factView(k,c){if(c=='分海')return viewTide(k,1);if(c=='日出')return
  if(c=='天氣'){viewWx(k,1);var w=WX&&WX.d.filter(function(x){return x.date==k})[0],r=$('dv').querySelector('.res');if(w&&r)r.insertAdjacentHTML('afterbegin','<h3>'+dlab(k)+'</h3><table class="tb t-wx"><tr><th>日期</th><th>天氣</th><th>溫度</th><th>降雨</th><th>風向</th><th>風級</th><th>最大浪高</th></tr><tr><td>'+dlab(k)+'</td><td>'+w.wx+'</td><td>'+w.lo+'～'+w.hi+'°C</td><td>'+rainCell(w)+'</td><td>'+w.wd+'</td><td>'+w.bf+' 級</td><td>'+(wv(w.wave)||'—')+'</td></tr></table>');if(MOB)mFit($('dv'));return}
  viewDay(k,1)}
 function showDayView(){var k=selKey(),L=BYDAY[k]||[],r=L[SEL];setHead('顯示區','');$('vx').hidden=!VH.length;Array.prototype.forEach.call(document.querySelectorAll('.item.on'),function(e){e.classList.remove('on')});
- if(!r){$('dv').innerHTML='<div class="res">'+dayOverview(k,1)+'</div>';if(MOB)mFit($('dv'));return}
+ if(!r){$('dv').innerHTML='<div class="res">'+dayOverview(k,1,1)+'</div>';if(MOB)mFit($('dv'));return}
  var tm=isHM(r.time)?r.time:(r.time||'整天'),lines=r.det.map(function(d){return'<div><b>'+esc(d[0])+'</b><span>'+esc(d[1])+'</span></div>'}).join('');
  if(r.url)lines+='<div><b>導航</b><span><a href="'+esc(r.url)+'" target="_blank" rel="noopener">開啟地圖</a></span></div>';
  $('dv').innerHTML='<div class="dv k-'+r.cat+'"><div class="vk">'+r.cat+'</div><div class="vb"><div class="vt">'+esc(r.title)+'</div><div class="vr"><span>'+dlab(k)+'</span><span>'+esc(tm)+'</span></div>'+(lines?'<div class="vl">'+lines+'</div>':'')+'</div></div>'}
@@ -1289,14 +1306,17 @@ function dayFacts(k){var out=[],R=tideIn(k,k),sp=R.map(function(x){return x.sep}
  if(k==now().key){var F=flights(),all=F.A;if(all.length){var nb=all.filter(function(x){return bad(x.rm)}).length;out.push({cat:'航班',time:'',text:'抵達 '+F.A.length+' 班'+(nb?'・延誤或取消 '+nb+' 班':'・正常')})}}
  return out}
 function ledIn(from,to){if(!FIN||!FIN.ledger)return null;return FIN.ledger.filter(function(l){var d=normDate(l['日期']);return d&&d>=from&&d<=to}).sort(function(a,b){return normDate(a['日期']).localeCompare(normDate(b['日期']))})}
-function dayOverview(from,days){var to=addDays(from,days-1),h='',n=0,sec=function(t,x){h+='<h3>'+t+'</h3>'+x;n++};
+function dayOverview(from,days,home){var to=addDays(from,days-1),h='',n=0,sec=function(t,x){h+='<h3>'+t+'</h3>'+x;n++};
  var I=itemsIn(from,days,[],null);if(I.length)sec('提醒・活動',itemRows(I));
  if(tideIn(from,to).some(function(x){return isHM(x.sep)||x.safe||x.rise}))sec('分海・日出日落',tideTable(from,days));
  var TL=tideIn(from,to).filter(function(x){return/乾潮|滿潮/.test(x.st)&&isHM(x.time)});
  if(TL.length)sec('潮汐',(days==1?'<table class="tb t-tide"><tr><th>時間</th><th>潮汐</th></tr>'+TL.map(function(x){return'<tr class="'+tdc(x.st)+'"><td>'+x.time+'</td><td>'+x.st+'</td></tr>'}).join(''):'<table class="tb t-tide"><tr><th>日期</th><th>時間</th><th>潮汐</th></tr>'+TL.map(function(x){return'<tr class="'+tdc(x.st)+'"><td>'+dlab(x.date)+'</td><td>'+x.time+'</td><td>'+x.st+'</td></tr>'}).join(''))+'</table>');
- var WL=WX?WX.d.filter(function(x){return x.date>=from&&x.date<=to}):[];
+ /* 預設顯示區：天氣改 48 小時條列（今天從現在這小時起，其他日期從 00:00 起） */
+ if(home){var H48=WX&&WX.h?WX.h.filter(function(x){var t=now();return from==t.key?x.date+' '+x.time>=t.key+' '+p2(t.h)+':00':x.date+' '+x.time>=from+' 00:00'}).slice(0,48):[];
+  if(H48.length)sec('天氣（48 小時）','<table class="tb t-wx"><tr><th>日期</th><th>時間</th><th>天氣</th><th>溫度</th><th>降雨</th><th>風向</th><th>風級</th><th>浪高</th></tr>'+H48.map(function(x){return'<tr><td>'+x.date.slice(5)+'（'+W[wdOf(x.date)]+'）</td><td>'+x.time+'</td><td>'+x.wx+'</td><td>'+x.temp+'°C</td><td>'+(x.rain==null?'—':x.rain+'%')+'</td><td>'+x.wd+'</td><td>'+x.bf+' 級</td><td>'+(wv(x.wave)||'—')+'</td></tr>'}).join('')+'</table>'+(H48.length<48?'<div class="hint">之後的時段還沒有逐時預報</div>':''))}
+ var WL=!home&&WX?WX.d.filter(function(x){return x.date>=from&&x.date<=to}):[];
  if(WL.length)sec('天氣',(days==1?'':'')+'<table class="tb t-wx"><tr><th>日期</th><th>天氣</th><th>溫度</th><th>降雨</th><th>風向</th><th>風級</th><th>最大浪高</th></tr>'+WL.map(function(x){return'<tr><td>'+dlab(x.date)+'</td><td>'+x.wx+'</td><td>'+x.lo+'～'+x.hi+'°C</td><td>'+rainCell(x)+'</td><td>'+x.wd+'</td><td>'+x.bf+' 級</td><td>'+(wv(x.wave)||'—')+'</td></tr>'}).join('')+'</table>');
- var tk=now().key;if(tk>=from&&tk<=to){var F=flights(),all=F.A;if(all.length){var B=all.filter(function(x){return bad(x.rm)});
+ var tk=now().key;if(!home&&tk>=from&&tk<=to){var F=flights(),all=F.A;if(all.length){var B=all.filter(function(x){return bad(x.rm)});
   sec('今日航班','<div class="hint">抵達 '+F.A.length+' 班'+(B.length?'，延誤或取消 '+B.length+' 班：':'，都正常。')+'</div>'+(B.length?flTable(B,'抵達'):'').replace(/^<div class="hint">沒有資料<\/div>/,''))}}
  var LL=ledIn(from,to);if(LL&&LL.length){var si=0,so=0;LL.forEach(function(l){var a=ledAmt(l);if(l['收支']==='收入')si+=a;else so+=a});
   sec('收支','<div class="hint">收入 '+si.toLocaleString()+' 元、支出 '+so.toLocaleString()+' 元</div><table class="tb t-led"><tr><th>日期</th><th>收支</th><th>項目</th><th>金額</th></tr>'+LL.map(function(l){return'<tr class="'+ldc(l['收支'])+'"><td>'+dlab(normDate(l['日期']))+'</td><td>'+esc(l['收支'])+'</td><td class="w">'+esc(l['項目'])+'</td><td>'+esc(l['金額'])+'</td></tr>'}).join('')+'</table>')}
