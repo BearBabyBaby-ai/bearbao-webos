@@ -993,10 +993,17 @@ function csv(t){var rows=[],row=[],cur='',q=false,i,c;t=t.replace(/\r/g,'');
  return rows.filter(function(r){return r.some(function(x){return String(x).trim()!==''})})}
 /* 離線也能看：每次讀到的資料留一份在裝置，沒網路或讀不到時改用上次讀到的 */
 function offKey(u){return'wb.c.'+String(u).replace(/[?&]_=\d+/,'')}
+/* 離線資料最多佔 250 萬字，超過就先清掉最大的舊資料；裝置空間永遠留給密碼、編年史進度、通知紀錄 */
+var OFF_MAX=2500000;
+function offList(){var L=[];try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('wb.c.')==0)L.push({k:k,n:(localStorage.getItem(k)||'').length})}}catch(e){}return L.sort(function(a,b){return b.n-a.n})}
+function offPut(k,x){if(x.length>1500000)return;var L=offList().filter(function(y){return y.k!=k}),t=x.length;L.forEach(function(y){t+=y.n});
+ while(t>OFF_MAX&&L.length){var y=L.shift();t-=y.n;try{localStorage.removeItem(y.k)}catch(e){}}
+ try{localStorage.setItem(k,x)}catch(e){try{localStorage.removeItem(k)}catch(_){}}}
+function offDrop(){offList().forEach(function(y){try{localStorage.removeItem(y.k)}catch(e){}})}
 function offNote(on){var e=document.getElementById('offbar');if(!on){if(e)e.remove();return}if(e)return;e=document.createElement('div');e.id='offbar';e.textContent='目前離線，顯示上次讀到的資料';document.body.appendChild(e)}
 function get(u,ms){var c=new AbortController(),t=setTimeout(function(){c.abort()},ms||20000);
  return fetch(u,{cache:'no-store',signal:c.signal}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(x){if(/^\s*<(!doctype|html)/i.test(x))throw 0;
-  try{if(x.length<1500000)localStorage.setItem(offKey(u),x)}catch(e){}offNote(false);return x}).catch(function(e){var x=null;try{x=localStorage.getItem(offKey(u))}catch(_){}if(x!=null){offNote(true);return x}throw e}).finally(function(){clearTimeout(t)})}
+  offPut(offKey(u),x);offNote(false);return x}).catch(function(e){var x=null;try{x=localStorage.getItem(offKey(u))}catch(_){}if(x!=null){offNote(true);return x}throw e}).finally(function(){clearTimeout(t)})}
 function load(k){var a=SRC[k],ts=Date.now();
  return get('https://docs.google.com/spreadsheets/d/'+a[0]+'/export?format=csv&gid='+a[1]+'&_='+ts).catch(function(){
   return get('https://docs.google.com/spreadsheets/d/'+a[0]+'/gviz/tq?tqx=out:csv&headers=0&sheet='+encodeURIComponent(a[2])+'&_='+ts)}).then(csv)}
@@ -1468,7 +1475,7 @@ $('qf').onsubmit=function(e){e.preventDefault();var v=$('q').value;if(typeof his
 var FIN_URL='https://script.google.com/macros/s/AKfycbzjADnV9ZbjE6EX_tramnZmo-CuYcOsQQuWNPwU_Mn7VNBveMi17Q3xcEcaIitVlsjB/exec';
 var CONN={url:FIN_URL,pw:''},PEND=null,FIN=null;
 /* 連線密碼：連線成功後記在這台裝置，下次不用再輸入；被拒絕就清掉重新輸入 */
-function pwKeep(ok){try{if(ok&&CONN.pw)localStorage.setItem('wb.pw',CONN.pw);else localStorage.removeItem('wb.pw')}catch(e){}}
+function pwKeep(ok){try{if(!(ok&&CONN.pw)){localStorage.removeItem('wb.pw');return}if(localStorage.getItem('wb.pw')===CONN.pw)return;localStorage.setItem('wb.pw',CONN.pw)}catch(e){offDrop();try{localStorage.setItem('wb.pw',CONN.pw)}catch(_){}}}
 try{CONN.pw=localStorage.getItem('wb.pw')||''}catch(e){}
 function pwMode(on){var q=$('q');q.type='text';q.classList.toggle('pwm',!!on);q.classList.remove('pwh');['autocomplete','autocorrect','autocapitalize'].forEach(function(a){if(on)q.setAttribute(a,'off');else q.removeAttribute(a)});q.spellcheck=!on;q.placeholder=on?'在這裡輸入連線密碼後按送出':'跟熊寶說…（查詢或輸入）';q.value='';if(on&&q.focus)q.focus()}
 /* 輸入框一律維持一般文字欄，中文輸入法隨時能用；等密碼時只遮住英數字，打了中文就當成一般查詢 */
@@ -2801,7 +2808,7 @@ var CL={cur:'',d:null,open:'',edit:'',del:'',mode:null,ups:[],msg:'',busy:0,boun
 var CL_CH=8388608;
 function cloudWant(v){var s=String(v||'').replace(/\s+/g,'');return/^(?:打開|開啟|開|看|進|我的|到)?(?:webos)?(?:雲端|雲端硬碟|雲端檔案|雲端資料夾|google雲端|谷歌雲端|雲端空間)(?:檔案|資料夾)?$/i.test(s)||/^(?:我要|幫我|要)?(?:上傳|傳)(?:檔案|文件)(?:到雲端|上雲端)?$/.test(s)||/^(?:檔案|文件)上傳$/.test(s)||/^webos(?:資料夾|檔案)$/i.test(s)}
 function gasCall(o){o.pw=CONN.pw;return fetch(GAS_DRIVE,{method:'POST',body:JSON.stringify(o),redirect:'follow'}).then(function(r){return r.json()}).then(function(j){
- if(!j||!j.ok){if(j&&/密碼/.test(j.err||'')){CONN.pw='';pwKeep(false);var e=new Error('連線密碼不對');e.pw=1;throw e}var er=new Error(j&&j.err&&/[一-鿿]/.test(j.err)?j.err:'雲端連線失敗，請稍後再試');if(j&&j.big)er.big=1;throw er}pwKeep(true);return j})}
+ if(!j||!j.ok){if(j&&/密碼/.test(j.err||'')){try{CONN.pw=localStorage.getItem('wb.pw')||CONN.pw}catch(_){}var e=new Error('連線密碼不對');e.pw=1;throw e}var er=new Error(j&&j.err&&/[一-鿿]/.test(j.err)?j.err:'雲端連線失敗，請稍後再試');if(j&&j.big)er.big=1;throw er}pwKeep(true);return j})}
 function clB64(b){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){var s=String(r.result||''),i=s.indexOf(',');ok(i>=0?s.slice(i+1):s)};r.onerror=function(){no(new Error('讀不到這個檔案'))};r.readAsDataURL(b)})}
 /* 直接傳：整個原檔 PUT 進 Google 雲端的上傳通道 */
 function clDirect(url,f,prog){return new Promise(function(ok,no){var x;try{x=new XMLHttpRequest();x.open('PUT',url,true)}catch(e){no(e);return}
