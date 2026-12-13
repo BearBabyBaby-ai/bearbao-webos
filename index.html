@@ -1406,7 +1406,7 @@ function seaChart(k,T,P,safe,rise,set){var pv=seaExt(addDays(k,-1)),nx=seaExt(ad
  g+='<text x="'+(L0-5)+'" y="'+(T0-12)+'" class="sx" text-anchor="end">cm</text>';
  /* 安全通行區段 */
  safe.forEach(function(v){var mm=v.match(/(\d{1,2}):(\d{2})\s*[-~～–]\s*(\d{1,2}):(\d{2})/);if(!mm)return;var a=+mm[1]*60+ +mm[2],b=+mm[3]*60+ +mm[4];if(b<=a)return;
-  g+='<rect x="'+f(X(a))+'" y="'+T0+'" width="'+f(X(b)-X(a))+'" height="'+ph+'" class="ssf"/><text x="'+f((X(a)+X(b))/2)+'" y="'+(T0+ph-8)+'" class="ssl" text-anchor="middle">安全通行</text>'});
+  g+='<rect x="'+f(X(a))+'" y="'+T0+'" width="'+f(X(b)-X(a))+'" height="'+ph+'" class="ssf"/><text x="'+f((X(a)+X(b))/2)+'" y="'+(T0+15)+'" class="ssl" text-anchor="middle">安全通行</text>'});
  /* 潮位曲線 */
  var pts=[];for(var m=Math.ceil(x0);m<x1;m+=10)pts.push(f(X(m))+','+f(Y(seaCos(E,m))));pts.push(f(X(x1))+','+f(Y(seaCos(E,x1))));
  g+='<path d="M'+f(X(x0))+','+(T0+ph)+' L'+pts.join(' L')+' L'+f(X(x1))+','+(T0+ph)+' Z" class="sar"/><polyline points="'+pts.join(' ')+'" class="sln"/>';
@@ -1416,7 +1416,7 @@ function seaChart(k,T,P,safe,rise,set){var pv=seaExt(addDays(k,-1)),nx=seaExt(ad
  /* 分海、合海點 */
  P.forEach(function(p){if(p.k!='sep'&&p.k!='mer')return;var px=f(X(p.m)),py=f(Y(seaCos(E,p.m)));g+='<circle cx="'+px+'" cy="'+py+'" r="5" class="s'+p.k+'"/>'});
  /* 滿潮、乾潮點與潮高 */
- T.forEach(function(x){var px=f(X(x.m)),py=f(Y(x.h)),hi=x.st=='滿潮',ty=hi?py-11:py+19,an=px<L0+30?'start':px>VW-R0-30?'end':'middle';
+ T.forEach(function(x){var px=f(X(x.m)),py=f(Y(x.h)),hi=x.st=='滿潮',ty=hi?(py-11<T0+4?py+20:py-11):(py+19>T0+ph-3?py-11:py+19),an=px<L0+30?'start':px>VW-R0-30?'end':'middle';
   g+='<circle cx="'+px+'" cy="'+py+'" r="6.5" class="'+(hi?'shi':'slo')+'"/><text x="'+px+'" y="'+ty+'" class="sv" text-anchor="'+an+'">'+x.t+'　'+Math.round(x.h)+'cm</text>'});
  return'<svg class="sch" viewBox="0 0 '+VW+' '+VH+'" style="font-size:'+fs+'px">'+g+'</svg>'}
 function seaCard(k){var L=tideRows().filter(function(x){return x.date==k});if(!L.length)return'';
