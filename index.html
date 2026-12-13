@@ -1387,7 +1387,7 @@ function itemRows(L){if(!L.length)return'<div class="hint">沒有資訊</div>';v
  L.forEach(function(x){h+='<tr><td>'+dlab(x.date)+'</td><td>'+(isHM(x.time)?x.time:esc(x.time||'整天'))+'</td><td>'+x.cat+'</td><td class="w">'+esc(x.title)+'</td></tr>'});return h+'</table>'}
 function itemsIn(from,days,toks,cat){var to=addDays(from,days-1);return ITEMS.filter(function(x){return x.date>=from&&x.date<=to&&(!cat||x.cat==cat)&&(!toks.length||toks.some(function(w){return(x.title+' '+x.det.map(function(d){return d[1]}).join(' ')).indexOf(w)>=0}))})}
 
-/* ---------- 預設顯示區的分海：照熊寶系統奎壁山分海，每天一張卡（日出日沒、潮汐與分合海時間依時間排列、潮高、安全通行、潮位趨勢圖） ---------- */
+/* ---------- 預設顯示區的分海：每天一張卡：日出日沒、潮汐與分合海時間依時間排列（含潮高）、安全通行（不放曲線圖） ---------- */
 function hm2m(t){return +t.slice(0,2)*60+ +t.slice(3,5)}
 function seaExt(k){return tideRows().filter(function(x){return x.date==k&&/乾潮|滿潮/.test(x.st)&&isHM(x.time)&&isFinite(parseFloat(x.h))}).map(function(x){return{m:hm2m(x.time),h:parseFloat(x.h),t:x.time,st:/滿潮/.test(x.st)?'滿潮':'乾潮'}}).sort(function(a,b){return a.m-b.m})}
 function seaCos(E,m){var i=0;while(i<E.length-2&&m>E[i+1].m)i++;var a=E[i],b=E[i+1],sp=(b.m-a.m)||1;return(a.h+b.h)/2+(a.h-b.h)/2*Math.cos(Math.PI*(m-a.m)/sp)}
@@ -1429,8 +1429,7 @@ function seaCard(k){var L=tideRows().filter(function(x){return x.date==k});if(!L
  if(r.rise||r.set)h+='<div class="sea-sun"><span class="sr"><b>日出</b><i>'+(r.rise||'—')+'</i></span><span class="ss"><b>日沒</b><i>'+(r.set||'—')+'</i></span></div>';
  if(P.length)h+='<div class="sea-lb">潮汐與分合海時間</div><div class="sea-g">'+P.map(function(p){return'<div class="sp p-'+p.k+'"><b>'+p.n+'</b><i>'+p.t+'</i>'+(p.h!=null?'<em>'+p.h+' cm</em>':'')+'</div>'}).join('')+'</div>';
  h+='<div class="sea-lb">安全通行參考</div><div class="sea-sf">'+(safe.length?safe.map(function(v){return'<span>'+esc(v.replace(/-/g,'–'))+'</span>'}).join(''):'<span class="no">暫無資料</span>')+'</div>';
- var ch=T.length?seaChart(k,T,P,safe,r.rise,r.set):'';if(ch)h+='<div class="sea-lb">潮位趨勢圖</div>'+ch;
- return h+'</div>'}
+  return h+'</div>'}
 function seaCards(from,days){var h='';for(var i=0;i<days;i++)h+=seaCard(addDays(from,i));return h}
 /* ---------- 某一天（或一段日期）的全部資訊：提醒活動、分海、潮汐、日出日落、天氣、航班、收支 ---------- */
 /* 表格分色：滿潮紅、乾潮藍、收入綠、支出橘 */
