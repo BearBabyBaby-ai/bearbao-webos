@@ -57,6 +57,7 @@ html,body{height:100%;background:#0b1224;font-family:"Huninn","jf open 粉圓","
 .item .e{width:34px;height:34px;border-radius:50%;background:#fff;flex:none;overflow:hidden;box-shadow:0 2px 5px rgba(0,0,0,.2)}.item .e img{width:100%;height:100%;object-fit:cover;display:block}
 .item .n{font-size:18px;font-weight:400;white-space:nowrap;letter-spacing:.08em;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 .item:after{content:"›";margin-left:auto;margin-right:6px;font-size:22px;font-weight:400;opacity:.8}
+.item[data-i="8"]{display:none}
 /* list */
 .row{display:flex;align-items:center;gap:12px;padding:9px 18px;font-size:15px}
 .row .tm{width:56px;font-size:16px;color:#5fe0c0;font-weight:400;white-space:nowrap}
@@ -386,7 +387,7 @@ html.m,html.m body{height:auto;min-height:100%}
 .m .p5 .none{margin:22px 0}
 .m .items{grid-template-columns:1fr 1fr;gap:8px;padding:0 12px}
 .m .item[data-i="7"]{display:none}
-.m .item[data-i="6"]{grid-column:1/-1}
+.m .item[data-i="8"]{display:flex}
 .m .item .n{font-size:16px;letter-spacing:.04em}
 .m .item:hover{transform:none}
 .m .ri{margin:0 10px 6px}
@@ -821,10 +822,13 @@ function normDate(v){var m=String(v==null?'':v).match(/(\d{2,4})\s*[\/\-.年]\s*
 function fmtTime(v){var x=clean(v);if(/^0?\.\d+$/.test(x)){var mm=Math.round(Number(x)*1440);return p2(Math.floor(mm/60)%24)+':'+p2(mm%60)}
  var m=x.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);if(m)return p2(+m[1])+':'+m[2];return x}
 function isHM(t){return/^\d{2}:\d{2}$/.test(t)}
-function lunar(){try{var o={};new Intl.DateTimeFormat('zh-TW-u-ca-chinese',{timeZone:'Asia/Taipei',year:'numeric',month:'long',day:'numeric'}).formatToParts(new Date()).forEach(function(p){o[p.type]=p.value});
- var mo=(o.month||'').replace('冬月','十一月').replace('臘月','十二月'),d=+o.day,N='一二三四五六七八九十',ds;
+/* 農曆：自己用表算（1990–2100，依北京時間朔日校正），不靠手機語系，手機 APP 也顯示中文 */
+var LUNT=[55189138,94375570,71306534,46533206,83888727,63968470,102761306,77596373,57284297,96470857,73402003,48764203,88081707,65014363,44307802,81790314,59644757,100666276,77597513,53090963,92277397,69207341,46664365,83888821,64099754,102761938,79695269,57417034,96472394,73403541,50861358,88081750,65014453,44307890,83887826,59510437,98567973,75499083,53087383,90180779,69207386,46533334,85986153,64362322,102763346,79694629,57416267,94374475,71304363,48891227,88081837,65014634,44309330,83889554,61742373,98569509,75500117,53089453,92275894,67110325,46534058,85987017,66068114,102764178,79695142,57412182,94374487,71304534,48760533,88082261,67110729,42339987,81790611,59643179,98567467,73402971,53089626,92276074,69208933,46667594,85986122,63969941,102763157,77595949,55315117,94374581,73401770,48761765,88083877,67112266,44440725,81792150,59644238,98567510,75500213,53089714,92276434,69209765,48762442,83887755,61869207,100664491,77595995,55315158,94374762,73402194,50861861,88083269,65014411,42210459,81790123];
+function lunarOf(y,m,d){var i=y-1990;if(i<0||i>=LUNT.length)return null;var t=Date.UTC(y,m-1,d),v=LUNT[i],ny=Date.UTC(y,0,1)+Math.floor(v/2097152)*864e5;if(t<ny){i--;if(i<0)return null;y--;v=LUNT[i];ny=Date.UTC(y,0,1)+Math.floor(v/2097152)*864e5}var lp=Math.floor(v/131072)%16,bits=v%131072,n=lp?13:12,dd=Math.round((t-ny)/864e5);for(var k=0;k<n;k++){var len=(bits>>k)&1?30:29;if(dd<len){var mo,lf=false;if(!lp||k<lp)mo=k+1;else if(k==lp){mo=lp;lf=true}else mo=k;return{y:y,m:mo,leap:lf,d:dd+1}}dd-=len}return null}
+function lunar(){try{var t=now(),r=lunarOf(t.y,t.m,t.d);if(!r)return'';var G='甲乙丙丁戊己庚辛壬癸',Z='子丑寅卯辰巳午未申酉戌亥',N='一二三四五六七八九十',d=r.d,ds;
+ var mo=(r.leap?'閏':'')+['正','二','三','四','五','六','七','八','九','十','十一','十二'][r.m-1]+'月';
  if(d<=10)ds='初'+N[d-1];else if(d<20)ds='十'+N[d-11];else if(d==20)ds='二十';else if(d<30)ds='廿'+N[d-21];else ds='三十';
- return'農曆 '+(o.yearName||'')+'年 '+mo+ds}catch(e){return''}}
+ return'農曆 '+G[(r.y-4)%10]+Z[(r.y-4)%12]+'年 '+mo+ds}catch(e){return''}}
 
 /* ---------- 讀資料（直接讀，不存裝置） ---------- */
 var S1='1LOr4_3ugTHvTIi4UIfgVz2atVFh2K32zh7YKrrHxTwk',S2='1SS3x2PrqsQgKs7cVdF-IA4-rt6bYgJgFwPwfXzq0Z6Q';
@@ -955,8 +959,8 @@ function goHome(){VH=[];VNEW=0;MODE='day';if(PEND&&PEND.pw){PEND=null;pwMode(fal
 var SYS=[['收支','#f08c2e','https://bearbabybaby-ai.github.io/bearbao/#finance'],['地圖','#17b384','https://bearbabybaby-ai.github.io/bearbao/#map'],
  ['做報價','#2f8ce6','https://bearbabybaby-ai.github.io/penghu-quote/'],['元宵路線','#ef5a5a','https://bearbabybaby-ai.github.io/Lantern-Festival/'],
  ['電影取景','#8d68ee','https://bearbabybaby-ai.github.io/penghu-film/'],['澎湖之旅','#14a9c2','https://bearbabybaby-ai.github.io/penghu-bear-journey/'],
- ['熊寶編年史','#82a019','chron'],['檔案總管','#c9971c','fm']];
-var ICO={'收支':'helper','地圖':'map','做報價':'gemini','元宵路線':'lantern','電影取景':'camera','澎湖之旅':'boat','熊寶編年史':'ride','檔案總管':'webos'};
+ ['熊寶編年史','#82a019','chron'],['檔案總管','#c9971c','fm'],['相簿','#a8693a','album']];
+var ICO={'收支':'helper','地圖':'map','做報價':'gemini','元宵路線':'lantern','電影取景':'camera','澎湖之旅':'boat','熊寶編年史':'ride','檔案總管':'webos','相簿':'wave'};
 $('it').innerHTML=SYS.map(function(x,i){return'<div class="item" data-i="'+i+'" style="background:'+x[1]+'"><div class="e"><img src="img/bear/'+(ICO[x[0]]||'wave')+'.png" alt=""></div><div class="n">'+x[0]+'</div></div>'}).join('');
 Array.prototype.forEach.call($('it').querySelectorAll('.item'),function(e){e.onclick=function(){openSys(+e.getAttribute('data-i'))}});
 function openSys(i){VH=[];VNEW=0;var x=SYS[i];MODE='sys';Array.prototype.forEach.call(document.querySelectorAll('.item'),function(e){e.classList.toggle('on',+e.getAttribute('data-i')==i)});
@@ -2616,6 +2620,8 @@ function alClick(k,b){var x=AL.v>=0?AL.V[AL.v]:null;
  if(k=='dcancel'){AL.del=0;alView();return}
  if(k=='delok'&&x){alDel(x);return}}
 function albumStart(cat){alBind();AL.v=-1;AL.cat=cat||'';AL.pick=0;AL.msg='';AL.shr=null;AL.vmsg='';AL.del=0;AL.busy=0;alView(true);alLoad()}
+/* 手機首頁「相簿」項目：點了直接開相簿，返回鍵回首頁 */
+NATIVE['相簿']=function(){VNEW='new';albumStart('');VNEW=0};
 })();
 </script>
 </body>
