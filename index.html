@@ -327,8 +327,10 @@ td{padding:11px 14px;white-space:nowrap;font-weight:400}
 .rrow .rslot{flex:0 0 auto;display:flex}
 .rrow .rslot:empty{display:none}
 .rrow .fsum{flex:0 0 auto;white-space:nowrap}
-html:not(.m) .mbar .chips{flex-wrap:wrap;overflow:visible;row-gap:6px}
-html:not(.m) .mbar{overflow:visible}
+.mbar .chips{flex-wrap:wrap;overflow:visible;row-gap:6px}
+.mbar,html.m .mbar{overflow:visible}
+.m .rrow{flex-wrap:wrap;row-gap:6px}
+.m .rrow .rbar{flex:1 1 100%}
 #pqx{color-scheme:light;
 --bg:#f3f5f7;--card:#ffffff;--ink:#212121;
 --mute:#5f6b73;--line:#dfe4e8;
