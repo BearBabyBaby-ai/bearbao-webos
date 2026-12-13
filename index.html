@@ -1149,10 +1149,10 @@ function flights(){var A=(D.arr||[]).slice(2).filter(function(r){return clean(r[
  return{A:A,P:P}}
 function done(rm){return/已到|已飛|Arrived|Departed|取消|Cancel/i.test(rm)}
 function bad(rm){return/延|取消|Delay|Cancel/i.test(rm)}
-function renderFlChip(){var F=flights(),all=F.A.concat(F.P);if(!all.length){$('qFv').textContent='無資料';$('qFs').textContent='';return}
+function renderFlChip(){var F=flights(),all=F.A;if(!all.length){$('qFv').textContent='無資料';$('qFs').textContent='';return}
  var t=now(),nx=null;all.filter(function(x){return!done(x.rm)}).forEach(function(x){var tm=x.chg||x.act||x.sch;if(isHM(tm)&&tm>=t.hm&&(!nx||tm<nx.tm))nx={tm:tm,x:x}});
  var nb=all.filter(function(x){return bad(x.rm)}).length;
- $('qFv').textContent=nx?nx.tm+' '+nx.x.city+nx.x.dir:'今日航班已結束';$('qFs').textContent='今日 '+all.length+' 班・'+(nb?'延誤或取消 '+nb+' 班':'正常')}
+ $('qFv').textContent=nx?nx.tm+' '+nx.x.city+nx.x.dir:'今日抵達班次已結束';$('qFs').textContent='今日抵達 '+all.length+' 班・'+(nb?'延誤或取消 '+nb+' 班':'正常')}
 var OMF='https://api.open-meteo.com/v1/forecast?latitude=23.5833&longitude=119.66&timezone=Asia%2FTaipei&wind_speed_unit=ms&forecast_days=7&hourly=temperature_2m,precipitation_probability,weather_code,wind_speed_10m,wind_direction_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,wind_direction_10m_dominant';
 var OMM='https://marine-api.open-meteo.com/v1/marine?latitude=23.60&longitude=119.72&timezone=Asia%2FTaipei&forecast_days=7&hourly=wave_height&daily=wave_height_max';
 var LIM=[0.3,1.6,3.4,5.5,8.0,10.8,13.9,17.2,20.8,24.5,28.5,32.7];
