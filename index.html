@@ -518,6 +518,31 @@ html.m,html.m body{height:auto;min-height:100%}
 .m #dv .res .cpb{flex:1 1 0;font-size:15px;padding:10px 8px}
 
 #q.pwh{-webkit-text-security:disc;text-security:disc}
+/* ===== 一般表格分色（分海、潮汐、日出日落、天氣、航班、收支、提醒、集章、油耗）：每類一色，第一格深底白字，其他格同色淺底黑字 ===== */
+#dv .tb:not(.it){--c:#455a64;--l:#e7edf0;width:auto;max-width:100%;min-width:320px;border-spacing:0 4px}
+#dv .tb.t-sea{--c:#00897b;--l:#dcf3ef}
+#dv .tb.t-tide tr.r-hi{--c:#d32f2f;--l:#fde3e1}
+#dv .tb.t-tide tr.r-lo{--c:#1565c0;--l:#e2edfa}
+#dv .tb.t-sun{--c:#e8590c;--l:#ffe8d6}
+#dv .tb.t-wx{--c:#a87b00;--l:#fff4c7}
+#dv .tb.t-fl{--c:#6741d9;--l:#ece4ff}
+#dv .tb.t-led tr.r-in{--c:#2e7d32;--l:#e4f3e1}
+#dv .tb.t-led tr.r-out,#dv .tb.t-led{--c:#d9480f;--l:#ffe8d1}
+#dv .tb.t-rem{--c:#0c8599;--l:#dcf5f7}
+#dv .tb.t-stamp{--c:#8f5b00;--l:#fbefd5}
+#dv .tb.t-fuel{--c:#5f3dc4;--l:#ebe5fb}
+#dv .tb.t-help{--c:#2b8a3e;--l:#e6f4e8;width:100%}
+#dv .tb:not(.it) td{background:var(--l);color:#1b2733}
+#dv .tb:not(.it) td:first-child:not(:only-child){background:var(--c);color:#fff}
+#dv .tb:not(.it) tr.hl td:not(:first-child){box-shadow:inset 0 2px 0 var(--c),inset 0 -2px 0 var(--c)}
+#dv .tb:not(.it) tr.hl td:last-child{box-shadow:inset 0 2px 0 var(--c),inset 0 -2px 0 var(--c),inset -2px 0 0 var(--c)}
+#dv .tb:not(.it) th{color:#c9d6df}
+#dv .tb:not(.it) .bad{color:#c62828}#dv .tb:not(.it) .chg{color:#a14a00}
+.m #dv .tb:not(.it){min-width:0}
+.m #dv table.mt.mr.tb:not(.it) tr:not(.mg){background:var(--l)}
+.m #dv table.mt.mr.tb:not(.it) td:first-child:not(:only-child){background:var(--c)!important;color:#fff;border-radius:8px;padding:3px 10px;margin:-2px 0 2px}
+.m #dv table.mt.mr.tb:not(.it) tr.hl{box-shadow:inset 0 0 0 2px var(--c)}
+.m #dv table.mt.mr.tb:not(.it) tr.hl td{box-shadow:none}
 
 /* ===== 熊寶編年史（WebOS 版）：淺色活潑，圓體，不用粗體、藍字、粉紅 ===== */
 .mod-chron .cgame{position:absolute;inset:0 10px 10px 10px;display:flex;flex-direction:column;background:linear-gradient(160deg,#fff8e6 0%,#eefaf3 55%,#e9f7fb 100%);border-radius:16px;color:#3b3125;font-family:"Huninn",sans-serif;font-weight:400;overflow:hidden}
@@ -1020,13 +1045,13 @@ window.addEventListener('resize',function(){if(!MOB)return;Array.prototype.forEa
 (function(){if(!window.MutationObserver)return;var tm=null;new MutationObserver(function(){if(!MOB)return;clearTimeout(tm);tm=setTimeout(function(){mFit($('dv'))},0)}).observe(document.getElementById('dv')||document.body,{childList:true,subtree:true})})();
 function tideTable(from,days){var R=tideRows(),out='',to=addDays(from,days-1),by={};R.forEach(function(x){if(x.date>=from&&x.date<=to)(by[x.date]=by[x.date]||[]).push(x)});
  var ks=Object.keys(by).sort();if(!ks.length)return'<div class="hint">這段日期沒有分海資料</div>';
- out='<table class="tb"><tr><th>日期</th><th>緩慢分海</th><th>緩慢合海</th><th>參考安全通行</th><th>日出／日沒</th></tr>';
+ out='<table class="tb t-sea"><tr><th>日期</th><th>緩慢分海</th><th>緩慢合海</th><th>參考安全通行</th><th>日出／日沒</th></tr>';
  ks.forEach(function(k){var L=by[k],sp=L.map(function(x){return x.sep}).filter(isHM).join('<br>'),mg=L.map(function(x){return x.mer}).filter(isHM).join('<br>'),sf=L.map(function(x){return x.safe}).filter(Boolean).join('\n'),r=L.filter(function(x){return x.rise})[0]||{};
   out+='<tr'+(k==now().key?' class="hl"':'')+'><td>'+dlab(k)+'</td><td>'+(sp||'—')+'</td><td>'+(mg||'—')+'</td><td>'+esc(sf||'—').replace(/\n/g,'<br>')+'</td><td>'+(r.rise||'')+(r.set?'／'+r.set:'')+'</td></tr>'});
  return out+'</table>'}
 function viewTide(from,days){from=from||now().key;days=days||7;show('分海',(days==1?'<h3>'+dlab(from)+'</h3>':'<h3>'+dayWord(from)+'起 '+days+' 天</h3>')+tideTable(from,days),'奎壁山')}
 function flTable(L,dir){if(!L.length)return'<div class="hint">沒有資料</div>';
- var h='<table class="tb"><tr><th>航空公司</th><th>班次</th><th>'+(dir=='抵達'?'來自':'目的地')+'</th><th>表定</th><th>'+(dir=='抵達'?'預估／實際到達':'預估／實際起飛')+'</th><th>備註</th></tr>';
+ var h='<table class="tb t-fl"><tr><th>航空公司</th><th>班次</th><th>'+(dir=='抵達'?'來自':'目的地')+'</th><th>表定</th><th>'+(dir=='抵達'?'預估／實際到達':'預估／實際起飛')+'</th><th>備註</th></tr>';
  L.forEach(function(x){h+='<tr><td>'+esc(x.air)+'</td><td>'+esc(x.no)+'</td><td>'+esc(x.city)+'</td><td>'+esc(x.sch)+'</td><td'+(x.chg?' class="chg"':'')+'>'+esc(x.chg||x.act)+'</td><td'+(bad(x.rm)?' class="bad"':'')+'>'+esc(x.rm.replace(/[A-Za-z ]+$/,''))+'</td></tr>'});return h+'</table>'}
 var FPER=null;
 function viewFlights(c,dir){var F=flights(),per=FPER,f=function(L){return L.filter(function(x){var v=x.chg||x.act||x.sch;return(!c||x.city.indexOf(c)>=0)&&(!per||isHM(v)&&v>=per[0]&&v<=per[1])})},h='';FPER=null;
@@ -1034,12 +1059,12 @@ function viewFlights(c,dir){var F=flights(),per=FPER,f=function(L){return L.filt
 function viewWx(day,days){if(!WX){show('天氣','<div class="hint">天氣資料暫時無法讀取</div>');return}
  if(day&&days>1){var to=addDays(day,days-1),DL=WX.d.filter(function(x){return x.date>=day&&x.date<=to});
   if(!DL.length){show('天氣','<div class="hint">這段日期沒有天氣預報（只有未來 7 天）</div>','湖西');return}
-  show('天氣','<h3>'+dlab(day)+'～'+dlab(to)+'</h3><table class="tb"><tr><th>日期</th><th>天氣</th><th>溫度</th><th>降雨</th><th>風向</th><th>風級</th><th>最大浪高</th></tr>'+DL.map(function(x){return'<tr'+(x.date==now().key?' class="hl"':'')+'><td>'+dlab(x.date)+'</td><td>'+x.wx+'</td><td>'+x.lo+'～'+x.hi+'°C</td><td>'+(x.rain==null?'—':x.rain+'%')+'</td><td>'+x.wd+'</td><td>'+x.bf+' 級</td><td>'+(wv(x.wave)||'—')+'</td></tr>'}).join('')+'</table>'+(DL.length<days?'<div class="hint">之後的日期還沒有預報（只有未來 7 天）</div>':''),'湖西');return}
+  show('天氣','<h3>'+dlab(day)+'～'+dlab(to)+'</h3><table class="tb t-wx"><tr><th>日期</th><th>天氣</th><th>溫度</th><th>降雨</th><th>風向</th><th>風級</th><th>最大浪高</th></tr>'+DL.map(function(x){return'<tr'+(x.date==now().key?' class="hl"':'')+'><td>'+dlab(x.date)+'</td><td>'+x.wx+'</td><td>'+x.lo+'～'+x.hi+'°C</td><td>'+(x.rain==null?'—':x.rain+'%')+'</td><td>'+x.wd+'</td><td>'+x.bf+' 級</td><td>'+(wv(x.wave)||'—')+'</td></tr>'}).join('')+'</table>'+(DL.length<days?'<div class="hint">之後的日期還沒有預報（只有未來 7 天）</div>':''),'湖西');return}
  var t=now(),h='',cur=t.key+' '+p2(t.h)+':00';
  var H=WX.h.filter(function(x){return day?x.date==day:x.date+' '+x.time>=cur}).slice(0,day?24:24);
- if(H.length){h+='<h3>'+(day?dlab(day)+' 逐時':'接下來 24 小時')+'</h3><table class="tb"><tr><th>日期</th><th>時間</th><th>天氣</th><th>溫度</th><th>降雨</th><th>風向</th><th>風級</th><th>浪高</th></tr>';
+ if(H.length){h+='<h3>'+(day?dlab(day)+' 逐時':'接下來 24 小時')+'</h3><table class="tb t-wx"><tr><th>日期</th><th>時間</th><th>天氣</th><th>溫度</th><th>降雨</th><th>風向</th><th>風級</th><th>浪高</th></tr>';
   H.forEach(function(x){h+='<tr><td>'+x.date.slice(5)+'（'+W[wdOf(x.date)]+'）</td><td>'+x.time+'</td><td>'+x.wx+'</td><td>'+x.temp+'°C</td><td>'+(x.rain==null?'—':x.rain+'%')+'</td><td>'+x.wd+'</td><td>'+x.bf+' 級</td><td>'+(wv(x.wave)||'—')+'</td></tr>'});h+='</table>'}
- if(!day){h+='<h3>未來 7 天</h3><table class="tb"><tr><th>日期</th><th>天氣</th><th>溫度</th><th>降雨</th><th>風向</th><th>風級</th><th>最大浪高</th></tr>';
+ if(!day){h+='<h3>未來 7 天</h3><table class="tb t-wx"><tr><th>日期</th><th>天氣</th><th>溫度</th><th>降雨</th><th>風向</th><th>風級</th><th>最大浪高</th></tr>';
   WX.d.forEach(function(x){h+='<tr'+(x.date==t.key?' class="hl"':'')+'><td>'+dlab(x.date)+'</td><td>'+x.wx+'</td><td>'+x.lo+'～'+x.hi+'°C</td><td>'+(x.rain==null?'—':x.rain+'%')+'</td><td>'+x.wd+'</td><td>'+x.bf+' 級</td><td>'+(wv(x.wave)||'—')+'</td></tr>'});h+='</table>'}
  show('天氣',h||'<div class="hint">'+dlab(day)+'沒有天氣預報</div>','湖西')}
 
@@ -1137,6 +1162,9 @@ function itemRows(L){if(!L.length)return'<div class="hint">沒有資訊</div>';v
 function itemsIn(from,days,toks,cat){var to=addDays(from,days-1);return ITEMS.filter(function(x){return x.date>=from&&x.date<=to&&(!cat||x.cat==cat)&&(!toks.length||toks.some(function(w){return(x.title+' '+x.det.map(function(d){return d[1]}).join(' ')).indexOf(w)>=0}))})}
 
 /* ---------- 某一天（或一段日期）的全部資訊：提醒活動、分海、潮汐、日出日落、天氣、航班、收支 ---------- */
+/* 表格分色：滿潮紅、乾潮藍、收入綠、支出橘 */
+function tdc(st){return/滿潮/.test(st)?'r-hi':'r-lo'}
+function ldc(v){return v==='收入'?'r-in':'r-out'}
 function tideIn(from,to){return tideRows().filter(function(x){return x.date>=from&&x.date<=to})}
 function dayFacts(k){var out=[],R=tideIn(k,k),sp=R.map(function(x){return x.sep}).filter(isHM),sf=R.map(function(x){return x.safe}).filter(Boolean),r=R.filter(function(x){return x.rise||x.set})[0];
  if(sp.length||sf.length)out.push({cat:'分海',time:sp[0]||'',text:(sp.length?'緩慢分海 '+sp.join('、'):'')+(sf.length?(sp.length?'・':'')+'安全通行 '+sf.join('、'):'')});
@@ -1151,13 +1179,13 @@ function dayOverview(from,days){var to=addDays(from,days-1),h='',n=0,sec=functio
  var I=itemsIn(from,days,[],null);if(I.length)sec('提醒・活動',itemRows(I));
  if(tideIn(from,to).some(function(x){return isHM(x.sep)||x.safe||x.rise}))sec('分海・日出日落',tideTable(from,days));
  var TL=tideIn(from,to).filter(function(x){return/乾潮|滿潮/.test(x.st)&&isHM(x.time)});
- if(TL.length)sec('潮汐',(days==1?'<table class="tb"><tr><th>時間</th><th>潮汐</th></tr>'+TL.map(function(x){return'<tr><td>'+x.time+'</td><td>'+x.st+'</td></tr>'}).join(''):'<table class="tb"><tr><th>日期</th><th>時間</th><th>潮汐</th></tr>'+TL.map(function(x){return'<tr><td>'+dlab(x.date)+'</td><td>'+x.time+'</td><td>'+x.st+'</td></tr>'}).join(''))+'</table>');
+ if(TL.length)sec('潮汐',(days==1?'<table class="tb t-tide"><tr><th>時間</th><th>潮汐</th></tr>'+TL.map(function(x){return'<tr class="'+tdc(x.st)+'"><td>'+x.time+'</td><td>'+x.st+'</td></tr>'}).join(''):'<table class="tb t-tide"><tr><th>日期</th><th>時間</th><th>潮汐</th></tr>'+TL.map(function(x){return'<tr class="'+tdc(x.st)+'"><td>'+dlab(x.date)+'</td><td>'+x.time+'</td><td>'+x.st+'</td></tr>'}).join(''))+'</table>');
  var WL=WX?WX.d.filter(function(x){return x.date>=from&&x.date<=to}):[];
- if(WL.length)sec('天氣',(days==1?'':'')+'<table class="tb"><tr><th>日期</th><th>天氣</th><th>溫度</th><th>降雨</th><th>風向</th><th>風級</th><th>最大浪高</th></tr>'+WL.map(function(x){return'<tr><td>'+dlab(x.date)+'</td><td>'+x.wx+'</td><td>'+x.lo+'～'+x.hi+'°C</td><td>'+(x.rain==null?'—':x.rain+'%')+'</td><td>'+x.wd+'</td><td>'+x.bf+' 級</td><td>'+(wv(x.wave)||'—')+'</td></tr>'}).join('')+'</table>');
+ if(WL.length)sec('天氣',(days==1?'':'')+'<table class="tb t-wx"><tr><th>日期</th><th>天氣</th><th>溫度</th><th>降雨</th><th>風向</th><th>風級</th><th>最大浪高</th></tr>'+WL.map(function(x){return'<tr><td>'+dlab(x.date)+'</td><td>'+x.wx+'</td><td>'+x.lo+'～'+x.hi+'°C</td><td>'+(x.rain==null?'—':x.rain+'%')+'</td><td>'+x.wd+'</td><td>'+x.bf+' 級</td><td>'+(wv(x.wave)||'—')+'</td></tr>'}).join('')+'</table>');
  var tk=now().key;if(tk>=from&&tk<=to){var F=flights(),all=F.A.concat(F.P);if(all.length){var B=all.filter(function(x){return bad(x.rm)});
   sec('今日航班','<div class="hint">抵達 '+F.A.length+' 班、出發 '+F.P.length+' 班'+(B.length?'，延誤或取消 '+B.length+' 班：':'，都正常。')+'</div>'+(B.length?flTable(B.filter(function(x){return x.dir=='抵達'}),'抵達')+flTable(B.filter(function(x){return x.dir=='起飛'}),'起飛').replace('<div class="hint">沒有資料</div>',''):'').replace(/^<div class="hint">沒有資料<\/div>/,''))}}
  var LL=ledIn(from,to);if(LL&&LL.length){var si=0,so=0;LL.forEach(function(l){var a=ledAmt(l);if(l['收支']==='收入')si+=a;else so+=a});
-  sec('收支','<div class="hint">收入 '+si.toLocaleString()+' 元、支出 '+so.toLocaleString()+' 元</div><table class="tb"><tr><th>日期</th><th>收支</th><th>項目</th><th>金額</th></tr>'+LL.map(function(l){return'<tr><td>'+dlab(normDate(l['日期']))+'</td><td>'+esc(l['收支'])+'</td><td class="w">'+esc(l['項目'])+'</td><td>'+esc(l['金額'])+'</td></tr>'}).join('')+'</table>')}
+  sec('收支','<div class="hint">收入 '+si.toLocaleString()+' 元、支出 '+so.toLocaleString()+' 元</div><table class="tb t-led"><tr><th>日期</th><th>收支</th><th>項目</th><th>金額</th></tr>'+LL.map(function(l){return'<tr class="'+ldc(l['收支'])+'"><td>'+dlab(normDate(l['日期']))+'</td><td>'+esc(l['收支'])+'</td><td class="w">'+esc(l['項目'])+'</td><td>'+esc(l['金額'])+'</td></tr>'}).join('')+'</table>')}
  if(!n){var lastT=tideRows().map(function(x){return x.date}).sort().pop()||'';h='<div class="hint">'+(BOOT>0?'資料讀取中…':'這段日期目前沒有任何資料')+(lastT&&from>lastT?'（分海資料到 '+lastT+'，天氣只有未來 7 天）':'')+'</div>'}
  return(days==1?'<h3 class="dh">'+dlab(from)+'</h3>':'<h3 class="dh">'+dlab(from)+'～'+dlab(to)+'</h3>')+h}
 function viewDay(from,days){show(days==1?dayWord(from)+'的資訊':'日期資訊',dayOverview(from,days),'')}
@@ -1239,7 +1267,7 @@ function ask(raw){var q=raw.trim();if(!q){$('vx').onclick();return}
  if(!h&&reg){var tk6=tk5.concat([reg]);searchOthers(tk6,null,0,true).forEach(function(x){h+=secHead(x)+genCards(x[0],x[1])})}
  withDrive(tk5,h,tk5.join(' '),function(){showHelp('找不到「'+tk5.join(' ')+'」的相關資訊。')})}
 var HELP=['這幾天天氣如何','最近有啥活動','明天分海','現在漲潮還是退潮','今天幾點日落','12/20-12/22 天氣','下午飛台北的航班','有沒有延誤','AE361','馬公早餐','白沙景點','天后宮','午餐 120','12/20 載媽咪去上課','明天台北到澎湖還有位嗎 2人','集章 姓名 手機 Email','幫我更新一下'];
-function showHelp(pre){show('查詢結果','<div class="hint">'+(pre?esc(pre):'看不懂這句。')+'直接用一般講話打就可以，例如：</div><table class="tb">'+HELP.map(function(x){return'<tr><td class="w">'+esc(x)+'</td></tr>'}).join('')+'</table>','')}
+function showHelp(pre){show('查詢結果','<div class="hint">'+(pre?esc(pre):'看不懂這句。')+'直接用一般講話打就可以，例如：</div><table class="tb t-help">'+HELP.map(function(x){return'<tr><td class="w">'+esc(x)+'</td></tr>'}).join('')+'</table>','')}
 /* 更新：一般講話都聽得懂（幫我更新一下、有新版嗎、重新整理…）；句子有別的內容（更新提醒、航班更新）照一般查詢 */
 function wantUpdate(text){var s=String(text||'').replace(/\s+/g,'');
  if(!/更新|新版|版本|幾版|哪一?版|重新整理|重新載入|重整|重新開啟|重開|刷新|重刷/.test(s))return false;
@@ -1254,15 +1282,15 @@ function isZhuyin(q){var s=q.trim();return/^[a-z0-9 ,.\/;\-]+$/i.test(s)&&(s.mat
 /* 日出、日落 */
 function viewSun(from,days){var R=tideRows(),to=addDays(from,days-1),by={};R.forEach(function(x){if(x.date>=from&&x.date<=to&&(x.rise||x.set)&&!by[x.date])by[x.date]=x});
  var ks=Object.keys(by).sort();if(!ks.length){show('日出日落','<div class="hint">這段日期沒有日出日落資料</div>');return}
- show('日出日落','<table class="tb"><tr><th>日期</th><th>日出</th><th>日落</th></tr>'+ks.map(function(k){return'<tr'+(k==now().key?' class="hl"':'')+'><td>'+dlab(k)+'</td><td>'+(by[k].rise||'—')+'</td><td>'+(by[k].set||'—')+'</td></tr>'}).join('')+'</table>','奎壁山')}
+ show('日出日落','<table class="tb t-sun"><tr><th>日期</th><th>日出</th><th>日落</th></tr>'+ks.map(function(k){return'<tr'+(k==now().key?' class="hl"':'')+'><td>'+dlab(k)+'</td><td>'+(by[k].rise||'—')+'</td><td>'+(by[k].set||'—')+'</td></tr>'}).join('')+'</table>','奎壁山')}
 /* 潮汐單一問題：現在漲潮還是退潮、今天幾點退潮、明天什麼時候滿潮 */
 function tideAns(q,k){var R=tideRows().filter(function(x){return isHM(x.time)&&/乾潮|滿潮/.test(x.st)}).sort(function(a,b){return(a.date+a.time).localeCompare(b.date+b.time)}),t=now();
  if(/現在|目前|正在/.test(q)){var cur=t.key+' '+t.hm,prev=null,next=null;R.forEach(function(x){var s=x.date+' '+x.time;if(s<=cur)prev=x;else if(!next)next=x});
   if(!prev||!next){show('潮汐','<div class="hint">目前沒有潮汐資料</div>');return}
-  var up=/乾潮/.test(prev.st);show('潮汐','<h3>現在'+(up?'漲潮':'退潮')+'中</h3><table class="tb"><tr><th>日期</th><th>時間</th><th>潮汐</th></tr><tr><td>'+dlab(prev.date)+'</td><td>'+prev.time+'</td><td>'+prev.st+'（已過）</td></tr><tr class="hl"><td>'+dlab(next.date)+'</td><td>'+next.time+'</td><td>'+next.st+'（下一次）</td></tr></table>','奎壁山');return}
+  var up=/乾潮/.test(prev.st);show('潮汐','<h3>現在'+(up?'漲潮':'退潮')+'中</h3><table class="tb t-tide"><tr><th>日期</th><th>時間</th><th>潮汐</th></tr><tr class="'+tdc(prev.st)+'"><td>'+dlab(prev.date)+'</td><td>'+prev.time+'</td><td>'+prev.st+'（已過）</td></tr><tr class="hl '+tdc(next.st)+'"><td>'+dlab(next.date)+'</td><td>'+next.time+'</td><td>'+next.st+'（下一次）</td></tr></table>','奎壁山');return}
  var want=/退潮|乾潮/.test(q)&&!/漲潮|滿潮/.test(q)?'乾潮':/漲潮|滿潮/.test(q)&&!/退潮|乾潮/.test(q)?'滿潮':null,L=R.filter(function(x){return x.date==k&&(!want||x.st.indexOf(want)>=0)});
  if(!L.length){show('潮汐','<div class="hint">'+dlab(k)+'沒有潮汐資料</div>');return}
- show('潮汐','<h3>'+dlab(k)+(want?(want=='乾潮'?' 退潮（乾潮）':' 漲潮（滿潮）'):' 潮汐')+'</h3><table class="tb"><tr><th>時間</th><th>潮汐</th></tr>'+L.map(function(x){return'<tr><td>'+x.time+'</td><td>'+x.st+'</td></tr>'}).join('')+'</table>','奎壁山')}
+ show('潮汐','<h3>'+dlab(k)+(want?(want=='乾潮'?' 退潮（乾潮）':' 漲潮（滿潮）'):' 潮汐')+'</h3><table class="tb t-tide"><tr><th>時間</th><th>潮汐</th></tr>'+L.map(function(x){return'<tr class="'+tdc(x.st)+'"><td>'+x.time+'</td><td>'+x.st+'</td></tr>'}).join('')+'</table>','奎壁山')}
 /* 航班代號：AE361、AE 361、B7 8697、DA7017、MDA787、UIA8697、DAC7017 */
 var AIRC={AE:'華信',MDA:'華信',B7:'立榮',UIA:'立榮',DA:'德安',DAC:'德安'};
 function flightCode(q){var m=String(q).toUpperCase().match(/(?:^|[^A-Z0-9])(MDA|UIA|DAC|AE|B7|DA)\s*-?\s*(\d{2,4})(?![\d:])/);if(m)return{air:AIRC[m[1]],no:m[2]};m=String(q).match(/(華信|立榮|德安)(?:航空)?\s*(?:的)?\s*(\d{2,4})(?![\d:]|\s*(?:元|塊))/);return m?{air:m[1],no:m[2]}:null}
@@ -1302,7 +1330,7 @@ function errText(e,d){return e&&e.message&&/[一-鿿]/.test(e.message)?e.message
 function remCat(t){return/生日|紀念/.test(t)?'生日紀念':/搶票|機票/.test(t)?'機票搶票':/繳費|繳|帳單|費$/.test(t)?'繳費':'一般'}
 function saveRem(k,tm,title){var rep=/每年/.test(title)?'每年':/每月|每個月/.test(title)?'每月':'不重複';title=title.replace(/每年|每個月|每月/g,' ').replace(/\s+/g,' ').trim();
  var it={'標題':title,'類別':remCat(title),'提醒日期':k,'時間':tm||'09:00','提前提醒天數':'1','重複':rep,'內容':'','備註':''};
- var line='<table class="tb"><tr><th>日期</th><th>時間</th><th>類別</th><th>內容</th><th>重複</th></tr><tr><td>'+dlab(k)+'</td><td>'+it['時間']+'</td><td>'+it['類別']+'</td><td class="w">'+esc(title)+'</td><td>'+rep+'</td></tr></table>';
+ var line='<table class="tb t-rem"><tr><th>日期</th><th>時間</th><th>類別</th><th>內容</th><th>重複</th></tr><tr><td>'+dlab(k)+'</td><td>'+it['時間']+'</td><td>'+it['類別']+'</td><td class="w">'+esc(title)+'</td><td>'+rep+'</td></tr></table>';
  needPw('新增提醒','<h3>要新增的提醒</h3>'+line,function(){show('新增提醒','<h3>新增中…</h3>'+line,'');
   finCall('saveReminder',{item:it}).then(function(){show('新增提醒','<h3>已新增</h3>'+line,'');$('q').value='';refreshDated()})
   .catch(function(e){show('新增提醒','<h3>沒有新增</h3>'+line+'<div class="hint">'+esc(errText(e,'新增失敗，請稍後再試'))+'</div>','');if(!CONN.pw){PEND={pw:1,run:function(){saveRem(k,tm,title)}};pwMode(true)}})})}
@@ -1336,8 +1364,8 @@ function ledgerItems(L){var st=(FIN&&FIN.settings)||{},exp=st.expense||[],inc=st
   out.push({'收支':type,'日期':key,'金額':String(amt),'類別':cat,'項目':item,'付款方式':pay,'備註':''});
   if(fee&&fee.amt>0)out.push({'收支':'支出','日期':key,'金額':String(fee.amt),'類別':'手續費','項目':'手續費','付款方式':fee.pay,'備註':fee.note})});
  return out}
-function ledTable(V){return'<table class="tb"><tr><th>日期</th><th>收支</th><th>項目</th><th>金額</th><th>類別</th><th>付款方式</th></tr>'+V.map(function(v){return'<tr><td>'+dlab(v['日期'])+'</td><td>'+v['收支']+'</td><td class="w">'+esc(v['項目'])+(v['備註']?'（'+esc(v['備註'])+'）':'')+'</td><td>$'+money(v['金額'])+'</td><td>'+esc(v['類別'])+'</td><td>'+esc(v['付款方式']||'—')+'</td></tr>'}).join('')+'</table>'}
-function saveLedger(L){var pre='<table class="tb"><tr><th>日期</th><th>項目</th><th>金額</th></tr>'+L.map(function(x){return'<tr><td>'+dlab(x.key)+'</td><td class="w">'+esc(x.item)+'</td><td>$'+money(x.amt)+'</td></tr>'}).join('')+'</table>';
+function ledTable(V){return'<table class="tb t-led"><tr><th>日期</th><th>收支</th><th>項目</th><th>金額</th><th>類別</th><th>付款方式</th></tr>'+V.map(function(v){return'<tr class="'+ldc(v['收支'])+'"><td>'+dlab(v['日期'])+'</td><td>'+v['收支']+'</td><td class="w">'+esc(v['項目'])+(v['備註']?'（'+esc(v['備註'])+'）':'')+'</td><td>$'+money(v['金額'])+'</td><td>'+esc(v['類別'])+'</td><td>'+esc(v['付款方式']||'—')+'</td></tr>'}).join('')+'</table>'}
+function saveLedger(L){var pre='<table class="tb t-led"><tr><th>日期</th><th>項目</th><th>金額</th></tr>'+L.map(function(x){return'<tr><td>'+dlab(x.key)+'</td><td class="w">'+esc(x.item)+'</td><td>$'+money(x.amt)+'</td></tr>'}).join('')+'</table>';
  needPw('記帳','<h3>要記的帳</h3>'+pre,function(){show('記帳','<h3>記帳中…</h3>'+pre,'');
   (FIN?Promise.resolve(FIN):finCall('bootstrap',{}).then(function(d){FIN=d;return d}).catch(function(e){if(!CONN.pw)throw e;return null})).then(function(){
    var V=ledgerItems(L),i=0;function next(){if(i>=V.length)return Promise.resolve();var v=V[i++];return finCall('saveLedger',{item:v}).then(function(){if(FIN&&FIN.ledger)FIN.ledger.push(v);return next()})}
@@ -1425,7 +1453,7 @@ function viewStamp(q){var ml=(q.match(/[^@\s，,、]+@[^@\s，,、]+\.[^@\s，,�
  fetch(STAMP_URL,{method:'POST',body:JSON.stringify({action:'load',name:nm,phone:ph,mail:ml,device:'WebOS'})}).then(function(r){return r.json()}).then(function(o){
   if(!o||!o.ok)throw new Error(o&&o.error?o.error:'查詢失敗，請稍後再試');
   var L=Object.keys(o.done||{}).map(function(id){return{n:stampName(id),d:normDate(o.done[id])||clean(o.done[id])}}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});
-  show('集章','<h3>'+esc(nm)+' 共 '+(o.count!=null?o.count:L.length)+' 個章</h3>'+(L.length?'<table class="tb"><tr><th>蓋章日期</th><th>廟宇</th></tr>'+L.map(function(x){return'<tr><td>'+esc(x.d)+'</td><td class="w">'+esc(x.n)+'</td></tr>'}).join('')+'</table>':'<div class="hint">還沒有蓋章紀錄</div>'),'');$('q').value=''})
+  show('集章','<h3>'+esc(nm)+' 共 '+(o.count!=null?o.count:L.length)+' 個章</h3>'+(L.length?'<table class="tb t-stamp"><tr><th>蓋章日期</th><th>廟宇</th></tr>'+L.map(function(x){return'<tr><td>'+esc(x.d)+'</td><td class="w">'+esc(x.n)+'</td></tr>'}).join('')+'</table>':'<div class="hint">還沒有蓋章紀錄</div>'),'');$('q').value=''})
  .catch(function(e){show('集章','<div class="hint">'+esc(errText(e,'查詢失敗，請稍後再試'))+'</div>','')})}
 
 /* ---------- 讀取與更新 ---------- */
@@ -1534,11 +1562,11 @@ function finFuel(){var all=(fD().fuel||[]).slice().sort(function(a,b){return num
  var h=cars.length>1?'<div class="frow"><div class="chips">'+[['','全部車輛']].concat(cars.map(function(c){return[c,c]})).map(function(x){return'<span class="cp'+(FS.car===x[0]?' on':'')+'" data-car="'+esc(x[0])+'">'+esc(x[1])+'</span>'}).join('')+'</div></div>':'';
  h+='<div class="kps k4">'+kpi('目前里程',(L.length?money(numOf(L[0]['里程數'])):0)+' km','記錄 '+L.length+' 次','#5aa9ff')+kpi('平均油耗',(avg?avg.toFixed(1):'—')+' km/L','累計 '+money(dist)+' km','#3dd9b5')+kpi('每公里花費',pk?'$'+pk.toFixed(2):'—','','#ff8f5a')+kpi('本月油錢','$'+money(mc),'','#b79cff')+'</div>';
  if(!L.length)return h+'<div class="none">還沒有加油紀錄</div>';
- return h+'<table class="tb ft"><tr><th>日期</th><th>車輛</th><th>里程</th><th>行駛</th><th>油品</th><th>公升</th><th>金額</th><th>油耗</th></tr>'+L.slice(0,200).map(function(f){return'<tr><td>'+esc(normDate(f['日期']))+'</td><td>'+esc(f['車輛'])+'</td><td>'+money(numOf(f['里程數']))+'</td><td>'+(f['行駛里程']?money(numOf(f['行駛里程'])):'—')+'</td><td>'+esc(f['油品'])+'</td><td>'+esc(f['公升'])+'</td><td>$'+money(numOf(f['金額']))+'</td><td>'+(f['油耗']?esc(f['油耗']):'—')+'</td></tr>'}).join('')+'</table><div class="fn">油耗＝這次與上次里程差 ÷ 這次加油公升數（每次都加滿最準確）。</div>'}
+ return h+'<table class="tb ft t-fuel"><tr><th>日期</th><th>車輛</th><th>里程</th><th>行駛</th><th>油品</th><th>公升</th><th>金額</th><th>油耗</th></tr>'+L.slice(0,200).map(function(f){return'<tr><td>'+esc(normDate(f['日期']))+'</td><td>'+esc(f['車輛'])+'</td><td>'+money(numOf(f['里程數']))+'</td><td>'+(f['行駛里程']?money(numOf(f['行駛里程'])):'—')+'</td><td>'+esc(f['油品'])+'</td><td>'+esc(f['公升'])+'</td><td>$'+money(numOf(f['金額']))+'</td><td>'+(f['油耗']?esc(f['油耗']):'—')+'</td></tr>'}).join('')+'</table><div class="fn">油耗＝這次與上次里程差 ÷ 這次加油公升數（每次都加滿最準確）。</div>'}
 function finOil(){var L=(fD().oil||[]).slice().reverse(),c=L[0],p=L[1];if(!c)return'<div class="none">還沒有油價資料</div>';
  var df=function(k){if(!p)return'';var d=Math.round((numOf(c[k])-numOf(p[k]))*10)/10;return d>0?'▲ '+d:d<0?'▼ '+(-d):'持平'};
  return'<div class="fn" style="margin:0 4px 10px">中油馬公站零售價（元／公升）・'+esc(c['生效日期'])+' 起</div><div class="kps k4">'+[['92無鉛','#3dd9b5'],['95無鉛','#5aa9ff'],['98無鉛','#b79cff'],['超級柴油','#ffa94d']].map(function(x){return kpi(x[0],esc(c[x[0]]),df(x[0]),x[1])}).join('')+'</div>'+
-  (L.length>1?'<table class="tb ft"><tr><th>生效日期</th><th>92</th><th>95</th><th>98</th><th>柴油</th></tr>'+L.slice(0,30).map(function(o){return'<tr><td>'+esc(o['生效日期'])+'</td><td>'+esc(o['92無鉛'])+'</td><td>'+esc(o['95無鉛'])+'</td><td>'+esc(o['98無鉛'])+'</td><td>'+esc(o['超級柴油'])+'</td></tr>'}).join('')+'</table>':'')}
+  (L.length>1?'<table class="tb ft t-fuel"><tr><th>生效日期</th><th>92</th><th>95</th><th>98</th><th>柴油</th></tr>'+L.slice(0,30).map(function(o){return'<tr><td>'+esc(o['生效日期'])+'</td><td>'+esc(o['92無鉛'])+'</td><td>'+esc(o['95無鉛'])+'</td><td>'+esc(o['98無鉛'])+'</td><td>'+esc(o['超級柴油'])+'</td></tr>'}).join('')+'</table>':'')}
 var FTABS=[['ov','總覽','#ffa94d'],['inv','發票','#a9e34b'],['led','收支','#3dd9b5'],['fuel','里程油耗','#5aa9ff'],['oil','油價','#b79cff']];
 function finRender(el){el=el||MODS.fin.el;var b=el.querySelector('.mbody');
  el.querySelector('.mbar').innerHTML=FTABS.map(function(t){return'<span class="tab'+(FS.tab===t[0]?' on':'')+'" data-tab="'+t[0]+'" style="--c:'+t[2]+'">'+t[1]+'</span>'}).join('');
