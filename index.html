@@ -2890,6 +2890,7 @@ function albumStart(cat){alBind();AL.v=-1;AL.cat=cat||'';AL.pick=0;AL.msg='';AL.
 NATIVE['相簿']=function(){VNEW='new';albumStart('');VNEW=0};
 
 /* ---------- 時間到跳通知 ----------
+   搶票跳三次：前一天、前一小時、時間到。
    對象：搶票、重要資訊提醒（含輸入框新增的）、生日、節日。活動、公告不跳。
    一次性：時間到跳一次；每年（生日、節日、重複＝每年）：每年同一天跳。沒寫時間的當天 08:00 跳。
    手機 APP：排進手機系統通知，APP 關著也會跳（每次開 APP 重排一年內的）。
@@ -2901,9 +2902,10 @@ function ntfId(s){var h=7;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;
 function ntfItems(days){var t0=Date.now(),t1=t0+days*864e5,seen={},L=[];
  ITEMS.forEach(function(it){if(!NTF_CAT[it.cat])return;if(IS_WEB&&it.cat=='生日')return;var ts=ntfTs(it);if(ts<=t0-60000||ts>t1)return;
   var k=it.title+'|'+it.date;if(seen[k])return;seen[k]=1;
-  L.push({id:ntfId(k),ts:ts,date:it.date,time:isHM(it.time)?it.time:'',cat:it.cat,title:it.title})});
+  var P=it.cat=='搶票'?[[864e5,'前一天'],[36e5,'前一小時'],[0,'']]:[[0,'']];
+  P.forEach(function(p){var at=ts-p[0];if(at<=t0-60000)return;L.push({id:ntfId(k+(p[1]?'|'+p[1]:'')),ts:at,date:it.date,time:isHM(it.time)?it.time:'',cat:it.cat,pre:p[1],title:it.title})})});
  L.sort(function(a,b){return a.ts-b.ts});return L}
-function ntfBody(n){return n.cat+'・'+n.date+(n.time?' '+n.time:'')}
+function ntfBody(n){return n.cat+(n.pre?'（'+n.pre+'提醒）':'')+'・'+n.date+(n.time?' '+n.time:'')}
 /* 手機 APP：原生排程（新版 APP 才有通知外掛；舊版沒有就改用開著時跳） */
 function ntfCap(){var C=window.Capacitor;if(!C)return null;
  if(typeof C.nativePromise=='function'&&C.PluginHeaders&&C.PluginHeaders.some(function(p){return p.name=='LocalNotifications'}))return function(m,o){return C.nativePromise('LocalNotifications',m,o||{})};
@@ -2924,7 +2926,7 @@ function ntfSys(n){try{if(!window.Notification||Notification.permission!='grante
  x.onclick=function(){try{if(window.bosfs&&window.bosfs.show)window.bosfs.show();window.focus()}catch(e){}ntfOpen(n.date,n.title);x.close()}}catch(e){}}
 function ntfCard(n){var box=$('ntfbox');if(!box){box=document.createElement('div');box.id='ntfbox';document.body.appendChild(box)}
  var cc={'生日':'c-bd','搶票':'c-tk','節日':'c-hd'}[n.cat]||'c-rm',e=document.createElement('div');e.className='ntf '+cc;
- e.innerHTML='<img src="img/icon.png" alt=""><div class="nb"><div class="nh">熊寶提醒・'+esc(n.cat)+'</div><div class="nt">'+esc(n.title)+'</div><div class="nd">'+n.date+(n.time?' '+n.time:'')+'</div></div><button type="button" class="nx" aria-label="關閉">×</button>';
+ e.innerHTML='<img src="img/icon.png" alt=""><div class="nb"><div class="nh">熊寶提醒・'+esc(n.cat)+(n.pre?'（'+esc(n.pre)+'）':'')+'</div><div class="nt">'+esc(n.title)+'</div><div class="nd">'+n.date+(n.time?' '+n.time:'')+'</div></div><button type="button" class="nx" aria-label="關閉">×</button>';
  e.querySelector('.nx').onclick=function(ev){ev.stopPropagation();e.remove()};
  e.onclick=function(){e.remove();ntfOpen(n.date,n.title)};box.appendChild(e)}
 function ntfOpen(date,title){try{var d=date.split('/');vDay();SY=+d[0];SM=+d[1]-1;SD=+d[2];Y=SY;M=SM;var L=BYDAY[date]||[];SEL=0;L.forEach(function(x,i){if(x.title==title)SEL=i});MODE='day';cal();if(MOB){$('vt').textContent=dlab(selKey());mOpen()}}catch(e){}}
