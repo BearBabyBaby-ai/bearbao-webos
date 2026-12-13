@@ -139,6 +139,11 @@ td{padding:11px 14px;white-space:nowrap;font-weight:400}
 .csel{margin-top:4px}
 .cg{grid-template-columns:repeat(7,minmax(0,1fr))}
 .cg div{min-width:0;overflow:hidden}
+/* 名稱最多兩行、字 10.5px，格子太窄時才截斷 */
+.cg div{height:44px;justify-content:flex-start;padding-top:2px;box-sizing:border-box}
+.cg div .cn{font-size:15px;line-height:18px}
+.cg div .cl{font-size:10.5px;line-height:12px;white-space:normal;word-break:break-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:clip;max-height:24px}
+.cg div:not(.lb){justify-content:center;padding-top:0}
 .q{cursor:pointer}
 .ri{cursor:pointer;transition:transform .12s,background .12s}.ri:hover{background:rgba(255,255,255,.1);transform:translateX(3px)}
 .item:hover{filter:brightness(1.1);transform:translateY(-2px) rotate(-.6deg)}.item.on{box-shadow:0 0 0 3px #fff,0 6px 14px rgba(0,0,0,.3)}
@@ -489,6 +494,9 @@ html.m,html.m body{height:auto;min-height:100%}
 .m #dv table.mt.mr tr.mg td:before{content:none}.m .cg div{height:46px;line-height:1;margin:2px 2px;font-size:17px}
 .m .cg div .cn{font-size:17px;line-height:22px}
 .m .cg div .cl{font-size:12px;line-height:15px}
+.m .cg div{height:50px}
+.m .cg div .cn{font-size:17px;line-height:20px}
+.m .cg div .cl{font-size:12px;line-height:14px;max-height:28px}
 /* ===== 查詢結果呈現：深色格白字、淺色格黑字；不用藍字、粗體、粉紅 ===== */
 #dv .res table.at,#dv .res table.pk,#dv .res table.ft2,#dv .res table.kt,#dv .res table.it{width:100%;border-collapse:separate;border-spacing:0 3px;font-size:16px;margin:4px 0 10px}
 #dv .res table.at th,#dv .res table.pk th,#dv .res table.ft2 th,#dv .res table.it th{text-align:left;font-weight:400;font-size:14px;color:#c9d6df;padding:4px 10px;white-space:nowrap}
@@ -1052,7 +1060,7 @@ function selKey(){return SY+'/'+p2(SM+1)+'/'+p2(SD)}
 /* 月曆：節慶、特殊日期、生日直接在格子寫名稱（字小一號、太長截斷，滑鼠移上看全名）；網頁版不列生日 */
 function calLab(k){var L=(BYDAY[k]||[]).filter(function(x){return(x.cat=='生日'&&!IS_WEB)||x.cat=='節日'||x.cat=='搶票'||(x.sp&&x.cat!='生日')});if(!L.length)return null;
  var P={'生日':0,'節日':1,'搶票':2};L=L.slice().sort(function(a,b){return(P[a.cat]==null?3:P[a.cat])-(P[b.cat]==null?3:P[b.cat])});
- var C={'生日':'c-bd','節日':'c-hd','搶票':'c-tk','活動':'c-ac'},a=L[0],nm=clean(a.title).replace(/\s*[-－]?\s*搶票日?$/,'');
+ var C={'生日':'c-bd','節日':'c-hd','搶票':'c-tk','活動':'c-ac'},a=L[0],nm=clean(a.title).replace(/\s*[-－]?\s*搶票日?$/,'').replace(/^(19|20)\d\d\s*年?\s*/,'');
  return{s:nm,c:C[a.cat]||'c-rm',t:L.map(function(x){return clean(x.title)}).join('、')}}
 function cal(){var t=now();$('cm').textContent=Y+' 年 '+(M+1)+' 月';
  var g=$('cg');g.innerHTML='';var f1=new Date(Y,M,1).getDay(),dn=new Date(Y,M+1,0).getDate(),pd=new Date(Y,M,0).getDate();
