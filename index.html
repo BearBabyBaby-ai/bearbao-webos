@@ -680,6 +680,9 @@ html.m #dv .sea-g .sp{font-size:14px}
 html.m #dv .sea-g .sp b{min-width:0;padding:8px 7px}
 html.m #dv .sea-g .sp i{padding:8px 6px}
 html.m #dv .sea-g .sp em{padding:8px 6px 8px 0;font-size:13px}
+/* 預設顯示區天氣：每天一個日期標題 */
+#dv .res .wxh{display:inline-block;background:#e67700;color:#fff;border-radius:12px;padding:6px 14px;font-size:16px;margin:10px 0 6px}
+#dv .res .wxh:first-child{margin-top:2px}
 
 /* ===== 熊寶編年史（WebOS 版）：淺色活潑，圓體，不用粗體、藍字、粉紅 ===== */
 .mod-chron .cgame{position:absolute;inset:0 10px 10px 10px;display:flex;flex-direction:column;background:linear-gradient(160deg,#fff8e6 0%,#eefaf3 55%,#e9f7fb 100%);border-radius:16px;color:#3b3125;font-family:"Huninn",sans-serif;font-weight:400;overflow:hidden}
@@ -1453,7 +1456,9 @@ function dayOverview(from,days,home){var to=addDays(from,days-1),h='',n=0,sec=fu
  if(TL.length)sec('潮汐',(days==1?'<table class="tb t-tide"><tr><th>時間</th><th>潮汐</th></tr>'+TL.map(function(x){return'<tr class="'+tdc(x.st)+'"><td>'+x.time+'</td><td>'+x.st+'</td></tr>'}).join(''):'<table class="tb t-tide"><tr><th>日期</th><th>時間</th><th>潮汐</th></tr>'+TL.map(function(x){return'<tr class="'+tdc(x.st)+'"><td>'+dlab(x.date)+'</td><td>'+x.time+'</td><td>'+x.st+'</td></tr>'}).join(''))+'</table>');
  /* 預設顯示區：天氣改 48 小時條列（今天從現在這小時起，其他日期從 00:00 起） */
  if(home){var t0=now(),c0=t0.key+' '+p2(t0.h)+':00',f0=from+' 00:00',lo0=f0>c0?f0:c0,H48=WX&&WX.h?WX.h.filter(function(x){return x.date+' '+x.time>=lo0}).slice(0,48):[];
-  if(H48.length)sec('天氣（48 小時）','<table class="tb t-wx"><tr><th>日期</th><th>時間</th><th>天氣</th><th>溫度</th><th>降雨</th><th>風向</th><th>風級</th><th>浪高</th></tr>'+H48.map(function(x){return'<tr><td>'+x.date.slice(5)+'（'+W[wdOf(x.date)]+'）</td><td>'+x.time+'</td><td>'+x.wx+'</td><td>'+x.temp+'°C</td><td>'+(x.rain==null?'—':x.rain+'%')+'</td><td>'+x.wd+'</td><td>'+x.bf+' 級</td><td>'+(wv(x.wave)||'—')+'</td></tr>'}).join('')+'</table>'+(H48.length<48?'<div class="hint">之後的時段還沒有逐時預報</div>':''))}
+  /* 每天一個標題（日期），底下是那天的逐時表 */
+  var WD=[];H48.forEach(function(x){if(!WD.length||WD[WD.length-1].k!=x.date)WD.push({k:x.date,L:[]});WD[WD.length-1].L.push(x)});
+  if(H48.length)sec('天氣（48 小時）',WD.map(function(g){return'<div class="wxh">'+dlab(g.k)+'</div><table class="tb t-wx"><tr><th>時間</th><th>天氣</th><th>溫度</th><th>降雨</th><th>風向</th><th>風級</th><th>浪高</th></tr>'+g.L.map(function(x){return'<tr><td>'+x.time+'</td><td>'+x.wx+'</td><td>'+x.temp+'°C</td><td>'+(x.rain==null?'—':x.rain+'%')+'</td><td>'+x.wd+'</td><td>'+x.bf+' 級</td><td>'+(wv(x.wave)||'—')+'</td></tr>'}).join('')+'</table>'}).join('')+(H48.length<48?'<div class="hint">之後的時段還沒有逐時預報</div>':''))}
  var WL=!home&&WX?WX.d.filter(function(x){return x.date>=from&&x.date<=to}):[];
  if(WL.length)sec('天氣',(days==1?'':'')+'<table class="tb t-wx"><tr><th>日期</th><th>天氣</th><th>溫度</th><th>降雨</th><th>風向</th><th>風級</th><th>最大浪高</th></tr>'+WL.map(function(x){return'<tr><td>'+dlab(x.date)+'</td><td>'+x.wx+'</td><td>'+x.lo+'～'+x.hi+'°C</td><td>'+rainCell(x)+'</td><td>'+x.wd+'</td><td>'+x.bf+' 級</td><td>'+(wv(x.wave)||'—')+'</td></tr>'}).join('')+'</table>');
  var tk=now().key;if(!home&&tk>=from&&tk<=to){var F=flights(),all=F.A;if(all.length){var B=all.filter(function(x){return bad(x.rm)});
