@@ -331,6 +331,17 @@ td{padding:11px 14px;white-space:nowrap;font-weight:400}
 .mbar,html.m .mbar{overflow:visible}
 .m .rrow{flex-wrap:wrap;row-gap:6px}
 .m .rrow .rbar{flex:1 1 100%}
+
+/* 檔案總管縮圖 */
+.fbar .fvw{flex:none;padding:0 12px;width:auto;border-radius:15px;font-size:14px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:4px 2px}
+.fr.ft{display:flex;flex-direction:column;gap:4px;padding:8px;border-radius:14px;background:#fff;border:2px solid color-mix(in srgb,var(--c) 30%,#fff);cursor:pointer}
+.fr.ft.sel{border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,#fff)}
+.fr.ft .fth{height:120px;border-radius:10px;background:color-mix(in srgb,var(--c) 10%,#f7f9fb);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.fr.ft .fth img{max-width:100%;max-height:100%;object-fit:contain}
+.fr.ft .fth .tgx{font-size:15px;padding:6px 12px}
+.fr.ft .ftn{font-size:14px;line-height:1.35;word-break:break-all}
+.fr.ft small{font-size:12px;color:#6b7c8c}
 #pqx{color-scheme:light;
 --bg:#f3f5f7;--card:#ffffff;--ink:#212121;
 --mute:#5f6b73;--line:#dfe4e8;
@@ -1867,6 +1878,13 @@ var NATIVE={'收支':finOpen,'地圖':mapOpen,'做報價':quoteOpen,'元宵路�
 /* ---------------- 檔案總管（電腦程式才有）：本機快速搜尋、雲端上傳下載讀取寫入、複製搬移 ---------------- */
 var FX={cur:'',view:'dir',items:[],sel:{},clip:null,cloud:'',cloudDir:'',dl:'',places:[],ready:null,edit:null};
 var DRIVE_WEB='https://drive.google.com/drive/u/0/my-drive';
+FX.thumb=false;FX.tc={};
+var FMT=/\.(jpe?g|png|gif|webp|bmp|heic|heif|tiff?|ico|svg|mp4|mov|m4v|avi|mkv|wmv|webm|3gp|pdf|docx?|xlsx?|pptx?|psd|ai)$/i;
+function fmTk(x){return!x.dir&&FMT.test(x.name)&&window.bosfs&&bosfs.thumb?x.path+'|'+(x.mtime||0):''}
+function fmThumbs(){var el=fmEl();if(!el||!FX.thumb)return;var Q=Array.prototype.slice.call(el.querySelectorAll('.fth[data-tk]')),run=0;
+ function next(){if(!FX.thumb)return;while(run<3&&Q.length){(function(box){var x=FX.items[box.dataset.tk];box.removeAttribute('data-tk');if(!x)return;var k=fmTk(x);run++;
+  Promise.resolve(bosfs.thumb(x.path,240)).then(function(u){if(u){FX.tc[k]=u;if(box.isConnected)box.innerHTML='<img src="'+u+'" alt="">'}}).catch(function(){}).then(function(){run--;next()})})(Q.shift())}}
+ next()}
 function hasFs(){return!!(window.bosfs&&window.bosfs.list)}
 function fmSize(n){if(n==null)return'';if(n<1024)return n+' B';if(n<1048576)return(n/1024).toFixed(n<10240?1:0)+' KB';if(n<1073741824)return(n/1048576).toFixed(1)+' MB';return(n/1073741824).toFixed(2)+' GB'}
 function fmTime(ms){if(!ms)return'';var d=new Date(ms);return d.getFullYear()+'/'+p2(d.getMonth()+1)+'/'+p2(d.getDate())+' '+p2(d.getHours())+':'+p2(d.getMinutes())}
@@ -1878,7 +1896,7 @@ function joinP(dir,name){var sep=dir.indexOf('\\')>=0?'\\':'/';return dir.replac
 function fmNoFs(){setHead('檔案總管','電腦程式',true);$('dv').classList.remove('full');
  $('dv').innerHTML='<div class="res"><div class="card"><div class="t">檔案總管要在電腦程式裡用</div><div class="m">網頁版不能讀電腦裡的檔案。家裡電腦的熊寶WebOS 程式更新到 1.1.0 就有檔案總管；程式會自己下載新版，關掉再開一次就會裝好。</div></div><div class="acts"><button class="pri" onclick="window.open(\''+DRIVE_WEB+'\',\'_blank\',\'noopener\')">開啟雲端硬碟網頁</button></div></div>'}
 function fmOpen(after){if(!hasFs()){fmNoFs();return}
- mount('fm',function(el){el.innerHTML='<div class="mbar two"><div class="chips plc"></div><div class="frow fbar"><span class="cb2 fup" title="上一層">‹</span><span class="fpath"></span><label class="fsrch"><input class="fq" type="search" placeholder="搜尋這裡的檔案" autocomplete="off" spellcheck="false"><span class="fqx" title="清除搜尋" hidden>×</span></label><span class="fsum fcnt"></span></div></div>'+
+ mount('fm',function(el){el.innerHTML='<div class="mbar two"><div class="chips plc"></div><div class="frow fbar"><span class="cb2 fup" title="上一層">‹</span><span class="fpath"></span><label class="fsrch"><input class="fq" type="search" placeholder="搜尋這裡的檔案" autocomplete="off" spellcheck="false"><span class="fqx" title="清除搜尋" hidden>×</span></label><span class="fsum fcnt"></span><span class="cb2 fvw" title="切換清單或縮圖">縮圖</span></div></div>'+
   '<div class="mbody sc flist"></div><div class="fmact"></div><div class="fmmsg" hidden></div>';
   el.addEventListener('click',fmClick);el.addEventListener('dblclick',fmDbl);
   fmBox(el);
@@ -1915,7 +1933,9 @@ function fmRender(wait){var el=fmEl();if(!el)return;var b=el.querySelector('.fli
  var n=Object.keys(FX.sel).length;el.querySelector('.fcnt').textContent=wait?'':(n?'已選 '+n+' 個・':'')+FX.items.length+' 個';
  if(wait){b.innerHTML='<div class="hint">'+wait+'</div>'}
  else if(!FX.items.length){b.innerHTML='<div class="hint">'+(FX.view=='search'?'找不到符合的檔案':'這個資料夾是空的')+'</div>'}
+ else if(FX.thumb){b.innerHTML='<div class="fgrid">'+FX.items.map(function(x,i){var e=fmExt(x),c=FMC[e]||'#5a7d99',k=fmTk(x),u=k&&FX.tc[k];return'<div class="fr ft'+(FX.sel[i]?' sel':'')+'" data-fi="'+i+'" style="--c:'+c+'"><div class="fth"'+(k&&!u?' data-tk="'+i+'"':'')+'>'+(u?'<img src="'+u+'" alt="">':'<span class="tgx fx" style="background:'+c+'">'+esc(e)+'</span>')+'</div><div class="ftn tipx" title="'+esc(x.name)+'">'+esc(x.name)+'</div><small>'+(FX.view=='search'?esc(x.folder)+'・':'')+fmTime(x.mtime)+(x.dir?'':'・'+fmSize(x.size))+'</small></div>'}).join('')+'</div>';fmThumbs()}
  else b.innerHTML=FX.items.map(function(x,i){var e=fmExt(x),c=FMC[e]||'#5a7d99';return'<div class="li fr'+(FX.sel[i]?' sel':'')+'" data-fi="'+i+'" style="--c:'+c+'"><span class="tgx fx" style="background:'+c+'">'+esc(e)+'</span><div class="lm"><b>'+esc(x.name)+'</b><small>'+(FX.view=='search'?esc(x.folder)+'・':'')+fmTime(x.mtime)+(x.dir?'':'・'+fmSize(x.size))+'</small></div></div>'}).join('');
+ var vw=el.querySelector('.fvw');if(vw)vw.textContent=FX.thumb?'清單':'縮圖';
  fmActs(el)}
 function selList(){return Object.keys(FX.sel).map(function(i){return FX.items[i]}).filter(Boolean)}
 function fmActs(el){var S=selList(),n=S.length,one=n==1?S[0]:null,dir=FX.view=='dir',cl=inCloud(FX.cur)||S.some(function(x){return inCloud(x.path)}),B=[];
@@ -1931,6 +1951,7 @@ function fmEditor(el){var E=FX.edit,b=el.querySelector('.flist');el.querySelecto
 function fmClick(e){var t=e.target,el=fmEl();
  var pl=t.closest('[data-pl]');if(pl){var k=pl.dataset.pl;if(k=='__cloud'){if(!FX.cloud){fmNoCloud();return}fmGo(FX.cloudDir||FX.cloud)}else fmGo(FX.places[k].path);return}
  if(t.closest('.fup')){var p=parentOf(FX.cur);if(p)fmGo(p);return}
+ if(t.closest('.fvw')){FX.thumb=!FX.thumb;fmRender();if(FX.thumb&&!(window.bosfs&&bosfs.thumb))fmMsg('電腦程式更新到 1.5.1 以後，圖片和影片才會顯示縮圖；重新開啟電腦程式就會自動更新');return}
  var r=t.closest('[data-fi]');if(r){var i=r.dataset.fi;if(FX.sel[i])delete FX.sel[i];else FX.sel[i]=1;r.classList.toggle('sel',!!FX.sel[i]);var n=Object.keys(FX.sel).length;el.querySelector('.fcnt').textContent=(n?'已選 '+n+' 個・':'')+FX.items.length+' 個';fmActs(el);return}
  var a=t.closest('[data-fa]');if(a&&!a.disabled)fmAct(a.dataset.fa)}
 function fmDbl(e){var r=e.target.closest('[data-fi]');if(!r)return;var x=FX.items[r.dataset.fi];if(!x)return;if(x.dir){fmGo(x.path);return}fmReadFile(x)}

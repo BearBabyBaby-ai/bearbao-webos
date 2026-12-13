@@ -26,26 +26,23 @@ public class ReminderWidget extends AppWidgetProvider {
     private static final int[] TIDE_BG = {R.drawable.widget_tide_dawn, R.drawable.widget_tide_day, R.drawable.widget_tide_dusk, R.drawable.widget_tide_night};
     private static final int[] WX_BG = {R.drawable.widget_wx_dawn, R.drawable.widget_wx_day, R.drawable.widget_wx_dusk, R.drawable.widget_wx_night};
 
+    private static final String ACT_RETRY = "com.bearbaby.webos.WIDGET_RETRY";
+    private static final long[] RETRY_MIN = {1, 2, 5, 10, 30};
+    private static volatile int tries = 0;
+
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
         render(context);
-        if (WidgetData.needFetch(context) || WidgetData.needSync()) {
-            final PendingResult pending = goAsync();
-            final Context app = context.getApplicationContext();
-            new Thread(new Runnable() {
-                @Override
-                public void run() {
-                    try {
-                        BgSync.run(app);   /* 直接讀雲端（不存手機） */
-                        if (WidgetData.needFetch(app)) WidgetData.fetchWeather(app);
-                        render(app);
-                    } catch (Throwable ignored) {
-                    } finally {
-                        pending.finish();
-                    }
-                }
-            }).start();
+        if (WidgetData.needFetch(context) || WidgetData.needSync()) load(context.getApplicationContext(), goAsync());
+    }
+
+    @Override
+    public void onReceive(Context context, Intent intent) {
+        if (intent != null && ACT_RETRY.equals(intent.getAction())) {   /* 讀不到時的自動重試 */
+            load(context.getApplicationContext(), goAsync());
+            return;
         }
+        super.onReceive(context, intent);
     }
 
     /** App 離開時、改選地區後呼叫 */
@@ -53,17 +50,59 @@ public class ReminderWidget extends AppWidgetProvider {
         final Context app = context.getApplicationContext();
         if (ids(app).length == 0) return;
         render(app);
+        load(app, null);
+    }
+
+    /* 風浪與分海／提醒同時讀（直接讀雲端，不存手機），各自讀到就先畫上去；讀不到就排時間自動再試 */
+    private static void load(final Context app, final PendingResult pending) {
         new Thread(new Runnable() {
             @Override
             public void run() {
+                Thread wx = null;
                 try {
-                    BgSync.run(app);   /* 直接讀雲端（不存手機） */
-                    if (WidgetData.needFetch(app)) WidgetData.fetchWeather(app);
+                    if (WidgetData.needFetch(app)) {
+                        wx = new Thread(new Runnable() {
+                            @Override
+                            public void run() {
+                                try { WidgetData.fetchWeather(app); } catch (Throwable ignored) {}
+                                try { render(app); } catch (Throwable ignored) {}
+                            }
+                        });
+                        wx.start();
+                    }
+                    try { BgSync.run(app); } catch (Throwable ignored) {}
+                    render(app);
+                    if (wx != null) { try { wx.join(30000); } catch (InterruptedException ignored) {} }
+                    boolean miss = WidgetData.memTide == null || WidgetData.weather(app) == null;
+                    if (miss) retry(app); else tries = 0;
+                    render(app);
                 } catch (Throwable ignored) {
+                } finally {
+                    if (pending != null) { try { pending.finish(); } catch (Throwable ignored) {} }
                 }
-                render(app);
             }
         }).start();
+    }
+
+    private static void retry(Context context) {
+        if (tries >= RETRY_MIN.length) return;
+        long at = System.currentTimeMillis() + RETRY_MIN[tries] * 60000L;
+        tries++;
+        try {
+            Intent intent = new Intent(context, ReminderWidget.class);
+            intent.setAction(ACT_RETRY);
+            PendingIntent pi = PendingIntent.getBroadcast(context, 8, intent, immutable());
+            AlarmManager alarm = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+            if (alarm != null) alarm.set(AlarmManager.RTC, at, pi);
+        } catch (Exception ignored) {
+        }
+    }
+
+    /* 還在讀、自動再試中、試完仍讀不到，三種說法 */
+    private static String waitText(boolean wx) {
+        if (tries == 0) return wx ? "正在讀取風浪天氣…" : "正在讀取…";
+        if (tries < RETRY_MIN.length) return "暫時讀不到，" + RETRY_MIN[tries - 1] + " 分鐘後自動再讀";
+        return "讀不到資料，請確認網路，或打開一次熊寶WebOS";
     }
 
     private static int[] ids(Context context) {
@@ -135,7 +174,7 @@ public class ReminderWidget extends AppWidgetProvider {
             SpannableStringBuilder t = new SpannableStringBuilder();
             List<List<String>> tide = WidgetData.tide(context);
             if (tide == null) {
-                append(t, "正在讀取…", WidgetData.sub(p), false);
+                append(t, waitText(false), WidgetData.sub(p), false);
             } else if (tide.get(0).isEmpty() && tide.get(1).isEmpty() && tide.get(2).isEmpty()) {
                 append(t, "今日暫無分海資料", WidgetData.sub(p), false);
             } else {
@@ -159,7 +198,7 @@ public class ReminderWidget extends AppWidgetProvider {
             SpannableStringBuilder w = new SpannableStringBuilder();
             WidgetData.Weather wx = WidgetData.weather(context);
             if (wx == null) {
-                append(w, "正在讀取風浪天氣…", WidgetData.sub(p), false);
+                append(w, waitText(true), WidgetData.sub(p), false);
             } else {
                 append(w, wx.icon + " " + wx.sky + " " + wx.temp + "\n", WidgetData.text(p), false);
                 append(w, wx.wind + (wx.rain >= 0 ? "・☔" + wx.rain + "%" : "") + "\n", WidgetData.text(p), false);

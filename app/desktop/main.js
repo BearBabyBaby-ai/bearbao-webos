@@ -208,5 +208,13 @@ ipcMain.handle('fs:write', async (e, p, text, isNew) => {
   return { path: p };
 });
 ipcMain.handle('fs:open', async (e, p) => { if (!ok(p)) return '位置不正確'; return shell.openPath(p); });
+/* 檔案總管縮圖：Windows 會用檔案總管同一套縮圖（圖片、影片、PDF、Office），失敗時圖片自己縮小 */
+ipcMain.handle('fs:thumb', async (e, p, size) => {
+  if (!ok(p)) return '';
+  const n = Math.max(64, Math.min(400, Number(size) || 200));
+  try { const im = await nativeImage.createThumbnailFromPath(p, { width: n, height: n }); if (im && !im.isEmpty()) return im.toDataURL(); } catch (err) { }
+  try { if (/\.(jpe?g|png|gif|webp|bmp|ico)$/i.test(p)) { const im = nativeImage.createFromPath(p); if (!im.isEmpty()) { const z = im.getSize(); return (z.width > n ? im.resize({ width: n }) : im).toDataURL(); } } } catch (err) { }
+  return '';
+});
 ipcMain.handle('fs:reveal', async (e, p) => { if (ok(p)) shell.showItemInFolder(p); return true; });
 ipcMain.handle('fs:web', async (e, u) => { if (/^https:\/\/drive\.google\.com\//.test(String(u))) shell.openExternal(u); return true; });

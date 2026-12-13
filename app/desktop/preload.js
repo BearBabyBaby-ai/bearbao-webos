@@ -10,6 +10,7 @@ contextBridge.exposeInMainWorld('bosfs', {
   write: (p, text, isNew) => call('fs:write', p, text, !!isNew),
   open: (p) => call('fs:open', p),
   reveal: (p) => call('fs:reveal', p),
+  thumb: (p, s) => call('fs:thumb', p, s),
   web: (u) => call('fs:web', u),
   copyImage: (b64) => call('clip:image', b64),
   show: () => call('win:show')

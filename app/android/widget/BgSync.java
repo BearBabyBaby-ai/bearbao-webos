@@ -178,7 +178,12 @@ final class BgSync {
     }
 
     private static String syncTide() {
-        String t = get("https://docs.google.com/spreadsheets/d/" + HUB + "/gviz/tq?tqx=out:csv&gid=" + GID_TIDE);
+        String r = parseTide(get("https://docs.google.com/spreadsheets/d/" + HUB + "/gviz/tq?tqx=out:csv&gid=" + GID_TIDE));
+        if (r == null) r = parseTide(get("https://docs.google.com/spreadsheets/d/" + HUB + "/export?format=csv&gid=" + GID_TIDE));   /* 第一種讀法讀不到改用匯出 */
+        return r;
+    }
+
+    private static String parseTide(String t) {
         if (t == null) return null;
         List<List<String>> all = csv(t);
         if (all.size() < 2) return null;
