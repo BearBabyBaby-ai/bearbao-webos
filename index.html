@@ -1635,11 +1635,11 @@ function mapNorm(o,t){var lat=num(pick1(o,'Latitude','緯度')),lng=num(pick1(o,
  d.P=P.filter(function(x){return x[1]});d.home=t[5];return d}
 function mapBar(el){var tb=el.querySelector('.tbar'),rb=el.querySelector('.rbar');
  tb.innerHTML=[['','全部','#5aa9ff','全']].concat(MT.map(function(t){return[t[0],t[0],t[4],t[3]]})).map(function(x){return'<span class="cp gl'+(MP.type===x[0]?' on':'')+'" data-mt="'+x[0]+'" style="--c:'+x[2]+'"><i>'+x[3]+'</i>'+x[1]+'</span>'}).join('');
- rb.innerHTML=[['','全部鄉市']].concat(Object.keys(MREG).map(function(r){return[r,r]})).map(function(x){return'<span class="cp'+(MP.reg===x[0]?' on':'')+'" data-mr="'+x[0]+'">'+x[1]+'</span>'}).join('');var rs=el.querySelector('.rslot');if(rs)rs.innerHTML=(MP.type==='美食'||MP.type==='景點'?'<span class="cp rnd'+(MP.pick?' on':'')+'" data-mrand="1">隨機挑選 12 筆</span>':'')}
+ rb.innerHTML=[['','全部鄉市']].concat(Object.keys(MREG).map(function(r){return[r,r]})).map(function(x){return'<span class="cp'+(MP.reg===x[0]?' on':'')+'" data-mr="'+x[0]+'">'+x[1]+'</span>'}).join('');var rs=el.querySelector('.rslot');if(rs)rs.innerHTML=(MP.type==='美食'||MP.type==='景點'?'<span class="cp rnd'+(MP.pick?' on':'')+'" data-mrand="1">隨機 12 筆</span>':'')}
 function mapPool(){return MP.all.filter(function(d){return(MP.type?d.t===MP.type:d.home)&&(!MP.reg||d.reg===MP.reg)})}
 function mapDraw(){if(!MP.map)return;MP.layer.clearLayers();var L0=MP.pick||mapPool();
  L0.forEach(function(d){var mk=L.marker([d.lat,d.lng],{icon:pinIcon(d.g,d.c),title:d.name}).addTo(MP.layer);mk.on('click',function(){mapSel(d)})});
- var c=document.getElementById('mCnt');if(c)c.textContent=MP.ok?(MP.pick?'隨機挑出 '+L0.length+' 筆，共 '+mapPool().length+' 筆':'顯示 '+L0.length+' 筆'):'讀取中…'}
+ var c=document.getElementById('mCnt');if(c)c.textContent=MP.ok?(MP.pick?'共 '+mapPool().length+' 筆':'顯示 '+L0.length+' 筆'):'讀取中…'}
 /* 隨機挑選（照熊熊綜合系統批次生圖：從目前篩選的美食或景點隨機挑 12 筆） */
 function mapShuf(a){var o=a.slice();for(var i=o.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=o[i];o[i]=o[j];o[j]=t}return o}
 function mapRand(el){var pool=mapPool();if(!MP.ok||!pool.length)return;if(!MP.pick)vLevel({mpick:1,f:function(){mapUnpick(el)}});vDrop(function(x){return x.msel});
