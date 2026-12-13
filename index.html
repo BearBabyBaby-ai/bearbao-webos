@@ -2594,7 +2594,7 @@ function alUpload(F,cat){if(!cat)return;var S=upStamp(new Date()),side=upSide();
    u.err=errText(e,'上傳失敗，請稍後再試');alView();next()})}
  next()}
 function alUpPick(cat){AL.upCat=cat;AL.pick=0;alView();if(!CONN.pw){alPw('請在下方輸入框輸入連線密碼後按送出，再按上傳照片',function(){alLoad()});return}try{alInput().click()}catch(e){}}
-function alSetCat(c,push){if(c==AL.cat)return;var prev=AL.cat;if(push)vLevel({f:function(){AL.v=-1;alSetCat(prev,false)}});AL.cat=c;AL.v=-1;AL.pick=0;alView();alThumbs();var d=$('dv');if(d)d.scrollTop=0}
+function alSetCat(c,push){if(c==AL.cat)return;var prev=AL.cat;if(push)vLevel({f:function(){AL.v=-1;alSetCat(prev,false)}});AL.cat=c;AL.v=-1;AL.pick=0;alView();alThumbs();var d=$('dv');if(d)d.scrollTop=0;if(!push&&!AL.L&&!CONN.pw)alPw('請在下方輸入框輸入連線密碼後按送出，就會打開相簿',alLoad)}
 function alBind(){if(AL.bound)return;AL.bound=1;
  document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-al]');if(!b||!b.closest('.alres'))return;e.stopPropagation();alClick(b.getAttribute('data-al'),b)})}
 function alClick(k,b){var x=AL.v>=0?AL.V[AL.v]:null;
