@@ -111,14 +111,7 @@ final class BgNotify {
 
     private static String morning(Context c, List<String> bad) {
         List<String> out = new ArrayList<>();
-        List<List<String>> t = WidgetData.tide(c);
-        if (t != null && !(t.get(0).isEmpty() && t.get(1).isEmpty())) {
-            String s = "分海";
-            if (!t.get(0).isEmpty()) s += " 緩慢分海 " + join(t.get(0), "、");
-            if (!t.get(1).isEmpty()) s += " 緩慢合海 " + join(t.get(1), "、");
-            if (!t.get(2).isEmpty()) s += " 安全通行 " + join(t.get(2), " ");
-            out.add(s);
-        }
+        /* 手機提醒不列分海（分海只在桌面小工具、鎖屏顯示） */
         WidgetData.Weather w = WidgetData.weather(c);
         if (w != null) out.add("天氣 " + WidgetData.area(c) + " " + w.sky + " " + w.temp + (w.rain >= 0 ? " 降雨" + w.rain + "%" : "") + "・" + w.wave + "・" + w.riskText.replaceAll("^[^一-鿿]+", ""));
         out.add(bad.isEmpty() ? "抵達航班 目前沒有延誤或取消" : "抵達航班 異常 " + bad.size() + " 班：" + join(bad, "、"));

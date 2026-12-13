@@ -3097,7 +3097,7 @@ function alStampClick(b){var id=b.getAttribute('data-sid');phPlaces().then(funct
    一次性：時間到跳一次；每年（生日、節日、重複＝每年）：每年同一天跳。沒寫時間的當天 08:00 跳。
    手機 APP：排進手機系統通知，APP 關著也會跳（每次開 APP 重排一年內的）。
    電腦程式、網頁：開著時時間到跳 Windows／瀏覽器通知，畫面右下也跳熊寶提醒卡。網頁不跳生日（同近期活動）。
-   提前提醒：搶票前一天、前一小時；生日前一天；重要資訊提醒照「提前提醒天數」；標題有出團、帶團的前一天。分海時間到才跳（潮汐不提前）。
+   提前提醒：搶票前一天、前一小時；生日前一天；重要資訊提醒照「提前提醒天數」；標題有出團、帶團的前一天。分海時間到才跳（潮汐不提前），只在電腦程式、電腦網頁跳；手機（APP、手機網頁）不跳分海，早上摘要也不列分海。
    通知上有「完成」「稍後再提醒」：完成會把那筆提醒標成已完成；稍後再提醒 10 分鐘後再跳。每年、每月重複的只有稍後再提醒。
    每月 1 號早上 8 點：上個月收支摘要。油價有調整：開著時跳一次。
    早上 7 點摘要、航班延誤取消、風浪大雨：手機 APP 由背景程式負責；電腦程式、網頁開著時跳。 */
@@ -3118,7 +3118,7 @@ function ntfItems(days){var t0=Date.now(),t1=t0+days*864e5,seen={},L=[];
  ITEMS.forEach(function(it){if(!NTF_CAT[it.cat]&&!ntfTour(it.title))return;if(IS_WEB&&it.cat=='生日')return;var ts=ntfTs(it);if(ts>t1)return;
   var k=it.title+'|'+it.date;if(seen[k])return;seen[k]=1;
   ntfPlan(it).forEach(function(p){var at=ts-p[0];if(at<=t0-60000||at>t1)return;L.push({id:ntfId(k+(p[1]?'|'+p[1]:'')),ts:at,date:it.date,time:isHM(it.time)?it.time:'',cat:NTF_CAT[it.cat]?it.cat:'提醒',pre:p[1],title:it.title,rid:it.rid&&!it.rp?it.rid:''})})});
- L=L.concat(ntfSplit(t0,t1),ntfApp()?ntfMonth(t0,t1):[]);
+ L=L.concat(ntfPhone()?[]:ntfSplit(t0,t1),ntfApp()?ntfMonth(t0,t1):[]);
  L.sort(function(a,b){return a.ts-b.ts});return L}
 /* 完成：把那筆重要資訊提醒標成已完成（整筆送回，其他欄位不變） */
 function ntfDone(rid,title){var tries=0;(function go(){var r=(D.rem||[]).filter(function(x){return clean(x['ID'])==rid})[0];
@@ -3145,7 +3145,7 @@ function ntfCap(){var C=window.Capacitor;if(!C)return null;
 function ntfNative(L){var call=ntfCap();if(!call)return Promise.resolve(false);
  var sig=L.map(function(n){return n.id+':'+n.ts}).join(',');if(NTF.sig===sig)return Promise.resolve(true);
  return (NTF.perm?Promise.resolve():call('requestPermissions').catch(function(){return{}})).then(function(){NTF.perm=1;
-  return call('createChannel',{id:'bear',name:'熊寶提醒',description:'搶票、重要資訊、生日、節日、分海、收支摘要',importance:5,visibility:1,vibration:true}).catch(function(){})})
+  return call('createChannel',{id:'bear',name:'熊寶提醒',description:'搶票、重要資訊、生日、節日、收支摘要',importance:5,visibility:1,vibration:true}).catch(function(){})})
  .then(function(){if(NTF.types)return;NTF.types=1;return call('registerActionTypes',{types:[{id:'rem',actions:[{id:'done',title:'完成'},{id:'snooze',title:'稍後再提醒'}]},{id:'snz',actions:[{id:'snooze',title:'稍後再提醒'}]}]}).catch(function(){})})
  .then(function(){return call('getPending').catch(function(){return{notifications:[]}})})
  .then(function(p){var old=((p&&p.notifications)||[]).filter(function(n){return n.id<NTF_SNZ}).map(function(n){return{id:n.id}});return old.length?call('cancel',{notifications:old}).catch(function(){}):0})
@@ -3175,11 +3175,13 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden&&NTF
 /* ---------- 電腦程式、網頁開著時：早上摘要、航班延誤取消、風浪大雨、油價調整、每月收支摘要 ----------
    手機 APP 的早上摘要、航班、風浪由背景程式跳，這裡不重複跳。 */
 function ntfApp(){return!!window.BosNative}
+/* 手機（APP 或手機網頁）：提醒只跳重要資訊提醒、搶票、生日、節日，不跳分海 */
+function ntfPhone(){return ntfApp()||(typeof MOB!='undefined'&&MOB)}
 function ntfFlag(k,v){try{if(v==null)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}return null}
 function ntfPush(n){var call=ntfCap();if(call&&NTF.nat){n.ts=Date.now()+2000;call('schedule',{notifications:[ntfNat(n)]}).catch(function(){ntfCard(n)});return}ntfCard(n);ntfSys(n)}
 function ntfMorningText(){var t=now(),k=t.key,P=[];
  var T=tideRows().filter(function(x){return x.date==k&&isHM(x.time)&&/滿潮|乾潮/.test(x.st)}).map(function(x){return x.st+' '+x.time});if(T.length)P.push('潮汐 '+T.join('、'));
- var S=tideRows().filter(function(x){return x.date==k&&isHM(x.sep)}).map(function(x){return x.sep});if(S.length)P.push('分海 '+S.join('、'));
+ var S=tideRows().filter(function(x){return x.date==k&&isHM(x.sep)}).map(function(x){return x.sep});if(S.length&&!ntfPhone())P.push('分海 '+S.join('、'));
  if(WX){var w=WX.d.filter(function(x){return x.date==k})[0];if(w)P.push('天氣 '+w.wx+' '+w.lo+'～'+w.hi+'度，'+rainTxt(k,w)+'，'+w.wd+' '+w.bf+' 級'+(w.wave!=null?'，浪 '+wv(w.wave):''))}
  try{var F=flights(),b=F.A.filter(function(x){return bad(x.rm)});P.push(b.length?'抵達航班 '+b.length+' 班延誤或取消':'抵達航班 目前正常')}catch(e){}
  var R=(BYDAY[k]||[]).filter(function(x){return NTF_CAT[x.cat]&&!(IS_WEB&&x.cat=='生日')}).map(function(x){return(isHM(x.time)?x.time+' ':'')+x.title});if(R.length)P.push('今天 '+R.join('、'));
