@@ -707,6 +707,43 @@ html.m,html.m body{height:auto;min-height:100%}
 .clbarx i{display:block;height:100%;border-radius:3px}
 .clun{font-size:15px;overflow-wrap:anywhere}.clus{font-size:14px;margin-top:2px}
 @media (max-width:700px){.clacts{padding-left:12px}.clrow{padding:8px}.clacts button{flex:1 1 auto}}
+.alcats{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 8px}
+.alc{height:38px;padding:0 14px;border-radius:19px;border:2px solid var(--c);background:rgba(255,255,255,.06);color:#fff;font-size:16px;font-family:inherit;cursor:pointer;white-space:nowrap}
+.alc.on{background:var(--c)}
+.alsort{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:15px;margin-bottom:4px}
+.alsort>span{opacity:.75;margin-right:4px}
+.als{height:34px;padding:0 12px;border-radius:17px;border:0;background:rgba(255,255,255,.1);color:#ffe7b8;font-size:15px;font-family:inherit;cursor:pointer;white-space:nowrap}
+.als.on{background:#f0b429;color:#3a2a10}
+.alpk{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.alpk button{height:38px;padding:0 16px;border-radius:19px;border:0;color:#fff;font-size:15px;font-family:inherit;cursor:pointer;white-space:nowrap}
+.alpk button.sec{background:rgba(255,255,255,.14)}
+.alg{margin-top:14px}
+.algh{display:flex;align-items:center;gap:10px;font-size:16px;margin-bottom:8px}
+.algh>span{font-size:14px;opacity:.75}
+.algrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+.alt{position:relative;aspect-ratio:1/1;padding:0;border:3px solid;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.08);cursor:pointer;font-family:inherit}
+.alt img{width:100%;height:100%;object-fit:cover;display:block}
+.alph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.55);font-size:14px}
+.altc{position:absolute;left:0;right:0;bottom:0;padding:3px 6px;font-size:13px;color:#fff;background:rgba(0,0,0,.45);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.altg{display:inline-block;font-size:14px;padding:2px 10px;border-radius:20px;color:#fff}
+.alv{margin-top:2px}
+.alvi{display:flex;align-items:center;gap:8px}
+.alvi>img,.alld{flex:1;min-width:0;max-height:62vh;object-fit:contain;border-radius:12px;background:rgba(0,0,0,.25)}
+.alvi>img{display:block;width:100%}
+.alld{position:relative;display:flex;align-items:center;justify-content:center;min-height:240px;overflow:hidden}
+.alld img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:.5}
+.alld span{position:relative;font-size:15px}
+.alnv{flex:none;width:42px;height:64px;border-radius:14px;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:28px;cursor:pointer;font-family:inherit}
+.alnv:disabled{opacity:.3;cursor:default}
+.alvn{display:flex;justify-content:space-between;gap:10px;font-size:16px;margin:10px 2px 6px;overflow-wrap:anywhere}
+.alvn span{flex:none;opacity:.7;font-size:14px}
+.alinfo{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px 14px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06);font-size:15px}
+.alinfo>div{display:flex;align-items:center;gap:8px}
+.alinfo>div>span:first-child{opacity:.7;min-width:64px}
+.alcf{padding-left:0}
+.alsh .acts button{height:38px;padding:0 16px;border-radius:19px;border:0;font-size:15px;cursor:pointer;font-family:inherit;background:rgba(255,255,255,.14);color:#fff}
+.alsh .acts button.pri{background:#3fbf74}
+@media (max-width:700px){.algrid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}.alnv{width:34px;height:54px}.alc{padding:0 11px;font-size:15px}.alinfo{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -1240,6 +1277,7 @@ $('qf').onsubmit=function(e){e.preventDefault();var v=$('q').value;
  if(PEND&&PEND.uia&&/^\s*[0-9０-９]{3,8}\s*$/.test(v)){$('q').value='';VNEW='rep';uiaSend(v);VNEW=0;return}
  if(upWant(v)){PEND=null;$('q').value='';VNEW='new';upStart();VNEW=0;return}
  if(cloudWant(v)){PEND=null;$('q').value='';VNEW='new';cloudStart(/上傳|傳/.test(v));VNEW=0;return}
+ if(albumWant(v)){PEND=null;$('q').value='';VNEW='new';albumStart(alCatOf(v));VNEW=0;return}
  PEND=null;$('q').value='';VNEW='new';if(BOOT>0&&v.trim()){AQ=v;show('查詢結果','<div class="hint">資料還在讀取，讀完馬上查「'+esc(v.trim())+'」…</div>','');return}ask(v);VNEW=0};
 
 /* ---------- 輸入欄共用：連線密碼只在輸入框輸入，只留在這次開啟的頁面 ---------- */
@@ -2454,6 +2492,130 @@ function clClick(k,id){if(CL.busy&&k!='mcancel')return;var x=id?clFind(id):null;
 function cloudStart(upl){clBind();CL.open='';CL.edit='';CL.del='';CL.mode=null;CL.msg='';CL.d=null;CL.q=null;
  clView(true);if(upl){try{clInput().click()}catch(e){}}
  if(!CONN.pw)clNeedPw(function(){clGo('',false)});else clGo('',false)}
+
+/* ---------------- 相簿：看圖資上傳各類別資料夾的照片；可依類別、建立、修改、大小、檔案類別排列；放大、分享、刪除、上傳 ---------------- */
+/* 照片清單、小圖、大圖只放在這次開著的記憶裡，不存裝置 */
+var AL={L:null,cat:'',sort:'time',v:-1,V:[],th:{},big:{},msg:'',busy:0,bound:0,seq:0,tseq:0,del:0,ups:[],pick:0,upCat:'',shr:null,vmsg:''};
+var AL_SORT=[['cat','類別'],['time','建立'],['mtime','修改'],['size','大小'],['type','檔案類別']];
+var AL_TC={JPG:'#8d68ee',PNG:'#14a9c2',HEIC:'#f08c2e',HEIF:'#e0782a',GIF:'#82a019',WEBP:'#3fbf74',BMP:'#b0703c',TIF:'#7c8ea3'};
+var AL_CRE='(?:景點|美食|節慶活動紀錄|節慶活動|節慶|活動紀錄|收支|公務)';
+function albumWant(v){var s=String(v||'').replace(/\s+/g,'');
+ return new RegExp('^(?:打開|開啟|開|看|看看|進|進入|我的|到|看我的)?(?:圖資|照片|相片)?'+AL_CRE+'?(?:的)?相簿$').test(s)||new RegExp('^(?:我的|看我的)'+AL_CRE+'?(?:的)?(?:照片|相片)$').test(s)}
+function alCatOf(v){var s=String(v||'');if(/景點/.test(s))return'景點';if(/美食/.test(s))return'美食';if(/節慶|活動紀錄/.test(s))return'節慶活動紀錄';if(/收支/.test(s))return'收支';if(/公務/.test(s))return'公務';return''}
+function alType(x){var m=/\.([A-Za-z0-9]{1,5})$/.exec(x.name||''),t=m?m[1].toUpperCase():String((x.mime||'').split('/')[1]||'圖片').toUpperCase();return t=='JPEG'?'JPG':t=='TIFF'?'TIF':t}
+function alTC(t){return AL_TC[t]||'#7c8ea3'}
+function alDay(ms){var d=new Date(ms);return d.getFullYear()+'/'+p2(d.getMonth()+1)+'/'+p2(d.getDate())}
+function alHm(ms){var d=new Date(ms);return p2(d.getHours())+':'+p2(d.getMinutes())}
+function alList(){var L=(AL.L||[]).filter(function(x){return!AL.cat||x.cat==AL.cat}),k=AL.sort;
+ var ct=function(a,b){return(a.time-b.time)||String(a.name).localeCompare(String(b.name),'zh-Hant',{numeric:true})};
+ L.sort(k=='mtime'?function(a,b){return((a.mtime||a.time)-(b.mtime||b.time))||ct(a,b)}:k=='size'?function(a,b){return(b.size-a.size)||ct(a,b)}:k=='cat'?function(a,b){return(UP_CATS.indexOf(a.cat)-UP_CATS.indexOf(b.cat))||ct(a,b)}:k=='type'?function(a,b){return alType(a).localeCompare(alType(b))||ct(a,b)}:ct);
+ return L}
+function alGroup(x){var k=AL.sort;return k=='time'?alDay(x.time):k=='mtime'?alDay(x.mtime||x.time):k=='cat'?x.cat:k=='type'?alType(x):''}
+function alCap(x){var k=AL.sort;return k=='size'?fmSize(x.size):k=='type'?alType(x):k=='cat'?alDay(x.time):alHm(k=='mtime'?(x.mtime||x.time):x.time)}
+function alTag(t,c){return'<span class="altg" style="background:'+c+'">'+esc(t)+'</span>'}
+function alHtml(){var h='<div class="nocp"></div>';
+ if(AL.v>=0)return h+alViewer();
+ var L=AL.L||[],n={};L.forEach(function(x){n[x.cat]=(n[x.cat]||0)+1});
+ h+='<div class="alcats"><button class="alc'+(AL.cat?'':' on')+'" data-al="cat" data-c="" style="--c:#7c8ea3">全部 '+L.length+'</button>'+UP_CATS.map(function(c){return'<button class="alc'+(AL.cat==c?' on':'')+'" data-al="cat" data-c="'+esc(c)+'" style="--c:'+UP_COL[c]+'">'+esc(c)+' '+(n[c]||0)+'</button>'}).join('')+'</div>';
+ h+='<div class="alsort"><span>排列</span>'+AL_SORT.map(function(s){return'<button class="als'+(AL.sort==s[0]?' on':'')+'" data-al="sort" data-s="'+s[0]+'">'+s[1]+'</button>'}).join('')+'</div>';
+ if(AL.pick)h+='<div class="clmode"><div>要放進哪個類別？</div><div class="alpk">'+UP_CATS.map(function(c){return'<button data-al="upc" data-c="'+esc(c)+'" style="background:'+UP_COL[c]+'">'+esc(c)+'</button>'}).join('')+'<button class="sec" data-al="upx">取消</button></div></div>';
+ else h+='<div class="acts clbar"><button class="pri" data-al="upl">上傳照片'+(AL.cat?'到'+esc(AL.cat):'')+'</button></div>';
+ if(AL.ups.length){h+='<div class="clups">'+AL.ups.map(function(u){var c=u.err?'#ef5a5a':u.done?'#3fbf74':'#f0b429';return'<div class="clu"><span class="clbarx"><i style="width:'+Math.round((u.done?1:u.p)*100)+'%;background:'+c+'"></i></span><div class="clun">'+esc(u.name)+'</div><div class="clus" style="color:'+c+'">'+esc(u.err||(u.done?'已上傳到「'+u.cat+'」':u.st||'上傳中 '+Math.round(u.p*100)+'%'))+'</div></div>'}).join('')+(AL.ups.every(function(u){return u.done||u.err})?'<div class="acts"><button class="sec" data-al="uclear">清掉上傳清單</button></div>':'')+'</div>'}
+ if(AL.msg)h+='<div class="hint">'+esc(AL.msg)+'</div>';
+ if(!AL.L)return h;
+ var V=AL.V=alList();
+ if(!V.length)return h+'<div class="hint">'+(AL.cat?'「'+esc(AL.cat)+'」':'相簿')+'還沒有照片。</div>';
+ var g=null,out='';
+ V.forEach(function(x,i){var k=alGroup(x);if(i==0||k!==g){if(i)out+='</div></div>';g=k;var cnt=V.filter(function(y){return alGroup(y)===k}).length;
+   out+='<div class="alg">'+(k?'<div class="algh">'+(AL.sort=='cat'?alTag(k,UP_COL[k]):AL.sort=='type'?alTag(k,alTC(k)):esc(k))+'<span>'+cnt+' 張</span></div>':'<div class="algh"><span>由大到小，共 '+cnt+' 張</span></div>')+'<div class="algrid">'}
+  var t=AL.th[x.id];out+='<button class="alt" data-al="open" data-i="'+i+'" title="'+esc(x.name)+'" style="border-color:'+UP_COL[x.cat]+'">'+(t?'<img src="'+t+'" alt="">':'<span class="alph">'+esc(alType(x))+'</span>')+'<span class="altc">'+esc(alCap(x))+'</span></button>'});
+ return h+out+'</div></div>'}
+function alViewer(){var V=AL.V,x=V[AL.v];var h='<div class="alv">';
+ if(!x)return h+'<div class="hint">'+esc(AL.vmsg||'這裡沒有其他照片了。')+'</div></div>';
+ var b=AL.big[x.id];
+ h+='<div class="alvi"><button class="alnv" data-al="prev"'+(AL.v>0?'':' disabled')+' aria-label="上一張">‹</button>'+(b?'<img id="alimg" src="'+b+'" alt="">':'<div class="alld">'+(AL.th[x.id]?'<img src="'+AL.th[x.id]+'" alt="">':'')+'<span>載入大圖中…</span></div>')+'<button class="alnv" data-al="next"'+(AL.v<V.length-1?'':' disabled')+' aria-label="下一張">›</button></div>';
+ h+='<div class="alvn">'+esc(x.name)+'<span>'+(AL.v+1)+' / '+V.length+'</span></div>';
+ h+='<div class="alinfo"><div><span>類別</span>'+alTag(x.cat,UP_COL[x.cat])+'</div><div><span>建立</span>'+esc(fmTime(x.time))+'</div><div><span>修改</span>'+esc(fmTime(x.mtime||x.time))+'</div><div><span>大小</span>'+esc(fmSize(x.size))+'</div><div><span>檔案類別</span>'+alTag(alType(x),alTC(alType(x)))+'</div></div>';
+ if(AL.del)h+='<div class="clacts cldel alcf"><span>丟進雲端垃圾桶，30 天內可以救回</span><button class="clno" data-al="delok">確定刪除</button><button class="clok" data-al="dcancel">取消</button></div>';
+ else h+='<div class="acts"><button class="pri" data-al="share"'+(AL.busy?' disabled':'')+'>分享</button><button class="sec" data-al="del"'+(AL.busy?' disabled':'')+'>刪除</button></div>';
+ if(AL.shr&&AL.shr.id==x.id){var S=AL.shr;h+='<div class="alsh">'+(S.again?'<div class="acts"><button class="pri" data-al="share2">分享這張</button></div>':'')+'<div class="acts">'+(S.dl?'<button data-al="dl">下載'+(S.small?'大圖':'原圖')+'</button>':'')+'<button data-al="cpi">複製圖片</button></div></div>'}
+ if(AL.vmsg)h+='<div class="hint">'+esc(AL.vmsg)+'</div>';
+ return h+'</div>'}
+function alOn(){return MODE=='q'&&$('vt').textContent=='相簿'&&!!document.querySelector('#dv .res.alres')}
+function alView(force){var r=document.querySelector('#dv .res.alres');if(r&&alOn()){r.innerHTML=alHtml();return}
+ if(!force)return;show('相簿',alHtml(),'');var x=document.querySelector('#dv .res');if(x)x.classList.add('alres');alBind()}
+function alPw(msg,run){AL.busy=0;AL.msg=msg;alView();PEND={pw:1,run:function(){AL.msg='';run()}};pwMode(true)}
+function alErr(e,run){if(e&&e.pw){alPw('連線密碼不對，請在下方輸入框重新輸入後按送出',run);return}AL.busy=0;AL.msg=errText(e,'雲端連線失敗，請稍後再試');alView()}
+function alLoad(){if(!CONN.pw){alPw('請在下方輸入框輸入連線密碼後按送出，就會打開相簿',alLoad);return}
+ var my=++AL.seq;AL.msg='讀取中…';alView();
+ gasCall({op:'album'}).then(function(j){if(my!=AL.seq||!alOn())return;AL.L=j.photos||[];AL.msg='';alView();alThumbs()}).catch(function(e){if(my!=AL.seq||!alOn())return;alErr(e,alLoad)})}
+/* 小圖：照目前排列順序，一次 24 張，記在這次的記憶裡 */
+function alThumbs(){var my=++AL.tseq;
+ function next(){if(my!=AL.tseq||!alOn()||!AL.L)return;var need=alList().filter(function(x){return!AL.th[x.id]&&!x.nt}).slice(0,24);if(!need.length)return;
+  gasCall({op:'thumbs',ids:need.map(function(x){return x.id})}).then(function(j){var T=j.t||{};need.forEach(function(x){var t=T[x.id];if(t)AL.th[x.id]='data:'+t.m+';base64,'+t.d;else x.nt=1});if(my!=AL.tseq||!alOn())return;if(AL.v<0)alView();next()})
+  .catch(function(e){if(e&&e.pw){alErr(e,alThumbs);return}need.forEach(function(x){x.nt=1});next()})}
+ next()}
+function alBig(x){if(AL.big[x.id]||x.bl)return;x.bl=1;
+ gasCall({op:'img',id:x.id,s:1600}).then(function(j){x.bl=0;AL.big[x.id]='data:'+j.m+';base64,'+j.d;if(alOn()&&AL.v>=0&&AL.V[AL.v]==x)alView()})
+ .catch(function(e){x.bl=0;if(e&&e.pw){alErr(e,function(){alBig(x)});return}if(alOn()&&AL.v>=0&&AL.V[AL.v]==x){AL.vmsg=errText(e,'大圖讀不到，請稍後再試');alView()}})}
+function alShow(i){AL.v=i;AL.del=0;AL.vmsg='';AL.shr=null;alView();var x=AL.V[i];if(x)alBig(x);var d=$('dv');if(d)d.scrollTop=0}
+function alB2blob(b64,m){var s=atob(b64),n=s.length,u=new Uint8Array(n);for(var i=0;i<n;i++)u[i]=s.charCodeAt(i);return new Blob([u],{type:m})}
+function alShareNow(){var S=AL.shr;if(!S)return;var file;try{file=new File([alB2blob(S.d,S.m)],S.name,{type:S.m})}catch(e){file=null}
+ if(file&&navigator.canShare&&navigator.share){var ok=false;try{ok=navigator.canShare({files:[file]})}catch(e){}
+  if(ok){S.again=0;navigator.share({files:[file]}).then(function(){AL.vmsg='';alView()},function(e){if(e&&e.name=='AbortError'){AL.vmsg='';alView();return}if(e&&e.name=='NotAllowedError'){S.again=1;AL.vmsg='照片準備好了，請再按一次「分享這張」';alView();return}S.dl=1;AL.vmsg='這台裝置沒辦法直接分享，可以下載或複製圖片';alView()});return}}
+ S.dl=!window.BosNative;AL.vmsg=window.BosNative?'這版 APP 還不能分享照片，更新到 1.3.2 就可以；現在可以先複製圖片':'這台裝置沒辦法直接分享，可以下載或複製圖片';alView()}
+function alShare(x){AL.busy=1;AL.vmsg='準備分享中…';AL.shr=null;alView();
+ var got=function(j,small){AL.busy=0;var ext=/\.[^.]+$/.exec(x.name),nm=x.name;if(small&&!/jpe?g$/i.test(j.m||'')){}
+  AL.shr={id:x.id,d:j.d,m:j.m||x.mime||'image/jpeg',name:small?nm.replace(/\.[^.]+$/,'')+'.jpg':nm,small:small,again:0,dl:0};
+  var N=window.BosNative;if(N&&N.shareImage){var r='';try{r=N.shareImage(AL.shr.d,AL.shr.m,AL.shr.name)}catch(e){r='fail'}AL.vmsg=r==='ok'?(small?'原圖太大，分享的是大圖':''):'分享沒有打開，請再試一次';alView();return}
+  AL.vmsg=small?'原圖太大，分享的是大圖':'';alShareNow()};
+ gasCall({op:'raw',id:x.id}).then(function(j){got(j,false)}).catch(function(e){if(e&&e.pw){AL.busy=0;AL.vmsg='';alErr(e,function(){alShare(x)});return}
+  if(e&&e.big){gasCall({op:'img',id:x.id,s:2400}).then(function(j){got(j,true)}).catch(function(e2){AL.busy=0;AL.vmsg=errText(e2,'分享失敗，請稍後再試');alView()});return}
+  AL.busy=0;AL.vmsg=errText(e,'分享失敗，請稍後再試');alView()})}
+function alDl(){var S=AL.shr;if(!S)return;try{var u=URL.createObjectURL(alB2blob(S.d,S.m)),a=document.createElement('a');a.href=u;a.download=S.name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},60000);AL.vmsg='已開始下載';}catch(e){AL.vmsg='下載失敗，請再試一次'}alView()}
+function alCopy(){var x=AL.V[AL.v],src=x&&(AL.big[x.id]||AL.th[x.id]);if(!src){AL.vmsg='大圖還在載入，好了再複製';alView();return}
+ var im=new Image();im.onload=function(){var cv=document.createElement('canvas');cv.width=im.naturalWidth;cv.height=im.naturalHeight;cv.getContext('2d').drawImage(im,0,0);
+  cpImg(cv).then(function(ok){AL.vmsg=ok?'圖片已複製，可以直接貼上':'這台裝置不能複製圖片';alView()})};
+ im.onerror=function(){AL.vmsg='這台裝置不能複製圖片';alView()};im.src=src}
+function alDel(x){AL.busy=1;AL.del=0;AL.vmsg='刪除中…';alView();
+ gasCall({op:'trash',id:x.id}).then(function(){AL.busy=0;AL.L=AL.L.filter(function(y){return y.id!=x.id});delete AL.th[x.id];delete AL.big[x.id];AL.shr=null;
+  var V=AL.V=alList();if(!V.length){AL.v=0;AL.vmsg='已刪除，這裡沒有其他照片了。';alView();return}if(AL.v>=V.length)AL.v=V.length-1;AL.vmsg='已刪除，丟進雲端垃圾桶';alView();alBig(V[AL.v])})
+ .catch(function(e){AL.busy=0;AL.vmsg='';if(e&&e.pw){alErr(e,function(){alDel(x)});return}AL.vmsg=errText(e,'刪除失敗，請稍後再試');alView()})}
+function alInput(){var i=document.getElementById('alf');if(!i){i=document.createElement('input');i.type='file';i.id='alf';i.accept='image/*';i.multiple=true;i.style.display='none';document.body.appendChild(i);
+ i.onchange=function(){var F=Array.prototype.slice.call(i.files||[]);i.value='';if(F.length)alUpload(F,AL.upCat)}}return i}
+function alUpload(F,cat){if(!cat)return;var S=upStamp(new Date()),side=upSide();
+ var U=F.filter(function(f){return/^image\//.test(f.type||'')||/\.(jpe?g|png|gif|webp|heic|heif|bmp|tiff?)$/i.test(f.name||'')}).map(function(f){return{f:f,name:f.name||'未命名',cat:cat,ext:upExt(f),p:0,done:0,err:'',st:''}});
+ if(!U.length){AL.msg='選的不是圖片';alView();return}
+ AL.ups=AL.ups.concat(U);AL.msg='';alView();var i=0;
+ function next(){if(i>=U.length){alLoad();return}var u=U[i++];
+  cloudPut(u.f,{cat:cat,side:side,ext:u.ext,date:S.date,time:S.time},function(p){u.p=p;u.st='';alView()})
+  .then(function(r){u.st='記錄中…';u.p=1;alView();return gasCall({op:'uprec',fileId:r.id,cat:cat,side:side,date:S.date,time:S.time,y:S.y,m:S.m,id:S.id+String(Math.floor(Math.random()*900)+100)})})
+  .then(function(o){u.done=1;if(o&&o.name)u.name=o.name;alView();next()},function(e){if(e&&e.pw){AL.ups=AL.ups.filter(function(x){return U.indexOf(x)<0});alErr(e,function(){alUpload(U.map(function(x){return x.f}),cat)});return}
+   u.err=errText(e,'上傳失敗，請稍後再試');alView();next()})}
+ next()}
+function alUpPick(cat){AL.upCat=cat;AL.pick=0;alView();if(!CONN.pw){alPw('請在下方輸入框輸入連線密碼後按送出，再按上傳照片',function(){alLoad()});return}try{alInput().click()}catch(e){}}
+function alSetCat(c,push){if(c==AL.cat)return;var prev=AL.cat;if(push)vLevel({f:function(){AL.v=-1;alSetCat(prev,false)}});AL.cat=c;AL.v=-1;AL.pick=0;alView();alThumbs();var d=$('dv');if(d)d.scrollTop=0}
+function alBind(){if(AL.bound)return;AL.bound=1;
+ document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-al]');if(!b||!b.closest('.alres'))return;e.stopPropagation();alClick(b.getAttribute('data-al'),b)})}
+function alClick(k,b){var x=AL.v>=0?AL.V[AL.v]:null;
+ if(k=='cat'){alSetCat(b.getAttribute('data-c')||'',true);return}
+ if(k=='sort'){AL.sort=b.getAttribute('data-s');alView();alThumbs();return}
+ if(k=='open'){var i=+b.getAttribute('data-i');AL.V=alList();if(!AL.V[i])return;vLevel({f:function(){AL.v=-1;AL.shr=null;AL.vmsg='';alView()}});alShow(i);return}
+ if(k=='prev'&&AL.v>0){alShow(AL.v-1);return}
+ if(k=='next'&&AL.v<AL.V.length-1){alShow(AL.v+1);return}
+ if(k=='upl'){if(AL.cat)alUpPick(AL.cat);else{AL.pick=1;alView()}return}
+ if(k=='upc'){alUpPick(b.getAttribute('data-c'));return}
+ if(k=='upx'){AL.pick=0;alView();return}
+ if(k=='uclear'){AL.ups=AL.ups.filter(function(u){return!(u.done||u.err)});alView();return}
+ if(AL.busy)return;
+ if(k=='share'&&x){alShare(x);return}
+ if(k=='share2'){alShareNow();return}
+ if(k=='dl'){alDl();return}
+ if(k=='cpi'){alCopy();return}
+ if(k=='del'){AL.del=1;alView();return}
+ if(k=='dcancel'){AL.del=0;alView();return}
+ if(k=='delok'&&x){alDel(x);return}}
+function albumStart(cat){alBind();AL.v=-1;AL.cat=cat||'';AL.pick=0;AL.msg='';AL.shr=null;AL.vmsg='';AL.del=0;AL.busy=0;alView(true);alLoad()}
 })();
 </script>
 </body>
