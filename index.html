@@ -2010,7 +2010,7 @@ document.addEventListener('click',function(e){var dv=$('dv');if(!dv||!dv.contain
  var p=e.target.closest('[data-q]');if(p){e.preventDefault();ask(p.getAttribute('data-q'));return}
  var r=e.target.closest('[data-ri]');if(r){var x=RW[+r.getAttribute('data-ri')];if(x)showDetail(x[0],x[1]);return}
  var it=e.target.closest('[data-ii]');if(it){var y=IX[+it.getAttribute('data-ii')];if(y)itemDetail(y)}});
-/* 同一天多筆的表格：每一天一個顏色；電腦版日期合併成一格 */
+/* 有日期的表格：每一天一個顏色（隔天換色）；同一天多筆時電腦版日期合併成一格 */
 var DAY_C=[['#a87b00','#fff4c7'],['#00897b','#dcf3ef'],['#6741d9','#ece4ff'],['#e8590c','#ffe8d6'],['#2e7d32','#e4f3e1'],['#0c8599','#dcf5f7'],['#8f5b00','#fbefd5'],['#c2255c','#fde4ee']];
 function dayTint(root){Array.prototype.forEach.call(root.querySelectorAll('table.tb:not(.it):not([data-dt])'),function(t){t.setAttribute('data-dt','1');
  var TR=Array.prototype.slice.call(t.rows),h=TR[0];
@@ -2018,7 +2018,7 @@ function dayTint(root){Array.prototype.forEach.call(root.querySelectorAll('table
   if(gc&&r.cells.length&&r.cells[0].tagName=='TD'&&!/\br-(hi|lo|in|out)\b/.test(r.className)){r.style.setProperty('--c',gc[0]);r.style.setProperty('--l',gc[1])}});return}
  if(!h||!h.cells.length||!/日期$/.test(h.cells[0].textContent.trim()))return;
  var R=TR.filter(function(r){return r.cells.length>1&&r.cells[0].tagName=='TD'}),cnt={},ord=[];R.forEach(function(r){var k=r.cells[0].textContent.trim();if(!cnt[k]){cnt[k]=0;ord.push(k)}cnt[k]++});
- if(!ord.some(function(k){return cnt[k]>1}))return;
+ if(ord.length<2)return;
  var sem=function(r){return/\br-(hi|lo|in|out)\b/.test(r.className)},merge=!MOB&&!document.documentElement.classList.contains('m');if(merge)t.classList.add('dm');
  var first={};R.forEach(function(r){var k=r.cells[0].textContent.trim(),c=DAY_C[ord.indexOf(k)%DAY_C.length],d=r.cells[0];
   if(sem(r)){d.style.background=c[0];d.style.color='#fff'}else{r.style.setProperty('--c',c[0]);r.style.setProperty('--l',c[1])}
