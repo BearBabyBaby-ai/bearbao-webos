@@ -40,6 +40,9 @@ html,body{height:100%;background:#0b1224;font-family:"Huninn","jf open 粉圓","
 .q .k{font-size:14px;color:#e3eeff;white-space:nowrap;letter-spacing:.06em}
 .q .v{font-size:25px;font-weight:400;white-space:nowrap;line-height:1.25;color:#fff}
 .q .s{font-size:13px;color:#e3eeff;white-space:nowrap}
+/* 快速資訊字太長：整段縮小字體放進框內，不跑出框、不截字 */
+.q>div:last-child{flex:1;min-width:0;overflow:hidden}
+.q .v,.q .s{overflow:hidden}
 /* panels */
 .pn{border-radius:26px;overflow:hidden}
 .ph{height:54px;display:flex;align-items:center;gap:10px;padding:0 16px;font-size:19px;font-weight:400;color:#fff;letter-spacing:.06em;position:sticky;top:0;z-index:2;background:inherit}
@@ -420,6 +423,7 @@ html.m,html.m body{height:auto;min-height:100%}
 .m .q .k{font-size:13px}
 .m .q .v,.m .q .s{grid-column:1/-1;white-space:normal;overflow-wrap:anywhere}
 .m .q .v{font-size:16px;line-height:1.3}
+.m .q .v,.m .q .s{overflow:visible}
 .m .q .s{font-size:12px;line-height:1.4}
 .m .q:hover{transform:none}
 /* 各區塊依序往下排 */
@@ -613,6 +617,15 @@ html.m,html.m body{height:auto;min-height:100%}
 .cp.rnd.on{background:#ffd43b;color:#3d2a00}
 .mrbtn{margin:6px 0 8px}.mrbtn span{display:inline-block;cursor:pointer;border-radius:10px;padding:6px 14px;background:#ffd43b;color:#3d2a00;font-size:13px}
 #dv .tb.dm td.dd{vertical-align:top;padding-top:10px}
+
+/* 同一天合併日期的表格：同一天的各列連成一塊（列與列之間細線），不同天之間才留空隙 */
+#dv .tb.dm{border-spacing:0}
+#dv .tb.dm td{border-top:1px solid rgba(27,39,51,.10);background-clip:padding-box}
+#dv .tb.dm tr.gs td{border-top:7px solid transparent}
+#dv .tb.dm tr:not(.gs) td:last-child{border-top-right-radius:0}
+#dv .tb.dm tr:not(.ge) td:last-child{border-bottom-right-radius:0}
+#dv .tb.dm td:not(.dd):not(:last-child){border-radius:0}
+#dv .tb.dm td.dd{border-radius:10px 0 0 10px;border-top:7px solid transparent}
 
 /* ===== 熊寶編年史（WebOS 版）：淺色活潑，圓體，不用粗體、藍字、粉紅 ===== */
 .mod-chron .cgame{position:absolute;inset:0 10px 10px 10px;display:flex;flex-direction:column;background:linear-gradient(160deg,#fff8e6 0%,#eefaf3 55%,#e9f7fb 100%);border-radius:16px;color:#3b3125;font-family:"Huninn",sans-serif;font-weight:400;overflow:hidden}
@@ -1156,6 +1169,9 @@ function flights(){var A=(D.arr||[]).slice(2).filter(function(r){return clean(r[
  return{A:A,P:P}}
 function done(rm){return/已到|已飛|Arrived|Departed|取消|Cancel/i.test(rm)}
 function bad(rm){return/延|取消|Delay|Cancel/i.test(rm)}
+/* 上方快速資訊：文字超過框寬就逐級縮小字體（電腦版；手機版本來就換行） */
+function qFit(){if(MOB||document.documentElement.classList.contains('m')||document.body.classList.contains('m'))return;['qTv','qFv','qWv','qTs','qFs','qWs'].forEach(function(id){var e=$(id);if(!e)return;e.style.fontSize='';var f=parseFloat(getComputedStyle(e).fontSize)||20,lo=/s$/.test(id)?10:14;while(e.scrollWidth>e.clientWidth+1&&f>lo){f-=1;e.style.fontSize=f+'px'}})}
+(function(){var q=document.querySelector('.quick'),t=0,run=function(){clearTimeout(t);t=setTimeout(qFit,30)};if(q&&window.MutationObserver)new MutationObserver(run).observe(q,{childList:true,characterData:true,subtree:true});window.addEventListener('resize',run);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(run);run()})();
 function renderFlChip(){var F=flights(),all=F.A;if(!all.length){$('qFv').textContent='無資料';$('qFs').textContent='';return}
  var t=now(),nx=null;all.filter(function(x){return!done(x.rm)}).forEach(function(x){var tm=x.chg||x.act||x.sch;if(isHM(tm)&&tm>=t.hm&&(!nx||tm<nx.tm))nx={tm:tm,x:x}});
  var nb=all.filter(function(x){return bad(x.rm)}).length;
@@ -2371,7 +2387,8 @@ function dayTint(root){Array.prototype.forEach.call(root.querySelectorAll('table
  var sem=function(r){return SEM_RE.test(r.className)},merge=!MOB&&!document.documentElement.classList.contains('m');if(merge)t.classList.add('dm');
  var first={};R.forEach(function(r){var k=r.cells[0].textContent.trim(),c=DAY_C[ord.indexOf(k)%DAY_C.length],d=r.cells[0];
   if(sem(r)){d.style.background=c[0];d.style.color='#fff'}else{r.style.setProperty('--c',c[0]);r.style.setProperty('--l',c[1])}
-  d.classList.add('dd');if(merge){if(first[k]){d.parentNode.removeChild(d);first[k].rowSpan++}else{first[k]=d;d.style.background=c[0];d.style.color='#fff'}}})})}
+  d.classList.add('dd');if(merge){if(first[k]){d.parentNode.removeChild(d);first[k].rowSpan++}else{first[k]=d;d.style.background=c[0];d.style.color='#fff';r.classList.add('gs')}}})
+ if(merge)R.forEach(function(r,i){var n=R[i+1];if(!n||n.classList.contains('gs'))r.classList.add('ge')})})}
 (function(){var dv=$('dv');if(!dv||!window.MutationObserver)return;new MutationObserver(function(){try{dayTint(dv)}catch(e){}}).observe(dv,{childList:true,subtree:true})})();
 /* ---- 查詢結果下方：「一鍵複製內容轉圖片」「輸出發表用文字」兩個按鈕（照熊寶工作中：點表格、點資料框都不複製；只有選單、輸入密碼的不加） ---- */
 var CP_LAST={};var CP_SEP='\n----------------------------------------\n\n';
