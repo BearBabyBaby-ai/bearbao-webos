@@ -1723,9 +1723,10 @@ function filmDraw(){var w=FM.cur;if(!FM.map||!w)return;var seq=++FM.seq;if(FM.la
  lg.ports.forEach(function(p){all.push(p.ll);if(pn[p.name])return;pn[p.name]=1;L.marker(p.ll,{icon:L.divIcon({className:'wpin',html:'<span style="background:#0e7490;width:24px;height:24px;line-height:24px">⛴</span>',iconSize:[24,24],iconAnchor:[12,12]})}).addTo(FM.layer).bindTooltip(p.name,{permanent:true,direction:'left',offset:[-12,0],className:'wtip'})});
  w.stops.forEach(function(s){FM.marks[s.no]=L.marker([s.lat,s.lng],{zIndexOffset:500,icon:pinIcon(s.no,secCol(s.sec,w.color))}).addTo(FM.layer).bindPopup(filmPop(s)).bindTooltip(s.name,{direction:'right',offset:[12,0],className:'wtip'})});
  setTimeout(function(){FM.map.invalidateSize();if(all.length)FM.map.fitBounds(all,{padding:[30,30]})},60);
- lg.legs.forEach(function(leg){if(leg.type==='sea'){all=all.concat(leg.pts);L.polyline(leg.pts,{color:secCol(leg.sec,w.color),weight:3,dashArray:'8 8'}).addTo(FM.layer)}});
+ var sd={};lg.legs.forEach(function(leg){if(leg.type==='sea'){all=all.concat(leg.pts);if(seaDup(sd,leg.pts))return;L.polyline(leg.pts,{color:secCol(leg.sec,w.color),weight:3,dashArray:'8 8'}).addTo(FM.layer)}});
  lg.legs.filter(function(l){return l.type==='road'}).reduce(function(p,leg){return p.then(function(){if(seq!==FM.seq)return;var c=secCol(leg.sec,w.color);
   var got=leg.lines?Promise.resolve({lines:leg.lines,miss:leg.miss||0}):roadSegs(leg.pts);return got.then(function(r){leg.lines=r.lines;leg.miss=r.miss;if(seq!==FM.seq)return;r.lines.forEach(function(line){L.polyline(line,{color:c,weight:5,opacity:.9}).addTo(FM.layer)});miss+=r.miss})})},Promise.resolve()).then(function(){if(seq===FM.seq)roadMiss(FM.el,miss)})}
+function seaDup(sd,pts){var f=pts[0],t=pts[pts.length-1],k=function(a,b){return a[0].toFixed(4)+','+a[1].toFixed(4)+'>'+b[0].toFixed(4)+','+b[1].toFixed(4)};if(sd[k(t,f)]||sd[k(f,t)])return true;sd[k(f,t)]=1;return false}
 function roadMiss(el,n){var h=el&&el.querySelector('.rhd');if(!h)return;var x=h.querySelector('.rmiss');if(x)x.remove();if(n)h.insertAdjacentHTML('beforeend','<span class="rmiss">部分道路暫時讀不到，稍後重開會再讀</span>')}
 function filmChoose(el,key){var pv=FM.cur;if(pv&&pv.key!==key)vLevel({f:function(){filmChoose(el,pv.key)}});FM.cur=FM.works.filter(function(w){return w.key===key})[0]||FM.works[0];
  el.querySelector('.tbar').innerHTML=FM.works.map(function(w){return'<span class="cp'+(w===FM.cur?' on':'')+'" data-fw="'+w.key+'" style="--c:'+w.color+'">'+esc(w.name)+'</span>'}).join('');filmList(el);filmDraw()}
@@ -2002,7 +2003,7 @@ function filmCount(w){return w.stops.length+' 站'+(w.pending?'・'+w.pending+' 
 function filmRoads(w){var lg=w.lg||(w.lg=filmLegs(w)),miss=0;return lg.legs.filter(function(l){return l.type==='road'}).reduce(function(p,l){return p.then(function(){if(l.lines){miss+=l.miss||0;return}return roadSegs(l.pts).then(function(r){l.lines=r.lines;l.miss=r.miss;miss+=r.miss})})},Promise.resolve()).then(function(){return miss})}
 function filmDl(el,btn){var w=FM.cur;if(!w||btn.disabled)return;btn.disabled=true;rtMsg(el,'路線圖製作中…');
  filmRoads(w).then(function(miss){return rtFonts().then(function(){var lg=w.lg,legs=[],blocks=[];
-  lg.legs.forEach(function(l){var c=secCol(l.sec,w.color);if(l.type==='sea')legs.push({sea:1,line:l.pts,c:c});else(l.lines||[]).forEach(function(x){legs.push({line:x,c:c})})});
+  var sd={};lg.legs.forEach(function(l){var c=secCol(l.sec,w.color);if(l.type==='sea'){if(!seaDup(sd,l.pts))legs.push({sea:1,line:l.pts,c:c})}else(l.lines||[]).forEach(function(x){legs.push({line:x,c:c})})});
   w.secs.forEach(function(sec){var c=secCol(sec.title,w.color);blocks.push({h:sec.title+(isBoat(sec.title)&&lg.secPort[sec.title]?'　⛴ '+lg.secPort[sec.title]+' 搭船前往':''),c:c});
    sec.stops.forEach(function(s){blocks.push({no:s.no||'',c:c,name:s.name+(s.no?'':'（待定位）'),lines:s.scene?[s.scene]:[]})})});
   return rtImage({color:w.color,title:w.name,sub:[w.type,w.year,filmCount(w)].filter(Boolean).join('・'),blocks:blocks,legs:legs,ports:lg.ports,miss:miss,note:lg.ports.length?'航線為示意，非實測航道':'',
