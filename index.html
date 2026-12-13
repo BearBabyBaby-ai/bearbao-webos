@@ -548,6 +548,11 @@ html.m,html.m body{height:auto;min-height:100%}
 #dv .tb.t-sun{--c:#e8590c;--l:#ffe8d6}
 #dv .tb.t-wx{--c:#a87b00;--l:#fff4c7}
 #dv .tb.t-fl{--c:#6741d9;--l:#ece4ff}
+#dv .tb.t-fl tr.a-ae{--c:#6741d9;--l:#ece4ff}#dv .tb.t-fl tr.a-ur{--c:#2b8a3e;--l:#e3f4e6}#dv .tb.t-fl tr.a-da{--c:#d9480f;--l:#ffe8d6}#dv .tb.t-fl tr.a-ot{--c:#455a64;--l:#e7edf0}
+/* 航班表欄寬固定，抵達與出發兩張表上下對齊 */
+#dv .tb.t-fl{table-layout:fixed;width:100%;max-width:660px}
+#dv .tb.t-fl th:nth-child(1){width:96px}#dv .tb.t-fl th:nth-child(2){width:72px}#dv .tb.t-fl th:nth-child(3){width:86px}#dv .tb.t-fl th:nth-child(4){width:72px}#dv .tb.t-fl th:nth-child(5){width:150px}#dv .tb.t-fl th:nth-child(6){width:86px}
+.m #dv .tb.t-fl{table-layout:auto;width:auto}
 #dv .tb.t-led tr.r-in{--c:#2e7d32;--l:#e4f3e1}
 #dv .tb.t-led tr.r-out,#dv .tb.t-led{--c:#d9480f;--l:#ffe8d1}
 #dv .tb.t-rem{--c:#0c8599;--l:#dcf5f7}
@@ -1121,6 +1126,13 @@ function loadWx(){return Promise.all([get(OMF).then(JSON.parse),get(OMM).then(JS
  try{if(M&&M.hourly&&M.hourly.wave_height)M.hourly.time.forEach(function(t,i){mh[t]=M.hourly.wave_height[i]});if(M&&M.daily&&M.daily.wave_height_max)M.daily.time.forEach(function(t,i){md[t]=M.daily.wave_height_max[i]})}catch(e){}
  WX={h:H.time.map(function(t,i){return{date:t.slice(0,10).replace(/-/g,'/'),time:t.slice(11,16),wx:sky(H.weather_code[i]),temp:Math.round(H.temperature_2m[i]),rain:H.precipitation_probability[i],wd:dirOf(H.wind_direction_10m[i]),bf:bft(H.wind_speed_10m[i]),wave:mh[t]}}),
   d:Dd.time.map(function(t,i){return{date:t.replace(/-/g,'/'),wx:sky(Dd.weather_code[i]),hi:Math.round(Dd.temperature_2m_max[i]),lo:Math.round(Dd.temperature_2m_min[i]),rain:Dd.precipitation_probability_max[i],wd:dirOf(Dd.wind_direction_10m_dominant[i]),bf:bft(Dd.wind_speed_10m_max[i]),wave:md[t]}})}})}
+/* 降雨：今天看現在這小時與之後最高是幾點；其他日子看全天最高是幾點，不把晚上的機率當成整天 */
+function rainInfo(k){if(!WX)return null;var t=now(),cur=t.key+' '+p2(t.h)+':00',L=WX.h.filter(function(x){return x.date==k&&x.rain!=null&&(k!=t.key||x.date+' '+x.time>=cur)});if(!L.length)return null;
+ var m=L[0];L.forEach(function(x){if(x.rain>m.rain)m=x});return{now:k==t.key?L[0].rain:null,max:m.rain,at:m.time}}
+function rainCell(x){var r=rainInfo(x.date);if(!r)return x.rain==null?'—':x.rain+'%';if(r.now!=null)return r.max>r.now?'現在 '+r.now+'%，'+r.at+' 最高 '+r.max+'%':r.now+'%';return'最高 '+r.max+'%（'+r.at+'）'}
+function rainTxt(k,w){var r=rainInfo(k);if(!r)return'降雨 '+(w&&w.rain!=null?w.rain+'%':'—');
+ if(r.now!=null)return r.max>r.now?'降雨 現在 '+r.now+'%，'+r.at+' 最高 '+r.max+'%':'降雨 '+r.now+'%';
+ return'降雨最高 '+r.max+'%（'+r.at+'）'}
 function curWx(){if(!WX)return null;var t=now(),cur=t.key+' '+p2(t.h)+':00',c=null;WX.h.forEach(function(x){if(x.date+' '+x.time<=cur)c=x});return c||WX.h[0]}
 function renderWxChip(){var x=curWx();if(!x){$('qWv').textContent='暫時無法讀取';$('qWs').textContent='';return}
  $('qWv').textContent=x.temp+'°C '+x.wx;$('qWs').textContent=x.wd+' '+x.bf+' 級'+(wv(x.wave)?'・浪高 '+wv(x.wave):'')}
@@ -1149,20 +1161,20 @@ function tideTable(from,days){var R=tideRows(),out='',to=addDays(from,days-1),by
 function viewTide(from,days){from=from||now().key;days=days||7;show('分海',(days==1?'<h3>'+dlab(from)+'</h3>':'<h3>'+dayWord(from)+'起 '+days+' 天</h3>')+tideTable(from,days),'奎壁山')}
 function flTable(L,dir){if(!L.length)return'<div class="hint">沒有資料</div>';
  var h='<table class="tb t-fl"><tr><th>航空公司</th><th>班次</th><th>'+(dir=='抵達'?'來自':'目的地')+'</th><th>表定</th><th>'+(dir=='抵達'?'預估／實際到達':'預估／實際起飛')+'</th><th>備註</th></tr>';
- L.forEach(function(x){h+='<tr><td>'+esc(x.air)+'</td><td>'+esc(x.no)+'</td><td>'+esc(x.city)+'</td><td>'+esc(x.sch)+'</td><td'+(x.chg?' class="chg"':'')+'>'+esc(x.chg||x.act)+'</td><td'+(bad(x.rm)?' class="bad"':'')+'>'+esc(x.rm.replace(/[A-Za-z ]+$/,''))+'</td></tr>'});return h+'</table>'}
+ L.forEach(function(x){h+='<tr class="'+(/華信/.test(x.air)?'a-ae':/立榮/.test(x.air)?'a-ur':/德安/.test(x.air)?'a-da':'a-ot')+'"><td>'+esc(x.air)+'</td><td>'+esc(x.no)+'</td><td>'+esc(x.city)+'</td><td>'+esc(x.sch)+'</td><td'+(x.chg?' class="chg"':'')+'>'+esc(x.chg||x.act)+'</td><td'+(bad(x.rm)?' class="bad"':'')+'>'+esc(x.rm.replace(/[A-Za-z ]+$/,''))+'</td></tr>'});return h+'</table>'}
 var FPER=null;
 function viewFlights(c,dir){var F=flights(),per=FPER,f=function(L){return L.filter(function(x){var v=x.chg||x.act||x.sch;return(!c||x.city.indexOf(c)>=0)&&(!per||isHM(v)&&v>=per[0]&&v<=per[1])})},h='';FPER=null;
- if(dir!='起飛')h+='<h3>抵達澎湖</h3>'+flTable(f(F.A),'抵達');if(dir!='抵達')h+='<h3>從澎湖出發</h3>'+flTable(f(F.P),'起飛');show('航班',h,'今日'+(c?'・'+c:''))}
+ if(dir!='起飛')h+='<h3>抵達澎湖</h3>'+flTable(f(F.A),'抵達');if(dir=='起飛')h+='<h3>從澎湖出發</h3>'+flTable(f(F.P),'起飛');show('航班',h,'今日'+(c?'・'+c:''))}
 function viewWx(day,days){if(!WX){show('天氣','<div class="hint">天氣資料暫時無法讀取</div>');return}
  if(day&&days>1){var to=addDays(day,days-1),DL=WX.d.filter(function(x){return x.date>=day&&x.date<=to});
   if(!DL.length){show('天氣','<div class="hint">這段日期沒有天氣預報（只有未來 7 天）</div>','湖西');return}
-  show('天氣','<h3>'+dlab(day)+'～'+dlab(to)+'</h3><table class="tb t-wx"><tr><th>日期</th><th>天氣</th><th>溫度</th><th>降雨</th><th>風向</th><th>風級</th><th>最大浪高</th></tr>'+DL.map(function(x){return'<tr'+(x.date==now().key?' class="hl"':'')+'><td>'+dlab(x.date)+'</td><td>'+x.wx+'</td><td>'+x.lo+'～'+x.hi+'°C</td><td>'+(x.rain==null?'—':x.rain+'%')+'</td><td>'+x.wd+'</td><td>'+x.bf+' 級</td><td>'+(wv(x.wave)||'—')+'</td></tr>'}).join('')+'</table>'+(DL.length<days?'<div class="hint">之後的日期還沒有預報（只有未來 7 天）</div>':''),'湖西');return}
+  show('天氣','<h3>'+dlab(day)+'～'+dlab(to)+'</h3><table class="tb t-wx"><tr><th>日期</th><th>天氣</th><th>溫度</th><th>降雨</th><th>風向</th><th>風級</th><th>最大浪高</th></tr>'+DL.map(function(x){return'<tr'+(x.date==now().key?' class="hl"':'')+'><td>'+dlab(x.date)+'</td><td>'+x.wx+'</td><td>'+x.lo+'～'+x.hi+'°C</td><td>'+rainCell(x)+'</td><td>'+x.wd+'</td><td>'+x.bf+' 級</td><td>'+(wv(x.wave)||'—')+'</td></tr>'}).join('')+'</table>'+(DL.length<days?'<div class="hint">之後的日期還沒有預報（只有未來 7 天）</div>':''),'湖西');return}
  var t=now(),h='',cur=t.key+' '+p2(t.h)+':00';
  var H=WX.h.filter(function(x){return day?x.date==day:x.date+' '+x.time>=cur}).slice(0,day?24:24);
  if(H.length){h+='<h3>'+(day?dlab(day)+' 逐時':'接下來 24 小時')+'</h3><table class="tb t-wx"><tr><th>日期</th><th>時間</th><th>天氣</th><th>溫度</th><th>降雨</th><th>風向</th><th>風級</th><th>浪高</th></tr>';
   H.forEach(function(x){h+='<tr><td>'+x.date.slice(5)+'（'+W[wdOf(x.date)]+'）</td><td>'+x.time+'</td><td>'+x.wx+'</td><td>'+x.temp+'°C</td><td>'+(x.rain==null?'—':x.rain+'%')+'</td><td>'+x.wd+'</td><td>'+x.bf+' 級</td><td>'+(wv(x.wave)||'—')+'</td></tr>'});h+='</table>'}
  if(!day){h+='<h3>未來 7 天</h3><table class="tb t-wx"><tr><th>日期</th><th>天氣</th><th>溫度</th><th>降雨</th><th>風向</th><th>風級</th><th>最大浪高</th></tr>';
-  WX.d.forEach(function(x){h+='<tr'+(x.date==t.key?' class="hl"':'')+'><td>'+dlab(x.date)+'</td><td>'+x.wx+'</td><td>'+x.lo+'～'+x.hi+'°C</td><td>'+(x.rain==null?'—':x.rain+'%')+'</td><td>'+x.wd+'</td><td>'+x.bf+' 級</td><td>'+(wv(x.wave)||'—')+'</td></tr>'});h+='</table>'}
+  WX.d.forEach(function(x){h+='<tr'+(x.date==t.key?' class="hl"':'')+'><td>'+dlab(x.date)+'</td><td>'+x.wx+'</td><td>'+x.lo+'～'+x.hi+'°C</td><td>'+rainCell(x)+'</td><td>'+x.wd+'</td><td>'+x.bf+' 級</td><td>'+(wv(x.wave)||'—')+'</td></tr>'});h+='</table>'}
  show('天氣',h||'<div class="hint">'+dlab(day)+'沒有天氣預報</div>','湖西')}
 
 /* ---------- 輸入欄：自然語句 ---------- */
@@ -1268,8 +1280,8 @@ function dayFacts(k){var out=[],R=tideIn(k,k),sp=R.map(function(x){return x.sep}
  var lo=R.filter(function(x){return/乾潮/.test(x.st)&&isHM(x.time)}).map(function(x){return x.time}),hi=R.filter(function(x){return/滿潮/.test(x.st)&&isHM(x.time)}).map(function(x){return x.time});
  if(lo.length||hi.length)out.push({cat:'潮汐',time:(lo.concat(hi).sort()[0])||'',text:(lo.length?'乾潮 '+lo.join('、'):'')+(hi.length?(lo.length?'・':'')+'滿潮 '+hi.join('、'):'')});
  if(r)out.push({cat:'日出',time:r.rise||'',text:'日出 '+(r.rise||'—')+'・日落 '+(r.set||'—')});
- var w=WX&&WX.d.filter(function(x){return x.date==k})[0];if(w)out.push({cat:'天氣',time:'',text:w.wx+' '+w.lo+'～'+w.hi+'°C・降雨 '+(w.rain==null?'—':w.rain+'%')+'・'+w.wd+' '+w.bf+' 級'+(wv(w.wave)?'・浪高 '+wv(w.wave):'')});
- if(k==now().key){var F=flights(),all=F.A.concat(F.P);if(all.length){var nb=all.filter(function(x){return bad(x.rm)}).length;out.push({cat:'航班',time:'',text:'抵達 '+F.A.length+' 班・出發 '+F.P.length+' 班'+(nb?'・延誤或取消 '+nb+' 班':'・正常')})}}
+ var w=WX&&WX.d.filter(function(x){return x.date==k})[0];if(w)out.push({cat:'天氣',time:'',text:w.wx+' '+w.lo+'～'+w.hi+'°C・'+rainTxt(k,w)+'・'+w.wd+' '+w.bf+' 級'+(wv(w.wave)?'・浪高 '+wv(w.wave):'')});
+ if(k==now().key){var F=flights(),all=F.A;if(all.length){var nb=all.filter(function(x){return bad(x.rm)}).length;out.push({cat:'航班',time:'',text:'抵達 '+F.A.length+' 班'+(nb?'・延誤或取消 '+nb+' 班':'・正常')})}}
  return out}
 function ledIn(from,to){if(!FIN||!FIN.ledger)return null;return FIN.ledger.filter(function(l){var d=normDate(l['日期']);return d&&d>=from&&d<=to}).sort(function(a,b){return normDate(a['日期']).localeCompare(normDate(b['日期']))})}
 function dayOverview(from,days){var to=addDays(from,days-1),h='',n=0,sec=function(t,x){h+='<h3>'+t+'</h3>'+x;n++};
@@ -1278,9 +1290,9 @@ function dayOverview(from,days){var to=addDays(from,days-1),h='',n=0,sec=functio
  var TL=tideIn(from,to).filter(function(x){return/乾潮|滿潮/.test(x.st)&&isHM(x.time)});
  if(TL.length)sec('潮汐',(days==1?'<table class="tb t-tide"><tr><th>時間</th><th>潮汐</th></tr>'+TL.map(function(x){return'<tr class="'+tdc(x.st)+'"><td>'+x.time+'</td><td>'+x.st+'</td></tr>'}).join(''):'<table class="tb t-tide"><tr><th>日期</th><th>時間</th><th>潮汐</th></tr>'+TL.map(function(x){return'<tr class="'+tdc(x.st)+'"><td>'+dlab(x.date)+'</td><td>'+x.time+'</td><td>'+x.st+'</td></tr>'}).join(''))+'</table>');
  var WL=WX?WX.d.filter(function(x){return x.date>=from&&x.date<=to}):[];
- if(WL.length)sec('天氣',(days==1?'':'')+'<table class="tb t-wx"><tr><th>日期</th><th>天氣</th><th>溫度</th><th>降雨</th><th>風向</th><th>風級</th><th>最大浪高</th></tr>'+WL.map(function(x){return'<tr><td>'+dlab(x.date)+'</td><td>'+x.wx+'</td><td>'+x.lo+'～'+x.hi+'°C</td><td>'+(x.rain==null?'—':x.rain+'%')+'</td><td>'+x.wd+'</td><td>'+x.bf+' 級</td><td>'+(wv(x.wave)||'—')+'</td></tr>'}).join('')+'</table>');
- var tk=now().key;if(tk>=from&&tk<=to){var F=flights(),all=F.A.concat(F.P);if(all.length){var B=all.filter(function(x){return bad(x.rm)});
-  sec('今日航班','<div class="hint">抵達 '+F.A.length+' 班、出發 '+F.P.length+' 班'+(B.length?'，延誤或取消 '+B.length+' 班：':'，都正常。')+'</div>'+(B.length?flTable(B.filter(function(x){return x.dir=='抵達'}),'抵達')+flTable(B.filter(function(x){return x.dir=='起飛'}),'起飛').replace('<div class="hint">沒有資料</div>',''):'').replace(/^<div class="hint">沒有資料<\/div>/,''))}}
+ if(WL.length)sec('天氣',(days==1?'':'')+'<table class="tb t-wx"><tr><th>日期</th><th>天氣</th><th>溫度</th><th>降雨</th><th>風向</th><th>風級</th><th>最大浪高</th></tr>'+WL.map(function(x){return'<tr><td>'+dlab(x.date)+'</td><td>'+x.wx+'</td><td>'+x.lo+'～'+x.hi+'°C</td><td>'+rainCell(x)+'</td><td>'+x.wd+'</td><td>'+x.bf+' 級</td><td>'+(wv(x.wave)||'—')+'</td></tr>'}).join('')+'</table>');
+ var tk=now().key;if(tk>=from&&tk<=to){var F=flights(),all=F.A;if(all.length){var B=all.filter(function(x){return bad(x.rm)});
+  sec('今日航班','<div class="hint">抵達 '+F.A.length+' 班'+(B.length?'，延誤或取消 '+B.length+' 班：':'，都正常。')+'</div>'+(B.length?flTable(B,'抵達'):'').replace(/^<div class="hint">沒有資料<\/div>/,''))}}
  var LL=ledIn(from,to);if(LL&&LL.length){var si=0,so=0;LL.forEach(function(l){var a=ledAmt(l);if(l['收支']==='收入')si+=a;else so+=a});
   sec('收支','<div class="hint">收入 '+si.toLocaleString()+' 元、支出 '+so.toLocaleString()+' 元</div><table class="tb t-led"><tr><th>日期</th><th>收支</th><th>項目</th><th>金額</th></tr>'+LL.map(function(l){return'<tr class="'+ldc(l['收支'])+'"><td>'+dlab(normDate(l['日期']))+'</td><td>'+esc(l['收支'])+'</td><td class="w">'+esc(l['項目'])+'</td><td>'+esc(l['金額'])+'</td></tr>'}).join('')+'</table>')}
  if(!n){var lastT=tideRows().map(function(x){return x.date}).sort().pop()||'';h='<div class="hint">'+(BOOT>0?'資料讀取中…':'這段日期目前沒有任何資料')+(lastT&&from>lastT?'（分海資料到 '+lastT+'，天氣只有未來 7 天）':'')+'</div>'}
@@ -1395,11 +1407,11 @@ function flightHas(no){var F=flights();return F.A.concat(F.P).some(function(x){r
 function viewFlightNo(c){var F=flights(),ok=function(x){return x.no==c.no&&(!c.air||x.air.indexOf(c.air)>=0)},A=F.A.filter(ok),P=F.P.filter(ok),h='';
  if(A.length)h+='<h3>抵達澎湖</h3>'+flTable(A,'抵達');if(P.length)h+='<h3>從澎湖出發</h3>'+flTable(P,'起飛');
  show('航班',h||'<div class="hint">今天沒有'+(c.air||'')+' '+c.no+' 這個班次</div>','今日')}
-function viewFlightsAt(a,b){var F=flights(),f=function(L,k){return L.filter(function(x){var v=x.chg||x.act||x.sch;return isHM(v)&&v>=a&&v<=b})},A=f(F.A),P=f(F.P),h='';
- if(A.length)h+='<h3>抵達澎湖</h3>'+flTable(A,'抵達');if(P.length)h+='<h3>從澎湖出發</h3>'+flTable(P,'起飛');show('航班',h||'<div class="hint">'+a+'～'+b+' 沒有班次</div>','今日 '+a+'～'+b)}
-function viewFlightBad(c){var F=flights(),f=function(L){return L.filter(function(x){return bad(x.rm)&&(!c||x.city.indexOf(c)>=0)})},A=f(F.A),P=f(F.P),h='';
- if(A.length)h+='<h3>抵達澎湖</h3>'+flTable(A,'抵達');if(P.length)h+='<h3>從澎湖出發</h3>'+flTable(P,'起飛');
- show('航班',h||'<div class="hint">今天'+(c?c+'的':'')+'班次目前沒有延誤或取消</div>','今日延誤／取消')}
+function viewFlightsAt(a,b){var F=flights(),f=function(L,k){return L.filter(function(x){var v=x.chg||x.act||x.sch;return isHM(v)&&v>=a&&v<=b})},A=f(F.A),h='';
+ if(A.length)h+='<h3>抵達澎湖</h3>'+flTable(A,'抵達');show('航班',h||'<div class="hint">'+a+'～'+b+' 沒有抵達班次</div>','今日 '+a+'～'+b)}
+function viewFlightBad(c){var F=flights(),f=function(L){return L.filter(function(x){return bad(x.rm)&&(!c||x.city.indexOf(c)>=0)})},A=f(F.A),h='';
+ if(A.length)h+='<h3>抵達澎湖</h3>'+flTable(A,'抵達');
+ show('航班',h||'<div class="hint">今天'+(c?c+'的':'')+'抵達班次目前沒有延誤或取消</div>','今日延誤／取消')}
 $('qf').onsubmit=function(e){e.preventDefault();var v=$('q').value;if(typeof histAdd=='function'&&!(PEND&&PEND.pw))histAdd(v);
  if(PEND&&PEND.pw&&hasZh(v)){PEND=null;pwMode(false)}
  if(PEND&&PEND.pw){if(!v)return;CONN.pw=v;pwMode(false);$('q').value='';var f=PEND.run;PEND=null;VNEW='rep';f();VNEW=0;return}
@@ -3124,16 +3136,16 @@ function ntfPush(n){var call=ntfCap();if(call&&NTF.nat){n.ts=Date.now()+2000;cal
 function ntfMorningText(){var t=now(),k=t.key,P=[];
  var T=tideRows().filter(function(x){return x.date==k&&isHM(x.time)&&/滿潮|乾潮/.test(x.st)}).map(function(x){return x.st+' '+x.time});if(T.length)P.push('潮汐 '+T.join('、'));
  var S=tideRows().filter(function(x){return x.date==k&&isHM(x.sep)}).map(function(x){return x.sep});if(S.length)P.push('分海 '+S.join('、'));
- if(WX){var w=WX.d.filter(function(x){return x.date==k})[0];if(w)P.push('天氣 '+w.wx+' '+w.lo+'～'+w.hi+'度，降雨 '+(w.rain==null?'-':w.rain+'%')+'，'+w.wd+' '+w.bf+' 級'+(w.wave!=null?'，浪 '+wv(w.wave):''))}
- try{var F=flights(),b=F.A.concat(F.P).filter(function(x){return bad(x.rm)});P.push(b.length?'航班 '+b.length+' 班延誤或取消':'航班 目前正常')}catch(e){}
+ if(WX){var w=WX.d.filter(function(x){return x.date==k})[0];if(w)P.push('天氣 '+w.wx+' '+w.lo+'～'+w.hi+'度，'+rainTxt(k,w)+'，'+w.wd+' '+w.bf+' 級'+(w.wave!=null?'，浪 '+wv(w.wave):''))}
+ try{var F=flights(),b=F.A.filter(function(x){return bad(x.rm)});P.push(b.length?'抵達航班 '+b.length+' 班延誤或取消':'抵達航班 目前正常')}catch(e){}
  var R=(BYDAY[k]||[]).filter(function(x){return NTF_CAT[x.cat]&&!(IS_WEB&&x.cat=='生日')}).map(function(x){return(isHM(x.time)?x.time+' ':'')+x.title});if(R.length)P.push('今天 '+R.join('、'));
  return P.join('\n')}
 function ntfWebTick(){if(ntfApp()||BOOT>0)return;var t=now(),k=t.key;
  if(t.h>=7&&t.h<12&&ntfFlag('wb.mor')!=k){ntfFlag('wb.mor',k);ntfPush({id:ntfId('早安|'+k),cat:'摘要',title:'熊寶早安・'+dlab(k),body:ntfMorningText(),date:k,time:'',pre:'',once:1})}
- try{var F=flights(),seen=NTF.fl||(NTF.fl={});F.A.concat(F.P).forEach(function(x){if(!bad(x.rm))return;var key=k+x.no+x.rm;if(seen[key])return;seen[key]=1;if(!NTF.flInit)return;
+ try{var F=flights(),seen=NTF.fl||(NTF.fl={});F.A.forEach(function(x){if(!bad(x.rm))return;var key=k+x.no+x.rm;if(seen[key])return;seen[key]=1;if(!NTF.flInit)return;
    ntfPush({id:ntfId('航班|'+key),cat:'航班',title:x.no+' '+(x.dir=='抵達'?x.city+'→澎湖':'澎湖→'+x.city)+' '+x.rm,body:'原定 '+x.sch+(x.chg?'，改 '+x.chg:''),date:'',time:'',pre:'',once:1})});NTF.flInit=1}catch(e){}
- try{if(WX){var w=WX.d.filter(function(x){return x.date==k})[0];if(w){var bad2=[];if(w.bf>=7)bad2.push('風 '+w.bf+' 級');if(w.wave!=null&&w.wave>=2.5)bad2.push('浪 '+wv(w.wave));if(w.rain!=null&&w.rain>=80&&/雨/.test(w.wx))bad2.push('降雨 '+w.rain+'%');
-   if(bad2.length&&ntfFlag('wb.wx')!=k){ntfFlag('wb.wx',k);ntfPush({id:ntfId('天氣|'+k),cat:'天氣',title:'今天'+bad2.join('、')+'，出門注意',body:w.wx+' '+w.lo+'～'+w.hi+'度',date:'',time:'',pre:'',once:1})}}}}catch(e){}}
+ try{if(WX){var w=WX.d.filter(function(x){return x.date==k})[0];if(w){var bad2=[];if(w.bf>=7)bad2.push('風 '+w.bf+' 級');if(w.wave!=null&&w.wave>=2.5)bad2.push('浪 '+wv(w.wave));var ri=rainInfo(k);if(ri&&ri.max>=80)bad2.push(ri.at+' 降雨 '+ri.max+'%');
+   if(bad2.length&&ntfFlag('wb.wx')!=k){ntfFlag('wb.wx',k);ntfPush({id:ntfId('天氣|'+k),cat:'天氣',title:'今天 '+bad2.join('、')+'，出門注意',body:w.wx+' '+w.lo+'～'+w.hi+'度',date:'',time:'',pre:'',once:1})}}}}catch(e){}}
 function ntfOil(){if(!FIN||!FIN.oil||FIN.oil.length<1)return;var R=FIN.oil.slice().sort(function(a,b){return String(normDate(a['生效日期'])).localeCompare(String(normDate(b['生效日期'])))}),z=R[R.length-1],y=R[R.length-2],d=normDate(z['生效日期']);
  if(!d||ntfFlag('wb.oilN')==d)return;var first=ntfFlag('wb.oilN')==null;ntfFlag('wb.oilN',d);if(first||d<addDays(now().key,-7))return;
  var K=['92無鉛','95無鉛','98無鉛','超級柴油'],tx=K.map(function(k){var a=parseFloat(z[k]),b=y?parseFloat(y[k]):NaN;if(isNaN(a))return'';return k.replace('無鉛','')+' '+a+(isNaN(b)||a==b?'':'（'+(a>b?'+':'')+(Math.round((a-b)*10)/10)+'）')}).filter(Boolean).join('、');

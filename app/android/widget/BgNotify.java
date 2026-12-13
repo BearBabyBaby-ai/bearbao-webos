@@ -121,7 +121,7 @@ final class BgNotify {
         }
         WidgetData.Weather w = WidgetData.weather(c);
         if (w != null) out.add("天氣 " + WidgetData.area(c) + " " + w.sky + " " + w.temp + (w.rain >= 0 ? " 降雨" + w.rain + "%" : "") + "・" + w.wave + "・" + w.riskText.replaceAll("^[^一-鿿]+", ""));
-        out.add(bad.isEmpty() ? "航班 目前沒有延誤或取消" : "航班 異常 " + bad.size() + " 班：" + join(bad, "、"));
+        out.add(bad.isEmpty() ? "抵達航班 目前沒有延誤或取消" : "抵達航班 異常 " + bad.size() + " 班：" + join(bad, "、"));
         List<WidgetData.Item> rem = WidgetData.reminders(c);
         List<String> today = new ArrayList<>();
         long d = WidgetData.today();
@@ -133,7 +133,7 @@ final class BgNotify {
     private static List<String> flightsBad() {
         List<String> out = new ArrayList<>();
         try {
-            for (int k = 0; k < 2; k++) {
+            for (int k = 0; k < 1; k++) {   /* 只看抵達澎湖的班次 */
                 String t = get("https://docs.google.com/spreadsheets/d/" + HUB + "/export?format=csv&gid=" + (k == 0 ? "536522867" : "1862901921"));
                 if (t == null) continue;
                 List<List<String>> rows = BgSync.csv(t);
