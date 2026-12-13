@@ -2051,7 +2051,8 @@ function chNew(){return{v:1,lv:1,xp:0,hp:120,gold:60,inc:0,sta:CH_STA,staT:Date.
 function chLoad(){var s=null;try{s=JSON.parse(localStorage.getItem(CH_KEY)||'null')}catch(e){}if(!s||s.v!==1)s=chNew();
  ['boss','stamp','pray','eat','deity','gear','mon'].forEach(function(k){if(!s[k]||typeof s[k]!='object')s[k]={}});if(!Array.isArray(s.team))s.team=[];if(!Array.isArray(s.log))s.log=[];return s}
 function chSave(){try{localStorage.setItem(CH_KEY,JSON.stringify(CH.st))}catch(e){}}
-function chSta(){var s=CH.st,t=Date.now();if(s.sta>=CH_STA){s.staT=t;return s.sta}var n=Math.floor((t-s.staT)/CH_REGEN);if(n>0){s.sta=Math.min(CH_STA,s.sta+n);s.staT=s.sta>=CH_STA?t:s.staT+n*CH_REGEN}return s.sta}
+function chHpRegen(){var s=CH.st,t=Date.now();if(CH.bt&&!CH.bt.over){s.hpT=t;return}var mh=chHero().hp;if(!s.hpT||s.hp>=mh){s.hpT=t;return}var n=Math.floor((t-s.hpT)/60000);if(n>0){s.hp=Math.min(mh,s.hp+Math.round(mh*0.02*n));s.hpT=s.hp>=mh?t:s.hpT+n*60000}}
+function chSta(){var s=CH.st,t=Date.now();chHpRegen();if(s.sta>=CH_STA){s.staT=t;return s.sta}var n=Math.floor((t-s.staT)/CH_REGEN);if(n>0){s.sta=Math.min(CH_STA,s.sta+n);s.staT=s.sta>=CH_STA?t:s.staT+n*CH_REGEN}return s.sta}
 function chStaNext(){var s=CH.st;if(s.sta>=CH_STA)return'';var ms=CH_REGEN-(Date.now()-s.staT);return Math.max(1,Math.ceil(ms/60000))+' 分後 +1'}
 /* ---------- 熊寶能力 ---------- */
 function chNeed(lv){return Math.round(40+lv*lv*9)}
@@ -2166,7 +2167,7 @@ function chBook(b){var s=CH.st,P=CH.P,h='';
 function chBear(b){var s=CH.st,h=chHero();
  var gear=['w','a','h'].map(function(k){var g=s.gear[k],G=CH_GEAR[k];return'<div class="cggr"><span class="gk">'+G.n+'</span>'+(g?'<span class="gn" style="--c:'+CH_RAR[g.r][1]+'">'+CH_RAR[g.r][0]+'・'+esc(g.n)+'</span><span class="gv">'+({atk:'攻擊',def:'防禦',hp:'生命'})[G.s]+' +'+chGearVal(g)+'</span>':'<span class="gn cnone">還沒有</span>')+'</div>'}).join('');
  var mon=Object.keys(CH_MON).map(function(k){var n=s.mon[k]||0,m=CH_MON[k];return'<div class="cgmo'+(n?'':' off')+'" style="--c:'+m.c+'">'+chMonSvg(n?m.c:'#ced4da')+'<div class="cmn">'+(n?m.n:'？？？')+'</div><div class="cms">'+(n?'收服 '+n+' 次　弱點 '+chFamOf(m.w).n:'還沒遇過')+'</div></div>'}).join('');
- b.innerHTML='<div class="cgpad"><div class="cgcard"><div class="cgh" style="--c:#e8890c">熊寶 Lv.'+s.lv+'　'+chTitle(s.lv)+'</div><div class="cgstat"><span>生命 '+h.hp+'</span><span>攻擊 '+h.atk+'</span><span>防禦 '+h.def+'</span></div><div class="cgh2">寶物（打敗妖怪有機會掉落，比身上的好就自動換上）</div>'+gear+'</div>'+
+ b.innerHTML='<div class="cgpad"><div class="cgcard"><div class="cgh" style="--c:#e8890c">熊寶 Lv.'+s.lv+'　'+chTitle(s.lv)+'</div><div class="cgstat"><span>生命 '+h.hp+'</span><span>攻擊 '+h.atk+'</span><span>防禦 '+h.def+'</span></div><div class="cms">生命每分鐘回復一點，腳力每 4 分鐘 +1；吃美食補給可以馬上回滿</div><div class="cgh2">寶物（打敗妖怪有機會掉落，比身上的好就自動換上）</div>'+gear+'</div>'+
  '<div class="cgcard"><div class="cgh" style="--c:#7b4fc9">妖怪圖鑑 '+Object.keys(s.mon).length+'／'+Object.keys(CH_MON).length+'</div><div class="cgmons">'+mon+'</div></div></div>'}
 /* ---------- 點擊 ---------- */
 function chClick(e){var t=e.target.closest('[data-ctab],[data-creg],[data-cfight],[data-cpray],[data-cboss],[data-ceat],[data-cteam],[data-cup],[data-cform],[data-cact],[data-cpart],[data-cend],[data-cpick]');if(!t||t.disabled)return;var d=t.dataset;
