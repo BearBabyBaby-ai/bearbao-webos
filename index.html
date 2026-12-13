@@ -320,6 +320,10 @@ td{padding:11px 14px;white-space:nowrap;font-weight:400}
 .mod-fm .flist:has(.fed){display:flex;flex-direction:column}
 .fed .fnm,.fed .fnm2{height:38px;border-radius:12px;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:16px;padding:0 12px;font-family:inherit;line-height:38px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fed .fta{flex:1;min-height:300px;resize:none;border:0;border-radius:14px;background:rgba(0,0,0,.25);color:#eef4ff;font-size:15px;line-height:1.7;padding:12px 14px;font-family:inherit;outline:none}
+
+.rrow{display:flex;align-items:center;gap:8px;min-width:0}
+.rrow .rbar{flex:1 1 auto}
+.rrow .fsum{margin-left:0}
 #pqx{color-scheme:light;
 --bg:#f3f5f7;--card:#ffffff;--ink:#212121;
 --mute:#5f6b73;--line:#dfe4e8;
@@ -1628,7 +1632,7 @@ function mapNorm(o,t){var lat=num(pick1(o,'Latitude','緯度')),lng=num(pick1(o,
  d.P=P.filter(function(x){return x[1]});d.home=t[5];return d}
 function mapBar(el){var tb=el.querySelector('.tbar'),rb=el.querySelector('.rbar');
  tb.innerHTML=[['','全部','#5aa9ff','全']].concat(MT.map(function(t){return[t[0],t[0],t[4],t[3]]})).map(function(x){return'<span class="cp gl'+(MP.type===x[0]?' on':'')+'" data-mt="'+x[0]+'" style="--c:'+x[2]+'"><i>'+x[3]+'</i>'+x[1]+'</span>'}).join('');
- rb.innerHTML=[['','全部鄉市']].concat(Object.keys(MREG).map(function(r){return[r,r]})).map(function(x){return'<span class="cp'+(MP.reg===x[0]?' on':'')+'" data-mr="'+x[0]+'">'+x[1]+'</span>'}).join('')+(MP.type==='美食'||MP.type==='景點'?'<span class="cp rnd'+(MP.pick?' on':'')+'" data-mrand="1">隨機挑選 12 筆</span>':'')+'<span class="fsum" id="mCnt"></span>'}
+ rb.innerHTML=[['','全部鄉市']].concat(Object.keys(MREG).map(function(r){return[r,r]})).map(function(x){return'<span class="cp'+(MP.reg===x[0]?' on':'')+'" data-mr="'+x[0]+'">'+x[1]+'</span>'}).join('')+(MP.type==='美食'||MP.type==='景點'?'<span class="cp rnd'+(MP.pick?' on':'')+'" data-mrand="1">隨機挑選 12 筆</span>':'')}
 function mapPool(){return MP.all.filter(function(d){return(MP.type?d.t===MP.type:d.home)&&(!MP.reg||d.reg===MP.reg)})}
 function mapDraw(){if(!MP.map)return;MP.layer.clearLayers();var L0=MP.pick||mapPool();
  L0.forEach(function(d){var mk=L.marker([d.lat,d.lng],{icon:pinIcon(d.g,d.c),title:d.name}).addTo(MP.layer);mk.on('click',function(){mapSel(d)})});
@@ -1648,7 +1652,7 @@ function mapSel(d){var el=MODS.map.el,sd=el.querySelector('.mside'),pv=sd.hidden
   d.P.map(function(x){return'<div class="mf"><span>'+esc(x[0])+'</span>'+esc(x[1])+'</div>'}).join('')+'<a class="mgo" href="'+navUrl(d.lat,d.lng)+'" target="_blank" rel="noopener">導航前往</a>'+
   (near.length?'<div class="mnh">附近</div>'+near.map(function(x,i){return'<div class="mn2" data-near="'+i+'"><i style="background:'+x[0].c+'">'+x[0].g+'</i><span class="tipx">'+esc(x[0].name)+'</span><em>'+(x[1]<1000?Math.round(x[1])+' 公尺':(x[1]/1000).toFixed(1)+' 公里')+'</em></div>'}).join(''):'');
  sd._near=near.map(function(x){return x[0]});sd.hidden=false;sd.scrollTop=0;MP.map.setView([d.lat,d.lng],Math.max(MP.map.getZoom(),15))}
-function mapOpen(){mount('map',function(el){el.innerHTML='<div class="mbar two"><div class="chips tbar"></div><div class="chips rbar"></div></div><div class="mwrap"><div class="mbox"></div><div class="mside" hidden></div></div>';
+function mapOpen(){mount('map',function(el){el.innerHTML='<div class="mbar two"><div class="chips tbar"></div><div class="rrow"><div class="chips rbar"></div><span class="fsum" id="mCnt">讀取中…</span></div></div><div class="mwrap"><div class="mbox"></div><div class="mside" hidden></div></div>';
  Array.prototype.forEach.call(el.querySelectorAll('.chips'),onWheelX);mapBar(el);
  el.addEventListener('click',function(e){var t=e.target.closest('[data-mt],[data-mr],[data-mclose],[data-near],[data-mrand],[data-pk]');if(!t)return;var d=t.dataset;
   if(d.mrand!=null){mapRand(el);return}if(d.pk!=null){mapSel(MP.pick[+d.pk]);return}
