@@ -672,6 +672,16 @@ html.m,html.m body{height:auto;min-height:100%}
 .mod-chron .cgtag.sp{background:#1c9bd6}.mod-chron .cgtag.tp{background:#d9480f}
 .mod-chron .cgln{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#3b3125;font-size:14.5px}
 .mod-chron .cgls{flex:none;font-size:12.5px;color:#8a7a62}.mod-chron .cgls.ok{color:#2f9e44}
+.upl{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.upr{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.07);border-radius:14px;padding:10px 12px;border-left:6px solid rgba(255,255,255,.18)}
+.upt{width:64px;height:64px;flex:0 0 64px;border-radius:10px;object-fit:cover;background:rgba(255,255,255,.1);display:block}
+.upi{flex:1;min-width:0}
+.upn{font-size:17px;overflow-wrap:anywhere}
+.upi select{margin-top:6px;height:40px;min-width:160px;max-width:100%;font-size:16px;font-family:inherit;border-radius:12px;border:2px solid rgba(255,255,255,.3);background:#fff8ec;color:#5a4630;padding:0 10px}
+.ups{font-size:15px;color:#ffd27a;margin-top:6px}
+.ups.ok{color:#9fe3b5}
+.upc{display:inline-block;font-size:13px;padding:2px 10px;border-radius:20px;color:#fff;margin-right:8px}
+.upx{flex:0 0 36px;width:36px;height:36px;border-radius:18px;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:20px;cursor:pointer;font-family:inherit}
 </style>
 </head>
 <body>
@@ -1203,6 +1213,7 @@ $('qf').onsubmit=function(e){e.preventDefault();var v=$('q').value;
  if(PEND&&PEND.pw&&hasZh(v)){PEND=null;pwMode(false)}
  if(PEND&&PEND.pw){if(!v)return;CONN.pw=v;pwMode(false);$('q').value='';var f=PEND.run;PEND=null;VNEW='rep';f();VNEW=0;return}
  if(PEND&&PEND.uia&&/^\s*[0-9０-９]{3,8}\s*$/.test(v)){$('q').value='';VNEW='rep';uiaSend(v);VNEW=0;return}
+ if(upWant(v)){PEND=null;$('q').value='';VNEW='new';upStart();VNEW=0;return}
  PEND=null;$('q').value='';VNEW='new';if(BOOT>0&&v.trim()){AQ=v;show('查詢結果','<div class="hint">資料還在讀取，讀完馬上查「'+esc(v.trim())+'」…</div>','');return}ask(v);VNEW=0};
 
 /* ---------- 輸入欄共用：連線密碼只在輸入框輸入，只留在這次開啟的頁面 ---------- */
@@ -2267,6 +2278,61 @@ function chAuto(){var bt=CH.bt;if(!bt||bt.over||!CH.auto)return;var h=bt.h;
  if(h.hp<h.mh*0.35&&h.pray>0){chTurn('pray');return}if(h.en>=50){chTurn('bash');return}chTurn('atk')}
 var chTurn0=chTurn;chTurn=function(a){if(a=='auto'){CH.auto=!CH.auto;chBRender();return}chTurn0(a)};
 NATIVE['熊寶編年史']=chronOpen;
+
+/* ---------------- 圖資上傳：輸入框打「上傳」→ 選圖片 → 先列表（名稱＋類別下拉）→ 上傳原圖到雲端硬碟，並記一筆到行程試算表 ---------------- */
+var UP_CATS=['景點','美食','節慶活動紀錄','收支','公務'],UP_COL={'景點':'#3fbf74','美食':'#f08c2e','節慶活動紀錄':'#9b6ad6','收支':'#e0b324','公務':'#8d9aa6'};
+var UP={L:[],busy:0,bound:0};
+function upWant(v){var s=String(v||'').replace(/\s+/g,'');return/^(?:我要|幫我|要)?(?:上傳|傳)(?:圖資|照片|相片|圖片|圖檔|圖|相簿)?(?:到雲端|上雲端)?$/.test(s)||/^(?:圖資|照片|相片|圖片)上傳$/.test(s)}
+function upSide(){return window.bosfs?'電腦':(window.Capacitor&&(!window.Capacitor.isNativePlatform||window.Capacitor.isNativePlatform()))?'手機':'網頁'}
+function upP2(n){return(n<10?'0':'')+n}
+function upStamp(d){return{date:d.getFullYear()+'-'+upP2(d.getMonth()+1)+'-'+upP2(d.getDate()),time:upP2(d.getHours())+':'+upP2(d.getMinutes()),y:String(d.getFullYear()),m:String(d.getMonth()+1),id:'P'+String(d.getFullYear()).slice(2)+upP2(d.getMonth()+1)+upP2(d.getDate())+upP2(d.getHours())+upP2(d.getMinutes())+upP2(d.getSeconds())}}
+function upExt(f){var m=/\.([A-Za-z0-9]{1,5})$/.exec(f.name||'');if(m)return'.'+m[1].toLowerCase();var t=(f.type||'').split('/')[1]||'jpg';return'.'+(t=='jpeg'?'jpg':t)}
+function upInput(){var i=document.getElementById('upf');if(!i){i=document.createElement('input');i.type='file';i.id='upf';i.accept='image/*';i.multiple=true;i.style.display='none';document.body.appendChild(i);
+ i.onchange=function(){var F=Array.prototype.slice.call(i.files||[]);i.value='';if(F.length)upAdd(F)}}return i}
+function upPick(){try{upInput().click()}catch(e){}}
+function upNames(){var c={};UP.L.forEach(function(x){if(x.done)return;var b=x.base;c[b]=(c[b]||0)+1;x.name=b+(c[b]>1?' ('+c[b]+')':'')+x.ext})}
+function upAdd(F){var d=new Date(),S=upStamp(d),side=upSide();
+ F.forEach(function(f){if(!/^image\//.test(f.type||'')&&!/\.(jpe?g|png|gif|webp|heic|heif|bmp|tiff?)$/i.test(f.name||''))return;
+  var u='';try{u=URL.createObjectURL(f)}catch(e){}
+  UP.L.push({f:f,thumb:u,ext:upExt(f),base:S.date+' '+S.time+' '+side,S:S,side:side,cat:'',st:'',done:0})});
+ upNames();upView()}
+function upHtml(){var h='',n=UP.L.length,left=UP.L.filter(function(x){return!x.done}).length;
+ if(!n)return'<div class="hint">還沒有選圖片。</div><div class="acts"><button class="pri" data-up="pick">選擇圖片</button></div>';
+ h+='<div class="hint">每張選好類別再按上傳，上傳的是原圖原大小。</div><div class="upl">';
+ UP.L.forEach(function(x,i){var c=UP_COL[x.cat]||'rgba(255,255,255,.18)';
+  h+='<div class="upr" style="border-left-color:'+c+'">'+(x.thumb?'<img class="upt" src="'+x.thumb+'" alt="">':'<span class="upt"></span>')+'<div class="upi"><div class="upn">'+esc(x.name)+'</div>';
+  if(x.done)h+='<div class="ups ok"><span class="upc" style="background:'+c+'">'+esc(x.cat)+'</span>已上傳</div>';
+  else{h+='<select data-uc="'+i+'"'+(UP.busy?' disabled':'')+' style="border-color:'+c+'"><option value="">選類別</option>'+UP_CATS.map(function(k){return'<option'+(x.cat==k?' selected':'')+'>'+k+'</option>'}).join('')+'</select>';
+   if(x.st)h+='<div class="ups">'+esc(x.st)+'</div>'}
+  h+='</div>'+(!x.done&&!UP.busy?'<button class="upx" data-up="del" data-ui="'+i+'" aria-label="移除">×</button>':'')+'</div>'});
+ h+='</div>';
+ if(UP.msg)h+='<div class="hint">'+esc(UP.msg)+'</div>';
+ if(!UP.busy)h+='<div class="acts">'+(left?'<button class="pri" data-up="send">上傳'+left+'張</button>':'')+'<button class="sec" data-up="pick">再加圖片</button>'+(left<n?'<button class="sec" data-up="clear">清掉已上傳</button>':'')+'</div>';
+ return h}
+function upView(){var r=document.querySelector('#dv .res.upres');if(r&&MODE=='q'&&$('vt').textContent=='圖資上傳'){r.innerHTML=upHtml();return}
+ show('圖資上傳',upHtml(),'');var x=document.querySelector('#dv .res');if(x)x.classList.add('upres');upBind()}
+function upBind(){if(UP.bound)return;UP.bound=1;
+ document.addEventListener('change',function(e){var s=e.target;if(!s||!s.getAttribute||s.getAttribute('data-uc')==null)return;var x=UP.L[+s.getAttribute('data-uc')];if(!x)return;x.cat=s.value;x.st='';UP.msg='';upView()});
+ document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-up]');if(!b||UP.busy)return;var k=b.getAttribute('data-up');
+  if(k=='pick'){upPick();return}
+  if(k=='del'){var i=+b.getAttribute('data-ui'),x=UP.L[i];if(x&&x.thumb)try{URL.revokeObjectURL(x.thumb)}catch(er){}UP.L.splice(i,1);upNames();upView();return}
+  if(k=='clear'){UP.L=UP.L.filter(function(x){if(x.done&&x.thumb)try{URL.revokeObjectURL(x.thumb)}catch(er){}return!x.done});UP.msg='';upView();return}
+  if(k=='send')upSend()})}
+function upStart(){upBind();upView();upPick()}
+function upB64(f){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){var s=String(r.result||''),i=s.indexOf(',');ok(i>=0?s.slice(i+1):s)};r.onerror=function(){no(new Error('讀不到這張圖片'))};r.readAsDataURL(f)})}
+function upOne(x){if(x.f.size>35*1024*1024)return Promise.reject(new Error('這張超過 35MB，太大傳不上去'));
+ return upB64(x.f).then(function(b){return fetch(GAS_DRIVE,{method:'POST',body:JSON.stringify({op:'upload',pw:CONN.pw,name:x.name,base:x.base,ext:x.ext,mime:x.f.type||'image/jpeg',data:b,cat:x.cat,side:x.side,date:x.S.date,time:x.S.time,y:x.S.y,m:x.S.m,id:x.S.id+String(Math.floor(Math.random()*900)+100)}),redirect:'follow'})})
+ .then(function(r){return r.json()}).then(function(o){if(!o||!o.ok){if(o&&/密碼/.test(o.err||'')){CONN.pw='';var e=new Error('連線密碼不對');e.pw=1;throw e}throw new Error(o&&o.err&&/[一-鿿]/.test(o.err)?o.err:'上傳失敗，請稍後再試')}return o})}
+function upSend(){var W=UP.L.filter(function(x){return!x.done});if(!W.length)return;
+ if(W.some(function(x){return!x.cat})){UP.msg='還有圖片沒選類別';W.forEach(function(x){if(!x.cat)x.st='請選類別'});upView();return}
+ if(!CONN.pw){UP.msg='請在下方輸入框輸入連線密碼後按送出，就會開始上傳';upView();PEND={pw:1,run:function(){UP.msg='';upView();upSend()}};pwMode(true);return}
+ UP.busy=1;UP.msg='上傳中…';upView();var i=0,bad=0;
+ function next(){if(i>=W.length){UP.busy=0;UP.msg=bad?'有 '+bad+' 張沒有傳上去，可以再按上傳一次':'全部上傳好了，也記進行程試算表了';upView();return}
+  var x=W[i++];x.st='上傳中…';upView();
+  upOne(x).then(function(o){x.done=1;x.st='';if(o.name)x.name=o.name;x.url=o.url||'';next()})
+  .catch(function(e){if(e&&e.pw){UP.busy=0;W.forEach(function(y){if(!y.done)y.st=''});UP.msg='連線密碼不對，請在下方輸入框重新輸入後按送出';upView();PEND={pw:1,run:function(){UP.msg='';upSend()}};pwMode(true);return}
+   bad++;x.st=errText(e,'上傳失敗，請稍後再試');next()})}
+ next()}
 })();
 </script>
 </body>
