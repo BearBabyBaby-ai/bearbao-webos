@@ -215,7 +215,7 @@ td{padding:11px 14px;white-space:nowrap;font-weight:400}
 .gfl{display:flex;flex-direction:column;gap:6px}
 .gf{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.06);cursor:pointer}
 .gf:hover{background:rgba(255,255,255,.12)}
-.gf .tgx{margin:2px 0 0;flex:none}
+.gf .tgx{margin:2px 0 0;flex:none}.gth{flex:none;width:64px;height:64px;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.1)}.gth img{width:100%;height:100%;object-fit:cover;display:block}
 .gm{min-width:0}.gm b{display:block;font-weight:400;word-break:break-all}.gm small{display:block;opacity:.7;font-size:12px;word-break:break-all}
 /* ===== 中間顯示區：WebOS 自己的畫面 ===== */
 #dv{overflow-x:hidden}
@@ -2533,9 +2533,16 @@ var GAS_DRIVE='https://script.google.com/macros/s/AKfycbxSqvADDYqC-tLHiOQCLhgBTN
 function gasFind(toks){return fetch(GAS_DRIVE,{method:'POST',body:JSON.stringify({q:toks.join(' '),pw:CONN.pw}),redirect:'follow'}).then(function(r){return r.json()}).then(function(o){
  if(!o||!o.ok){var e=new Error(o&&o.err||'x');e.auth=!!(o&&/密碼/.test(o.err||''));throw e}
  var GM={'application/vnd.google-apps.spreadsheet':'GSHEET','application/vnd.google-apps.document':'GDOC','application/vnd.google-apps.presentation':'GSLIDES'};
- var L=(o.files||[]).map(function(f){return{name:f.name,url:f.url,folder:f.folder||'',dir:!!f.dir,mtime:f.time,gx:GM[f.mime]||'',path:(f.folder?f.folder+'/':'')+f.name}});
+ var L=(o.files||[]).map(function(f){return{id:f.id||'',mime:f.mime||'',name:f.name,url:f.url,folder:f.folder||'',dir:!!f.dir,mtime:f.time,gx:GM[f.mime]||'',path:(f.folder?f.folder+'/':'')+f.name}});
  L.more=o.more||0;return L})}
-function gasRows(L){var S0=L.slice(0,40),B0=GFL.length;GFL=GFL.concat(S0);return'<div class="gfl">'+S0.map(function(x,i){i+=B0;var e=x.gx||fmExt(x),c=FMC[e]||'#5a7d99';var fd=String(x.folder).split('/');return'<div class="gf" data-gf="'+i+'" title="'+esc(x.path)+'"><span class="tgx" style="background:'+c+'">'+esc(e)+'</span><div class="gm"><b>'+esc(x.name)+'</b><small>'+esc(fd[fd.length-1]||'')+'・'+fmTime(x.mtime)+'</small></div></div>'}).join('')+'</div>'+(L.more>0?'<div class="hint">另外還有 '+L.more+' 個，打更完整的名稱可以縮小範圍</div>':'')}
+/* 雲端搜尋結果的小圖：圖片、PDF、Google 文件／簡報／試算表；一次 24 張，只記在這次開啟的記憶裡（不存裝置） */
+var GTH={},GTN={},GTB=0;
+function gthOk(x){return!!(x.id&&!x.dir&&(/^image\/|pdf|google-apps\.(document|presentation|spreadsheet)/.test(x.mime||'')||/\.(jpe?g|png|gif|webp|heic|pdf)$/i.test(x.name||'')))}
+function gthPut(){Array.prototype.forEach.call(document.querySelectorAll('.gth[data-th]'),function(s){var id=s.getAttribute('data-th');if(GTH[id]){if(!s.firstChild)s.innerHTML='<img src="'+GTH[id]+'" alt="">'}else if(GTN[id]&&s.parentNode)s.parentNode.removeChild(s)})}
+function gthLoad(){if(GTB||!CONN.pw)return;var need=[],seen={};Array.prototype.forEach.call(document.querySelectorAll('.gth[data-th]'),function(s){var id=s.getAttribute('data-th');if(!GTH[id]&&!GTN[id]&&!seen[id]){seen[id]=1;need.push(id)}});gthPut();need=need.slice(0,24);if(!need.length)return;GTB=1;
+ gasCall({op:'thumbs',ids:need}).then(function(j){var T=j.t||{};need.forEach(function(id){var x=T[id];if(x)GTH[id]='data:'+x.m+';base64,'+x.d;else GTN[id]=1});GTB=0;gthPut();gthLoad()})
+ .catch(function(){need.forEach(function(id){GTN[id]=1});GTB=0;gthPut()})}
+function gasRows(L){var S0=L.slice(0,40),B0=GFL.length;GFL=GFL.concat(S0);var h='<div class="gfl">'+S0.map(function(x,i){i+=B0;var e=x.gx||fmExt(x),c=FMC[e]||'#5a7d99';var fd=String(x.folder).split('/');var th=gthOk(x)?'<span class="gth" data-th="'+esc(x.id)+'">'+(GTH[x.id]?'<img src="'+GTH[x.id]+'" alt="">':'')+'</span>':'';return'<div class="gf" data-gf="'+i+'" title="'+esc(x.path)+'">'+th+'<span class="tgx" style="background:'+c+'">'+esc(e)+'</span><div class="gm"><b>'+esc(x.name)+'</b><small>'+esc(fd[fd.length-1]||'')+'・'+fmTime(x.mtime)+'</small></div></div>'}).join('')+'</div>'+(L.more>0?'<div class="hint">另外還有 '+L.more+' 個，打更完整的名稱可以縮小範圍</div>':'');setTimeout(gthLoad,0);return h}
 /* 雲端硬碟搜尋（2026 gemini、WebOS 資料夾）：電腦程式先搜電腦上同步的雲端硬碟資料夾，連線後一定同時搜雲端（Google 雲端硬碟本身的搜尋），
    兩邊合併；電腦上還沒同步到、或資料夾太大搜不完的檔案，由雲端補上。手機、網頁版搜雲端。 */
 function cloudFind(toks){var fs=hasFs(),loc=fs?driveFind(toks).catch(function(){return[]}):Promise.resolve([]),auth=false,
