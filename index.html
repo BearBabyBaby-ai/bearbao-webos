@@ -367,6 +367,34 @@ td{padding:11px 14px;white-space:nowrap;font-weight:400}
 .fr.ft .fth .tgx{font-size:15px;padding:6px 12px}
 .fr.ft .ftn{font-size:14px;line-height:1.35;word-break:break-all}
 .fr.ft small{font-size:12px;color:#6b7c8c}
+/* 元宵路線：廟宇／景點／公務單位分色（列表編號、圖釘、詳細資訊同色）；活動內容廟方橘、政府活動紫 */
+.rs2 i{background:var(--k,var(--c))}
+.rs2.hot i{background:var(--k,#e8590c);box-shadow:0 0 0 3px #fcc419}
+.rs2.ks i,.rs2.kg i{border-radius:7px}
+.rs2 b .lkd,.lkd{display:inline-block;font-style:normal;font-size:11px;line-height:17px;padding:0 6px;border-radius:9px;margin-right:6px;color:#fff;background:var(--k);vertical-align:1px}
+.rs2 small.lth{color:#ffd8a8}.rs2 small.lhot{color:#ffc29a}
+.rs2 .lacts{display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin-top:3px}
+.lact{display:inline-flex;align-items:stretch;max-width:100%;border-radius:7px;overflow:hidden;background:#c2410c;color:#fff;font-size:12px;line-height:1.4}
+.lact.g{background:#6d28d9}
+.lact .lk{flex:none;display:flex;flex-direction:column;justify-content:center;padding:3px 7px;background:rgba(0,0,0,.16);white-space:nowrap}
+.lact .lk small{font-size:11px;color:#fff3bf;display:block}
+.lact .lv{padding:3px 8px;display:flex;align-items:center;white-space:normal;text-align:left}
+.lkey{display:flex;gap:12px;flex-wrap:wrap;margin:0 2px 8px;font-size:12px;color:#d0dde6}
+.lkey span{display:inline-flex;align-items:center;gap:5px}.lkey i{width:12px;height:12px;border-radius:6px;display:inline-block}
+.lkey .ks i,.lkey .kg i{border-radius:3px}
+.lpin.ks span,.lpin.kg span{border-radius:7px}
+.lpin.hot span{border:3px solid #fcc419}
+.wpop.lpop{max-width:none}
+.lpop .lph b{font-size:16px}
+.lpop .ltags{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 2px}
+.lpop .ltags span{font-size:12px;line-height:19px;padding:0 8px;border-radius:10px;color:#fff;margin:0}
+.lpop .ltags .lgt{background:#6d28d9}
+.lpop .lfs>div{display:flex;gap:8px;padding:5px 0;border-bottom:1px solid #f0e6d8}
+.lpop .lfs>div>span{flex:0 0 58px;color:#7a6a58;font-size:12px;padding-top:1px}
+.lpop .lfs>div>div{flex:1;min-width:0;white-space:pre-wrap;word-break:break-word}
+.lpop .lacts{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.lpop .llk{display:flex;gap:14px}
+.rs2 small.lth,.rs2 small.lhot{white-space:normal}
 #pqx{color-scheme:light;
 --bg:#f3f5f7;--card:#ffffff;--ink:#212121;
 --mute:#5f6b73;--line:#dfe4e8;
@@ -1674,7 +1702,7 @@ function viewFlightsAt(a,b){var F=flights(),f=function(L,k){return L.filter(func
 function viewFlightBad(c){var F=flights(),f=function(L){return L.filter(function(x){return bad(x.rm)&&(!c||x.city.indexOf(c)>=0)})},A=f(F.A),h='';
  if(A.length)h+='<h3>抵達澎湖</h3>'+flTable(A,'抵達');
  show('航班',h||'<div class="hint">今天'+(c?c+'的':'')+'抵達班次目前沒有延誤或取消</div>','今日延誤／取消')}
-$('qf').onsubmit=function(e){e.preventDefault();var v=$('q').value;if(typeof histAdd=='function'&&!(PEND&&PEND.pw))histAdd(v);
+$('qf').onsubmit=function(e){e.preventDefault();var v=$('q').value;if(typeof histAdd=='function'&&!(PEND&&PEND.pw)&&!pwCand(v))histAdd(v);
  if(PEND&&PEND.pw&&hasZh(v)){PEND=null;pwMode(false)}
  if(PEND&&PEND.pw){if(!v)return;CONN.pw=v;pwMode(false);$('q').value='';var f=PEND.run;PEND=null;VNEW='rep';f();VNEW=0;return}
  if(PEND&&PEND.uia&&/^\s*[0-9０-９]{3,8}\s*$/.test(v)){$('q').value='';VNEW='rep';uiaSend(v);VNEW=0;return}
@@ -1682,6 +1710,7 @@ $('qf').onsubmit=function(e){e.preventDefault();var v=$('q').value;if(typeof his
  if(cloudWant(v)){PEND=null;$('q').value='';VNEW='new';cloudStart(/上傳|傳/.test(v));VNEW=0;return}
  if(albumWant(v)){PEND=null;$('q').value='';VNEW='new';albumStart(alCatOf(v));VNEW=0;return}
  if(typeof moreWant=='function'&&moreWant(v)){PEND=null;$('q').value='';VNEW='new';moreGo(v);VNEW=0;return}
+ if(pwCand(v)){PEND=null;$('q').value='';VNEW='new';pwTry(v);VNEW=0;return}
  PEND=null;$('q').value='';VNEW='new';if(BOOT>0&&v.trim()){AQ=v;show('查詢結果','<div class="hint">資料還在讀取，讀完馬上查「'+esc(v.trim())+'」…</div>','');return}ask(v);VNEW=0};
 
 /* ---------- 輸入欄共用：連線密碼只在輸入框輸入，只留在這次開啟的頁面 ---------- */
@@ -1692,6 +1721,17 @@ function pwKeep(ok){try{if(!(ok&&CONN.pw)){localStorage.removeItem('wb.pw');retu
 try{CONN.pw=localStorage.getItem('wb.pw')||''}catch(e){}
 function pwMode(on){var q=$('q');q.type='text';q.classList.toggle('pwm',!!on);q.classList.remove('pwh');['autocomplete','autocorrect','autocapitalize'].forEach(function(a){if(on)q.setAttribute(a,'off');else q.removeAttribute(a)});q.spellcheck=!on;q.placeholder=on?'在這裡輸入連線密碼後按送出':'跟熊寶說…（查詢或輸入）';q.value='';if(on&&q.focus)q.focus()}
 /* 輸入框一律維持一般文字欄，中文輸入法隨時能用；等密碼時只遮住英數字，打了中文就當成一般查詢 */
+/* 沒有在等密碼時直接打一串英數字：先當連線密碼試連，對了就記在裝置；不對再照一般查詢（或提醒切中文輸入法） */
+function pwCand(v){var s=String(v||'').trim();if(!/^[\x21-\x7e]{4,64}$/.test(s)||PEND&&PEND.pw)return false;if(CONN.pw&&!isZhuyin(s))return false;
+ if(flightCode(s)||fileAsk(s)||typeof fmShown=='function'&&fmShown()&&hasFs())return false;var P=parseDate(s);return!P.bad&&String(P.rest).trim()===s}
+function pwTry(v){var s=String(v).trim(),zy=isZhuyin(s);show('連線','<div class="hint">連線中…</div>','');
+ var PWBAD='<div class="hint">如果剛剛輸入的是連線密碼：密碼不對，請確認後再輸入一次。</div>';
+ var back=function(bad){VNEW='rep';if(zy){show('查詢結果',(bad?PWBAD:'')+'<div class="hint">如果是要查詢，看起來輸入法沒有切到中文，請切換後再打一次。</div>','');VNEW=0;return}
+  if(BOOT>0){AQ=s;show('查詢結果','<div class="hint">資料還在讀取，讀完馬上查「'+esc(s)+'」…</div>','');VNEW=0;return}ask(s);VNEW=0;
+  if(bad&&!CONN.pw){var r=$('dv').querySelector('.res');if(r)r.insertAdjacentHTML('afterbegin',PWBAD)}};
+ fetch(CONN.url,{method:'POST',body:JSON.stringify({action:'bootstrap',token:s}),redirect:'follow'}).then(function(r){return r.json()}).then(function(o){
+  if(o&&o.ok){CONN.pw=s;pwKeep(true);if(o.data)FIN=o.data;VNEW='rep';show('連線','<div class="hint">連線成功，密碼已記在這台裝置。收支、記帳、提醒、雲端檔案、相簿都能直接用。</div>','');VNEW=0;return}
+  back(!!(o&&o.auth===false))}).catch(function(){back(false)})}
 function hasZh(v){return/[\u3000-\u9fff\uf900-\ufaff\uff00-\uffef]/.test(v||'')}
 $('q').addEventListener('input',function(){var q=$('q');if(q.classList.contains('pwm'))q.classList.toggle('pwh',!hasZh(q.value))});
 function needPw(title,lines,run){if(CONN.pw){run();return}PEND={pw:1,run:run};pwMode(true);
@@ -2164,19 +2204,29 @@ function datesOf(r){var a=String(r||'').match(/\d{4}[\/-]\d{1,2}[\/-]\d{1,2}/g)|
 function lanData(){return Promise.all([fetch('https://bearbabybaby-ai.github.io/Lantern-Festival/data.js?_='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return new Function(t+'\n;return typeof ROUTES!=="undefined"?ROUTES:[]')()}),
  rowsOf('temple'),rowsOf('spot'),rowsOf('gov').catch(function(){return[]})]).then(function(a){
  a[1].forEach(function(r){var n=clean(r['廟宇名稱']),v=clean(r['區域(村里)']),k=(n==='朱王廟'&&v==='石泉里'?'石泉朱王廟':n)+'@'+v,by=function(p){var kk=Object.keys(r).filter(function(x){return x.indexOf(p)===0})[0];return kk?clean(r[kk]):''};
-  LF.T[k]={o:r,name:n,town:clean(r['區域(鄉市)']),vil:v,lat:num(r.Latitude),lng:num(r.Longitude),deity:clean(r['主祀']),addr:clean(r['地址']),days:datesOf(by('元宵活動日期')),time:fmtTime(by('元宵活動時間')),theme:by('元宵主題'),content:by('元宵活動內容')}});
+  LF.T[k]={o:r,name:n,town:clean(r['區域(鄉市)']),vil:v,lat:num(r.Latitude),lng:num(r.Longitude),deity:clean(r['主祀']),addr:clean(r['地址']),days:datesOf(by('元宵活動日期')),time:fmtTime(by('元宵活動時間')),theme:by('元宵主題'),content:by('元宵活動內容')};try{lanBuild(LF.T[k],r)}catch(e){}});
  a[2].forEach(function(r){var k=clean(r['景點名稱'])+'@'+clean(r['區域(村里)']);if(!LF.S[k])LF.S[k]={o:r,town:clean(r['區域(鄉市)']),vil:clean(r['區域(村里)']),addr:clean(r['地址']),desc:clean(r['簡易說明']),lat:num(r.Latitude),lng:num(r.Longitude)}});
  a[3].forEach(function(r){var k=clean(r['名稱'])+'@'+clean(r['區域(村里)']);if(!LF.G[k])LF.G[k]={town:clean(r['區域(鄉市)']),vil:clean(r['區域(村里)']),addr:clean(r['地址']),desc:clean(r['簡易說明']),lat:num(r.Latitude),lng:num(r.Longitude)}});
  return a[0]})}
-function lanStop(s){var t=s.tk?LF.T[s.tk]:null,p=s.sk?(LF.S[s.sk]||LF.G[s.sk]):null,o=t||p||{};return{s:s,t:t,lat:o.lat!=null?o.lat:s.lat,lng:o.lng!=null?o.lng:s.lng,area:[o.town,o.vil].filter(Boolean).join('／'),addr:o.addr||'',desc:o.desc||'',o:o.o||null,hot:!!(t&&t.days.indexOf(LF.day)>=0)}}
-function lanList(el){var r=LF.cur,c=LLINE[r.key]||r.color,hot=0;
- var h=r.secs.map(function(sec){return'<div class="rsec" style="--c:'+c+'"><div class="rst">'+esc(sec.title)+'</div>'+sec.stops.map(function(s){var v=lanStop(s);if(v.hot)hot++;return'<div class="rs2'+(v.hot?' hot':'')+'" data-ls="'+s.n+'"><i>'+s.n+'</i><div><b class="tipx">'+esc(s.name)+'</b>'+(v.hot?'<small>今天有元宵活動'+(v.t.time?'・'+esc(v.t.time):'')+'</small>':v.area?'<small class="tipx">'+esc(v.area)+'</small>':'')+'</div></div>'}).join('')+'</div>'}).join('');
- el.querySelector('.rlist').innerHTML='<div class="rhd" style="--c:'+c+'"><b class="tipx">'+esc(r.name)+'</b><span class="tipx">'+esc(r.theme||'')+'</span><span>'+dlab(LF.day)+(hot?'・'+hot+' 間廟有活動':'・這天沒有廟宇活動')+'</span></div>'+rtBtns('lan')+h}
-function lanPop(v){var s=v.s,t=v.t,f=[];if(v.area)f.push(v.area);if(t){if(t.deity)f.push('主祀 '+t.deity);if(t.days.length&&t.days[t.days.length-1]>=now().key)f.push('元宵 '+(t.days[0]===t.days[t.days.length-1]?t.days[0]:t.days[0]+'-'+t.days[t.days.length-1])+(t.time?' '+t.time:''));if(t.theme&&t.days.length&&t.days[t.days.length-1]>=now().key)f.push(t.theme)}else{if(v.addr)f.push(v.addr);if(v.desc)f.push(v.desc)}
- return'<div class="wpop"><b>'+s.n+'　'+esc(s.name)+'</b>'+(v.o?picHtml(v.o).replace('class="pics"','class="pics pp1"'):'')+f.map(function(x){return'<div>'+esc(x)+'</div>'}).join('')+(v.hot?'<div class="wk" style="color:#e8590c">今天有元宵活動</div>':'')+(v.lat!=null?'<a href="'+navUrl(v.lat,v.lng)+'" target="_blank" rel="noopener">導航前往</a>':'')+'</div>'}
+function lanStop(s){var t=s.tk?LF.T[s.tk]:null,p=s.sk?(LF.S[s.sk]||LF.G[s.sk]):null,o=t||p||{};return{s:s,t:t,lat:o.lat!=null?o.lat:s.lat,lng:o.lng!=null?o.lng:s.lng,area:[o.town,o.vil].filter(Boolean).join('／'),addr:o.addr||'',desc:o.desc||'',o:o.o||null,kind:lanKind(s),hot:!!(t&&t.days.indexOf(LF.day)>=0)}}
+function lanList(el){var r=LF.cur,c=LLINE[r.key]||r.color,hot=0,has={};
+ var h=r.secs.map(function(sec){return'<div class="rsec" style="--c:'+c+'"><div class="rst">'+esc(sec.title)+'</div>'+sec.stops.map(function(s){var v=lanStop(s),K=LKIND[v.kind],t=v.t,sub;if(v.hot)hot++;has[v.kind]=1;
+  sub=t?[v.area,t.deity?'主祀 '+t.deity:''].filter(Boolean).join('・'):v.area;
+  return'<div class="rs2 k'+v.kind+(v.hot?' hot':'')+'" data-ls="'+s.n+'" style="--k:'+K[1]+'"><i>'+s.n+'</i><div><b class="tipx"><em class="lkd">'+K[0]+'</em>'+esc(s.name)+'</b>'+(t&&t.theme?'<small class="lth">'+esc(t.theme)+'</small>':'')+(sub?'<small class="tipx">'+esc(sub)+'</small>':'')+(v.hot?'<small class="lhot">今天有元宵活動'+(t.time?'・'+esc(t.time):'')+'</small>':'')+(t?'<span class="lacts">'+lanActHtml(t)+'</span>':'')+'</div></div>'}).join('')+'</div>'}).join('');
+ var key='<div class="lkey">'+['t','s','g'].filter(function(x){return has[x]}).map(function(x){return'<span class="k'+x+'"><i style="background:'+LKIND[x][1]+'"></i>'+LKIND[x][0]+'</span>'}).join('')+'</div>';
+ el.querySelector('.rlist').innerHTML='<div class="rhd" style="--c:'+c+'"><b class="tipx">'+esc(r.name)+'</b><span class="tipx">'+esc(r.theme||'')+'</span><span>'+dlab(LF.day)+(hot?'・'+hot+' 間廟有活動':'・這天沒有廟宇活動')+'</span></div>'+key+rtBtns('lan')+h}
+function lanPop(v){var s=v.s,t=v.t,K=LKIND[v.kind],f=[],tags=[];
+ if(t){[['鄉市',t.town],['村里',t.vil],['主祀',t.deity],['電話',t.tel],['地址',t.addr],['活動主題',t.theme],['活動特色',t.feature],['元宵日期',t.actDays&&t.actDays.length&&t.actDays[t.actDays.length-1]>=now().key?lanDayText(t.actDays):''],['活動內容',lanActs(t).length?{h:'<span class="lacts">'+lanActHtml(t)+'</span>'}:''],['廟宇史蹟',t.history]].forEach(function(x){if(x[1])f.push(x)});
+  tags=(t.govs||[]).map(lanGname)}
+ else[['鄉市／村里',v.area],['地址',v.addr],['簡易說明',v.desc]].forEach(function(x){if(x[1])f.push(x)});
+ return'<div class="wpop lpop"><div class="lph"><b>'+s.n+'　'+esc(s.name)+'</b></div><div class="ltags"><span class="lkd" style="background:'+K[1]+'">'+K[0]+'</span>'+tags.map(function(x){return'<span class="lgt">'+esc(x)+'</span>'}).join('')+'</div>'+(v.o?picHtml(v.o).replace('class="pics"','class="pics pp1"'):'')+
+  (v.hot?'<div class="wk" style="color:#e8590c">今天有元宵活動</div>':'')+'<div class="lfs">'+f.map(function(x){return'<div><span>'+x[0]+'</span><div>'+(x[1].h||esc(x[1]))+'</div></div>'}).join('')+'</div>'+
+  '<div class="llk">'+(t&&t.fb&&/^https?:\/\//.test(t.fb)?'<a href="'+esc(t.fb)+'" target="_blank" rel="noopener">FB</a>':'')+(v.lat!=null?'<a href="'+navUrl(v.lat,v.lng)+'" target="_blank" rel="noopener">導航前往</a>':'')+'</div></div>'}
+function lanPin(n,v){var K=LKIND[v.kind],s=v.hot?30:24;return L.divIcon({className:'wpin lpin k'+v.kind+(v.hot?' hot':''),html:'<span style="background:'+K[1]+';width:'+s+'px;height:'+s+'px;line-height:'+s+'px">'+esc(n)+'</span>',iconSize:[s,s],iconAnchor:[s/2,s/2]})}
+function lanPopH(){var b=LF.map&&LF.map.getContainer();return Math.max(220,Math.min(460,(b?b.clientHeight:500)-70))}
 function lanDraw(){var r=LF.cur;if(!LF.map||!r)return;var seq=++LF.seq,c=LLINE[r.key]||r.color;if(LF.layer)LF.layer.remove();LF.layer=L.layerGroup().addTo(LF.map);LF.marks={};var all=[],legs=[];
  r.secs.forEach(function(sec){var pts=[];sec.stops.forEach(function(s){var v=lanStop(s);if(v.lat==null||v.lng==null)return;pts.push([v.lat,v.lng]);all.push([v.lat,v.lng]);
-  LF.marks[s.n]=L.marker([v.lat,v.lng],{zIndexOffset:v.hot?800:500,icon:pinIcon(s.n,v.hot?'#e8590c':c,v.hot)}).addTo(LF.layer).bindPopup(lanPop(v)).bindTooltip(s.name,{direction:'right',offset:[12,0],className:'wtip'})});
+  LF.marks[s.n]=L.marker([v.lat,v.lng],{zIndexOffset:v.hot?800:v.kind=='t'?600:500,icon:lanPin(s.n,v)}).addTo(LF.layer).bindPopup(lanPop(v),{maxWidth:330,minWidth:250,maxHeight:lanPopH(),autoPanPadding:[16,16]}).bindTooltip(s.name,{direction:'right',offset:[12,0],className:'wtip'})});
   for(var i=0;i<pts.length-1;i+=24)legs.push(pts.slice(i,i+25))});
  setTimeout(function(){LF.map.invalidateSize();if(all.length)LF.map.fitBounds(all,{padding:[30,30]})},60);
  var miss=0,got=[],ok=true;legs.filter(function(p){return p.length>=2}).reduce(function(p,pts){return p.then(function(){if(seq!==LF.seq){ok=false;return}return roadSegs(pts).then(function(r){got=got.concat(r.lines);miss+=r.miss;if(seq!==LF.seq){ok=false;return}r.lines.forEach(function(line){L.polyline(line,{color:c,weight:5,opacity:.85}).addTo(LF.layer)})})})},Promise.resolve()).then(function(){if(ok&&seq===LF.seq){LF.lines={key:r.key,lines:got,miss:miss};roadMiss(LF.el,miss)}})}
@@ -2479,6 +2529,57 @@ function lanDl(el,btn){var r=LF.cur;if(!r||btn.disabled)return;btn.disabled=true
   var d=day.split('/').map(Number);
   return rtImage({color:c,title:'2027 澎湖元宵｜'+r.name,sub:[r.theme,(day===LAN_DAY?'元宵節 ':'')+d[1]+'/'+d[2]].filter(Boolean).join('・'),blocks:B,legs:ln.lines.map(function(x){return{line:x,c:c}}),miss:ln.miss,stops:stops})})})
  .then(function(b){rtSave(b,'2027澎湖元宵_'+r.name+'路線圖.png',function(m){rtMsg(el,m)})},function(){rtMsg(el,'路線圖製作失敗，請稍後再試')}).then(function(){btn.disabled=false})}
+
+/* ---------- 元宵路線廟宇詳細資訊（照元宵系統：活動內容細項、配合單位、廟宇史蹟） ---------- */
+var LGOV_ACT={'文化局':'2027超級龜龜'};
+var LX=(function(){var SEP='(?:-|－|—|~|～|至|到)',D='\\d{4}\\/\\d{1,2}\\/\\d{1,2}',DATE_TOK=new RegExp('^('+D+')(?:\\s*'+SEP+'\\s*('+D+'|\\d{1,2}\\/\\d{1,2}))?'),
+ WEEK_TOK=/^(?:週|周|星期|禮拜)([一二三四五六日天])(?:\s*[、,，]\s*(?:週|周|星期|禮拜)?([一二三四五六日天]))*/,TIME_TOK=new RegExp('^(\\d{1,2}:\\d{2})(?:\\s*'+SEP+'\\s*(\\d{1,2}:\\d{2}))?'),WD={'日':0,'天':0,'一':1,'二':2,'三':3,'四':4,'五':5,'六':6};
+ function pd(n){n=String(n);return n.length<2?'0'+n:n}
+ function norm(v){return String(v==null?'':v).replace(/：/g,':').replace(/／/g,'/').replace(/(^|[^\d])(1\d{2})\/(\d{1,2})\/(\d{1,2})/g,function(m,p,y,mo,d){return p+(Number(y)+1911)+'/'+mo+'/'+d})}
+ function pad(d){var a=d.split('/').map(Number);return a[0]+'/'+pd(a[1])+'/'+pd(a[2])}
+ function span(a,b){var out=[];for(var k=a,i=0;k<=b&&i<400;k=addDays(k,1),i++)out.push(k);return out}
+ function head(text){var rest=norm(text).trim(),it={dates:[],ranges:[],weeks:[],start:'',end:''};
+  for(var g=0;g<20;g++){rest=rest.replace(/^[\s、,，]+/,'');var m;
+   if((m=rest.match(DATE_TOK))){var a=pad(m[1]);if(m[2]){var b=pad(m[2].split('/').length===2?a.slice(0,4)+'/'+m[2]:m[2]);it.ranges.push([a,b])}else it.dates.push(a);rest=rest.slice(m[0].length);continue}
+   if((m=rest.match(WEEK_TOK))){(m[0].match(/[一二三四五六日天]/g)||[]).forEach(function(c){it.weeks.push(WD[c])});rest=rest.slice(m[0].length);continue}
+   if((m=rest.match(TIME_TOK))){it.start=pd2(m[1]);it.end=m[2]?pd2(m[2]):'';rest=rest.slice(m[0].length);continue}break}
+  it.name=rest.trim();var t=it.name.match(/^(.+?)\s*[（(。，,；;：:]/);it.title=t?t[1].trim():it.name;return it}
+ function pd2(t){return t.length<5?'0'+t:t}
+ function parse(content){var items=[],buf='';String(content||'').split(/[、|│｜]/).forEach(function(p){var cur=buf?buf+'、'+p:p;if(head(cur).name){items.push(head(cur));buf=''}else buf=cur});return items}
+ function ownDays(it){if(!it.dates.length&&!it.ranges.length)return null;var s={};it.dates.forEach(function(d){s[d]=1});it.ranges.forEach(function(r){span(r[0],r[1]).forEach(function(d){s[d]=1})});return Object.keys(s).sort()}
+ function dayLabel(it){var md=function(d){return d.slice(5)},ds=it.dates.map(md).concat(it.ranges.map(function(r){return md(r[0])+'-'+md(r[1])})),W='日一二三四五六',seen={},ws=it.weeks.filter(function(w){if(seen[w])return false;return seen[w]=1}).map(function(w){return'週'+W[w]}).join('、');return[ds.join('、'),ws].filter(Boolean).join(' ')}
+ function timeLabel(it){return it.start?(it.end?it.start+'-'+it.end:it.start):''}
+ function timeOf(it,col){return timeLabel(it)||String(col||'').replace(/：/g,':').replace(/\s+/g,'')}
+ return{parse:parse,ownDays:ownDays,dayLabel:dayLabel,timeLabel:timeLabel,timeOf:timeOf,span:span,norm:norm}})();
+/* 一間廟的活動細項與配合單位（同元宵系統 buildTemple） */
+function lanBuild(t,r){var by=function(p){var kk=Object.keys(r).filter(function(x){return x.indexOf(p)===0})[0];return kk?clean(r[kk]):''},base=datesOf(LX.norm(by('元宵活動日期'))),items=LX.parse(by('元宵活動內容')),days=base;
+ var own=[];items.forEach(function(it){var d=LX.ownDays(it);if(d)own=own.concat(d)});if(own.length){var all=base.concat(own).sort();days=LX.span(all[0],all[all.length-1])}
+ items.forEach(function(it){var d=LX.ownDays(it)||(base.length?base:days);it.days=it.weeks.length?d.filter(function(k){return it.weeks.indexOf(wdOf(k))>=0}):d});
+ var gs=function(k){return String(r[k]==null?'':r[k]).split(/[｜|│]/).map(function(x){return clean(x)})},gN=gs('政府活動名稱'),gR=gs('政府活動日期範圍'),gT=gs('政府活動時間'),gD=gs('政府活動內容');
+ var govs=by('參加政府單位活動').split(/[、,，|｜│]/).map(function(x){return x.trim()}).filter(Boolean).map(function(x,i){var m=x.match(/^([^-－]+)[-－](.+)$/),g=m?{unit:m[1].trim(),act:m[2].trim()}:{unit:x,act:gN[i]||LGOV_ACT[x]||''};
+  g.own=!!gN[i];g.oDays=datesOf(LX.norm(gR[i]||''));g.oT=(LX.norm(gT[i]||'').match(/\d{1,2}:\d{2}/g)||[]).map(function(s){return s.length<5?'0'+s:s});g.oDesc=gD[i]||'';return g});
+ govs.forEach(function(g){var it=g.act?items.filter(function(i){return i.name===g.act})[0]:null;
+  if(!it&&g.own){it={name:g.act,title:g.act,dates:[],ranges:[],weeks:[],start:'',end:'',days:base.length?base:days};items.push(it)}
+  if(it&&g.own){if(g.oDays.length)it.days=g.oDays;if(g.oT.length){it.start=g.oT[0];it.end=g.oT[1]||''}}
+  g.days=it?it.days:(base.length?base:days);if(it){it.gov=g;g.item=it}});
+ items.forEach(function(it,i){it._i=i});items.sort(function(a,b){var x=[a.days[0]||'',a.start||'',a.days[a.days.length-1]||''],y=[b.days[0]||'',b.start||'',b.days[b.days.length-1]||''];for(var k=0;k<3;k++)if(x[k]!==y[k])return x[k]<y[k]?-1:1;return a._i-b._i});
+ var ad={};items.forEach(function(it){it.days.forEach(function(d){ad[d]=1})});govs.forEach(function(g){g.days.forEach(function(d){ad[d]=1})});var actDays=Object.keys(ad).sort();
+ t.tel=clean(r['電話']);t.feature=by('元宵特色');t.history=clean(r['廟宇史蹟']);t.fb=clean(r['FB']);t.timeCol=by('元宵活動時間');t.items=items;t.govs=govs;t.actDays=actDays.length?actDays:days;return t}
+/* 活動狀態（同元宵系統，只看日期）：已結束不列；看的日子是活動日＝進行中；不是就看下一個活動日 */
+function lanDiff(a,b){var x=a.split('/'),y=b.split('/');return Math.round((Date.UTC(+y[0],+y[1]-1,+y[2])-Date.UTC(+x[0],+x[1]-1,+x[2]))/864e5)}
+function lanStat(days){var td=now().key,k=LF.day||td;if(!days||!days.length)return null;var s=days[0],e=days[days.length-1];if(e<td)return{past:true};if(e<k)return{text:''};
+ if(days.indexOf(k)>=0)return{text:s!==e?'進行中・至 '+e.slice(5):'進行中'};var n=days.filter(function(d){return d>k})[0],d=lanDiff(k,n);return{text:d===1?'明天開始':d===2?'後天開始':d+' 天後開始'}}
+function lanDayText(days){var runs=[];days.slice().sort().forEach(function(d){var r=runs[runs.length-1];if(r&&addDays(r[1],1)===d)r[1]=d;else if(!r||r[1]!==d)runs.push([d,d])});if(!runs.length)return'';
+ if(runs.length===1)return runs[0][0]===runs[0][1]?runs[0][0]:runs[0][0]+'-'+runs[0][1];if(runs.length===2&&runs.every(function(r){return r[0]===r[1]}))return runs[0][0]+'、'+runs[1][0];
+ return runs.map(function(r,i){return(i?r[0].slice(5):r[0])+(r[0]===r[1]?'':'-'+r[1].slice(5))}).join('、')}
+function lanGname(g){return g.act?g.unit+'-'+g.act:g.unit}
+function lanActs(t){if(!t.items)return[];var md=function(d){return lanDayText(d).replace(/\d{4}\//g,'')},list=t.items.map(function(it){var st=lanStat(it.days)||{};return{g:!!it.gov,days:it.days,live:st.text||'',date:LX.dayLabel(it)||md(it.days),text:[it.gov?lanGname(it.gov):it.title,LX.timeOf(it,it.gov&&it.gov.oDays.length?'':t.timeCol)].filter(Boolean).join(' ')}});
+ t.govs.forEach(function(g){if(!g.item){var st=lanStat(g.days)||{};list.push({g:true,days:g.days,live:st.text||'',date:md(g.days),text:lanGname(g)})}});
+ return list.filter(function(x){return x.days.length&&!(lanStat(x.days)||{}).past}).sort(function(x,y){return x.days[0].localeCompare(y.days[0])||x.days[x.days.length-1].localeCompare(y.days[y.days.length-1])})}
+function lanActHtml(t,cls){return lanActs(t).map(function(x){return'<span class="lact'+(x.g?' g':'')+(cls?' '+cls:'')+'"><span class="lk">'+esc(x.date)+(x.live?'<small>'+esc(x.live)+'</small>':'')+'</span><span class="lv">'+esc(x.text)+'</span></span>'}).join('')}
+/* 站點種類：廟宇／景點／公務單位（列表編號、地圖圖釘、詳細資訊都用同一色） */
+var LKIND={t:['廟宇','#b42318'],s:['景點','#0f766e'],g:['公務單位','#57534e']};
+function lanKind(s){return s.tk&&LF.T[s.tk]?'t':s.sk&&LF.S[s.sk]?'s':s.sk&&LF.G[s.sk]?'g':'s'}
 /* ===================== 查詢規則（照熊熊綜合系統、熊寶工作中消化後套用）=====================
    區分：資料種類各自顏色、區域分組各自底色
    限制：過期不顯示、美食不列水果伴手禮、白沙北環不含離島、超過 20 筆先問鄉市或類別
