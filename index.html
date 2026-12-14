@@ -2216,12 +2216,14 @@ function lanData(){return Promise.all([fetch('https://bearbabybaby-ai.github.io/
  return a[0]})}
 /* 元宵日期：照元宵系統，只列有廟宇活動的日子（過期不列），選了才顯示那天；預設元宵節（過了就往後找有活動的日子） */
 function lanByDay(){var m={};Object.keys(LF.T).forEach(function(k){(LF.T[k].actDays||LF.T[k].days||[]).forEach(function(d){(m[d]=m[d]||[]);if(m[d].indexOf(k)<0)m[d].push(k)})});LF.byDay=m}
-function lanDefault(){var ks=Object.keys(LF.byDay||{}).sort(),t=now().key;LF.picked=false;if(!ks.length){LF.day=LAN_DAY;return}
- LF.day=LAN_DAY>=t&&ks.indexOf(LAN_DAY)>=0?LAN_DAY:(ks.filter(function(k){return k>=t})[0]||ks[ks.length-1])}
+function lanDefault(){var ks=Object.keys(LF.byDay||{}).sort(),t=now().key,fu=ks.filter(function(k){return k>=t});LF.picked=false;LF.dk=t;
+ LF.day=fu.filter(lanIsFest)[0]||fu[0]||ks[ks.length-1]||lanFestNext()}
 function lanActIn(r,d){var on=(LF.byDay||{})[d]||[],ks={};r.secs.forEach(function(sec){sec.stops.forEach(function(s){if(s.tk&&on.indexOf(s.tk)>=0)ks[s.tk]=1})});return Object.keys(ks).length}
 /* 日期下拉：放在標題「元宵路線」右邊，只列還沒過、有廟宇活動的日子 */
 function lanDaySel(){var sel=$('vday');if(!sel)return;var t=now().key,ks=Object.keys(LF.byDay||{}).filter(function(k){return k>=t}).sort();if(LF.day&&ks.indexOf(LF.day)<0)ks.unshift(LF.day);
- sel.innerHTML=ks.map(function(k){var n=((LF.byDay||{})[k]||[]).length;return'<option value="'+k+'"'+(k===LF.day?' selected':'')+'>'+dlab(k).slice(5)+(k===LAN_DAY?' 元宵節':'')+'・'+n+' 間</option>'}).join('');lanHeadSync()}
+ sel.innerHTML=ks.map(function(k){var n=((LF.byDay||{})[k]||[]).length;return'<option value="'+k+'"'+(k===LF.day?' selected':'')+'>'+dlab(k).slice(5)+(lanIsFest(k)?' 元宵節':'')+'・'+n+' 間</option>'}).join('');lanHeadSync()}
+function lanRefresh(){if(!LF.el||!LF.byDay)return;var t=now().key;if(LF.dk===t)return;LF.dk=t;var ch=!LF.day||LF.day<t;if(ch)lanDefault();lanDaySel();if(ch){lanChips(LF.el);lanList(LF.el);lanDraw()}}
+setInterval(function(){if($('dv').querySelector('.mod-lan'))lanRefresh()},60000);
 function lanHeadSync(){var sel=$('vday');if(sel)sel.hidden=!($('dv').querySelector('.mod-lan')&&sel.options.length)}
 (function(){var sel=$('vday');if(!sel)return;sel.addEventListener('change',function(){if(LF.el)lanSetDay(LF.el,sel.value)});try{new MutationObserver(lanHeadSync).observe($('dv'),{childList:true})}catch(e){}})();
 function lanRoutes(){var d=LF.day,list=LF.routes.map(function(r){return{r:r,n:lanActIn(r,d)}});var on=list.filter(function(x){return x.n>0});return on.length?on:list}
@@ -2234,7 +2236,7 @@ function lanList(el){var r=LF.cur,c=LLINE[r.key]||r.color,hot=0,has={};
   sub=t?[v.area,t.deity?'主祀 '+t.deity:''].filter(Boolean).join('・'):v.area;
   return'<div class="rs2 k'+v.kind+(v.hot?' hot':'')+'" data-ls="'+s.n+'" style="--k:'+K[1]+'"><i>'+s.n+'</i><div><b class="tipx">'+(K[0]?'<em class="lkd">'+K[0]+'</em>':'')+esc(s.name)+'</b>'+(t&&t.theme?'<small class="lth">'+esc(t.theme)+'</small>':'')+(sub?'<small class="tipx">'+esc(sub)+'</small>':'')+(t&&lanActs(t).length?'<span class="lacts">'+lanActHtml(t)+'</span>':'')+(v.hot?'<small class="lhot">這天有元宵活動'+(t.time?'・'+esc(t.time):'')+'</small>':'')+'</div></div>'}).join('')+'</div>'}).join('');
  var key='<div class="lkey">'+['t','s','g'].filter(function(x){return has[x]}).map(function(x){return'<span class="k'+x+'"><i style="background:'+LKIND[x][1]+'"></i>'+LKIND[x][0]+'</span>'}).join('')+'</div>';
- var sc=el.querySelector('.rlist').scrollTop;el.querySelector('.rlist').innerHTML='<div class="rhd" style="--c:'+c+'"><b class="tipx">'+esc(r.name)+'</b><span class="tipx">'+esc(r.theme||'')+'</span><span>'+(LF.day===LAN_DAY?'元宵節 ':'')+dlab(LF.day)+'・'+lanAll(r).length+' 站・'+(hot?hot+' 間活動廟宇':'這天沒有廟宇活動')+'</span></div>'+key+rtBtns('lan')+h;el.querySelector('.rlist').scrollTop=sc}
+ var sc=el.querySelector('.rlist').scrollTop;el.querySelector('.rlist').innerHTML='<div class="rhd" style="--c:'+c+'"><b class="tipx">'+esc(r.name)+'</b><span class="tipx">'+esc(r.theme||'')+'</span><span>'+(lanIsFest(LF.day)?'元宵節 ':'')+dlab(LF.day)+'・'+lanAll(r).length+' 站・'+(hot?hot+' 間活動廟宇':'這天沒有廟宇活動')+'</span></div>'+key+rtBtns('lan')+h;el.querySelector('.rlist').scrollTop=sc}
 function lanPop(v){var s=v.s,t=v.t,K=LKIND[v.kind],f=[],tags=[];
  if(t){[['鄉市',t.town],['村里',t.vil],['主祀',t.deity],['電話',t.tel],['地址',t.addr],['活動主題',t.theme],['活動特色',t.feature],['元宵日期',t.actDays&&t.actDays.length&&t.actDays[t.actDays.length-1]>=now().key?lanDayText(t.actDays):''],['活動內容',lanActs(t).length?{h:'<span class="lacts">'+lanActHtml(t)+'</span>'}:''],['廟宇史蹟',t.history]].forEach(function(x){if(x[1])f.push(x)});
 }
@@ -2255,9 +2257,9 @@ function lanChoose(el,key){var pv=LF.cur;if(pv&&pv.key!==key)vLevel({f:function(
  lanChips(el,1);lanList(el);lanDraw()}
 function lanOpen(){mount('lan',function(el){LF.el=el;el.innerHTML='<div class="mbar"><div class="chips tbar"><span class="fsum">讀取中…</span></div></div><div class="mwrap split"><div class="rlist sc"></div><div class="mbox"></div></div>';
  el.addEventListener('click',function(e){var d=e.target.closest('[data-rdl],[data-rtx]');if(d){if(d.dataset.rdl)lanDl(el,d);else lanTxt(el);return}var t=e.target.closest('[data-lr],[data-ls]');if(!t)return;if(t.dataset.lr)lanChoose(el,t.dataset.lr);else{var m=LF.marks[t.dataset.ls];if(m)lanGo(m)}});
- Promise.all([needL(),lanData()]).then(function(a){LF.routes=a[1]||[];lanByDay();lanDefault();lanDaySel();LF.map=newMap(el.querySelector('.mbox'));if(!LF.routes.length){el.querySelector('.tbar').innerHTML='<span class="fsum">目前沒有路線資料</span>';return}if(!lanWant(el))lanChoose(el,LF.routes[0].key)})
+ Promise.all([needL(),lanData()]).then(function(a){LF.routes=a[1]||[];lanByDay();lanDefault();lanDaySel();LF.map=newMap(el.querySelector('.mbox'));if(!LF.routes.length){el.querySelector('.tbar').innerHTML='<span class="fsum">目前沒有路線資料</span>';return}if(!lanWant(el))lanChoose(el,lanRoutes()[0].r.key)})
  .catch(function(){el.querySelector('.tbar').innerHTML='<span class="fsum">資料暫時無法讀取</span>'})},
- function(el){lanHeadSync();lanWant(el);if(LF.map)setTimeout(function(){LF.map.invalidateSize()},30)})}
+ function(el){lanRefresh();lanHeadSync();lanWant(el);if(LF.map)setTimeout(function(){LF.map.invalidateSize()},30)})}
 
 /* ---------------- 做報價（報價系統同一套計算，直接讀報價參數） ---------------- */
 function quoteOpen(){mount('pq',function(el){el.innerHTML='<div id="pqx">'+PQ_HTML+'</div>';pqStart()})}
@@ -2517,7 +2519,10 @@ function filmTxt(el){var w=FM.cur;if(!w)return;var lg=w.lg||(w.lg=filmLegs(w)),L
  rtSave(new Blob(['﻿'+L.join('\n')+'\n'],{type:'text/plain;charset=utf-8'}),w.name+'_發布用文字.txt',function(m){rtMsg(el,m)})}
 
 /* ---------- 元宵路線 ---------- */
-var LAN_DAY='2027/02/20';
+/* 元宵節日期動態算：農曆正月十五（WebOS 農曆表），年份跟著選的日期走 */
+function lanIsFest(k){var p=String(k||'').split('/').map(Number);if(p.length<3)return false;var r=lunarOf(p[0],p[1],p[2]);return!!(r&&r.m==1&&r.d==15&&!r.leap)}
+function lanFestNext(){var t=now(),d=new Date(t.y,t.m-1,t.d);for(var i=0;i<400;i++){var k=d.getFullYear()+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0');if(lanIsFest(k))return k;d.setDate(d.getDate()+1)}return t.key}
+function lanYear(d){return String(d||lanDay()).slice(0,4)}
 function lanDayText(days){var runs=[];days.slice().sort().forEach(function(d){var r=runs[runs.length-1];if(r&&addDays(r[1],1)===d)r[1]=d;else if(!r||r[1]!==d)runs.push([d,d])});if(!runs.length)return'';
  if(runs.length===1)return runs[0][0]===runs[0][1]?runs[0][0]:runs[0][0]+'-'+runs[0][1];if(runs.length===2&&runs.every(function(r){return r[0]===r[1]}))return runs[0][0]+'、'+runs[1][0];
  return runs.map(function(r,i){return(i?r[0].slice(5):r[0])+(r[0]===r[1]?'':'-'+r[1].slice(5))}).join('、')}
@@ -2529,17 +2534,17 @@ function lanField(x){var v=lanValid(x[1]);return v?x[0]+'：'+v:''}
 function lanTFields(s,t){return[['鄉市／村里',[lanValid(t.town),lanValid(t.vil)].filter(Boolean).join('／')],['廟宇名稱',s.name],['主祀',t.deity],['元宵主題',t.theme],['元宵特色',lanRaw(t,'元宵特色')],['活動日期',lanDayText(t.days)],['活動時間',t.time],['活動內容',t.content],['地址',t.addr],['電話',lanRaw(t,'電話')],lanLink(s,t)].map(lanField).filter(Boolean)}
 function lanAll(r){var a=[];r.secs.forEach(function(sec){sec.stops.forEach(function(s){a.push(s)})});return a}
 function lanWalks(r,all){return(r.walks||[]).map(function(w){var f=-1,t=-1;all.forEach(function(s,i){if(s.name===w.from&&f<0)f=i;if(s.name===w.to&&t<0)t=i});return f>=0&&t>f?{from:w.from,ret:w['return'],start:f,end:t}:null}).filter(Boolean)}
-function lanDay(){return LF.day||LAN_DAY}
+function lanDay(){return LF.day||lanFestNext()}
 function lanTxt(el){var r=LF.cur;if(!r)return;var all=lanAll(r),day=lanDay(),no=function(s){return p2(s.n)},tt=function(s){return no(s)+' '+s.name},act={},actN=0;
  all.forEach(function(s){var t=s.tk&&LF.T[s.tk];if(t&&t.days.indexOf(day)>=0){if(!act[s.tk]){act[s.tk]=[];actN++}act[s.tk].push(s)}});
- var d=day.split('/').map(Number),L=[r.theme||'','2027 澎湖元宵｜'+r.name,(day===LAN_DAY?'元宵節':'活動日期')+'｜'+d[0]+' 年 '+d[1]+' 月 '+d[2]+' 日',all.length+' 站・'+actN+' 間活動廟宇'];
+ var d=day.split('/').map(Number),L=[r.theme||'',lanYear(day)+' 澎湖元宵｜'+r.name,(lanIsFest(day)?'元宵節':'活動日期')+'｜'+d[0]+' 年 '+d[1]+' 月 '+d[2]+' 日',all.length+' 站・'+actN+' 間活動廟宇'];
  if(actN){L.push('','【活動廟宇】');Object.keys(act).forEach(function(k){var ss=act[k],s=ss[0];L.push(ss.map(no).join('/')+' '+s.name);L=L.concat(lanTFields(s,LF.T[k]));L.push('----------------------------------------')})}
  var feat=all.filter(function(s){return(r.feat||[]).indexOf(s.n)>=0});if(feat.length){L.push('','【精選景點】');feat.forEach(function(s){L.push(tt(s))})}
  L.push('','【完整路線】');lanWalks(r,all).forEach(function(w){L.push('步行段：'+all.slice(w.start,w.end+1).map(tt).join(' → ')+(w.ret?' → 返回'+w.from+(w.ret==='reverse'?'（原路折返）':'取車'):''))});
  r.secs.forEach(function(sec){if(sec.title)L.push('',sec.title);sec.stops.forEach(function(s){var t=s.tk?LF.T[s.tk]:null,pl=t||(s.sk?(LF.S[s.sk]||LF.G[s.sk]):null),on=!!(t&&t.days.indexOf(day)>=0);
   var tags=(on?'［活動廟宇］':'')+(s===all[0]?'［起點］':'')+(s===all[all.length-1]?'［終點］':'');L.push(tt(s)+(tags?' '+tags:''));
   var det=t&&!on?lanTFields(s,t):[t?'':lanField(['地址',pl&&pl.addr]),lanField(lanLink(s,pl))].filter(Boolean);det.forEach(function(x){L.push('    '+x.replace(/\r?\n/g,'\n    '))})})});
- rtSave(new Blob(['﻿'+L.join('\r\n')+'\r\n'],{type:'text/plain;charset=utf-8'}),'2027澎湖元宵_'+r.name+'_發布用文字.txt',function(m){rtMsg(el,m)})}
+ rtSave(new Blob(['﻿'+L.join('\r\n')+'\r\n'],{type:'text/plain;charset=utf-8'}),lanYear(day)+'澎湖元宵_'+r.name+'_發布用文字.txt',function(m){rtMsg(el,m)})}
 function lanDl(el,btn){var r=LF.cur;if(!r||btn.disabled)return;btn.disabled=true;rtMsg(el,'路線圖製作中…');var c=LLINE[r.key]||r.color,day=lanDay();
  var legs=LF.lines&&LF.lines.key===r.key?Promise.resolve(LF.lines):(function(){var ch=[],miss=0,out=[];r.secs.forEach(function(sec){var p=[];sec.stops.forEach(function(s){var v=lanStop(s);if(v.lat!=null)p.push([v.lat,v.lng])});for(var i=0;i<p.length-1;i+=24)ch.push(p.slice(i,i+25))});
   return ch.filter(function(p){return p.length>=2}).reduce(function(q,p){return q.then(function(){return roadSegs(p).then(function(x){out=out.concat(x.lines);miss+=x.miss})})},Promise.resolve()).then(function(){return{key:r.key,lines:out,miss:miss}})})();
@@ -2548,9 +2553,9 @@ function lanDl(el,btn){var r=LF.cur;if(!r||btn.disabled)return;btn.disabled=true
   list.forEach(function(x){var t=x.t,acts=lanActs(t).map(function(a){return[a.date,a.text].filter(Boolean).join(' ')});
    x.rows=[['鄉市',t.town],['村里',t.vil],['主祀',t.deity],['電話',t.tel||lanRaw(t,'電話')],['地址',t.addr],['活動主題',t.theme],['活動特色',t.feature],['元宵日期',t.actDays&&t.actDays.length?lanDayText(t.actDays):''],['活動內容',acts.join('\n')]].filter(function(z){return lanValid(z[1])})});
   var act=list.filter(function(x){return x.hot}).length;
-  return lanImage({color:c,title:'2027 澎湖元宵｜'+r.name,theme:r.theme||'',sub:(day===LAN_DAY?'元宵節 ':'活動日期 ')+day+'・'+all.length+' 站・'+act+' 間活動廟宇',
+  return lanImage({color:c,title:lanYear(day)+' 澎湖元宵｜'+r.name,theme:r.theme||'',sub:(lanIsFest(day)?'元宵節 ':'活動日期 ')+day+'・'+all.length+' 站・'+act+' 間活動廟宇',
    cardTitle:(act===list.length?'活動廟宇':'沿途廟宇')+'（'+list.length+' 間）',cards:list,lines:ln.lines,miss:ln.miss,stops:stops})})})
- .then(function(b){rtSave(b,'2027澎湖元宵_'+r.name+'路線圖.png',function(m){rtMsg(el,m)})},function(){rtMsg(el,'路線圖製作失敗，請稍後再試')}).then(function(){btn.disabled=false})}
+ .then(function(b){rtSave(b,lanYear(day)+'澎湖元宵_'+r.name+'路線圖.png',function(m){rtMsg(el,m)})},function(){rtMsg(el,'路線圖製作失敗，請稍後再試')}).then(function(){btn.disabled=false})}
 /* ---------- 元宵路線圖（照元宵系統：左邊廟宇與元宵活動，右邊路線地圖；名稱放在點旁邊、短引線、不交叉不重疊；地圖只框路線範圍） ---------- */
 var LI_H=50,LI_GAP=24,LI_BOT=46,LI_CW=720,LI_PAD=40;
 function liP(ll,z){var s=Math.pow(2,z);return{x:lon2x(ll[1])*s,y:lat2y(ll[0])*s}}
