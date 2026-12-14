@@ -2591,10 +2591,13 @@ document.addEventListener('click',function(e){var o=e.target.closest&&e.target.c
  m.innerHTML=kind=='v'?GVS.map(function(v){return'<div class="gvo'+(v[0]==GV?' on':'')+'" data-gvo="'+v[0]+'"><span class="gvi gvi-'+v[0]+'"></span>'+v[1]+'</div>'}).join(''):
   GSS.map(function(v){return'<div class="gvo'+(v[0]==GS0.k?' on':'')+'" data-gso="'+v[0]+'">'+v[1]+'</div>'}).join('')+'<div class="gvsep"></div><div class="gvo'+(GS0.d>0?' on':'')+'" data-gso="asc">遞增</div><div class="gvo'+(GS0.d<0?' on':'')+'" data-gso="desc">遞減</div>';
  if(kind=='s')m.style.right=(t.parentNode.getBoundingClientRect().right-t.getBoundingClientRect().right)+'px';t.parentNode.appendChild(m)},true);
+/* 電腦上的檔案小圖一次只做 2 張（大圖、A0 PDF 同時做太多會讓電腦程式記憶體爆掉而關閉） */
+var GTQ=[],GTL=0;
+function gthLocNext(){while(GTL<2&&GTQ.length){(function(k){var on=Array.prototype.some.call(document.querySelectorAll('.gth[data-th]'),function(s){return s.getAttribute('data-th')==k});if(!on){delete GTH['~'+k];return}GTL++;Promise.resolve(bosfs.thumb(k.slice(2),240)).then(function(u){if(u)GTH[k]=u;else GTN[k]=1}).catch(function(){GTN[k]=1}).then(function(){GTL--;gthPut();gthLocNext()})})(GTQ.shift())}}
 function gthPut(){Array.prototype.forEach.call(document.querySelectorAll('.gth[data-th]'),function(s){var k=s.getAttribute('data-th');if(GTH[k]){s.innerHTML='<img src="'+GTH[k]+'" alt="">';s.removeAttribute('data-th')}else if(GTN[k])s.removeAttribute('data-th')})}
 function gthLoad(){var need=[],seen={};Array.prototype.forEach.call(document.querySelectorAll('.gth[data-th]'),function(s){var k=s.getAttribute('data-th');if(!GTH[k]&&!GTN[k]&&!seen[k]){seen[k]=1;need.push(k)}});gthPut();
  var loc=need.filter(function(k){return k.indexOf('L:')==0}),cl=need.filter(function(k){return k.indexOf('L:')!=0&&!GTH['~'+k]});
- loc.forEach(function(k){GTH['~'+k]=1;Promise.resolve(bosfs.thumb(k.slice(2),240)).then(function(u){if(u)GTH[k]=u;else GTN[k]=1}).catch(function(){GTN[k]=1}).then(gthPut)});
+ loc.forEach(function(k){GTH['~'+k]=1;GTQ.push(k)});gthLocNext();
  if(!CONN.pw)return;
  while(GTR<3&&cl.length){(function(ids){GTR++;ids.forEach(function(k){GTH['~'+k]=1});
   gasCall({op:'thumbs',ids:ids}).then(function(j){var T=j.t||{};ids.forEach(function(k){var x=T[k];if(x)GTH[k]='data:'+x.m+';base64,'+x.d;else GTN[k]=1})}).catch(function(){ids.forEach(function(k){GTN[k]=1})}).then(function(){GTR--;gthPut();gthLoad()})})(cl.splice(0,6))}}
