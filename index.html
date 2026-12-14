@@ -615,6 +615,14 @@ html.m,html.m body{height:auto;min-height:100%}
 #dv .tb.t-wx{--c:#a87b00;--l:#fff4c7}
 #dv .tb.t-fl{--c:#6741d9;--l:#ece4ff}
 #dv .tb.t-fl tr.a-ae{--c:#6741d9;--l:#ece4ff}#dv .tb.t-fl tr.a-ur{--c:#2b8a3e;--l:#e3f4e6}#dv .tb.t-fl tr.a-da{--c:#d9480f;--l:#ffe8d6}#dv .tb.t-fl tr.a-ot{--c:#455a64;--l:#e7edf0}
+#dv .tb.t-sh{--c:#455a64;--l:#e7edf0}
+#dv .tb.t-sh tr.s-tnc{--c:#283593;--l:#e8eaf6}
+#dv .tb.t-sh tr.s-hia{--c:#00695c;--l:#e0f2f1}
+#dv .tb.t-sh tr.s-hy{--c:#6d4c41;--l:#efebe9}
+#dv .tb.t-sh tr.s-fl{--c:#bf360c;--l:#fbe9e7}
+#dv .tb.t-sh tr.s-mt{--c:#6a1b9a;--l:#f3e5f5}
+#dv .tb.t-sh a{color:inherit;text-decoration:underline}
+#dv .tb.t-sh .bad{color:#c62828}#dv .tb.t-sh .chg{color:#8a5a00}
 /* 航班表欄寬固定，抵達與出發兩張表上下對齊 */
 #dv .tb.t-fl{table-layout:fixed;width:100%;max-width:660px}
 #dv .tb.t-fl th:nth-child(1){width:96px}#dv .tb.t-fl th:nth-child(2){width:72px}#dv .tb.t-fl th:nth-child(3){width:86px}#dv .tb.t-fl th:nth-child(4){width:72px}#dv .tb.t-fl th:nth-child(5){width:150px}#dv .tb.t-fl th:nth-child(6){width:86px}
@@ -1125,7 +1133,8 @@ function lunar(){try{var t=now(),r=lunarOf(t.y,t.m,t.d);if(!r)return'';var G='�
 var S1='1LOr4_3ugTHvTIi4UIfgVz2atVFh2K32zh7YKrrHxTwk',S2='1SS3x2PrqsQgKs7cVdF-IA4-rt6bYgJgFwPwfXzq0Z6Q';
 var SRC={tide:[S1,'1122135459','奎壁山摩西分海'],arr:[S1,'536522867','抵達航班'],dep:[S1,'1862901921','出發航班'],
  special:[S1,'2116605762','特殊日期'],act:[S1,'1977832611','活動列表'],food:[S1,'1582663006','美食清單'],spot:[S1,'2085392869','景點'],temple:[S1,'2137991614','廟宇'],rem:[S2,'0','重要資訊提醒'],
- notice:[S1,'101','公告'],gov:[S1,'777030','公務單位'],shop:[S1,'1777099957','其他店家'],prod:[S1,'1700000027','名產'],port:[S1,'777001','港口'],boat:[S1,'777010','交通船資訊'],tour:[S1,'1358738412','行程業者'],film:[S1,'766082711','電影拍攝場景']};
+ notice:[S1,'101','公告'],gov:[S1,'777030','公務單位'],shop:[S1,'1777099957','其他店家'],prod:[S1,'1700000027','名產'],port:[S1,'777001','港口'],boat:[S1,'777010','交通船資訊'],tour:[S1,'1358738412','行程業者'],film:[S1,'766082711','電影拍攝場景'],
+ ship:[S1,'777040','船班時刻'],fare:[S1,'777041','船票票價'],shipnote:[S1,'777042','搭船注意事項'],shipnews:[S1,'777043','船公司消息']};
 function csv(t){var rows=[],row=[],cur='',q=false,i,c;t=t.replace(/\r/g,'');
  for(i=0;i<t.length;i++){c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){cur+='"';i++}else q=false}else cur+=c}
   else if(c=='"')q=true;else if(c==','){row.push(cur);cur=''}else if(c=='\n'){row.push(cur);rows.push(row);row=[];cur=''}else cur+=c}
@@ -1462,7 +1471,7 @@ function endPast(v){var d=expandDates(v);return d.length>0&&d[d.length-1]<now().
 function templeCards(L){return L.map(function(o){var ly=clean(o['元宵活動日期範圍(YYYY/MM/DD-YYYY/MM/DD)']);if(endPast(ly))ly='';return'<div class="card"><div class="t">'+esc(o['廟宇名稱'])+'</div><div class="m"><span class="tg">'+esc(o['區域(鄉市)'])+'</span><span class="tg">主祀 '+esc(o['主祀'])+'</span>'+esc([o['地址'],o['電話']].filter(Boolean).join('　'))+mapLink(o)+(ly?'<br>元宵活動 '+esc(ly)+(o['元宵活動時間']?' '+esc(fmtTime(o['元宵活動時間'])):'')+(o['元宵主題']?'・'+esc(o['元宵主題']):''):'')+'</div></div>'}).join('')}
 function itemRows(L){if(!L.length)return'<div class="hint">沒有資訊</div>';var h='<table class="tb"><tr><th>日期</th><th>時間</th><th>類別</th><th>內容</th></tr>';
  L.forEach(function(x){h+='<tr><td>'+dlab(x.date)+'</td><td>'+(isHM(x.time)?x.time:esc(x.time||'整天'))+'</td><td>'+x.cat+'</td><td class="w">'+esc(x.title)+'</td></tr>'});return h+'</table>'}
-function itemsIn(from,days,toks,cat){var to=addDays(from,days-1);return ITEMS.filter(function(x){return x.date>=from&&x.date<=to&&(!cat||x.cat==cat)&&(!toks.length||toks.some(function(w){returnitxS(x).indexOf(w)>=0}))})}
+function itemsIn(from,days,toks,cat,ex){var to=addDays(from,days-1);return ITEMS.filter(function(x){return x.date>=from&&x.date<=to&&(!cat||x.cat==cat)&&(!ex||!ex.test(x.title))&&(!toks.length||toks.some(function(w){returnitxS(x).indexOf(w)>=0}))})}
 
 /* ---------- 預設顯示區的分海：每天一張卡：日出日沒、潮汐與分合海時間依時間排列（含潮高）、安全通行（不放曲線圖） ---------- */
 function hm2m(t){return +t.slice(0,2)*60+ +t.slice(3,5)}
@@ -1572,12 +1581,13 @@ function dayOverview(from,days,home){var to=addDays(from,days-1),h='',n=0,sec=fu
  return(days==1?'<h3 class="dh">'+dlab(from)+'</h3>':'<h3 class="dh">'+dlab(from)+'～'+dlab(to)+'</h3>')+h}
 function viewDay(from,days){show(days==1?dayWord(from)+'的資訊':'日期資訊',dayOverview(from,days),'')}
 /* 某類提醒在指定期間沒有時，列出之後最近的幾筆，不顯示「沒有」 */
-function itemsOrNext(from,days,toks,cat){var L=itemsIn(from,days,toks,cat);if(L.length)return itemRows(L);
- var nx=itemsIn(addDays(from,days),365,toks,cat).slice(0,10);if(!nx.length)return'<div class="hint">這段日期沒有'+(cat||'相關資訊')+'，之後一年內也沒有</div>';
+function itemsOrNext(from,days,toks,cat,ex){var L=itemsIn(from,days,toks,cat,ex);if(L.length)return itemRows(L);
+ var nx=itemsIn(addDays(from,days),365,toks,cat,ex).slice(0,10);if(!nx.length)return'<div class="hint">這段日期沒有'+(cat||'相關資訊')+'，之後一年內也沒有</div>';
  return'<div class="hint">這段日期沒有'+(cat||'相關資訊')+'，之後最近的是：</div>'+itemRows(nx)}
 /* 全域搜尋的其他資料：公務單位、其他店家、名產、港口、交通船、行程業者、電影取景 */
 var GS=[['gov','公務單位','名稱',['次類別','電話','服務時間','地址']],['shop','其他店家','名稱',['類別','電話','營業時間','地址']],['prod','名產','名稱',['簡易說明','推薦','備註']],
- ['port','港口','景點名稱',['次類別','地址','簡易說明']],['boat','交通船','航線',['營運單位','船名','官方時刻表／航線資料']],['tour','行程業者','名稱',['類別','代表服務','推薦行程','電話','營業時間']],['film','電影取景','地點名稱',['作品名稱','地址','簡易說明']]];
+ ['port','港口','景點名稱',['次類別','地址','簡易說明']],['boat','交通船','航線',['營運單位','船名','官方時刻表／航線資料']],['tour','行程業者','名稱',['類別','代表服務','推薦行程','電話','營業時間']],['film','電影取景','地點名稱',['作品名稱','地址','簡易說明']],
+ ['shipnews','船公司消息','標題',['業者','日期','分類','連結']],['shipnote','搭船注意事項','內容',['船名','業者','類別']]];
 function hitAll(o,toks){var tx=shortText(o);return toks.length&&toks.every(function(w){return tx.indexOf(w)>=0})}
 function hitAny(o,toks){var tx=shortText(o);return toks.some(function(w){return w.length>=2&&tx.indexOf(w)>=0})}
 function genCards(g,L){return L.map(function(o){var nm=clean(o[g[2]])||clean(o['名稱']),bits=g[3].map(function(k){return clean(o[k])}).filter(Boolean),u=clean(o['短網址'])||clean(o['完整網址']);
@@ -1609,7 +1619,8 @@ function ask(raw){var q=raw.trim();if(!q){$('vx').onclick();return}
  if(P.bad){show('查詢結果','<div class="hint">日期不正確，請再確認一次</div>');return}
  if(isZhuyin(q)){show('查詢結果','<div class="hint">看起來輸入法沒有切到中文，請切換後再打一次</div>');return}
  if(has(/集章|蓋章|集點|章數|幾個章/)){viewStamp(q);return}
- if(has(/機位|座位|有位|空位|候補|訂位|剩幾位|還有位|(?:航班|班機|飛機|機票|飛)[^，,。]*(?:位置|位子)/)){viewSeat(seatArgs(q,P));return}
+ var SHQ=shipIntent(q,P);
+ if(!SHQ&&has(/機位|座位|有位|空位|候補|訂位|剩幾位|還有位|(?:航班|班機|飛機|機票|飛)[^，,。]*(?:位置|位子)/)){viewSeat(seatArgs(q,P));return}
  if(delWants(q)&&!/怎麼|如何|為什麼|為啥|能不能刪|可以刪嗎/.test(q)){delAsk(P,q);return}
  var AR=/^(?:請)?(?:幫我|幫忙)?\s*(?:新增提醒|加(?:一?個)?提醒|設(?:一?個)?提醒|提醒我|提醒|記得要?|記住)\s*/;
  if(AR.test(P.rest.trim())&&!isQuestion(q)){var t2=P.rest.trim().replace(AR,'').replace(/[，,。]/g,' ').replace(/^要\s*/,'').replace(/\s+/g,' ').trim();
@@ -1622,6 +1633,7 @@ function ask(raw){var q=raw.trim();if(!q){$('vx').onclick();return}
  if(has(/漲潮|退潮|滿潮|乾潮/)&&(has(/現在|目前|正在/)||has(/什麼時候|幾點|何時|時間/))&&P.days==1){tideAns(q,P.key||now().key);return}
  if(has(/奎壁/)&&has(/走|步道|通行|過去|露出|能去|可去/))q+=' 分海';
  if(has(/分海|合海|潮汐|退潮|漲潮|乾潮|滿潮|摩西|奎壁/)){var k=P.key||now().key;viewTide(k,P.key?P.days:7);return}
+ if(SHQ){viewShip(q,P);return}
  var fc=flightCode(q);if(fc){viewFlightNo(fc);return}
  var tr=q.replace(/\s/g,'').match(/^(\d{1,2})[:：](\d{2})(?:-|~|～|到|至)(\d{1,2})[:：](\d{2})$/);if(tr&&+tr[1]<24&&+tr[3]<24&&+tr[2]<60&&+tr[4]<60){viewFlightsAt(p2(+tr[1])+':'+tr[2],p2(+tr[3])+':'+tr[4]);return}
  var tm1=q.replace(/\s/g,'').match(/^(\d{1,2})[:：](\d{2})$/);if(tm1&&+tm1[1]<24&&+tm1[2]<60){var c0=+tm1[1]*60+(+tm1[2]),f0=Math.max(0,c0-30),t0=Math.min(1439,c0+30);viewFlightsAt(p2(Math.floor(f0/60))+':'+p2(f0%60),p2(Math.floor(t0/60))+':'+p2(t0%60));return}
@@ -1644,7 +1656,7 @@ function ask(raw){var q=raw.trim();if(!q){$('vx').onclick();return}
  if(P.key||cat||has(/有什麼事|有啥事|行程|安排|近期|最近|接下來/)){var from=P.key||now().key,days=P.key?P.days:90,tk4=cat?[]:tokens(r.replace(/有什麼事|有啥事|近期|最近|接下來/g,' ').replace(GEN,' '));
   if(P.key&&!cat&&!tk4.length){viewDay(from,days);return}
   if(!(cat||P.key)&&tk4.length&&!itemsIn(from,days+365,tk4,null).length){}else{
-  show(cat||'近期資訊',(days==1?'<h3>'+dlab(from)+'</h3>':'<h3>'+dayWord(from)+'起 '+days+' 天</h3>')+(cat=='節日'?festOrNext(from,days):itemsOrNext(from,days,tk4,cat)),'');return}}
+  show(cat||'近期資訊',(days==1?'<h3>'+dlab(from)+'</h3>':'<h3>'+dayWord(from)+'起 '+days+' 天</h3>')+(cat=='節日'?festOrNext(from,days):itemsOrNext(from,days,tk4,cat,cat=='搶票'&&has(/機票|機位|飛/)?/澎湖輪|船/:null)),'');return}}
  /* 其他查詢：先找地點（美食、景點、廟宇、其他店家），找不到才查之後的活動，再找其他資料與雲端檔案 */
  var oth=/其他店家/.test(q)?'其他店家':null,tk5=ntoks(r.replace(/其他店家/g,' ')).filter(function(w){return w!='全部'});if(!tk5.length&&!reg){showHelp();return}
  var PR=placeSearch({q:q,tk:tk5,tk0:ntoks(r0.replace(/其他店家/g,' ')),reg:reg,force:oth});if(PR){showPlace(PR);driveTail(tk5);return}
@@ -1655,10 +1667,87 @@ function ask(raw){var q=raw.trim();if(!q){$('vx').onclick();return}
  if(h&&!A.length&&best>=3)h=tierHint(best,tk5)+h;
  if(!h&&reg){var tk6=tk5.concat([reg]);searchOthers(tk6,null,0,true).forEach(function(x){h+=secHead(x)+genCards(x[0],x[1])})}
  withDrive(tk5,h,tk5.join(' '),function(){showHelp('找不到「'+tk5.join(' ')+'」的相關資訊。')})}
+/* ================= 船班、船票、搭船注意事項、船公司消息（澎湖輪、海安遊艇、太吉之星、凱旋、滿天星） ================= */
+/* 船公司分色：船名（或業者）格深色白字，其他格同色淺色 */
+var SHOPS=[['澎湖輪',/澎湖輪|台華|臺華|台航|臺航|台灣航業|臺灣航業/,'s-tnc','台灣航業'],['海安遊艇',/海安/,'s-hia','海安遊艇'],['太吉之星',/太吉|海有/,'s-hy','海有航運'],['凱旋海運',/凱旋/,'s-fl','凱旋海運'],['滿天星航運',/滿天星/,'s-mt','滿天星航運']];
+function shOpC(o){var b=clean(o['業者']);for(var i=0;i<SHOPS.length;i++)if(b.indexOf(SHOPS[i][3])===0)return SHOPS[i][2];return's-ot'}
+function shOpName(o){return clean(o['船名'])||clean(o['業者']).replace(/（.*$/,'')}
+function shOpsIn(q){return SHOPS.filter(function(s){return s[1].test(q)})}
+/* 地點：高雄、布袋（嘉義）、馬公（澎湖）、七美、望安 */
+var SHPL=[['高雄',/高雄/],['布袋',/布袋|嘉義/],['馬公',/馬公|澎湖(?!輪)/],['七美',/七美/],['望安',/望安/]];
+function shPlaces(q){var L=[];SHPL.forEach(function(p){var m=q.match(p[1]);if(m)L.push({k:p[0],i:m.index,w:m[0]})});return L.sort(function(a,b){return a.i-b.i})}
+/* 方向：「A到B」「從A」「回B／去B」 */
+function shDir(q){var L=shPlaces(q),o=null,d=null;
+ if(L.length>=2){o=L[0].k;d=L[1].k;var pre=q.slice(Math.max(0,L[0].i-2),L[0].i);if(/回|去|往|到/.test(pre)&&!/從/.test(pre)){o=L[1].k;d=L[0].k}}
+ else if(L.length==1){var x=L[0],pre1=q.slice(Math.max(0,x.i-2),x.i),post=q.slice(x.i+x.w.length,x.i+x.w.length+3);
+  if(/從/.test(pre1)||/^(?:出發|開|離開)/.test(post))o=x.k;else if(/回|去|往|到|前往|來/.test(pre1))d=x.k}
+ return{o:o,d:d,pl:L.map(function(x){return x.k})}}
+/* 有問到船的事才算；花火船、夜釣、跳島這類行程不算；飛機的事不算 */
+function shipIntent(q,P){if(/航班|班機|飛機|機場|機票|機位/.test(q))return false;if(/交通船/.test(q))return false;
+ var named=shOpsIn(q).length>0||/特等艙|頭等艙|臥鋪|商務座艙|經濟座艙|VIP艙|vip艙|嬰保票|澎湖縣民票/.test(q)||/高雄|布袋|七美|望安/.test(q)&&/票價|價錢|價格|多少錢|船/.test(q),shipW=/船班|船期|船票|船位|開船|搭船|坐船|乘船|渡輪|客輪|船公司|船程|船次|有船|的船|停航|復航|首航|固定航線/.test(q)||/船/.test(q)&&/幾點|時間|班|票|價|錢|多少|有沒有|停|開|消息|公告|注意|規定|須知|去|回|到|往/.test(q);
+ if(!named&&!shipW)return false;if(!named&&/花火|煙火|夜釣|釣|浮潛|跳島|行程|遊程|一日遊|半日遊|觀光船|遊艇/.test(q))return false;
+ if(P&&P.key&&!isQuestion(q)&&!/船班|船期|班次|時刻|幾點|時間|票價|價|消息|公告|注意|須知|停航|開航|有船|的船|船$|(?:澎湖輪|太吉之星|台華輪|臺華輪)$/.test(q.replace(/[\s。！!]+$/,'')))return false;
+ return true}
+function shMatch(o,dir){var a=clean(o['出發港']),b=clean(o['抵達港']);return(!dir.o||a.indexOf(dir.o)>=0)&&(!dir.d||b.indexOf(dir.d)>=0)&&(dir.o||dir.d||!dir.pl.length||dir.pl.every(function(p){return(a+b).indexOf(p)>=0}))}
+function shOpOk(o,ops){return!ops.length||ops.some(function(s){return clean(o['業者']).indexOf(s[3])===0})}
+function money(v){var n=num(v);return n==null?clean(v):n.toLocaleString('en-US')}
+function shRowsTable(L){var h='<table class="tb t-sh"><tr><th>船名</th><th>日期</th><th>出發</th><th>抵達</th><th>開航</th><th>狀態</th></tr>';
+ L.forEach(function(o){var d=clean(o['日期']),st=clean(o['狀態']);h+='<tr class="'+shOpC(o)+'"><td>'+esc(shOpName(o))+'</td><td>'+esc(/^\d/.test(d)?dlab(d):d)+'</td><td>'+esc(clean(o['出發港']))+'</td><td>'+esc(clean(o['抵達港']))+'</td><td>'+esc(clean(o['開航時間']))+'</td><td'+(/停航|取消/.test(st)?' class="bad"':/修正|異動/.test(st)?' class="chg"':'')+'>'+esc(st||'—')+'</td></tr>'});return h+'</table>'}
+function shSched(q,P,ops,dir){var t=now().key,all=/全部|所有|船期表|整個月|之後/.test(q),from=P.key||t,to=P.key?addDays(P.key,P.days-1):(all?'9999/12/31':addDays(t,13));
+ var R=(D.ship||[]).filter(function(o){return shOpOk(o,ops)&&shMatch(o,dir)}),dated=R.filter(function(o){return/^\d/.test(clean(o['日期']))&&clean(o['日期'])>=t}),daily=R.filter(function(o){return clean(o['日期'])=='每日'});
+ var key=function(o){return clean(o['日期'])+' '+clean(o['開航時間'])},srt=function(a,b){return key(a)<key(b)?-1:key(a)>key(b)?1:0};
+ var L=dated.filter(function(o){var d=clean(o['日期']);return d>=from&&d<=to}).sort(srt),h='';
+ var hk=dir.o&&dir.d?dir.o+'→'+dir.d:dir.o?dir.o+'出發':dir.d?'往'+dir.d:dir.pl.join('、');
+ if(L.length)h+='<h3>'+(P.key?(P.days==1?dlab(from):dlab(from)+'～'+dlab(to)):all?'之後的船班':'接下來兩週')+(hk?'　'+esc(hk):'')+'</h3>'+shRowsTable(L);
+ else if(dated.length||!daily.length){var nx=dated.filter(function(o){return clean(o['日期'])>to}).sort(srt).slice(0,8);
+  h+='<div class="hint">'+(P.key?(P.days==1?dlab(from):dlab(from)+'～'+dlab(to)):'接下來兩週')+'沒有'+(hk?esc(hk)+'的':'')+'船班'+(nx.length?'，之後最近的是：':'')+'</div>'+(nx.length?shRowsTable(nx):'')}
+ if(daily.length&&(ops.some(function(s){return s[0]=='海安遊艇'})||dir.pl.some(function(p){return p=='七美'||p=='望安'})||!ops.length&&!dir.pl.length))h+='<h3>每日固定航線</h3>'+shRowsTable(daily.sort(function(a,b){return clean(a['航線'])<clean(b['航線'])?-1:clean(a['航線'])>clean(b['航線'])?1:srt(a,b)}));
+ if(!L.length&&!daily.length&&(dir.pl.indexOf('布袋')>=0||ops.some(function(s){return/太吉|凱旋|滿天星/.test(s[0])}))){var NW=shNewsRows(ops,{pl:['布袋']},/停航|復航|首航|開航/);if(NW.length)h+='<h3>停航・開航消息</h3>'+shNewsTable(NW)}
+ if(/位|空位|座位|艙位|還有/.test(q))h+='<div class="hint">目前沒有船位資料，只有開船時間</div>';
+ return h||'<div class="hint">目前沒有公布的船班</div>'}
+var SHCAB=[['VIP',/VIP|vip|貴賓/],['特等艙',/特等/],['頭等艙',/頭等/],['臥鋪艙',/臥鋪|臥艙|床/],['商務座艙',/商務/],['經濟座艙',/經濟/]];
+var SHTK=[[/全票|成人|大人/,/全票|成人/],[/兒童|小孩|小朋友|孩子/,/兒童|半票/],[/敬老|老人|長輩|65/,/敬老|半票/],[/愛心|身障|身心障礙|陪同/,/愛心|半票/],[/縣民|居民|設籍/,/縣民/],[/團體/,/團體/],[/嬰兒|嬰保|保險|未滿3|三歲以下|寶寶/,/嬰保|保險/]];
+function shFare(q,ops,dir){var R=(D.fare||[]).filter(function(o){return shOpOk(o,ops)&&shMatch(o,dir)});
+ var cab=SHCAB.filter(function(c){return c[1].test(q)}),tk=SHTK.filter(function(x){return x[0].test(q)});
+ var F=R.filter(function(o){var c=clean(o['艙等']),k=clean(o['票種']);return(!cab.length||cab.some(function(x){return c.indexOf(x[0])>=0||c=='各艙等'})||!c)&&(!tk.length||tk.some(function(x){return x[1].test(k)}))});
+ if(!F.length)F=R;if(!F.length)return'<div class="hint">沒有'+(dir.pl.length?esc(dir.pl.join('、'))+'的':'')+'船票票價資料</div>';
+ var h='<table class="tb t-sh t-fa"><tr><th>船名</th><th>航段</th><th>艙等</th><th>票種</th><th>單程</th><th>來回</th><th>備註</th></tr>';
+ F.forEach(function(o){var rt=clean(o['來回票價']);h+='<tr class="'+shOpC(o)+'"><td>'+esc(shOpName(o))+'</td><td>'+esc(clean(o['出發港'])+'→'+clean(o['抵達港']))+'</td><td>'+esc(clean(o['艙等'])||'—')+'</td><td>'+esc(clean(o['票種']))+'</td><td>'+esc(money(o['單程票價']))+'</td><td>'+esc(rt?money(rt):'—')+'</td><td class="w">'+esc(clean(o['備註'])||'—')+'</td></tr>'});return h+'</table>'}
+var SHNOTEW=/注意|須知|規定|規則|退票|改期|取消訂|取票|證件|身分|寵物|行動電源|鋰電池|輔具|行李|車輛|機車|託運|托運|嬰兒|兒童|敬老|愛心|縣民|艙|駕照|保險|健康|禁菸|拒絕/g;
+function shNotes(q,ops){var R=(D.shipnote||[]).filter(function(o){return shOpOk(o,ops)});var ks=(q.match(SHNOTEW)||[]).filter(function(w){return!/注意|須知|規定|規則/.test(w)});
+ var F=ks.length?R.filter(function(o){var s=clean(o['類別'])+clean(o['內容']);return ks.some(function(w){return s.indexOf(w)>=0})}):R;if(!F.length)F=R;
+ if(!F.length)return'<div class="hint">沒有搭船注意事項</div>';
+ var h='<table class="tb t-sh t-no"><tr><th>船名</th><th>類別</th><th>內容</th></tr>';F.forEach(function(o){h+='<tr class="'+shOpC(o)+'"><td>'+esc(shOpName(o))+'</td><td>'+esc(clean(o['類別']))+'</td><td class="w">'+esc(clean(o['內容']))+'</td></tr>'});return h+'</table>'}
+function shNewsRows(ops,dir,kw){var R=(D.shipnews||[]).filter(function(o){return shOpOk(o,ops)});
+ var pl=(dir.pl||[]).filter(function(p){return p!='馬公'});
+ if(pl.length)R=R.filter(function(o){var s=clean(o['標題'])+clean(o['內容'])+clean(o['分類']),b=clean(o['業者']);return pl.some(function(p){return s.indexOf(p)>=0||p=='布袋'&&/滿天星|凱旋/.test(b)&&/澎湖|停開航/.test(clean(o['分類']))||p=='高雄'&&/台灣航業/.test(b)})});
+ if(kw){var K=R.filter(function(o){return kw.test(clean(o['標題'])+clean(o['內容'])+clean(o['分類']))});if(K.length)R=K}
+ return R.slice().sort(function(a,b){var x=clean(a['日期'])||'0000',y=clean(b['日期'])||'0000';return x<y?1:x>y?-1:0})}
+function shNewsTable(L){var h='<table class="tb t-sh t-nw"><tr><th>業者</th><th>日期</th><th>分類</th><th>標題</th></tr>';
+ L.forEach(function(o){var u=clean(o['連結']),ti=clean(o['標題']),ct=clean(o['內容']);h+='<tr class="'+shOpC(o)+'"><td>'+esc(clean(o['業者']).replace(/（.*$/,''))+'</td><td>'+esc(clean(o['日期'])||'—')+'</td><td>'+esc(clean(o['分類']))+'</td><td class="w">'+(/^https?:\/\//.test(u)?'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(ti)+'</a>':esc(ti))+(ct?'<br>'+esc(ct):'')+'</td></tr>'});return h+'</table>'}
+var SHHOL=[[/元旦|跨年/,'元旦'],[/春節|過年|農曆年/,'春節'],[/和平|二二八|228/,'和平紀念日'],[/清明|兒童節/,'兒童暨清明'],[/勞動節/,'勞動節'],[/端午/,'端午'],[/中秋/,'中秋'],[/國慶|雙十/,'國慶']];
+function shBook(ops,q){var t=now().key,A=ITEMS.filter(function(x){return x.cat=='搶票'&&/船|澎湖輪/.test(x.title)&&(!ops.length||ops.some(function(s){return s[1].test(x.title)}))}),hol=SHHOL.filter(function(x){return x[0].test(q||'')}).map(function(x){return x[1]});
+ if(hol.length){var AH=A.filter(function(x){return hol.some(function(w){return x.title.indexOf(w)>=0})});if(AH.length)A=AH}
+ var L=A.filter(function(x){return x.date>=t}),past=A.filter(function(x){return x.date<t}),pre='';
+ if(hol.length&&!L.length&&past.length)pre='<div class="hint">'+esc(past.map(function(x){return x.title.replace(/^澎湖輪\s*/,'').replace(/[-－]?搶票日?$/,'')+'已在 '+dlab(x.date)+' 開放訂票'}).join('；'))+'</div>';
+ if(!L.length&&hol.length){L=ITEMS.filter(function(x){return x.cat=='搶票'&&/船|澎湖輪/.test(x.title)&&x.date>=t})}
+ if(!L.length)return pre+'<div class="hint">之後沒有船票開放訂票的日期</div>';
+ var h='<table class="tb t-sh"><tr><th>開放訂票</th><th>時間</th><th>假期</th><th>可訂日期</th></tr>';L.forEach(function(x){var r=(x.det.filter(function(d){return d[0]=='適用範圍'})[0]||[])[1]||'';h+='<tr class="s-tnc"><td>'+esc(dlab(x.date))+'</td><td>'+esc(isHM(x.time)?x.time:(x.time||'整天'))+'</td><td>'+esc(x.title.replace(/^澎湖輪\s*/,'').replace(/[-－]?搶票日?$/,''))+'</td><td>'+esc(r)+'</td></tr>'});return pre+(pre?'<h3>之後的開放訂票日</h3>':'')+h+'</table>'}
+function viewShip(q,P){Promise.all(['ship','fare','shipnote','shipnews'].map(function(k){return rowsOf(k).catch(function(){D[k]=D[k]||[];return[]})})).then(function(){
+ var ops=shOpsIn(q),dir=shDir(q),tag=ops.map(function(s){return s[0]}).join('、')||(dir.pl.join('、')),title,h;
+ var price=/多少錢|票價|價錢|價格|費用|錢|貴|便宜|元|多少/.test(q)||/船票/.test(q)&&!/訂票|搶票|開放|開賣/.test(q),book=/訂票|開放訂|搶票|可以訂|開賣|開始賣|開始訂/.test(q);
+ var note=!price&&/注意|須知|規定|規則|退票|改期|取票|證件|身分|寵物|行動電源|鋰電池|輔具|行李|託運|托運|駕照|禁菸/.test(q);
+ var news=!P.key&&/消息|公告|最新|停航|復航|首航|開航|異動|新聞/.test(q)&&!/幾點|時間|班次|船班|船期/.test(q);
+ if(book){title='船票開放訂票';h=shBook(ops,q)}
+ else if(price){title='船票票價';h=shFare(q,ops,dir)}
+ else if(note){title='搭船注意事項';h=shNotes(q,ops)}
+ else if(news){var NW=shNewsRows(ops,dir,/停航|復航|首航|開航/.test(q)?/停航|復航|首航|開航|停開航/:null);title='船公司消息';h=NW.length?shNewsTable(NW):'<div class="hint">沒有相關消息</div>'}
+ else{title='船班';h=shSched(q,P,ops,dir)}
+ show(title,h,tag)})}
 var FESTQ=[[/除夕|小年夜|大年夜|圍爐/,['除夕']],[/過年|春節|農曆年|新年|大年初一|正月初一/,['除夕','春節（正月初一）']],[/元旦|跨年/,['元旦']],[/和平紀念/,['和平紀念日']],[/兒童節/,['兒童節']],[/清明/,['清明節']],[/勞動節/,['勞動節']],
  [/端午/,['端午節']],[/七夕/,['七夕']],[/中元|普渡/,['中元節']],[/中秋/,['中秋節']],[/重陽/,['重陽節']],[/教師節/,['教師節']],[/國慶|雙十/,['國慶日（雙十節）']],[/光復節/,['光復節']],[/行憲/,['行憲紀念日']],[/聖誕|耶誕/,['聖誕節']]];
 function festAsk(q,r){var n=[],w=[],s=String(r||q);FESTQ.forEach(function(f){var m=s.match(f[0]);if(m){w.push(m[0]);f[1].forEach(function(x){if(n.indexOf(x)<0)n.push(x)})}});if(!n.length)return null;
- if(/搶票|機票|航班|班機|飛機|機位/.test(q))return null;
+ if(/搶票|機票|航班|班機|飛機|機位|船|澎湖輪|訂票/.test(q))return null;
  var rest=s;w.forEach(function(x){rest=rest.split(x).join(' ')});rest=rest.replace(/(?:19|20)\d\d\s*年?|節日|節慶|放假|連假|假期|節|日期|日子|時間|哪一天|哪天|幾號|幾月幾號|是什麼時候|什麼時候|何時|今年|明年|後年|下一個|下個|下次|這次|國曆|農曆|陽曆|是|在|的|啥|什麼|嗎|呢|[？?！!。，,\s]/g,'');
  n.forEach(function(x){var c=x.replace(/（.*$/,'');if(w.indexOf(c)<0)w.push(c)});if(n.indexOf('春節（正月初一）')>=0&&w.indexOf('春節')<0)w.push('春節');
  return rest?null:{n:n,w:w}}
@@ -1671,7 +1760,7 @@ function viewFest(names,words,q){var t=now(),yr=(q.match(/(20\d\d)/)||[])[1],L=I
  var h='<h3>'+esc(names.join('、'))+'</h3>'+(L.length?festRowsHtml(L):'<div class="hint">'+(yr?yr+' 年':'之後')+'沒有'+esc(names.join('、'))+'的日期</div>');
  var A=ITEMS.filter(function(x){return x.cat!='節日'&&x.date>=t.key&&words.some(function(w){return itxS(x).indexOf(w)>=0})});if(A.length)h+='<h3>相關的活動・提醒</h3>'+itemRows(A);
  show(names.length==1?names[0]:words[0],h,'');driveTail(words)}
-var HELP=['這幾天天氣如何','最近有啥活動','明天分海','現在漲潮還是退潮','今天幾點日落','12/20-12/22 天氣','下午飛台北的航班','有沒有延誤','AE361','馬公早餐','白沙景點','天后宮','午餐 120','12/20 載媽咪去上課','明天台北到澎湖還有位嗎 2人','集章 姓名 手機 Email','幫我更新一下'];
+var HELP=['這幾天天氣如何','最近有啥活動','明天分海','現在漲潮還是退潮','今天幾點日落','12/20-12/22 天氣','下午飛台北的航班','有沒有延誤','AE361','馬公早餐','白沙景點','天后宮','午餐 120','12/20 載媽咪去上課','明天台北到澎湖還有位嗎 2人','明天澎湖輪幾點','高雄到澎湖船票多少','集章 姓名 手機 Email','幫我更新一下'];
 function showHelp(pre){show('查詢結果','<div class="hint">'+(pre?esc(pre):'看不懂這句。')+'直接用一般講話打就可以，例如：</div><table class="tb t-help">'+HELP.map(function(x){return'<tr><td class="w">'+esc(x)+'</td></tr>'}).join('')+'</table>','')}
 /* 更新：一般講話都聽得懂（幫我更新一下、有新版嗎、重新整理…）；句子有別的內容（更新提醒、航班更新）照一般查詢 */
 function wantUpdate(text){var s=String(text||'').replace(/\s+/g,'');
@@ -1940,7 +2029,7 @@ function refreshDated(){return Promise.all(['special','rem','act','notice'].map(
 function refreshBanner(){return Promise.all([load('tide').then(function(r){D.tide=r;renderTideChip()}).catch(function(){if(!D.tide)$('qTv').textContent='暫時無法讀取'}),
  loadWx().then(function(){renderWxChip();dlOnly()}).catch(function(){if(!WX)renderWxChip()})])}
 function refreshFlights(){return Promise.all([load('arr').then(function(r){D.arr=r}),load('dep').then(function(r){D.dep=r})]).then(function(){renderFlChip();dlOnly()}).catch(function(){if(!D.arr)$('qFv').textContent='暫時無法讀取'})}
-function refreshPlaces(){return Promise.all(['food','spot','temple','gov','shop','prod','port','boat','tour','film'].map(function(k){return load(k).then(function(r){D[k]=objs(r)}).catch(function(){})}))}
+function refreshPlaces(){return Promise.all(['food','spot','temple','gov','shop','prod','port','boat','tour','film','ship','fare','shipnote','shipnews'].map(function(k){return load(k).then(function(r){D[k]=objs(r)}).catch(function(){})}))}
 /* 開啟時資料陸續讀進來：每讀完一批就重畫當天資訊，全部讀完前不說「沒有資料」 */
 /* 右下重要資訊：資料一讀到就重畫，不管中間顯示區正在看什麼 */
 function dlOnly(){var m=MODE;MODE='_';try{showDay()}catch(e){}MODE=m}
