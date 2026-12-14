@@ -2924,7 +2924,7 @@ var LKIND={t:['廟宇','#b42318'],s:['景點','#0f766e'],g:['公務單位','#575
 function lanKind(s){return s.tk&&LF.T[s.tk]?'t':s.sk&&LF.S[s.sk]?'s':s.sk&&LF.G[s.sk]?'g':'p'}
 /* ===================== 查詢規則（照熊熊綜合系統、熊寶工作中消化後套用）=====================
    區分：資料種類各自顏色、區域分組各自底色
-   限制：過期不顯示、美食不列水果伴手禮、白沙北環不含離島；結果一律全部列出，不設筆數上限
+   限制：過期不顯示、美食不列水果伴手禮、白沙北環不含離島；結果全部列出不設上限（美食超過 7 家隨機列 7 家，可按列出全部、換一批）
    判斷：完整名稱只列那一筆、名稱加屬性只回屬性、一般詞列最多的那種、地點加種類取交集、元宵電影主題列表、找不到地點才查活動
    呈現：多筆表格（區域合併上色）、單筆資料框附原表照片、深色格白字淺色格黑字、不用藍字粗體粉紅 */
 var AREA_BG=[['#e2edfa','#c3d8f2'],['#e4f3e1','#c9e6c3'],['#fdeedd','#f6d6b2'],['#f1e4f5','#dfc6e8'],['#dff3f2','#b9e2df'],['#fff3c4','#f5df8f'],['#fde4e4','#f5c4c4'],['#ececec','#d6d6d6']];
@@ -3017,7 +3017,7 @@ function placeSearch(o){var q=o.q,all=/全部/.test(q),tk=(o.tk||[]).filter(func
    return{title:nameOf(x1),tag:g1.ty+'・'+areaOf(x1),n:1,html:'<div class="card dc"><div class="t" hidden>'+esc(nameOf(x1))+'</div><table class="kt" data-mf="1">'+(rs.length?rs.map(function(r){return'<tr><td style="background:'+c.c+';color:#fff">'+esc(r[0])+'</td><td style="background:'+c.l+';color:#1b2733">'+esc(cv(r[1]))+'</td></tr>'}).join(''):'<tr><td style="background:'+c.c+';color:#fff">'+esc(AT.f[0])+'</td><td style="background:'+c.l+';color:#1b2733">沒有這項資料</td></tr>')+'</table>'+(AT.map?linkChips(x1):'')+'<div class="chips"><span class="chip" data-ri="'+rwi(g1.ty,x1)+'">看完整資料</span></div></div>'}}
   return{title:nameOf(x1),tag:g1.ty+'・'+areaOf(x1),n:1,one:[g1.ty,x1],html:tierHint(g1.t,tk)+detailHtml(g1.ty,x1)}}
  var h='';G.forEach(function(g){var L=g.L,more='';
-  if(false){}
+  if(g.ty=='美食'&&L.length>7&&!all){L=shuffle(L).slice(0,7);more='<div class="hint">共 '+g.L.length+' 家，隨機列出 7 家　<span class="chip" data-q="'+esc('全部 '+qq)+'">列出全部</span><span class="chip" data-q="'+esc(qq)+'">換一批</span></div>'}
   L=byArea(L);if(G.length>1)h+='<h3 class="th" style="background:'+TY[g.ty].c+'">'+g.ty+(g.ty=='美食'?'':' '+L.length+' '+TY[g.ty].u)+'</h3>';h+=more+areaTable(g.ty,L,SPEC[g.ty].h,SPEC[g.ty].r)});
  return{title:qq,tag:G.length==1&&G[0].ty!='美食'?G[0].L.length+' '+TY[G[0].ty].u:'',n:total,html:tierHint(Math.max.apply(null,G.map(function(g){return g.t})),tk)+h}}
 /* 名稱加屬性（電話、地址、營業時間、主祀…）：只回那一項 */
