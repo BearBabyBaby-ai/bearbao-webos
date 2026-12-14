@@ -395,6 +395,8 @@ td{padding:11px 14px;white-space:nowrap;font-weight:400}
 .lpop .lacts{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 .lpop .llk{display:flex;gap:14px}
 .rs2 small.lth,.rs2 small.lhot{white-space:normal}
+.lpop .pics .pic img{height:130px;max-height:130px}
+.rs2.kt small,.rs2.ks small,.rs2.kg small{white-space:normal}
 #pqx{color-scheme:light;
 --bg:#f3f5f7;--card:#ffffff;--ink:#212121;
 --mute:#5f6b73;--line:#dfe4e8;
@@ -2223,7 +2225,7 @@ function lanPop(v){var s=v.s,t=v.t,K=LKIND[v.kind],f=[],tags=[];
   (v.hot?'<div class="wk" style="color:#e8590c">今天有元宵活動</div>':'')+'<div class="lfs">'+f.map(function(x){return'<div><span>'+x[0]+'</span><div>'+(x[1].h||esc(x[1]))+'</div></div>'}).join('')+'</div>'+
   '<div class="llk">'+(t&&t.fb&&/^https?:\/\//.test(t.fb)?'<a href="'+esc(t.fb)+'" target="_blank" rel="noopener">FB</a>':'')+(v.lat!=null?'<a href="'+navUrl(v.lat,v.lng)+'" target="_blank" rel="noopener">導航前往</a>':'')+'</div></div>'}
 function lanPin(n,v){var K=LKIND[v.kind],s=v.hot?30:24;return L.divIcon({className:'wpin lpin k'+v.kind+(v.hot?' hot':''),html:'<span style="background:'+K[1]+';width:'+s+'px;height:'+s+'px;line-height:'+s+'px">'+esc(n)+'</span>',iconSize:[s,s],iconAnchor:[s/2,s/2]})}
-function lanPopH(){var b=LF.map&&LF.map.getContainer();return Math.max(220,Math.min(460,(b?b.clientHeight:500)-70))}
+function lanPopH(){var b=LF.map&&LF.map.getContainer();return Math.max(220,Math.min(460,(b?b.clientHeight:500)-120))}
 function lanDraw(){var r=LF.cur;if(!LF.map||!r)return;var seq=++LF.seq,c=LLINE[r.key]||r.color;if(LF.layer)LF.layer.remove();LF.layer=L.layerGroup().addTo(LF.map);LF.marks={};var all=[],legs=[];
  r.secs.forEach(function(sec){var pts=[];sec.stops.forEach(function(s){var v=lanStop(s);if(v.lat==null||v.lng==null)return;pts.push([v.lat,v.lng]);all.push([v.lat,v.lng]);
   LF.marks[s.n]=L.marker([v.lat,v.lng],{zIndexOffset:v.hot?800:v.kind=='t'?600:500,icon:lanPin(s.n,v)}).addTo(LF.layer).bindPopup(lanPop(v),{maxWidth:330,minWidth:250,maxHeight:lanPopH(),autoPanPadding:[16,16]}).bindTooltip(s.name,{direction:'right',offset:[12,0],className:'wtip'})});
