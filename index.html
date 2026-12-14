@@ -2536,17 +2536,24 @@ function gasFind(toks){return fetch(GAS_DRIVE,{method:'POST',body:JSON.stringify
  var L=(o.files||[]).map(function(f){return{name:f.name,url:f.url,folder:f.folder||'',dir:!!f.dir,mtime:f.time,gx:GM[f.mime]||'',path:(f.folder?f.folder+'/':'')+f.name}});
  L.more=o.more||0;return L})}
 function gasRows(L){var S0=L.slice(0,40),B0=GFL.length;GFL=GFL.concat(S0);return'<div class="gfl">'+S0.map(function(x,i){i+=B0;var e=x.gx||fmExt(x),c=FMC[e]||'#5a7d99';var fd=String(x.folder).split('/');return'<div class="gf" data-gf="'+i+'" title="'+esc(x.path)+'"><span class="tgx" style="background:'+c+'">'+esc(e)+'</span><div class="gm"><b>'+esc(x.name)+'</b><small>'+esc(fd[fd.length-1]||'')+'・'+fmTime(x.mtime)+'</small></div></div>'}).join('')+'</div>'+(L.more>0?'<div class="hint">另外還有 '+L.more+' 個，打更完整的名稱可以縮小範圍</div>':'')}
-function driveTail(toks){if(!toks.length||!(hasFs()||CONN.pw))return;var my=++GQN,fs=hasFs(),dv=$('dv').querySelector('.res')||$('dv'),z=document.createElement('div');z.className='gdz';z.innerHTML='<h3>雲端硬碟檔案</h3><div class="hint">搜尋中…</div>';dv.appendChild(z);
- (fs?driveFind(toks):gasFind(toks)).then(function(L){if(L.length)z.innerHTML='<h3>雲端硬碟檔案</h3>'+(fs?driveRows(L):gasRows(L));else if(z.parentNode)z.parentNode.removeChild(z)}).catch(function(){if(z.parentNode)z.parentNode.removeChild(z)})}
+/* 雲端硬碟搜尋（2026 gemini、WebOS 資料夾）：電腦程式先搜電腦上同步的雲端硬碟資料夾，連線後一定同時搜雲端（Google 雲端硬碟本身的搜尋），
+   兩邊合併；電腦上還沒同步到、或資料夾太大搜不完的檔案，由雲端補上。手機、網頁版搜雲端。 */
+function cloudFind(toks){var fs=hasFs(),loc=fs?driveFind(toks).catch(function(){return[]}):Promise.resolve([]),auth=false,
+ gas=CONN.pw?gasFind(toks).catch(function(e){if(e&&e.auth)auth=true;if(!fs)throw e;return[]}):Promise.resolve([]);
+ return Promise.all([loc,gas]).then(function(R){var L1=R[0]||[],L2=R[1]||[],seen={};L1.forEach(function(x){seen[String(x.name).toLowerCase()]=1});
+  var L3=L2.filter(function(x){return!seen[String(x.name).toLowerCase()]});L3.more=L2.more||0;
+  return{n:L1.length+L3.length,html:(L1.length?driveRows(L1):'')+(L3.length?gasRows(L3):''),auth:auth}})}
+function driveTail(toks){if(!toks.length||!(hasFs()||CONN.pw))return;var my=++GQN,dv=$('dv').querySelector('.res')||$('dv'),z=document.createElement('div');z.className='gdz';z.innerHTML='<h3>雲端硬碟檔案</h3><div class="hint">搜尋中…</div>';dv.appendChild(z);
+ cloudFind(toks).then(function(o){if(o.n)z.innerHTML='<h3>雲端硬碟檔案</h3>'+o.html;else if(z.parentNode)z.parentNode.removeChild(z)}).catch(function(){if(z.parentNode)z.parentNode.removeChild(z)})}
 function withDrive(toks,h,tag,none){var my=++GQN,fs=hasFs();
  if(!fs&&!CONN.pw){var q0=toks.join(' ');show('查詢結果',(h||'<div class="hint">系統資料裡找不到「'+esc(q0)+'」。</div>')+'<div class="gdz"><h3>雲端硬碟檔案</h3><div class="hint">要一起搜雲端硬碟，請在下方輸入框輸入連線密碼後按送出。</div></div>',tag);PEND={pw:1,run:function(){ask(q0)}};pwMode(true);return}
  show('查詢結果',h+'<div class="gdz"><h3>雲端硬碟檔案</h3><div class="hint">搜尋中…</div></div>',tag);var zz=$('dv').querySelector('.gdz'),live=function(){return my==GQN&&MODE=='q'&&zz&&zz.isConnected};
- (fs?driveFind(toks):gasFind(toks)).then(function(L){var z=zz;if(!z)return;
-  if(L.length){z.innerHTML='<h3>雲端硬碟檔案</h3>'+(fs?driveRows(L):gasRows(L));return}
+ cloudFind(toks).then(function(o){var z=zz;if(!z)return;
+  if(o.n){z.innerHTML='<h3>雲端硬碟檔案</h3>'+o.html;return}
+  if(o.auth){z.innerHTML='<h3>雲端硬碟檔案</h3><div class="hint">雲端搜尋的密碼不對，請確認雲端搜尋程式裡設定的密碼跟連線密碼一樣。</div>';return}
   if(h){if(z.parentNode)z.parentNode.removeChild(z);return}if(live())none();else z.innerHTML='<h3>雲端硬碟檔案</h3><div class="hint">雲端硬碟沒有相符的檔案</div>'}).catch(function(e){var z=zz;
   if(e&&e.auth&&z){z.innerHTML='<h3>雲端硬碟檔案</h3><div class="hint">雲端搜尋的密碼不對，請確認雲端搜尋程式裡設定的密碼跟連線密碼一樣。</div>';return}
   if(h){if(z&&z.parentNode)z.parentNode.removeChild(z)}else if(live())none();else if(z)z.innerHTML='<h3>雲端硬碟檔案</h3><div class="hint">雲端硬碟暫時搜尋不到</div>'})}
-
 
 /* ================= 元宵路線、電影取景：下載路線圖、下載發表用文字（照元宵系統、電影取景系統的做法） ================= */
 var RT_FONT='"Huninn","jf open 粉圓","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
