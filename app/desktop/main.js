@@ -49,6 +49,8 @@ async function create() {
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
 
 app.whenReady().then(() => {
+  // 開機自動執行（使用者指定）：Windows 登入後自動開啟熊寶WebOS
+  if (app.isPackaged && process.platform === 'win32') { try { app.setLoginItemSettings({ openAtLogin: true, path: process.execPath }); } catch (e) {} }
   create();
   // 程式本身的線上更新：開啟時檢查 GitHub 有沒有新版安裝檔，有就背景下載，關閉程式時自動安裝
   autoUpdater.autoInstallOnAppQuit = true;
