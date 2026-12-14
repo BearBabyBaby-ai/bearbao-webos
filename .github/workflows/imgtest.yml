@@ -27,6 +27,19 @@ jobs:
           await p.screenshot({path:'out/screen.png'});await b.close();
           JS
           mkdir -p out && node r.mjs
+      - name: 輸出縮圖
+        working-directory: t/out
+        run: |
+          pip install -q pillow
+          python3 -c "
+          import glob,base64,io
+          from PIL import Image
+          for f in sorted(glob.glob('*.png')):
+            im=Image.open(f).convert('RGB');print('SIZE',f,im.size)
+            im.thumbnail((1500,1500));b=io.BytesIO();im.save(b,'JPEG',quality=80)
+            e=base64.b64encode(b.getvalue()).decode()
+            for i in range(0,len(e),4000):print('B64',f,e[i:i+4000])
+          "
       - uses: actions/upload-artifact@v4
         with:
           name: img
