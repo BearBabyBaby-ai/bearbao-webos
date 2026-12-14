@@ -229,6 +229,7 @@ td{padding:11px 14px;white-space:nowrap;font-weight:400}
 .m .fvpop{padding:0}.m .fvbox{height:100%;border-radius:0}.m .fvb{padding:6px 12px}
 .tb td.c-sep{background:#e3fafc!important;color:#0b5560!important}.tb td.c-mer{background:#f0ebff!important;color:#4c2fa8!important}.tb td.c-safe{background:#e6f7ea!important;color:#1f6b30!important}.tb td.c-sun{background:#fff1e3!important;color:#9a3d08!important}.tb td.c-hi{background:#ffe5e5!important;color:#a61b1b!important}.tb td.c-lo{background:#e3f0fd!important;color:#14528f!important}
 .tb th.c-sep{color:#66d9e8!important}.tb th.c-mer{color:#b197fc!important}.tb th.c-safe{color:#8ce99a!important}.tb th.c-sun{color:#ffc078!important}.tb th.c-hi{color:#ffa8a8!important}.tb th.c-lo{color:#74c0fc!important}
+.itact{display:flex;gap:10px;align-items:center;margin:12px 0 4px}.itact .itmod{padding:6px 18px;border-radius:15px;border:1px solid rgba(255,255,255,.3);background:#2f9e44;color:#fff;font-size:15px;cursor:pointer}.itact .rdel{padding:6px 18px;font-size:15px}.t-mod td:first-child{white-space:nowrap}
 .hmtab{width:100%;border-collapse:separate;border-spacing:0 4px;font-size:16px}.hmtab th{text-align:left;font-weight:400;font-size:14px;color:#c9d6df;padding:4px 12px}
 .hmtab td{padding:10px 12px;vertical-align:middle}.hmtab td.hmk{color:#fff;white-space:nowrap;width:1%;border-radius:10px 0 0 10px;text-align:center;font-size:16px}.hmtab td.hmv{color:#1b2733;border-radius:0 10px 10px 0}
 .hmtab tr.hmc{cursor:pointer}.hmtab tr.hmc:hover td{filter:brightness(.95)}.hmn{display:inline-block;margin-right:14px}.hmhint{margin:6px 2px;font-size:14px;opacity:.8}
@@ -1399,11 +1400,41 @@ function dcShow(c){DCL.on=0;DCL.seq++;show('免稅卡','<div class="dcbox"><div 
      cv.toBlob(function(bl){if(!bl){msg('下載失敗，請再試一次');return}var u=URL.createObjectURL(bl),x=document.createElement('a');x.href=u;x.download=name;document.body.appendChild(x);x.click();x.remove();setTimeout(function(){URL.revokeObjectURL(u)},60000);msg('已開始下載')},'image/jpeg',0.85)}catch(er){msg('底圖無法匯出，不能下載')}return}
    if(k=='cp'){try{cpImg(cv).then(function(r){msg(r?'已複製，可直接貼上':'圖片複製失敗')})}catch(er){msg('底圖無法匯出，不能複製')}}};
   if(!cv.exportable)msg('底圖只能顯示、無法匯出')}).catch(function(e){var b=$('dv').querySelector('.dci');if(b)b.innerHTML=dcInfo(c)+'<br>'+esc(e.message||'底圖載入失敗')})}
+/* ================= 修改（不是新增）：「這個是 12/08 才對」「改成 12/09 10:00」「把澎湖輪春節搶票日改到 12/08」 =================
+   有修改的意思（才對、改成、應該是、更正、錯了、延到、提前到…）就是修改；指「這個／這筆／剛剛那筆」或沒寫名稱 → 修改正在看的那一筆；
+   有寫名稱 → 找那一筆（同名多筆就列出來選）；重要資訊提醒改原表那一列，特殊日期、活動、公告由雲端程式改原表 */
+var CTXI=null,MOD_RE=/才對|才是|改成|改為|改到|改在|改去|改一下|更正|修正|修改|弄錯|錯了|不對|應該是|應該在|應為|應改|換成|換到|移到|挪到|延到|延後到|延期到|順延|提前到|提早到|調到|調整到|調成|變更|變成|其實是|正確是|正確的是/;
+function modWants(q,P){return MOD_RE.test(q)&&(P.key||P.time||/(?:名稱|名字|標題)/.test(q))&&!/怎麼|如何|為什麼|為啥|可不可以改|能不能改/.test(q)}
+function modTarget(q){var refer=/這個|這筆|這則|這項|這一筆|此筆|它|剛剛|剛才|上面|那筆|那一筆|這天的|這件/.test(q);
+ var rest=q.replace(new RegExp(MOD_RE.source,'g'),' ').replace(/\d{2,4}\s*[\/\-.年]\s*\d{1,2}\s*[\/\-.月]\s*\d{1,2}\s*[日號]?|\d{1,2}\s*[\/月]\s*\d{1,2}\s*[日號]?|\d{1,2}\s*[:：點時]\s*\d{0,2}\s*分?|今天|明天|後天|下午|上午|早上|晚上|中午/g,' ')
+  .replace(/這個|這筆|這則|這項|這一筆|此筆|它|剛剛|剛才|上面|那筆|那一筆|這天的|這件|日期|時間|請|幫我|幫忙|麻煩|把|將|是|的|要|給|一下|吧|了|嗎|呢|啦|喔|日子|那天|當天|[「」『』"'，,。、!！?？~～]/g,' ').replace(/\s+/g,' ').trim();
+ if(CTXI&&(refer||!rest)&&Date.now()-CTXI.at<3600e3)return{one:CTXI.x};
+ if(!rest)return{none:1};var W=rest.split(' ').filter(function(w){return w.length>=2}),seen={},C=[];
+ var tk=now().key;ITEMS.forEach(function(x){if(!x.srcs||!x.srcs.length)return;var nt=normT(x.title),ok=W.length&&W.every(function(w){var nw=normT(w);return nw?nt.indexOf(nw)>=0:x.title.indexOf(w)>=0&&W.length>1});if(!ok)return;var key=JSON.stringify(x.srcs[0]);
+  if(seen[key]!=null){var o=C[seen[key]];if((o.date<tk&&x.date>=tk)||(x.date>=tk&&x.date<o.date))C[seen[key]]=x;return}seen[key]=C.length;C.push(x)});
+ var F=C.filter(function(x){return x.date>=tk});if(F.length&&F.length<C.length)C=F;
+ return C.length==1?{one:C[0]}:C.length?{many:C,w:rest}:{none:1,w:rest}}
+function modAsk(P,q){var T=modTarget(q),nd=P.key&&!/今天|明天|後天/.test(q)&&!P.key0?P.key:P.key,nt=P.time||'';var nm=(q.match(/(?:名稱|名字|標題)\s*(?:改成|改為|換成|是)\s*[「『]?([^「」『』]+?)[」』]?\s*$/)||[])[1]||'';
+ if(T.none){show('修改',NOCP+'<div class="hint">要改哪一筆？先在月曆或近期資訊點開那一筆再打「改成 12/08」，或連同名稱一起打，例如「把澎湖輪春節搶票日改到 12/08」。</div>','');return}
+ if(T.many){show('修改',NOCP+'<h3>符合的有 '+T.many.length+' 筆，點要改的那一筆</h3>'+T.many.map(function(x){var nq='把「'+x.title+'」改成 '+(nd?nd.slice(5):'')+(nt?' '+nt:'');return'<div class="itr" data-q="'+esc(nq)+'"><b>'+esc(x.title)+'</b><span>'+dlab(x.date)+(isHM(x.time)?' '+x.time:'')+'</span></div>'}).join(''),'');return}
+ var x=T.one,s=x.srcs[0];if(!nd&&!nt&&!nm){show('修改',NOCP+'<div class="hint">「'+esc(x.title)+'」要改成哪一天或幾點？例如「改成 12/08」「改成 10:00」。</div>','');CTXI={x:x,k:x.date,at:Date.now()};return}
+ var od=x.date,ot=isHM(x.time)?x.time:'',tb='<table class="tb t-mod"><tr><th>項目</th><th>原本</th><th>改成</th></tr>'+(nm?'<tr><td>名稱</td><td>'+esc(x.title)+'</td><td>'+esc(nm)+'</td></tr>':'')+(nd?'<tr><td>日期</td><td>'+dlab(od)+'</td><td>'+dlab(nd)+'</td></tr>':'')+(nt?'<tr><td>時間</td><td>'+(ot||'整天')+'</td><td>'+nt+'</td></tr>':'')+'</table>';
+ var head='<h3>'+esc(x.title)+'</h3>';
+ needPw('修改',head+tb,function(){show('修改',NOCP+head+'<div class="hint">修改中…</div>'+tb,'');
+  var keepY=function(raw){var o=normDate(raw);return nd&&o&&(x.rp||x.cat=='生日'||/每年/.test(x.rp||''))?o.slice(0,4)+nd.slice(4):nd};
+  var one=function(s){if(s.k=='rem'){var r=(D.rem||[]).filter(function(y){return clean(y['ID'])==s.id})[0];if(!r)return Promise.reject(new Error('雲端找不到這筆，可能已經改過了'));var it={};for(var kk in r)it[kk]=r[kk];if(nd)it['提醒日期']=/每年/.test(clean(r['重複']))?keepY(r['提醒日期']):nd;if(nt)it['時間']=nt;if(nm)it['標題']=nm;return finCall('saveReminder',{item:it})}
+   return gasCall({op:'rowupd',kind:s.k,name:s.name,date:s.raw,newDate:nd?(x.cat=='生日'?keepY(s.raw):nd):'',newTime:nt||'',newName:nm||''}).then(function(j){if(j.upd==null)throw new Error('雲端程式還沒更新，更新後才能修改');if(!j.upd)throw new Error('雲端已經沒有這筆，可能已經改過了')})};
+  var S=x.srcs.slice(),si=0,pr=(function nx(){if(si>=S.length)return Promise.resolve();return one(S[si++]).then(nx)})();
+  pr.then(function(){show('修改',NOCP+head+'<div class="hint">已修改</div>'+tb,'');$('q').value='';CTXI=null;refreshDated();if(typeof wgRefresh=='function')setTimeout(wgRefresh,4000)})
+  .catch(function(e){show('修改',NOCP+head+'<div class="hint">沒有修改：'+esc(errText(e,'修改失敗，請稍後再試'))+'</div>'+tb,'');if(!CONN.pw){PEND={pw:1,run:function(){modAsk(P,q)}};pwMode(true)}})})}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-itmod]');if(!b||!CTXI)return;var q=$('q');q.value='把「'+CTXI.x.title+'」改成 ';q.focus();try{q.setSelectionRange(q.value.length,q.value.length)}catch(er){}});
 function showDayView(){var k=selKey(),L=BYDAY[k]||[],r=L[SEL];setHead('顯示區','');$('vx').hidden=!VH.length;Array.prototype.forEach.call(document.querySelectorAll('.item.on'),function(e){e.classList.remove('on')});
  if(!r){$('dv').innerHTML='<div class="res">'+homeTable(k)+'</div>';homeBind();return}
- var tm=isHM(r.time)?r.time:(r.time||'整天'),lines=r.det.map(function(d){return'<div><b>'+esc(d[0])+'</b><span>'+esc(d[1])+'</span></div>'}).join('');
+ var tm=isHM(r.time)?r.time:(r.time||'整天'),DT=r.det.filter(function(d,i){var v=String(d[1]).replace(/^[^：:]{1,6}[：:]\s*/,'');return!r.det.some(function(e,j){return j!==i&&(String(e[1])===v&&j<i||String(e[1])===v&&d[1]!==v)})}),lines=DT.map(function(d){return'<div><b>'+esc(d[0])+'</b><span>'+esc(d[1])+'</span></div>'}).join('');
  if(r.url)lines+='<div><b>導航</b><span><a href="'+esc(r.url)+'" target="_blank" rel="noopener">開啟地圖</a></span></div>';
- $('dv').innerHTML='<div class="dv k-'+r.cat+'"><div class="vk">'+r.cat+'</div><div class="vb"><div class="vt">'+esc(r.title)+'</div><div class="vr"><span>'+dlab(k)+'</span><span>'+esc(tm)+'</span></div>'+(lines?'<div class="vl">'+lines+'</div>':'')+'</div></div>'}
+ CTXI={x:r,k:k,at:Date.now()};var can=r.srcs&&r.srcs.length;
+ $('dv').innerHTML='<div class="res"><div class="dv k-'+r.cat+'"><div class="vk">'+r.cat+'</div><div class="vb"><div class="vt">'+esc(r.title)+'</div><div class="vr"><span>'+dlab(k)+'</span><span>'+esc(tm)+'</span></div>'+(lines?'<div class="vl">'+lines+'</div>':'')+'</div></div>'+
+  (can?'<div class="itact"><button type="button" class="itmod" data-itmod="1">修改</button>'+xdBtn(xdReg({t:'it',x:r}))+'</div>':'<div class="hint">這筆是依日曆自動算出來的，不能修改或刪除</div>')+'</div>';try{cpRow()}catch(e){}}
 function mOpen(){if(MOB&&!isMo()){RT.classList.add('mo');try{history.pushState({mo:1},'')}catch(e){}}}
 function setHead(t,tag,back){$('dv').classList.remove('full');$('vt').textContent=t;$('vtag').textContent=tag||'';$('vx').hidden=!back;if(back)mOpen()}
 function atHome(){return MODE=='day'&&!isMo()&&!document.querySelector('.item.on')}
@@ -1790,6 +1821,7 @@ function ask(raw){var q=raw.trim();if(!q){$('vx').onclick();return}
  if(has(/集章|蓋章|集點|章數|幾個章/)){viewStamp(q);return}
  var SHQ=shipIntent(q,P);
  if(!SHQ&&has(/機位|座位|有位|空位|候補|訂位|剩幾位|還有位|(?:航班|班機|飛機|機票|飛)[^，,。]*(?:位置|位子)/)){viewSeat(seatArgs(q,P));return}
+ if(modWants(q,P)){modAsk(P,q);return}
  if(delWants(q)&&!/怎麼|如何|為什麼|為啥|能不能刪|可以刪嗎/.test(q)){delAsk(P,q);return}
  var AR=/^(?:請)?(?:幫我|幫忙)?\s*(?:新增提醒|加(?:一?個)?提醒|設(?:一?個)?提醒|提醒我|提醒|記得要?|記住)\s*/;
  if(AR.test(P.rest.trim())&&!isQuestion(q)){var t2=P.rest.trim().replace(AR,'').replace(/[，,。]/g,' ').replace(/^要\s*/,'').replace(/\s+/g,' ').trim();
