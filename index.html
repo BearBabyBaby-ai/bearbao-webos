@@ -308,7 +308,7 @@ td{padding:11px 14px;white-space:nowrap;font-weight:400}
 .rs2 b,.rs2 small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rs2 b{font-weight:400;font-size:14px;color:#fff}.rs2 small{font-size:12px;color:#a9c0d0}
 .rs2.hot{background:rgba(232,89,12,.22)}.rs2.hot i{background:#e8590c}.rs2.hot small{color:#ffc29a}
-.wpin span{display:block;border-radius:50%;color:#fff;text-align:center;font-size:12px;font-family:"Huninn",sans-serif;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.wpin span{display:flex;align-items:center;justify-content:center;box-sizing:border-box;line-height:1;padding:0;border-radius:50%;color:#fff;text-align:center;font-size:12px;font-family:"Huninn",sans-serif;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .wtip{font-family:"Huninn",sans-serif;font-size:12px}
 .wpop{font-family:"Huninn",sans-serif;font-size:13px;line-height:1.6;color:#212121;max-width:240px}
 .wpop b{font-weight:400;font-size:15px}.wpop .wk{margin-top:2px}.wpop a{display:inline-block;margin-top:6px;color:#2b8a3e}
@@ -1978,7 +1978,7 @@ function road(pts){var k=pts.map(function(p){return p[1].toFixed(6)+','+p[0].toF
 function roadSegs(pts){if(pts.length<2)return Promise.resolve({lines:[],miss:0});
  return road(pts).then(function(l){return{lines:[l],miss:0}},function(){if(pts.length<=2)return{lines:[],miss:1};var m=Math.floor(pts.length/2);
   return roadSegs(pts.slice(0,m+1)).then(function(a){return roadSegs(pts.slice(m)).then(function(b){return{lines:a.lines.concat(b.lines),miss:a.miss+b.miss}})})})}
-function pinIcon(txt,color,big){var s=big?28:24;return L.divIcon({className:'wpin',html:'<span style="background:'+color+';width:'+s+'px;height:'+s+'px;line-height:'+s+'px">'+esc(txt)+'</span>',iconSize:[s,s],iconAnchor:[s/2,s/2]})}
+function pinIcon(txt,color,big){var s=big?28:24;return L.divIcon({className:'wpin',html:'<span style="background:'+color+';width:'+s+'px;height:'+s+'px;">'+esc(txt)+'</span>',iconSize:[s,s],iconAnchor:[s/2,s/2]})}
 
 /* ---------------- 收支 ---------------- */
 var FS={tab:'ov',m:'',type:'',per:'',invF:'',car:'',open:{}};
@@ -2214,17 +2214,17 @@ function lanStop(s){var t=s.tk?LF.T[s.tk]:null,p=s.sk?(LF.S[s.sk]||LF.G[s.sk]):n
 function lanList(el){var r=LF.cur,c=LLINE[r.key]||r.color,hot=0,has={};
  var h=r.secs.map(function(sec){return'<div class="rsec" style="--c:'+c+'"><div class="rst">'+esc(sec.title)+'</div>'+sec.stops.map(function(s){var v=lanStop(s),K=LKIND[v.kind],t=v.t,sub;if(v.hot)hot++;has[v.kind]=1;
   sub=t?[v.area,t.deity?'主祀 '+t.deity:''].filter(Boolean).join('・'):v.area;
-  return'<div class="rs2 k'+v.kind+(v.hot?' hot':'')+'" data-ls="'+s.n+'" style="--k:'+K[1]+'"><i>'+s.n+'</i><div><b class="tipx">'+(K[0]?'<em class="lkd">'+K[0]+'</em>':'')+esc(s.name)+'</b>'+(t&&t.theme?'<small class="lth">'+esc(t.theme)+'</small>':'')+(sub?'<small class="tipx">'+esc(sub)+'</small>':'')+(v.hot?'<small class="lhot">今天有元宵活動'+(t.time?'・'+esc(t.time):'')+'</small>':'')+'</div></div>'}).join('')+'</div>'}).join('');
+  return'<div class="rs2 k'+v.kind+(v.hot?' hot':'')+'" data-ls="'+s.n+'" style="--k:'+K[1]+'"><i>'+s.n+'</i><div><b class="tipx">'+(K[0]?'<em class="lkd">'+K[0]+'</em>':'')+esc(s.name)+'</b>'+(t&&t.theme?'<small class="lth">'+esc(t.theme)+'</small>':'')+(sub?'<small class="tipx">'+esc(sub)+'</small>':'')+(t&&lanActs(t).length?'<span class="lacts">'+lanActHtml(t)+'</span>':'')+(v.hot?'<small class="lhot">今天有元宵活動'+(t.time?'・'+esc(t.time):'')+'</small>':'')+'</div></div>'}).join('')+'</div>'}).join('');
  var key='<div class="lkey">'+['t','s','g'].filter(function(x){return has[x]}).map(function(x){return'<span class="k'+x+'"><i style="background:'+LKIND[x][1]+'"></i>'+LKIND[x][0]+'</span>'}).join('')+'</div>';
  el.querySelector('.rlist').innerHTML='<div class="rhd" style="--c:'+c+'"><b class="tipx">'+esc(r.name)+'</b><span class="tipx">'+esc(r.theme||'')+'</span><span>'+dlab(LF.day)+(hot?'・'+hot+' 間廟有活動':'・這天沒有廟宇活動')+'</span></div>'+key+rtBtns('lan')+h}
 function lanPop(v){var s=v.s,t=v.t,K=LKIND[v.kind],f=[],tags=[];
- if(t){[['鄉市',t.town],['村里',t.vil],['主祀',t.deity],['電話',t.tel],['地址',t.addr],['活動主題',t.theme],['活動特色',t.feature],['元宵日期',t.actDays&&t.actDays.length&&t.actDays[t.actDays.length-1]>=now().key?lanDayText(t.actDays):''],['活動內容',(function(a){return a.length?{h:'<span class="lacts">'+a.map(function(x){return'<span class="lact"><span class="lk">'+esc(x.date)+'</span><span class="lv">'+esc(x.text)+'</span></span>'}).join('')+'</span>'}:''})(lanActs(t).filter(function(x){return!x.g}))],['廟宇史蹟',t.history]].forEach(function(x){if(x[1])f.push(x)});
+ if(t){[['鄉市',t.town],['村里',t.vil],['主祀',t.deity],['電話',t.tel],['地址',t.addr],['活動主題',t.theme],['活動特色',t.feature],['元宵日期',t.actDays&&t.actDays.length&&t.actDays[t.actDays.length-1]>=now().key?lanDayText(t.actDays):''],['活動內容',lanActs(t).length?{h:'<span class="lacts">'+lanActHtml(t)+'</span>'}:''],['廟宇史蹟',t.history]].forEach(function(x){if(x[1])f.push(x)});
 }
  else[['鄉市／村里',v.area],['地址',v.addr],['簡易說明',v.desc]].forEach(function(x){if(x[1])f.push(x)});
  return'<div class="wpop lpop"><div class="lph"><b>'+s.n+'　'+esc(s.name)+'</b></div><div class="ltags">'+(K[0]?'<span class="lkd" style="background:'+K[1]+'">'+K[0]+'</span>':'')+tags.map(function(x){return'<span class="lgt">'+esc(x)+'</span>'}).join('')+'</div>'+(v.o?picHtml(v.o).replace('class="pics"','class="pics pp1"'):'')+
   (v.hot?'<div class="wk" style="color:#e8590c">今天有元宵活動</div>':'')+'<div class="lfs">'+f.map(function(x){return'<div><span>'+x[0]+'</span><div>'+(x[1].h||esc(x[1]))+'</div></div>'}).join('')+'</div>'+
   '<div class="llk">'+(t&&t.fb&&/^https?:\/\//.test(t.fb)?'<a href="'+esc(t.fb)+'" target="_blank" rel="noopener">FB</a>':'')+(v.lat!=null?'<a href="'+navUrl(v.lat,v.lng)+'" target="_blank" rel="noopener">導航前往</a>':'')+'</div></div>'}
-function lanPin(n,v){var K=LKIND[v.kind],s=v.hot?30:24;return L.divIcon({className:'wpin lpin k'+v.kind+(v.hot?' hot':''),html:'<span style="background:'+K[1]+';width:'+s+'px;height:'+s+'px;line-height:'+s+'px">'+esc(n)+'</span>',iconSize:[s,s],iconAnchor:[s/2,s/2]})}
+function lanPin(n,v){var K=LKIND[v.kind],s=v.hot?30:24;return L.divIcon({className:'wpin lpin k'+v.kind+(v.hot?' hot':''),html:'<span style="background:'+K[1]+';width:'+s+'px;height:'+s+'px;">'+esc(n)+'</span>',iconSize:[s,s],iconAnchor:[s/2,s/2]})}
 function lanGo(m){var mp=LF.map;mp.setView(m.getLatLng(),Math.max(mp.getZoom(),15),{animate:false});m.openPopup();var pp=m.getPopup();function fit(){try{if(pp.isOpen()&&pp._adjustPan)pp._adjustPan()}catch(e){}}setTimeout(fit,60);setTimeout(fit,400)}
 function lanPopH(){var b=LF.map&&LF.map.getContainer();return Math.max(220,Math.min(460,(b?b.clientHeight:500)-120))}
 function lanDraw(){var r=LF.cur;if(!LF.map||!r)return;var seq=++LF.seq,c=LLINE[r.key]||r.color;if(LF.layer)LF.layer.remove();LF.layer=L.layerGroup().addTo(LF.map);LF.marks={};var all=[],legs=[];
@@ -2576,10 +2576,10 @@ function lanDayText(days){var runs=[];days.slice().sort().forEach(function(d){va
  if(runs.length===1)return runs[0][0]===runs[0][1]?runs[0][0]:runs[0][0]+'-'+runs[0][1];if(runs.length===2&&runs.every(function(r){return r[0]===r[1]}))return runs[0][0]+'、'+runs[1][0];
  return runs.map(function(r,i){return(i?r[0].slice(5):r[0])+(r[0]===r[1]?'':'-'+r[1].slice(5))}).join('、')}
 function lanGname(g){return g.act?g.unit+'-'+g.act:g.unit}
-function lanActs(t){if(!t.items)return[];var md=function(d){return lanDayText(d).replace(/\d{4}\//g,'')},list=t.items.map(function(it){var st=lanStat(it.days)||{};return{g:!!it.gov,days:it.days,live:st.text||'',date:LX.dayLabel(it)||md(it.days),text:[it.gov?lanGname(it.gov):it.title,LX.timeOf(it,it.gov&&it.gov.oDays.length?'':t.timeCol)].filter(Boolean).join(' ')}});
- t.govs.forEach(function(g){if(!g.item){var st=lanStat(g.days)||{};list.push({g:true,days:g.days,live:st.text||'',date:md(g.days),text:lanGname(g)})}});
- return list.filter(function(x){return x.days.length&&!(lanStat(x.days)||{}).past}).sort(function(x,y){return x.days[0].localeCompare(y.days[0])||x.days[x.days.length-1].localeCompare(y.days[y.days.length-1])})}
-function lanActHtml(t,cls){return lanActs(t).map(function(x){return'<span class="lact'+(x.g?' g':'')+(cls?' '+cls:'')+'"><span class="lk">'+esc(x.date)+(x.live?'<small>'+esc(x.live)+'</small>':'')+'</span><span class="lv">'+esc(x.text)+'</span></span>'}).join('')}
+function lanActs(t){if(!t.items)return[];var md=function(d){return lanDayText(d).replace(/\d{4}\//g,'')},list=t.items.map(function(it){var st=lanStat(it.days)||{};return{g:!!it.gov,days:it.days,live:st.text||'',date:LX.dayLabel(it)||md(it.days),text:[it.gov?(it.gov.act||''):it.title,LX.timeOf(it,it.gov&&it.gov.oDays.length?'':t.timeCol)].filter(Boolean).join(' ')}});
+ t.govs.forEach(function(g){if(!g.item){var st=lanStat(g.days)||{};list.push({g:true,days:g.days,live:st.text||'',date:md(g.days),text:g.act||''})}});
+ return list.filter(function(x){return x.text&&x.days.length&&!(lanStat(x.days)||{}).past}).sort(function(x,y){return x.days[0].localeCompare(y.days[0])||x.days[x.days.length-1].localeCompare(y.days[y.days.length-1])})}
+function lanActHtml(t,cls){return lanActs(t).map(function(x){return'<span class="lact'+(x.g?' g':'')+(cls?' '+cls:'')+'"><span class="lk">'+esc(x.date)+'</span><span class="lv">'+esc(x.text)+'</span></span>'}).join('')}
 /* 站點種類：廟宇／景點／公務單位（列表編號、地圖圖釘、詳細資訊都用同一色） */
 var LKIND={t:['廟宇','#b42318'],s:['景點','#0f766e'],g:['公務單位','#57534e'],p:['','#495057']};
 function lanKind(s){return s.tk&&LF.T[s.tk]?'t':s.sk&&LF.S[s.sk]?'s':s.sk&&LF.G[s.sk]?'g':'p'}
