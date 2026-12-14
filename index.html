@@ -616,15 +616,26 @@ html.m,html.m body{height:auto;min-height:100%}
 #dv .tb.t-fl{--c:#6741d9;--l:#ece4ff}
 #dv .tb.t-fl tr.a-ae{--c:#6741d9;--l:#ece4ff}#dv .tb.t-fl tr.a-ur{--c:#2b8a3e;--l:#e3f4e6}#dv .tb.t-fl tr.a-da{--c:#d9480f;--l:#ffe8d6}#dv .tb.t-fl tr.a-ot{--c:#455a64;--l:#e7edf0}
 #dv .tb.t-sh{--c:#455a64;--l:#e7edf0}
-#dv .tb.t-sh tr.s-tnc{--c:#283593;--l:#e8eaf6}
+#dv .tb.t-sh tr.s-tnc,#dv .tb.t-sh tr.s-tnc-in{--c:#283593;--l:#e8eaf6}
+#dv .tb.t-sh tr.s-tnc-out{--c:#c62828;--l:#fdecea}
 #dv .tb.t-sh tr.s-hia{--c:#00695c;--l:#e0f2f1}
-#dv .tb.t-sh tr.s-hy{--c:#6d4c41;--l:#efebe9}
+#dv .tb.t-sh tr.s-hia-b{--c:#ef6c00;--l:#fff0e0}
+#dv .tb.t-sh tr.s-hy,#dv .tb.t-sh tr.s-hy-in{--c:#6d4c41;--l:#efebe9}
+#dv .tb.t-sh tr.s-hy-out{--c:#2e7d32;--l:#e8f5e9}
+#dv .tb.t-sh tr.s-ot-in{--c:#455a64;--l:#e7edf0}#dv .tb.t-sh tr.s-ot-out{--c:#8e24aa;--l:#f3e5f5}
 #dv .tb.t-sh tr.s-fl{--c:#bf360c;--l:#fbe9e7}
 #dv .tb.t-sh tr.s-mt{--c:#6a1b9a;--l:#f3e5f5}
 #dv .tb.t-sh a{color:inherit;text-decoration:underline}
 #dv .tb.t-sh .bad{color:#c62828}#dv .tb.t-sh .chg{color:#8a5a00}
 /* 航班表欄寬固定，抵達與出發兩張表上下對齊 */
 #dv .tb.t-fl{table-layout:fixed;width:100%;max-width:660px}
+#dv .tb.t-fl.t-fa2,#dv .tb.t-fl.t-fd2{table-layout:auto;max-width:none}
+#dv .tb.t-fl.t-fa2 th,#dv .tb.t-fl.t-fd2 th{width:auto!important}
+#dv .tb.t-fl.t-fa2,#dv .tb.t-fl.t-fd2{font-size:13.5px;width:auto}
+#dv .tb.t-fl.t-fa2 th,#dv .tb.t-fl.t-fd2 th{line-height:1.25;vertical-align:bottom}
+#dv .tb.t-fl.t-fa2 td,#dv .tb.t-fl.t-fd2 td,#dv .tb.t-fl.t-fa2 th,#dv .tb.t-fl.t-fd2 th{white-space:nowrap!important;word-break:keep-all!important;padding:8px 7px}
+#dv .res:has(.t-fa2),#dv .res:has(.t-fd2){overflow-x:auto}
+#dv .tb.t-fl .chg{color:#b34700}#dv .tb.t-fl .bad{color:#c62828}
 #dv .tb.t-fl th:nth-child(1){width:96px}#dv .tb.t-fl th:nth-child(2){width:72px}#dv .tb.t-fl th:nth-child(3){width:86px}#dv .tb.t-fl th:nth-child(4){width:72px}#dv .tb.t-fl th:nth-child(5){width:150px}#dv .tb.t-fl th:nth-child(6){width:86px}
 .m #dv .tb.t-fl{table-layout:auto;width:auto}
 #dv .tb.t-led tr.r-in{--c:#2e7d32;--l:#e4f3e1}
@@ -1303,8 +1314,8 @@ function renderTideChip(){var t=now(),cur=t.key+' '+t.hm,L=[];tideRows().forEach
  if(!nx){$('qTv').textContent='無資料';$('qTs').textContent='';return}
  $('qTv').textContent=nx.t;$('qTs').textContent=dayWord(nx.d)+'・奎壁山緩慢分海'}
 function city(v){return clean(v).replace(/[A-Za-z]+$/,'')}
-function flights(){var A=(D.arr||[]).slice(2).filter(function(r){return clean(r[1])}).map(function(r){return{dir:'抵達',air:clean(r[0]).replace(/[A-Za-z]+$/,''),no:clean(r[1]),city:city(r[2]),sch:fmtTime(r[7]),chg:fmtTime(r[8]),act:fmtTime(r[9]),rm:clean(r[10])}});
- var P=(D.dep||[]).slice(2).filter(function(r){return clean(r[1])}).map(function(r){return{dir:'起飛',air:clean(r[0]).replace(/[A-Za-z]+$/,''),no:clean(r[1]),city:city(r[2]),sch:fmtTime(r[4]),chg:'',act:fmtTime(r[5]),rm:clean(r[6])}});
+function flights(){var A=(D.arr||[]).slice(2).filter(function(r){return clean(r[1])}).map(function(r){return{dir:'抵達',air:clean(r[0]).replace(/[A-Za-z]+$/,''),no:clean(r[1]),city:city(r[2]),type:clean(r[3]),sdep:fmtTime(r[4]),cdep:fmtTime(r[5]),adep:fmtTime(r[6]),sch:fmtTime(r[7]),chg:fmtTime(r[8]),act:fmtTime(r[9]),rm:clean(r[10])}});
+ var P=(D.dep||[]).slice(2).filter(function(r){return clean(r[1])}).map(function(r){return{dir:'起飛',air:clean(r[0]).replace(/[A-Za-z]+$/,''),no:clean(r[1]),city:city(r[2]),type:clean(r[3]),sch:fmtTime(r[4]),chg:'',act:fmtTime(r[5]),rm:clean(r[6]),gate:clean(r[7])}});
  return{A:A,P:P}}
 function done(rm){return/已到|已飛|Arrived|Departed|取消|Cancel/i.test(rm)}
 function bad(rm){return/延|取消|Delay|Cancel/i.test(rm)}
@@ -1326,8 +1337,14 @@ var WX=null;
 function loadWx(){return Promise.all([get(OMF).then(JSON.parse),get(OMM).then(JSON.parse).catch(function(){return null})]).then(function(a){var F=a[0],M=a[1],H=F.hourly,Dd=F.daily,mh={},md={};
  try{if(M&&M.hourly&&M.hourly.wave_height)M.hourly.time.forEach(function(t,i){mh[t]=M.hourly.wave_height[i]});if(M&&M.daily&&M.daily.wave_height_max)M.daily.time.forEach(function(t,i){md[t]=M.daily.wave_height_max[i]})}catch(e){}
  WX={h:H.time.map(function(t,i){return{date:t.slice(0,10).replace(/-/g,'/'),time:t.slice(11,16),wx:sky(H.weather_code[i]),temp:Math.round(H.temperature_2m[i]),rain:H.precipitation_probability[i],wd:dirOf(H.wind_direction_10m[i]),bf:bft(H.wind_speed_10m[i]),wave:mh[t]}}),
-  d:Dd.time.map(function(t,i){return{date:t.replace(/-/g,'/'),wx:sky(Dd.weather_code[i]),hi:Math.round(Dd.temperature_2m_max[i]),lo:Math.round(Dd.temperature_2m_min[i]),rain:Dd.precipitation_probability_max[i],wd:dirOf(Dd.wind_direction_10m_dominant[i]),bf:bft(Dd.wind_speed_10m_max[i]),wave:md[t],ahi:Dd.apparent_temperature_max&&Dd.apparent_temperature_max[i]!=null?Math.round(Dd.apparent_temperature_max[i]):null,alo:Dd.apparent_temperature_min&&Dd.apparent_temperature_min[i]!=null?Math.round(Dd.apparent_temperature_min[i]):null,gust:Dd.wind_gusts_10m_max&&Dd.wind_gusts_10m_max[i]!=null?bft(Dd.wind_gusts_10m_max[i]):null}})}})}
+  d:Dd.time.map(function(t,i){return{date:t.replace(/-/g,'/'),wx:sky(Dd.weather_code[i]),hi:Math.round(Dd.temperature_2m_max[i]),lo:Math.round(Dd.temperature_2m_min[i]),rain:Dd.precipitation_probability_max[i],wd:dirOf(Dd.wind_direction_10m_dominant[i]),bf:bft(Dd.wind_speed_10m_max[i]),wave:md[t],ahi:Dd.apparent_temperature_max&&Dd.apparent_temperature_max[i]!=null?Math.round(Dd.apparent_temperature_max[i]):null,alo:Dd.apparent_temperature_min&&Dd.apparent_temperature_min[i]!=null?Math.round(Dd.apparent_temperature_min[i]):null,gust:Dd.wind_gusts_10m_max&&Dd.wind_gusts_10m_max[i]!=null?bft(Dd.wind_gusts_10m_max[i]):null}})};dayWxFix()})}
 /* 降雨：今天看現在這小時與之後最高是幾點；其他日子看全天最高是幾點，不把晚上的機率當成整天 */
+/* 每天的天氣照逐時預報判斷（今天只看還沒過的時段）：有降雨機率 40% 以上的雨、雷雨時段才算雨天，取最嚴重的；否則取最多時段的天氣。不用預報整天最壞的代碼（會出現降雨 0% 卻寫雷雨） */
+var SKYO=['晴','晴時多雲','陰','有霧','毛毛雨','雨','陣雨','雪','雷雨'];
+function dayWxFix(){if(!WX)return;var t=now(),cur=t.key+' '+p2(t.h)+':00';WX.d.forEach(function(d){var H=WX.h.filter(function(x){return x.date==d.date&&(d.date!=t.key||x.date+' '+x.time>=cur)});if(!H.length)return;
+ var wet=H.filter(function(x){return/雨|雪/.test(x.wx)&&x.rain!=null&&x.rain>=40});
+ if(wet.length){d.wx=wet.reduce(function(m,x){return SKYO.indexOf(x.wx)>SKYO.indexOf(m)?x.wx:m},wet[0].wx);return}
+ var dry=H.map(function(x){return/雨|雪/.test(x.wx)?(x.rain!=null&&x.rain>=20?'陰':'晴時多雲'):x.wx}),c={},best=dry[0];dry.forEach(function(w){c[w]=(c[w]||0)+1;if(c[w]>c[best]||c[w]==c[best]&&SKYO.indexOf(w)>SKYO.indexOf(best))best=w});d.wx=best})}
 function rainInfo(k){if(!WX)return null;var t=now(),cur=t.key+' '+p2(t.h)+':00',L=WX.h.filter(function(x){return x.date==k&&x.rain!=null&&(k!=t.key||x.date+' '+x.time>=cur)});if(!L.length)return null;
  var m=L[0];L.forEach(function(x){if(x.rain>m.rain)m=x});return{now:k==t.key?L[0].rain:null,max:m.rain,at:m.time}}
 function rainCell(x){var r=rainInfo(x.date);if(!r)return x.rain==null?'—':x.rain+'%';if(r.now!=null)return r.max>r.now?'現在 '+r.now+'%，'+r.at+' 最高 '+r.max+'%':r.now+'%';return'最高 '+r.max+'%（'+r.at+'）'}
@@ -1335,7 +1352,7 @@ function rainTxt(k,w){var r=rainInfo(k);if(!r)return'降雨 '+(w&&w.rain!=null?w
  if(r.now!=null)return r.max>r.now?'降雨 現在 '+r.now+'%，'+r.at+' 最高 '+r.max+'%':'降雨 '+r.now+'%';
  return'降雨最高 '+r.max+'%（'+r.at+'）'}
 function curWx(){if(!WX)return null;var t=now(),cur=t.key+' '+p2(t.h)+':00',c=null;WX.h.forEach(function(x){if(x.date+' '+x.time<=cur)c=x});return c||WX.h[0]}
-function renderWxChip(){var x=curWx();if(!x){$('qWv').textContent='暫時無法讀取';$('qWs').textContent='';return}
+function renderWxChip(){dayWxFix();var x=curWx();if(!x){$('qWv').textContent='暫時無法讀取';$('qWs').textContent='';return}
  $('qWv').textContent=x.temp+'°C '+x.wx;$('qWs').textContent=x.wd+' '+x.bf+' 級'+(wv(x.wave)?'・浪高 '+wv(x.wave):'')}
 $('qTide').onclick=function(){viewTide()};$('qFl').onclick=function(){viewFlights()};$('qWx').onclick=function(){viewWx()};
 
@@ -1360,9 +1377,22 @@ function tideTable(from,days){var R=tideRows(),out='',to=addDays(from,days-1),by
   out+='<tr'+(k==now().key?' class="hl"':'')+'><td>'+dlab(k)+'</td><td>'+(sp||'—')+'</td><td>'+(mg||'—')+'</td><td>'+esc(sf||'—').replace(/\n/g,'<br>')+'</td><td>'+(r.rise||'')+(r.set?'／'+r.set:'')+'</td></tr>'});
  return out+'</table>'}
 function viewTide(from,days){from=from||now().key;days=days||7;show('分海',(days==1?'<h3>'+dlab(from)+'</h3>':'<h3>'+dayWord(from)+'起 '+days+' 天</h3>')+tideTable(from,days),'奎壁山')}
+/* 航班表照「澎湖機場即時航班」（抵達航班、出發航班工作表）欄位：表定、異動後、實際分開列，異動後有填才上色；顏色依航空公司加航線（城市）區分，第一格深底白字、整列同色淺底 */
+var FLC={'華信|臺北':'#6741d9','華信|臺中':'#ad1457','華信|高雄':'#c62828','華信|金門':'#4a148c','華信|臺南':'#880e4f','華信|嘉義':'#7b1fa2',
+ '立榮|臺北':'#2b8a3e','立榮|臺中':'#00838f','立榮|嘉義':'#827717','立榮|臺南':'#5d4037','立榮|高雄':'#e65100','立榮|金門':'#37474f',
+ '德安|高雄':'#0277bd','德安|七美':'#00695c','德安|望安':'#6d4c41','德安|澎湖':'#455a64'};
+var FLX=['#3949ab','#00897b','#8d6e63','#d81b60','#546e7a','#9e9d24'];
+function flCol(x){var a=/華信/.test(x.air)?'華信':/立榮/.test(x.air)?'立榮':/德安/.test(x.air)?'德安':x.air,c=String(x.city||'').replace(/國際機場|機場|航空站/g,'');
+ var k=a+'|'+c,v=FLC[k];if(!v){var h=0;for(var i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))|0;v=FLX[Math.abs(h)%FLX.length]}
+ var n=parseInt(v.slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255,m=function(z){return Math.round(z+(255-z)*0.86)};return'--c:'+v+';--l:rgb('+m(r)+','+m(g)+','+m(b)+')'}
+function flCell(v,cls){return'<td'+(cls&&v?' class="'+cls+'"':'')+'>'+esc(v||'—')+'</td>'}
 function flTable(L,dir){if(!L.length)return'<div class="hint">沒有資料</div>';
- var h='<table class="tb t-fl"><tr><th>航空公司</th><th>班次</th><th>'+(dir=='抵達'?'來自':'目的地')+'</th><th>表定</th><th>'+(dir=='抵達'?'預估／實際到達':'預估／實際起飛')+'</th><th>備註</th></tr>';
- L.forEach(function(x){h+='<tr class="'+(/華信/.test(x.air)?'a-ae':/立榮/.test(x.air)?'a-ur':/德安/.test(x.air)?'a-da':'a-ot')+'"><td>'+esc(x.air)+'</td><td>'+esc(x.no)+'</td><td>'+esc(x.city)+'</td><td>'+esc(x.sch)+'</td><td'+(x.chg?' class="chg"':'')+'>'+esc(x.chg||x.act)+'</td><td'+(bad(x.rm)?' class="bad"':'')+'>'+esc(x.rm.replace(/[A-Za-z ]+$/,''))+'</td></tr>'});return h+'</table>'}
+ var h;
+ if(dir=='抵達'){h='<table class="tb t-fl t-fa2"><tr><th>航空公司</th><th>班次</th><th>來自</th><th>機型</th><th>表定<br>起飛</th><th>異動後<br>起飛</th><th>實際<br>起飛</th><th>表定<br>到達</th><th>異動後<br>預計抵達</th><th>預估／實際<br>到達</th><th>備註</th></tr>';
+  L.forEach(function(x){h+='<tr style="'+flCol(x)+'"><td>'+esc(x.air)+'</td><td>'+esc(x.no)+'</td><td>'+esc(x.city)+'</td>'+flCell(x.type)+flCell(x.sdep)+flCell(x.cdep,'chg')+flCell(x.adep)+flCell(x.sch)+flCell(x.chg,'chg')+flCell(x.act)+'<td'+(bad(x.rm)?' class="bad"':'')+'>'+esc(x.rm.replace(/[A-Za-z]+/g,'').replace(/\s*[,，]\s*/g,'，').replace(/^，|，$/g,'').trim()||'—')+'</td></tr>'})}
+ else{h='<table class="tb t-fl t-fd2"><tr><th>航空公司</th><th>班次</th><th>目的地</th><th>機型</th><th>表定<br>起飛</th><th>預估／實際<br>起飛</th><th>備註</th><th>登機門</th></tr>';
+  L.forEach(function(x){h+='<tr style="'+flCol(x)+'"><td>'+esc(x.air)+'</td><td>'+esc(x.no)+'</td><td>'+esc(x.city)+'</td>'+flCell(x.type)+flCell(x.sch)+flCell(x.act)+'<td'+(bad(x.rm)?' class="bad"':'')+'>'+esc(x.rm.replace(/[A-Za-z]+/g,'').replace(/\s*[,，]\s*/g,'，').replace(/^，|，$/g,'').trim()||'—')+'</td>'+flCell(x.gate)+'</tr>'})}
+ return h+'</table>'}
 var FPER=null;
 function viewFlights(c,dir){var F=flights(),per=FPER,f=function(L){return L.filter(function(x){var v=x.chg||x.act||x.sch;return(!c||x.city.indexOf(c)>=0)&&(!per||isHM(v)&&v>=per[0]&&v<=per[1])})},h='';FPER=null;
  if(dir!='起飛')h+='<h3>抵達澎湖</h3>'+flTable(f(F.A),'抵達');if(dir=='起飛')h+='<h3>從澎湖出發</h3>'+flTable(f(F.P),'起飛');show('航班',h,'今日'+(c?'・'+c:''))}
@@ -1670,7 +1700,9 @@ function ask(raw){var q=raw.trim();if(!q){$('vx').onclick();return}
 /* ================= 船班、船票、搭船注意事項、船公司消息（澎湖輪、海安遊艇、太吉之星、凱旋、滿天星） ================= */
 /* 船公司分色：船名（或業者）格深色白字，其他格同色淺色 */
 var SHOPS=[['澎湖輪',/澎湖輪|台華|臺華|台航|臺航|台灣航業|臺灣航業/,'s-tnc','台灣航業'],['海安遊艇',/海安/,'s-hia','海安遊艇'],['太吉之星',/太吉|海有/,'s-hy','海有航運'],['凱旋海運',/凱旋/,'s-fl','凱旋海運'],['滿天星航運',/滿天星/,'s-mt','滿天星航運']];
-function shOpC(o){var b=clean(o['業者']);for(var i=0;i<SHOPS.length;i++)if(b.indexOf(SHOPS[i][3])===0)return SHOPS[i][2];return's-ot'}
+/* 船公司分色，同一家去程、回程再分色：往澎湖（高雄、布袋出發）一色、離開澎湖（往高雄、布袋）一色；海安固定航線 A、B 線各一色 */
+function shOpC(o){var b=clean(o['業者']),a=clean(o['出發港']),d=clean(o['抵達港']),r=clean(o['航線']),op='s-ot';for(var i=0;i<SHOPS.length;i++)if(b.indexOf(SHOPS[i][3])===0){op=SHOPS[i][2];break}
+ if(/高雄|布袋/.test(a))return op+'-in';if(/高雄|布袋/.test(d))return op+'-out';if(op=='s-hia'&&/B/.test(r))return's-hia-b';return op}
 function shOpName(o){return clean(o['船名'])||clean(o['業者']).replace(/（.*$/,'')}
 function shOpsIn(q){return SHOPS.filter(function(s){return s[1].test(q)})}
 /* 地點：高雄、布袋（嘉義）、馬公（澎湖）、七美、望安 */
@@ -2930,15 +2962,15 @@ document.addEventListener('click',function(e){var dv=$('dv');if(!dv||!dv.contain
 /* 有日期的表格：每一天一個顏色（隔天換色）；同一天多筆時電腦版日期合併成一格 */
 var DAY_C=[['#a87b00','#fff4c7'],['#00897b','#dcf3ef'],['#6741d9','#ece4ff'],['#e8590c','#ffe8d6'],['#2e7d32','#e4f3e1'],['#0c8599','#dcf5f7'],['#8f5b00','#fbefd5'],['#c2255c','#fde4ee']];
 /* 本身有類別顏色的列（滿潮乾潮、收入支出、各航空公司）保留原色；手機分組標題也用該類顏色 */
-var SEM_RE=/\b(r-(hi|lo|in|out)|a-(ae|ur|da|ot))\b/,SEM_C={'r-hi':['#d32f2f','#fde3e1'],'r-lo':['#1565c0','#e2edfa'],'r-in':['#2e7d32','#e4f3e1'],'r-out':['#d9480f','#ffe8d1'],'a-ae':['#6741d9','#ece4ff'],'a-ur':['#2b8a3e','#e3f4e6'],'a-da':['#d9480f','#ffe8d6'],'a-ot':['#455a64','#e7edf0']};
+var SEM_RE=/\b(r-(hi|lo|in|out)|a-(ae|ur|da|ot)|s-(?:tnc|hia|hy|fl|mt|ot)(?:-(?:in|out|b))?)\b/,SEM_C={'r-hi':['#d32f2f','#fde3e1'],'r-lo':['#1565c0','#e2edfa'],'r-in':['#2e7d32','#e4f3e1'],'r-out':['#d9480f','#ffe8d1'],'a-ae':['#6741d9','#ece4ff'],'a-ur':['#2b8a3e','#e3f4e6'],'a-da':['#d9480f','#ffe8d6'],'a-ot':['#455a64','#e7edf0'],'s-tnc':['#283593','#e8eaf6'],'s-tnc-in':['#283593','#e8eaf6'],'s-tnc-out':['#c62828','#fdecea'],'s-hia':['#00695c','#e0f2f1'],'s-hia-b':['#ef6c00','#fff0e0'],'s-hy':['#6d4c41','#efebe9'],'s-hy-in':['#6d4c41','#efebe9'],'s-hy-out':['#2e7d32','#e8f5e9'],'s-fl':['#bf360c','#fbe9e7'],'s-mt':['#6a1b9a','#f3e5f5'],'s-ot':['#455a64','#e7edf0'],'s-ot-in':['#455a64','#e7edf0'],'s-ot-out':['#8e24aa','#f3e5f5']};
 function dayTint(root){Array.prototype.forEach.call(root.querySelectorAll('table.tb:not(.it):not([data-dt])'),function(t){t.setAttribute('data-dt','1');
  var TR=Array.prototype.slice.call(t.rows),h=TR[0];
  if(t.querySelector('tr.mg')){var gi=-1,gc=null;TR.forEach(function(r){if(r.classList.contains('mg')){gi++;gc=DAY_C[gi%DAY_C.length];var nx=r.nextElementSibling,sc=nx&&SEM_C[(nx.className.match(SEM_RE)||[])[0]];if(sc)gc=sc;var c=r.cells[0];c.style.setProperty('background',gc[0],'important');c.style.setProperty('color','#fff','important');c.style.setProperty('border-radius','10px','important');c.style.setProperty('padding','5px 12px','important');return}
-  if(gc&&r.cells.length&&r.cells[0].tagName=='TD'&&!SEM_RE.test(r.className)){r.style.setProperty('--c',gc[0]);r.style.setProperty('--l',gc[1])}});return}
+  if(gc&&r.cells.length&&r.cells[0].tagName=='TD'&&!SEM_RE.test(r.className)&&!r.style.getPropertyValue('--c')){r.style.setProperty('--c',gc[0]);r.style.setProperty('--l',gc[1])}});return}
  if(!h||!h.cells.length||!/日期$/.test(h.cells[0].textContent.trim()))return;
  var R=TR.filter(function(r){return r.cells.length>1&&r.cells[0].tagName=='TD'}),cnt={},ord=[];R.forEach(function(r){var k=r.cells[0].textContent.trim();if(!cnt[k]){cnt[k]=0;ord.push(k)}cnt[k]++});
  if(ord.length<2)return;
- var sem=function(r){return SEM_RE.test(r.className)},merge=!MOB&&!document.documentElement.classList.contains('m');if(merge)t.classList.add('dm');
+ var sem=function(r){return SEM_RE.test(r.className)||!!r.style.getPropertyValue('--c')},merge=!MOB&&!document.documentElement.classList.contains('m');if(merge)t.classList.add('dm');
  var first={};R.forEach(function(r){var k=r.cells[0].textContent.trim(),c=DAY_C[ord.indexOf(k)%DAY_C.length],d=r.cells[0];
   if(sem(r)){d.style.background=c[0];d.style.color='#fff'}else{r.style.setProperty('--c',c[0]);r.style.setProperty('--l',c[1])}
   d.classList.add('dd');if(merge){if(first[k]){d.parentNode.removeChild(d);first[k].rowSpan++}else{first[k]=d;d.style.background=c[0];d.style.color='#fff';r.classList.add('gs')}}})
