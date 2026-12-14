@@ -1252,14 +1252,14 @@ function buildItems(){var L=[],t=now();
  L.sort(function(a,b){return(a.date+(isHM(a.time)?a.time:'00:00')).localeCompare(b.date+(isHM(b.time)?b.time:'00:00'))});
  ITEMS=L;BYDAY={};L.forEach(function(it){(BYDAY[it.date]=BYDAY[it.date]||[]).push(it)})}
 
-/* ---------- 左上：近期活動・重要資訊（今天起 90 天，同名只列下一次） ---------- */
+/* ---------- 左上：近期活動・重要資訊（今天起 30 天，同名只列下一次；生日加 🎂） ---------- */
 /* 網路版（瀏覽器開 GitHub 網頁）近期活動不列生日；電腦程式、APP 照常 */
 var IS_WEB=/^https?:$/.test(location.protocol)&&!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&!window.bosfs&&!window.Capacitor;
-function renderUpcoming(){var t=now(),end=addDays(t.key,90),seen={},h='';
+function renderUpcoming(){var t=now(),end=addDays(t.key,30),seen={},h='';
  ITEMS.forEach(function(it){if(it.date<t.key||it.date>end)return;if(IS_WEB&&it.cat=='生日')return;var g=it.cat+normT(it.title);if(seen[g])return;seen[g]=1;
   var cc={'生日':'c-bd','搶票':'c-tk','節日':'c-hd','活動':'c-ac','公告':'c-nt'}[it.cat]||'c-rm';
-  h+='<div class="ri ev '+cc+'" data-d="'+it.date+'" data-t="'+esc(it.title)+'"><div class="rd">'+it.date+(it.sp&&isHM(it.time)?' '+it.time:'')+'</div><div class="rt">'+esc(it.title)+'</div></div>'});
- $('ul').innerHTML=h||'<div class="none">近期沒有資訊</div>';
+  h+='<div class="ri ev '+cc+'" data-d="'+it.date+'" data-t="'+esc(it.title)+'"><div class="rd">'+it.date+(it.sp&&isHM(it.time)?' '+it.time:'')+'</div><div class="rt">'+(it.cat=='生日'?'🎂 ':'')+esc(it.title)+'</div></div>'});
+ $('ul').innerHTML=h||'<div class="none">30 天內沒有資訊</div>';
  Array.prototype.forEach.call($('ul').querySelectorAll('.ri'),function(e){e.onclick=function(){var d=e.getAttribute('data-d').split('/');vDay();
   SY=+d[0];SM=+d[1]-1;SD=+d[2];Y=SY;M=SM;var L=BYDAY[e.getAttribute('data-d')]||[];SEL=0;L.forEach(function(x,i){if(x.title==e.getAttribute('data-t'))SEL=i});MODE='day';cal();if(MOB){$('vt').textContent=dlab(selKey());mOpen()}}})}
 
