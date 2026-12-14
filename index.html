@@ -708,10 +708,6 @@ html.m #dv table.wg th{font-size:14px}
 html.m #dv table.wg th,html.m #dv table.wg td{padding:7px 3px;border-width:1.5px}
 html.m #dv table.wg .gi{width:21%}
 
-/* 網頁版不查收支：收支項目不顯示；手機寬度剩 7 格，相簿占滿一列 */
-.web .item[data-i="0"]{display:none}
-.web.m .item[data-i="8"],.web .m .item[data-i="8"]{grid-column:1/-1}
-
 /* ===== 熊寶編年史（WebOS 版）：淺色活潑，圓體，不用粗體、藍字、粉紅 ===== */
 .mod-chron .cgame{position:absolute;inset:0 10px 10px 10px;display:flex;flex-direction:column;background:linear-gradient(160deg,#fff8e6 0%,#eefaf3 55%,#e9f7fb 100%);border-radius:16px;color:#3b3125;font-family:"Huninn",sans-serif;font-weight:400;overflow:hidden}
 .mod-chron .cgame *{font-weight:400}
@@ -1173,8 +1169,6 @@ function buildItems(){var L=[],t=now();
 /* ---------- 左上：近期活動・重要資訊（今天起 90 天，同名只列下一次） ---------- */
 /* 網路版（瀏覽器開 GitHub 網頁）近期活動不列生日；電腦程式、APP 照常 */
 var IS_WEB=/^https?:$/.test(location.protocol)&&!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&!window.bosfs&&!window.Capacitor;
-/* 網頁版不查收支、不跳連線密碼 */
-if(IS_WEB)document.documentElement.classList.add('web');
 function renderUpcoming(){var t=now(),end=addDays(t.key,90),seen={},h='';
  ITEMS.forEach(function(it){if(it.date<t.key||it.date>end)return;if(IS_WEB&&it.cat=='生日')return;var g=it.cat+normT(it.title);if(seen[g])return;seen[g]=1;
   var cc={'生日':'c-bd','搶票':'c-tk','節日':'c-hd','活動':'c-ac','公告':'c-nt'}[it.cat]||'c-rm';
@@ -1253,7 +1247,7 @@ $('it').innerHTML=SYS.map(function(x,i){return'<div class="item" data-i="'+i+'" 
 Array.prototype.forEach.call($('it').querySelectorAll('.item'),function(e){e.onclick=function(){openSys(+e.getAttribute('data-i'))}});
 function openSys(i){VH=[];VNEW=0;var x=SYS[i];MODE='sys';Array.prototype.forEach.call(document.querySelectorAll('.item'),function(e){e.classList.toggle('on',+e.getAttribute('data-i')==i)});
  if(!x[2]){setHead(x[0],'電腦程式',true);$('dv').innerHTML='<div class="res"><div class="card"><div class="t">熊寶桌寵</div><div class="m">熊寶桌寵是裝在電腦上的程式，在桌面上執行，不是網頁。</div></div><div class="acts"><button class="pri" onclick="window.open(\'https://drive.google.com/drive/folders/1PJrvika_cMNZylkR0wwj_cUSb9JYioKu\',\'_blank\',\'noopener\')">開啟熊寶桌寵資料夾</button></div></div>';return}
- setHead(x[0],'',true);if(IS_WEB&&x[0]=='收支'){$('dv').innerHTML='<div class="res"><div class="hint">網頁版不查收支，收支請在電腦程式或 APP 查。</div></div>';return}if(NATIVE[x[0]]){NATIVE[x[0]]();return}$('dv').innerHTML='<iframe src="'+x[2]+'" allow="geolocation; clipboard-write; fullscreen" referrerpolicy="no-referrer-when-downgrade"></iframe>'}
+ setHead(x[0],'',true);if(NATIVE[x[0]]){NATIVE[x[0]]();return}$('dv').innerHTML='<iframe src="'+x[2]+'" allow="geolocation; clipboard-write; fullscreen" referrerpolicy="no-referrer-when-downgrade"></iframe>'}
 
 /* ---------- Banner ---------- */
 function tick(){var t=now();$('ck').textContent=t.hm;$('cd').textContent=dlab(t.key);var l=lunar();if($('cl').textContent!=l)$('cl').textContent=l;
@@ -1538,7 +1532,7 @@ function dayOverview(from,days,home){var to=addDays(from,days-1),h='',n=0,sec=fu
  if(WL.length)sec('天氣',(days==1?'':'')+'<table class="tb t-wx"><tr><th>日期</th><th>天氣</th><th>溫度</th><th>降雨</th><th>風向</th><th>風級</th><th>最大浪高</th></tr>'+WL.map(function(x){return'<tr><td>'+dlab(x.date)+'</td><td>'+x.wx+'</td><td>'+x.lo+'～'+x.hi+'°C</td><td>'+rainCell(x)+'</td><td>'+x.wd+'</td><td>'+x.bf+' 級</td><td>'+(wv(x.wave)||'—')+'</td></tr>'}).join('')+'</table>');
  var tk=now().key;if(!home&&tk>=from&&tk<=to){var F=flights(),all=F.A;if(all.length){var B=all.filter(function(x){return bad(x.rm)});
   sec('今日航班','<div class="hint">抵達 '+F.A.length+' 班'+(B.length?'，延誤或取消 '+B.length+' 班：':'，都正常。')+'</div>'+(B.length?flTable(B,'抵達'):'').replace(/^<div class="hint">沒有資料<\/div>/,''))}}
- var LL=IS_WEB?null:ledIn(from,to);if(LL&&LL.length){var si=0,so=0;LL.forEach(function(l){var a=ledAmt(l);if(l['收支']==='收入')si+=a;else so+=a});
+ var LL=ledIn(from,to);if(LL&&LL.length){var si=0,so=0;LL.forEach(function(l){var a=ledAmt(l);if(l['收支']==='收入')si+=a;else so+=a});
   sec('收支','<div class="hint">收入 '+si.toLocaleString()+' 元、支出 '+so.toLocaleString()+' 元</div><table class="tb t-led"><tr><th>日期</th><th>收支</th><th>項目</th><th>金額</th>'+(home?'':'<th class="cdel"></th>')+'</tr>'+LL.map(function(l){return'<tr class="'+ldc(l['收支'])+'"><td>'+dlab(normDate(l['日期']))+'</td><td>'+esc(l['收支'])+'</td><td class="w">'+esc(l['項目'])+'</td><td>'+esc(l['金額'])+'</td>'+(home?'':'<td class="cdel">'+xdBtn(xdReg({t:'led',l:l}))+'</td>')+'</tr>'}).join('')+'</table>')}
  if(!n){var lastT=tideRows().map(function(x){return x.date}).sort().pop()||'';h='<div class="hint">'+(BOOT>0?'資料讀取中…':'這段日期目前沒有任何資料')+(lastT&&from>lastT?'（分海資料到 '+lastT+'，天氣只有未來 7 天）':'')+'</div>'}
  return(days==1?'<h3 class="dh">'+dlab(from)+'</h3>':'<h3 class="dh">'+dlab(from)+'～'+dlab(to)+'</h3>')+h}
@@ -1827,7 +1821,6 @@ function finAsk(q,P){var t=now();
  var tab=/油價|汽油|柴油|92|95|98/.test(q)&&/油/.test(q)?'oil':/油耗|里程|公里數|加油紀錄|加油記錄/.test(q)?'fuel':/發票|兌獎|對獎|中獎|開獎/.test(q)&&!/提醒/.test(q)?(/開獎|兌獎|對獎/.test(q)?'ov':'inv'):/餘額|存款|還剩多少錢|剩多少錢|現金還有|有多少錢|戶頭/.test(q)?'ov':'';
  if(tab)return function(){FS.tab=tab;for(var i=0;i<SYS.length;i++)if(SYS[i][0]==='收支'){openSys(i);return}};return null}
 function ledQuery(from,days,typ,tk){var to=addDays(from,days-1),lab=days==1?dlab(from):from+'～'+to,head=(typ||'收支')+'・'+lab+(tk.length?'・'+tk.join(' '):'');
- if(IS_WEB){show('收支','<span class="nocp"></span><div class="hint">網頁版不查收支，收支請在電腦程式或 APP 查。</div>',head);return}
  function run(){var all=fLed().filter(function(l){var d=normDate(l['日期']);return d&&d>=from&&d<=to}).filter(function(l){return!typ||l['收支']===typ});
   var L=tk.length?all.filter(function(l){var s=[l['項目'],l['類別'],l['付款方式'],l['備註']].join(' ');return tk.some(function(w){return s.indexOf(w)>=0})}):all;
   L.sort(function(a,b){return String(normDate(a['日期'])).localeCompare(String(normDate(b['日期'])))});
@@ -2352,7 +2345,6 @@ function gasRows(L){var S0=L.slice(0,40),B0=GFL.length;GFL=GFL.concat(S0);return
 function driveTail(toks){if(!toks.length||!(hasFs()||CONN.pw))return;var my=++GQN,fs=hasFs(),dv=$('dv').querySelector('.res')||$('dv'),z=document.createElement('div');z.className='gdz';z.innerHTML='<h3>雲端硬碟檔案</h3><div class="hint">搜尋中…</div>';dv.appendChild(z);
  (fs?driveFind(toks):gasFind(toks)).then(function(L){if(L.length)z.innerHTML='<h3>雲端硬碟檔案</h3>'+(fs?driveRows(L):gasRows(L));else if(z.parentNode)z.parentNode.removeChild(z)}).catch(function(){if(z.parentNode)z.parentNode.removeChild(z)})}
 function withDrive(toks,h,tag,none){var my=++GQN,fs=hasFs();
- if(!fs&&!CONN.pw&&IS_WEB){show('查詢結果',h||'<div class="hint">系統資料裡找不到「'+esc(toks.join(' '))+'」。</div>',tag);return}
  if(!fs&&!CONN.pw){var q0=toks.join(' ');show('查詢結果',(h||'<div class="hint">系統資料裡找不到「'+esc(q0)+'」。</div>')+'<div class="gdz"><h3>雲端硬碟檔案</h3><div class="hint">要一起搜雲端硬碟，請在下方輸入框輸入連線密碼後按送出。</div></div>',tag);PEND={pw:1,run:function(){ask(q0)}};pwMode(true);return}
  show('查詢結果',h+'<div class="gdz"><h3>雲端硬碟檔案</h3><div class="hint">搜尋中…</div></div>',tag);var zz=$('dv').querySelector('.gdz'),live=function(){return my==GQN&&MODE=='q'&&zz&&zz.isConnected};
  (fs?driveFind(toks):gasFind(toks)).then(function(L){var z=zz;if(!z)return;
@@ -3483,7 +3475,7 @@ function ntfOil(){if(!FIN||!FIN.oil||FIN.oil.length<1)return;var R=FIN.oil.slice
  if(!d||ntfFlag('wb.oilN')==d)return;var first=ntfFlag('wb.oilN')==null;ntfFlag('wb.oilN',d);if(first||d<addDays(now().key,-7))return;
  var K=['92無鉛','95無鉛','98無鉛','超級柴油'],tx=K.map(function(k){var a=parseFloat(z[k]),b=y?parseFloat(y[k]):NaN;if(isNaN(a))return'';return k.replace('無鉛','')+' '+a+(isNaN(b)||a==b?'':'（'+(a>b?'+':'')+(Math.round((a-b)*10)/10)+'）')}).filter(Boolean).join('、');
  ntfPush({id:ntfId('油價|'+d),cat:'油價',title:d.slice(5)+' 起油價調整',body:tx,date:'',time:'',pre:'',once:1,q:'油價'})}
-function ntfMonthCard(){if(ntfApp()||IS_WEB)return;var t=now();if(t.d>3)return;var ym=t.y+'/'+t.m;if(ntfFlag('wb.mon')==ym)return;ntfFlag('wb.mon',ym);var pm=t.m==1?12:t.m-1;
+function ntfMonthCard(){if(ntfApp())return;var t=now();if(t.d>3)return;var ym=t.y+'/'+t.m;if(ntfFlag('wb.mon')==ym)return;ntfFlag('wb.mon',ym);var pm=t.m==1?12:t.m-1;
  ntfPush({id:ntfId('收支月報|'+ym),cat:'收支',title:pm+' 月收支摘要',body:'點開看 '+pm+' 月的收入、支出',date:'',time:'',pre:'',once:1,q:'上個月收支'})}
 setInterval(function(){ntfWebTick();ntfOil()},60000);
 setTimeout(function(){ntfWebTick();ntfMonthCard();if(CONN.pw&&!FIN)finCall('bootstrap',{}).then(function(d){FIN=d;ntfOil()}).catch(function(){})},12000);
@@ -3562,11 +3554,11 @@ document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&
 function newTs(v){var s=clean(v);if(!s)return'';var m=/(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?/.exec(s);if(!m)return'';return m[1]+'/'+p2(+m[2])+'/'+p2(+m[3])+(m[4]?' '+p2(+m[4])+':'+m[5]:'')}
 function newShow(){var from=addDays(now().key,-13),R=[];
  (D.rem||[]).forEach(function(r){var t=newTs(r['建立時間']);if(t&&t.slice(0,10)>=from)R.push({t:t,c:'提醒',x:clean(r['標題'])+(clean(r['提醒日期'])?'（'+clean(r['提醒日期'])+(clean(r['時間'])?' '+clean(r['時間']):'')+'）':'')})});
- var fin=function(){if(FIN&&FIN.ledger&&!IS_WEB)FIN.ledger.forEach(function(l){var t=newTs(l['建立時間']||l['新增時間']||'');if(t&&t.slice(0,10)>=from)R.push({t:t,c:'記帳',x:[clean(l['類別']||l['分類']),clean(l['項目']||l['說明']||l['備註']),clean(l['金額'])].filter(Boolean).join(' ')})});
+ var fin=function(){if(FIN&&FIN.ledger)FIN.ledger.forEach(function(l){var t=newTs(l['建立時間']||l['新增時間']||'');if(t&&t.slice(0,10)>=from)R.push({t:t,c:'記帳',x:[clean(l['類別']||l['分類']),clean(l['項目']||l['說明']||l['備註']),clean(l['金額'])].filter(Boolean).join(' ')})});
   (AL.L||[]).forEach(function(x){var t=alDay(x.time)+' '+alHm(x.time);if(t.slice(0,10)>=from)R.push({t:t,c:'照片',x:x.cat+'・'+x.name})});
   R.sort(function(a,b){return a.t<b.t?-1:a.t>b.t?1:0});var col={'提醒':'#ff8a65','記帳':'#f0b429','照片':'#8d68ee'};
   var h=R.length?'<table class="tb t-new"><tr><th>新增時間</th><th>類別</th><th>內容</th></tr>'+R.map(function(r){return'<tr><td>'+esc(r.t)+'</td><td><span class="tgx" style="background:'+col[r.c]+'">'+r.c+'</span></td><td class="w">'+esc(r.x)+'</td></tr>'}).join('')+'</table>':'<div class="hint">最近 14 天沒有新增的提醒、記帳、照片。</div>';
-  if(!CONN.pw&&!IS_WEB)h+='<div class="hint">記帳和照片要連線後才看得到，輸入連線密碼後再查一次就會列出來。</div>';
+  if(!CONN.pw)h+='<div class="hint">記帳和照片要連線後才看得到，輸入連線密碼後再查一次就會列出來。</div>';
   show('最近新增',h,from+'～'+now().key)};
  if(!CONN.pw){fin();return}show('最近新增','<div class="hint">整理中…</div>','');
  Promise.all([FIN?Promise.resolve():finCall('bootstrap',{}).then(function(d){FIN=d}).catch(function(){}),AL.L?Promise.resolve():gasCall({op:'album'}).then(function(j){AL.L=j.photos||[]}).catch(function(){})]).then(fin)}
