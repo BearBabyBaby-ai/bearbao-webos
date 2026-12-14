@@ -397,17 +397,8 @@ td{padding:11px 14px;white-space:nowrap;font-weight:400}
 .rs2 small.lth,.rs2 small.lhot{white-space:normal}
 .lpop .pics .pic img{height:130px;max-height:130px}
 .rs2.kt small,.rs2.ks small,.rs2.kg small{white-space:normal}
-/* 元宵日期月曆（只有有活動的日子能點） */
-.lcal{margin:0 0 8px;padding:8px;border-radius:12px;background:rgba(255,255,255,.07)}
-.lch{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font-size:14px;color:#fff}
-.lch button{width:28px;height:26px;border:0;border-radius:8px;background:rgba(255,255,255,.12);color:#fff;font:inherit;font-size:16px;cursor:pointer}
-.lch button:disabled{opacity:.3;cursor:default}
-.lcg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
-.lcg em{font-style:normal;font-size:11px;color:#c9d6e2}
-.lcg span{display:flex;align-items:center;justify-content:center;height:34px;font-size:12px;color:rgba(255,255,255,.35)}
-.lcg button{height:34px;padding:0;border:0;border-radius:8px;background:#fff3bf;color:#5c3d00;font:inherit;font-size:13px;line-height:1.05;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.lcg button small{font-size:10px;color:#c2410c}
-.lcg button.on{background:#e8590c;color:#fff}.lcg button.on small{color:#fff3bf}
+/* 元宵日期下拉（標題右邊） */
+#vday{height:30px;margin-left:4px;max-width:60%;padding:0 8px;border:0;border-radius:15px;background:#fff3bf;color:#5c3d00;font-family:inherit;font-size:14px;letter-spacing:0;cursor:pointer}
 .lact.off{opacity:.5}
 .lact .lk small{font-size:10px}
 #pqx{color-scheme:light;
@@ -1058,7 +1049,7 @@ html.m #ntfbox{right:10px;left:10px;bottom:auto;top:10px;width:auto}
 </div>
 
 <div class="abs pn p2" style="left:348px;top:142px;width:calc(var(--W,1440px) - 696px);height:642px">
- <div class="ph"><i style="background:#5aa9ff"><img src="img/pet.jpg" alt=""></i><span id="vt">顯示區</span><span class="tag" id="vtag"></span><button class="x" id="vx" hidden>返回</button></div>
+ <div class="ph"><i style="background:#5aa9ff"><img src="img/pet.jpg" alt=""></i><span id="vt">顯示區</span><select id="vday" hidden aria-label="元宵日期"></select><span class="tag" id="vtag"></span><button class="x" id="vx" hidden>返回</button></div>
  <div id="dv"></div>
 </div>
 
@@ -2223,28 +2214,27 @@ function lanData(){return Promise.all([fetch('https://bearbabybaby-ai.github.io/
  a[2].forEach(function(r){var k=clean(r['景點名稱'])+'@'+clean(r['區域(村里)']);if(!LF.S[k])LF.S[k]={o:r,town:clean(r['區域(鄉市)']),vil:clean(r['區域(村里)']),addr:clean(r['地址']),desc:clean(r['簡易說明']),lat:num(r.Latitude),lng:num(r.Longitude)}});
  a[3].forEach(function(r){var k=clean(r['名稱'])+'@'+clean(r['區域(村里)']);if(!LF.G[k])LF.G[k]={town:clean(r['區域(鄉市)']),vil:clean(r['區域(村里)']),addr:clean(r['地址']),desc:clean(r['簡易說明']),lat:num(r.Latitude),lng:num(r.Longitude)}});
  return a[0]})}
-/* 元宵日期：照元宵系統，只列有廟宇活動的日子（過期不標），點了才顯示那天；預設元宵節（過了就往後找有活動的日子），載入時不標示選取 */
+/* 元宵日期：照元宵系統，只列有廟宇活動的日子（過期不列），選了才顯示那天；預設元宵節（過了就往後找有活動的日子） */
 function lanByDay(){var m={};Object.keys(LF.T).forEach(function(k){(LF.T[k].actDays||LF.T[k].days||[]).forEach(function(d){(m[d]=m[d]||[]);if(m[d].indexOf(k)<0)m[d].push(k)})});LF.byDay=m}
-function lanDefault(){var ks=Object.keys(LF.byDay||{}).sort(),t=now().key;LF.picked=false;if(!ks.length){LF.day=LAN_DAY;LF.month=LAN_DAY.slice(0,7);return}
- LF.day=LAN_DAY>=t&&ks.indexOf(LAN_DAY)>=0?LAN_DAY:(ks.filter(function(k){return k>=t})[0]||ks[ks.length-1]);LF.month=LF.day.slice(0,7)}
+function lanDefault(){var ks=Object.keys(LF.byDay||{}).sort(),t=now().key;LF.picked=false;if(!ks.length){LF.day=LAN_DAY;return}
+ LF.day=LAN_DAY>=t&&ks.indexOf(LAN_DAY)>=0?LAN_DAY:(ks.filter(function(k){return k>=t})[0]||ks[ks.length-1])}
 function lanActIn(r,d){var on=(LF.byDay||{})[d]||[],ks={};r.secs.forEach(function(sec){sec.stops.forEach(function(s){if(s.tk&&on.indexOf(s.tk)>=0)ks[s.tk]=1})});return Object.keys(ks).length}
-function lanMonths(){var t=now().key;return Object.keys(LF.byDay||{}).filter(function(k){return k>=t}).map(function(k){return k.slice(0,7)}).filter(function(v,i,a){return a.indexOf(v)===i}).sort()}
-function lanCal(){var ms=lanMonths();if(!ms.length)return'';if(ms.indexOf(LF.month)<0)LF.month=ms[0];var a=LF.month.split('/').map(Number),y=a[0],m=a[1],first=new Date(y,m-1,1).getDay(),dim=new Date(y,m,0).getDate(),t=now().key,i=ms.indexOf(LF.month);
- var h='<div class="lcal"><div class="lch"><button type="button" data-lm="-1"'+(i<=0?' disabled':'')+'>‹</button><span>'+y+' 年 '+m+' 月</span><button type="button" data-lm="1"'+(i>=ms.length-1?' disabled':'')+'>›</button></div><div class="lcg">'+'日一二三四五六'.split('').map(function(w){return'<em>'+w+'</em>'}).join('');
- for(var k=0;k<first;k++)h+='<span></span>';
- for(var d=1;d<=dim;d++){var key=LF.month+'/'+p2(d),n=key<t?0:((LF.byDay||{})[key]||[]).length;h+=n?'<button type="button" class="'+(LF.picked&&key===LF.day?'on':'')+'" data-ld="'+key+'">'+d+'<small>'+n+' 間</small></button>':'<span>'+d+'</span>'}
- return h+'</div></div>'}
+/* 日期下拉：放在標題「元宵路線」右邊，只列還沒過、有廟宇活動的日子 */
+function lanDaySel(){var sel=$('vday');if(!sel)return;var t=now().key,ks=Object.keys(LF.byDay||{}).filter(function(k){return k>=t}).sort();if(LF.day&&ks.indexOf(LF.day)<0)ks.unshift(LF.day);
+ sel.innerHTML=ks.map(function(k){var n=((LF.byDay||{})[k]||[]).length;return'<option value="'+k+'"'+(k===LF.day?' selected':'')+'>'+dlab(k).slice(5)+(k===LAN_DAY?' 元宵節':'')+'・'+n+' 間</option>'}).join('');lanHeadSync()}
+function lanHeadSync(){var sel=$('vday');if(sel)sel.hidden=!($('dv').querySelector('.mod-lan')&&sel.options.length)}
+(function(){var sel=$('vday');if(!sel)return;sel.addEventListener('change',function(){if(LF.el)lanSetDay(LF.el,sel.value)});try{new MutationObserver(lanHeadSync).observe($('dv'),{childList:true})}catch(e){}})();
 function lanRoutes(){var d=LF.day,list=LF.routes.map(function(r){return{r:r,n:lanActIn(r,d)}});var on=list.filter(function(x){return x.n>0});return on.length?on:list}
 function lanChips(el,keep){var list=lanRoutes();if(LF.cur&&!list.some(function(x){return x.r===LF.cur})){if(keep)list.push({r:LF.cur,n:0});else LF.cur=list[0].r}
  el.querySelector('.tbar').innerHTML=list.map(function(x){return'<span class="cp'+(x.r===LF.cur?' on':'')+'" data-lr="'+x.r.key+'" style="--c:'+(LLINE[x.r.key]||x.r.color)+'">'+esc(x.r.name)+(x.n?'（'+x.n+' 間）':'')+'</span>'}).join('')}
-function lanSetDay(el,d){LF.day=d;LF.picked=true;LF.month=d.slice(0,7);lanChips(el);lanList(el);lanDraw()}
+function lanSetDay(el,d){LF.day=d;LF.picked=true;lanDaySel();lanChips(el);lanList(el);lanDraw()}
 function lanStop(s){var t=s.tk?LF.T[s.tk]:null,p=s.sk?(LF.S[s.sk]||LF.G[s.sk]):null,o=t||p||{};return{s:s,t:t,lat:o.lat!=null?o.lat:s.lat,lng:o.lng!=null?o.lng:s.lng,area:[o.town,o.vil].filter(Boolean).join('／'),addr:o.addr||'',desc:o.desc||'',o:o.o||null,kind:lanKind(s),hot:!!(t&&t.days.indexOf(LF.day)>=0)}}
 function lanList(el){var r=LF.cur,c=LLINE[r.key]||r.color,hot=0,has={};
  var h=r.secs.map(function(sec){return'<div class="rsec" style="--c:'+c+'"><div class="rst">'+esc(sec.title)+'</div>'+sec.stops.map(function(s){var v=lanStop(s),K=LKIND[v.kind],t=v.t,sub;if(v.hot)hot++;has[v.kind]=1;
   sub=t?[v.area,t.deity?'主祀 '+t.deity:''].filter(Boolean).join('・'):v.area;
   return'<div class="rs2 k'+v.kind+(v.hot?' hot':'')+'" data-ls="'+s.n+'" style="--k:'+K[1]+'"><i>'+s.n+'</i><div><b class="tipx">'+(K[0]?'<em class="lkd">'+K[0]+'</em>':'')+esc(s.name)+'</b>'+(t&&t.theme?'<small class="lth">'+esc(t.theme)+'</small>':'')+(sub?'<small class="tipx">'+esc(sub)+'</small>':'')+(t&&lanActs(t).length?'<span class="lacts">'+lanActHtml(t)+'</span>':'')+(v.hot?'<small class="lhot">這天有元宵活動'+(t.time?'・'+esc(t.time):'')+'</small>':'')+'</div></div>'}).join('')+'</div>'}).join('');
  var key='<div class="lkey">'+['t','s','g'].filter(function(x){return has[x]}).map(function(x){return'<span class="k'+x+'"><i style="background:'+LKIND[x][1]+'"></i>'+LKIND[x][0]+'</span>'}).join('')+'</div>';
- var sc=el.querySelector('.rlist').scrollTop;el.querySelector('.rlist').innerHTML=lanCal()+'<div class="rhd" style="--c:'+c+'"><b class="tipx">'+esc(r.name)+'</b><span class="tipx">'+esc(r.theme||'')+'</span><span>'+(LF.day===LAN_DAY?'元宵節 ':'')+dlab(LF.day)+'・'+lanAll(r).length+' 站・'+(hot?hot+' 間活動廟宇':'這天沒有廟宇活動')+'</span></div>'+key+rtBtns('lan')+h;el.querySelector('.rlist').scrollTop=sc}
+ var sc=el.querySelector('.rlist').scrollTop;el.querySelector('.rlist').innerHTML='<div class="rhd" style="--c:'+c+'"><b class="tipx">'+esc(r.name)+'</b><span class="tipx">'+esc(r.theme||'')+'</span><span>'+(LF.day===LAN_DAY?'元宵節 ':'')+dlab(LF.day)+'・'+lanAll(r).length+' 站・'+(hot?hot+' 間活動廟宇':'這天沒有廟宇活動')+'</span></div>'+key+rtBtns('lan')+h;el.querySelector('.rlist').scrollTop=sc}
 function lanPop(v){var s=v.s,t=v.t,K=LKIND[v.kind],f=[],tags=[];
  if(t){[['鄉市',t.town],['村里',t.vil],['主祀',t.deity],['電話',t.tel],['地址',t.addr],['活動主題',t.theme],['活動特色',t.feature],['元宵日期',t.actDays&&t.actDays.length&&t.actDays[t.actDays.length-1]>=now().key?lanDayText(t.actDays):''],['活動內容',lanActs(t).length?{h:'<span class="lacts">'+lanActHtml(t)+'</span>'}:''],['廟宇史蹟',t.history]].forEach(function(x){if(x[1])f.push(x)});
 }
@@ -2264,10 +2254,10 @@ function lanDraw(){var r=LF.cur;if(!LF.map||!r)return;var seq=++LF.seq,c=LLINE[r
 function lanChoose(el,key){var pv=LF.cur;if(pv&&pv.key!==key)vLevel({f:function(){lanChoose(el,pv.key)}});LF.cur=LF.routes.filter(function(r){return r.key===key})[0]||LF.routes[0];
  lanChips(el,1);lanList(el);lanDraw()}
 function lanOpen(){mount('lan',function(el){LF.el=el;el.innerHTML='<div class="mbar"><div class="chips tbar"><span class="fsum">讀取中…</span></div></div><div class="mwrap split"><div class="rlist sc"></div><div class="mbox"></div></div>';
- el.addEventListener('click',function(e){var d=e.target.closest('[data-rdl],[data-rtx]');if(d){if(d.dataset.rdl)lanDl(el,d);else lanTxt(el);return}var ld=e.target.closest('[data-ld]');if(ld){lanSetDay(el,ld.dataset.ld);return}var lm=e.target.closest('[data-lm]');if(lm){var ms=lanMonths(),i=ms.indexOf(LF.month)+(+lm.dataset.lm);if(ms[i]){LF.month=ms[i];lanList(el)}return}var t=e.target.closest('[data-lr],[data-ls]');if(!t)return;if(t.dataset.lr)lanChoose(el,t.dataset.lr);else{var m=LF.marks[t.dataset.ls];if(m)lanGo(m)}});
- Promise.all([needL(),lanData()]).then(function(a){LF.routes=a[1]||[];lanByDay();lanDefault();LF.map=newMap(el.querySelector('.mbox'));if(!LF.routes.length){el.querySelector('.tbar').innerHTML='<span class="fsum">目前沒有路線資料</span>';return}if(!lanWant(el))lanChoose(el,LF.routes[0].key)})
+ el.addEventListener('click',function(e){var d=e.target.closest('[data-rdl],[data-rtx]');if(d){if(d.dataset.rdl)lanDl(el,d);else lanTxt(el);return}var t=e.target.closest('[data-lr],[data-ls]');if(!t)return;if(t.dataset.lr)lanChoose(el,t.dataset.lr);else{var m=LF.marks[t.dataset.ls];if(m)lanGo(m)}});
+ Promise.all([needL(),lanData()]).then(function(a){LF.routes=a[1]||[];lanByDay();lanDefault();lanDaySel();LF.map=newMap(el.querySelector('.mbox'));if(!LF.routes.length){el.querySelector('.tbar').innerHTML='<span class="fsum">目前沒有路線資料</span>';return}if(!lanWant(el))lanChoose(el,LF.routes[0].key)})
  .catch(function(){el.querySelector('.tbar').innerHTML='<span class="fsum">資料暫時無法讀取</span>'})},
- function(el){lanWant(el);if(LF.map)setTimeout(function(){LF.map.invalidateSize()},30)})}
+ function(el){lanHeadSync();lanWant(el);if(LF.map)setTimeout(function(){LF.map.invalidateSize()},30)})}
 
 /* ---------------- 做報價（報價系統同一套計算，直接讀報價參數） ---------------- */
 function quoteOpen(){mount('pq',function(el){el.innerHTML='<div id="pqx">'+PQ_HTML+'</div>';pqStart()})}
