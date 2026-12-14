@@ -294,6 +294,28 @@ public class MainActivity extends BridgeActivity {
         }
 
         @JavascriptInterface
+        public String saveFile(String b64, String mime, String name) {
+            try {
+                byte[] data = Base64.decode(b64, Base64.DEFAULT);
+                String n = name == null ? "" : name.replaceAll("[\\\\/:*?\"<>|]", "_").trim();
+                if (n.isEmpty()) n = "file";
+                if (android.os.Build.VERSION.SDK_INT < 29) return "fail:old";
+                android.content.ContentValues v = new android.content.ContentValues();
+                v.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, n);
+                v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, mime == null || mime.isEmpty() ? "application/octet-stream" : mime);
+                v.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS);
+                Uri u = getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                if (u == null) return "fail:insert";
+                java.io.OutputStream o = getContentResolver().openOutputStream(u);
+                o.write(data);
+                o.close();
+                return "ok";
+            } catch (Exception e) {
+                return "fail:" + e.getMessage();
+            }
+        }
+
+        @JavascriptInterface
         public String shareFiles(String json) {
             try {
                 org.json.JSONArray a = new org.json.JSONArray(json);

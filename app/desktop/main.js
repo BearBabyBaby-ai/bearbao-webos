@@ -216,5 +216,14 @@ ipcMain.handle('fs:thumb', async (e, p, size) => {
   try { if (/\.(jpe?g|png|gif|webp|bmp|ico)$/i.test(p)) { const im = nativeImage.createFromPath(p); if (!im.isEmpty()) { const z = im.getSize(); return (z.width > n ? im.resize({ width: n }) : im).toDataURL(); } } } catch (err) { }
   return '';
 });
+/* 雲端搜尋小視窗：圖片整張讀出來（30MB 以內）、刪除放進資源回收筒 */
+const IMG = /\.(jpe?g|png|gif|webp|bmp|ico)$/i;
+ipcMain.handle('fs:img', async (e, p) => {
+  if (!ok(p) || !IMG.test(p)) return '';
+  const st = await fsp.stat(p); if (st.size > 30 * 1024 * 1024) return '';
+  const ext = path.extname(p).slice(1).toLowerCase(), m = ext === 'jpg' ? 'jpeg' : ext === 'ico' ? 'x-icon' : ext;
+  return 'data:image/' + m + ';base64,' + (await fsp.readFile(p)).toString('base64');
+});
+ipcMain.handle('fs:trash', async (e, p) => { if (!ok(p)) throw new Error('位置不正確'); const st = await fsp.stat(p); if (st.isDirectory()) throw new Error('資料夾不能在這裡刪除'); await shell.trashItem(p); return true; });
 ipcMain.handle('fs:reveal', async (e, p) => { if (ok(p)) shell.showItemInFolder(p); return true; });
 ipcMain.handle('fs:web', async (e, u) => { if (/^https:\/\/drive\.google\.com\//.test(String(u))) shell.openExternal(u); return true; });
