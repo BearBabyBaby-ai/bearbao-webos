@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.regex.Pattern;
 
-/** 熊寶WebOS 背景通知（不用開 APP）：每天早上 7 點摘要、航班延誤取消、天氣風浪不宜出海。
+/** 熊寶WebOS 背景通知：已停用（提醒只限生日、搶票、重要特殊事情）。原本：每天早上 7 點摘要、航班延誤取消、天氣風浪不宜出海。
     資料直接讀雲端只放記憶體；手機只記「今天已經通知過哪些」避免重複跳。 */
 final class BgNotify {
     static final String CH = "bear_bg";
@@ -85,6 +85,9 @@ final class BgNotify {
 
     /** 在背景執行緒呼叫 */
     static void check(Context c, boolean morningAlarm) {
+        /* 2026/12/14 使用者指定：提醒只限生日、搶票、重要特殊事情（由 APP 排進手機通知），
+           背景不再跳早上摘要、航班延誤、天氣風浪 */
+        if (true) return;
         scheduleMorning(c);
         int h = Calendar.getInstance(WidgetData.TPE).get(Calendar.HOUR_OF_DAY);
         try { if (WidgetData.needFetch(c)) WidgetData.fetchWeather(c); } catch (Throwable ignored) {}
