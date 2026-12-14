@@ -115,10 +115,10 @@ function winIndex(q, root) {
     if (root) where += " AND SCOPE='file:" + lit(root) + "'";
     const ps = "[Console]::OutputEncoding=[Text.Encoding]::UTF8;$c=New-Object -ComObject ADODB.Connection;$r=New-Object -ComObject ADODB.Recordset;" +
       "$c.Open(\"Provider=Search.CollatorDSO;Extended Properties='Application=Windows';\");" +
-      "$r.Open(\"SELECT TOP 400 System.ItemPathDisplay FROM SYSTEMINDEX WHERE " + where.replace(/"/g, '`"').replace(/\$/g, '`$') + "\",$c);" +
+      "$r.Open(\"SELECT System.ItemPathDisplay FROM SYSTEMINDEX WHERE " + where.replace(/"/g, '`"').replace(/\$/g, '`$') + "\",$c);" +
       "while(-not $r.EOF){$r.Fields.Item('System.ItemPathDisplay').Value;$r.MoveNext()}";
     const enc = Buffer.from(ps, 'utf16le').toString('base64');
-    execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-EncodedCommand', enc], { windowsHide: true, timeout: 15000, maxBuffer: 8 * 1024 * 1024, encoding: 'utf8' },
+    execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-EncodedCommand', enc], { windowsHide: true, timeout: 15000, maxBuffer: 256 * 1024 * 1024, encoding: 'utf8' },
       (err, out) => resolve(err ? [] : String(out || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean)));
   });
 }
@@ -143,7 +143,7 @@ ipcMain.handle('fs:search', async (e, q, root) => {
   const first = words.slice().sort((a, b) => b.length - a.length)[0];
   const r = root && ok(root) ? root : '';
   const hits = await winIndex(first, r);
-  const extra = await walk(r || os.homedir(), first, 400, r ? 8000 : 5000);
+  const extra = await walk(r || os.homedir(), first, Infinity, r ? 8000 : 5000);
   const seen = new Set(), all = [];
   for (const p of hits.concat(extra)) { const k = p.toLowerCase(); if (!seen.has(k)) { seen.add(k); all.push(p); } }
   const lw = words.map(w => w.toLowerCase());
@@ -153,7 +153,6 @@ ipcMain.handle('fs:search', async (e, q, root) => {
     if (!lw.every(w => n.indexOf(w) >= 0)) continue;
     let st = null; try { st = await fsp.stat(p); } catch (x) { continue; }
     res.push({ name: path.basename(p), path: p, dir: st.isDirectory(), size: st.size, mtime: st.mtimeMs, folder: path.dirname(p) });
-    if (res.length >= 300) break;
   }
   return res;
 });

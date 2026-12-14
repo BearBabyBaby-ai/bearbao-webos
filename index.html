@@ -1493,7 +1493,7 @@ var LONGD=/內容|備註|說明|特色|史蹟|傳說|農曆/;function itxS(x){re
 function fieldsText(o,re,neg){return Object.keys(o).filter(function(k){return!/Latitude|Longitude|網址|圖資|FB/i.test(k)&&(neg?!re.test(k):re.test(k))}).map(function(k){return o[k]}).join(' ')}
 function allIn(tx,toks){tx=nrm(tx);return toks.every(function(w){return tx.indexOf(nrm(w))>=0})}
 function pickT(list,toks,reg,n){var B=list.filter(function(o){return!reg||String(o['區域(鄉市)']||'').indexOf(reg)>=0});
- if(!toks.length)return{L:B,t:0};n=n||12;
+ if(!toks.length)return{L:B,t:0};n=n||1e9;
  var N=B.filter(function(o){return allIn(nameOf(o),toks)}),C=B.filter(function(o){return allIn(fieldsText(o,CATF),toks)});
  /* 問句含完整名稱再加村名等（龍門安良廟）：名稱相符且多的字在該筆資料裡 */
  if(!N.length&&toks.length==1){var tq=nrm(toks[0]),Q=B.filter(function(o){var ps=String(nameOf(o)).split(/[-－]/),core=nrm(ps[ps.length-1]);if(core.length<2||tq==core||tq.indexOf(core)<0)return false;var rest=tq.replace(core,'');return nrm(shortText(o)).indexOf(rest)>=0});if(Q.length)return{L:Q.slice(0,n),t:1}}
@@ -1635,7 +1635,7 @@ function dayOverview(from,days,home){var to=addDays(from,days-1),h='',n=0,sec=fu
 function viewDay(from,days){show(days==1?dayWord(from)+'的資訊':'日期資訊',dayOverview(from,days),'')}
 /* 某類提醒在指定期間沒有時，列出之後最近的幾筆，不顯示「沒有」 */
 function itemsOrNext(from,days,toks,cat,ex){var L=itemsIn(from,days,toks,cat,ex);if(L.length)return itemRows(L);
- var nx=itemsIn(addDays(from,days),365,toks,cat,ex).slice(0,10);if(!nx.length)return'<div class="hint">這段日期沒有'+(cat||'相關資訊')+'，之後一年內也沒有</div>';
+ var nx=itemsIn(addDays(from,days),365,toks,cat,ex);if(!nx.length)return'<div class="hint">這段日期沒有'+(cat||'相關資訊')+'，之後一年內也沒有</div>';
  return'<div class="hint">這段日期沒有'+(cat||'相關資訊')+'，之後最近的是：</div>'+itemRows(nx)}
 /* 全域搜尋的其他資料：公務單位、其他店家、名產、港口、交通船、行程業者、電影取景 */
 var GS=[['gov','公務單位','名稱',['次類別','電話','服務時間','地址']],['shop','其他店家','名稱',['類別','電話','營業時間','地址']],['prod','名產','名稱',['簡易說明','推薦','備註']],
@@ -1754,7 +1754,7 @@ function shSched(q,P,ops,dir){var t=now().key,all=/全部|所有|船期表|整�
  var L=dated.filter(function(o){var d=clean(o['日期']);return d>=from&&d<=to}).sort(srt),h='';
  var hk=dir.o&&dir.d?dir.o+'→'+dir.d:dir.o?dir.o+'出發':dir.d?'往'+dir.d:dir.pl.join('、');
  if(L.length)h+='<h3>'+(P.key?(P.days==1?dlab(from):dlab(from)+'～'+dlab(to)):all?'之後的船班':'接下來兩週')+(hk?'　'+esc(hk):'')+'</h3>'+shRowsTable(L);
- else if(dated.length||!daily.length){var nx=dated.filter(function(o){return clean(o['日期'])>to}).sort(srt).slice(0,8);
+ else if(dated.length||!daily.length){var nx=dated.filter(function(o){return clean(o['日期'])>to}).sort(srt);
   h+='<div class="hint">'+(P.key?(P.days==1?dlab(from):dlab(from)+'～'+dlab(to)):'接下來兩週')+'沒有'+(hk?esc(hk)+'的':'')+'船班'+(nx.length?'，之後最近的是：':'')+'</div>'+(nx.length?shRowsTable(nx):'')}
  if(daily.length&&(ops.some(function(s){return s[0]=='海安遊艇'})||dir.pl.some(function(p){return p=='七美'||p=='望安'})||!ops.length&&!dir.pl.length))h+='<h3>每日固定航線</h3>'+shRowsTable(daily.sort(function(a,b){return clean(a['航線'])<clean(b['航線'])?-1:clean(a['航線'])>clean(b['航線'])?1:srt(a,b)}));
  if(!L.length&&!daily.length&&(dir.pl.indexOf('布袋')>=0||ops.some(function(s){return/太吉|凱旋|滿天星/.test(s[0])}))){var NW=shNewsRows(ops,{pl:['布袋']},/停航|復航|首航|開航/);if(NW.length)h+='<h3>停航・開航消息</h3>'+shNewsTable(NW)}
@@ -1810,7 +1810,7 @@ function festRowsHtml(L){if(!L.length)return'<div class="hint">沒有資訊</div
  return'<table class="tb t-fest"><tr><th>國曆</th><th>農曆</th><th>節日</th></tr>'+L.map(function(x){var lu=(x.det.filter(function(d){return d[0]=='農曆'})[0]||[])[1]||'';
   return'<tr data-ii="'+ITX(x)+'"><td class="d" style="background:'+cc[0]+';color:#fff">'+esc(dlab(x.date))+'</td><td style="background:'+cc[1]+'">'+esc(lu||'—')+'</td><td class="nm" style="background:'+cc[1]+'">'+esc(x.title)+'</td></tr>'}).join('')+'</table>'}
 function festOrNext(from,days){var to=addDays(from,days-1),L=ITEMS.filter(function(x){return x.cat=='節日'&&x.date>=from&&x.date<=to});if(L.length)return festRowsHtml(L);
- var nx=ITEMS.filter(function(x){return x.cat=='節日'&&x.date>to}).slice(0,10);return nx.length?'<div class="hint">這段日期沒有節日，之後最近的是：</div>'+festRowsHtml(nx):'<div class="hint">這段日期沒有節日</div>'}
+ var nx=ITEMS.filter(function(x){return x.cat=='節日'&&x.date>to});return nx.length?'<div class="hint">這段日期沒有節日，之後最近的是：</div>'+festRowsHtml(nx):'<div class="hint">這段日期沒有節日</div>'}
 function viewFest(names,words,q){var t=now(),yr=(q.match(/(20\d\d)/)||[])[1],L=ITEMS.filter(function(x){return x.cat=='節日'&&x.date>=t.key&&(!yr||x.date.slice(0,4)==yr)&&names.some(function(n){return normT(x.title)==normT(n)||normT(x.title).indexOf(normT(n))>=0})});
  var h='<h3>'+esc(names.join('、'))+'</h3>'+(L.length?festRowsHtml(L):'<div class="hint">'+(yr?yr+' 年':'之後')+'沒有'+esc(names.join('、'))+'的日期</div>');
  var A=ITEMS.filter(function(x){return x.cat!='節日'&&x.date>=t.key&&words.some(function(w){return itxS(x).indexOf(w)>=0})});if(A.length)h+='<h3>相關的活動・提醒</h3>'+itemRows(A);
@@ -2178,9 +2178,9 @@ function finOv(){var k=now().key,m=k.slice(0,7),led=fLed(),inM=led.filter(functi
 function stTag(s){var st=s['兌獎狀態']||'未開獎',c={'中獎':'#fa5252','已入帳':'#1fbf98','未中獎':'#6b7a99','逾期':'#c7891f'}[st]||'#5aa9ff';return'<span class="tgx" style="background:'+c+'">'+(st==='中獎'?esc(s['中獎獎別'])+' '+money(s['中獎金額']):esc(st))+'</span>'}
 function finInv(){var all=fInv(),pers=[];all.forEach(function(s){if(s['期別']&&pers.indexOf(s['期別'])<0)pers.push(s['期別'])});pers.sort().reverse();if(FS.per&&pers.indexOf(FS.per)<0)FS.per='';
  var L=all.filter(function(s){var st=s['兌獎狀態']||'未開獎';return(!FS.per||s['期別']===FS.per)&&(!FS.invF||(FS.invF==='win'?(st==='中獎'||st==='已入帳'):(st==='未開獎'||st==='待更新號碼')))});
- var h='<div class="frow"><div class="chips">'+[['','全部期別']].concat(pers.slice(0,6).map(function(p){return[p,periodLabel(p)]})).map(function(x){return'<span class="cp'+(FS.per===x[0]?' on':'')+'" data-per="'+esc(x[0])+'">'+esc(x[1])+'</span>'}).join('')+'</div></div>';
+ var h='<div class="frow"><div class="chips">'+[['','全部期別']].concat(pers.map(function(p){return[p,periodLabel(p)]})).map(function(x){return'<span class="cp'+(FS.per===x[0]?' on':'')+'" data-per="'+esc(x[0])+'">'+esc(x[1])+'</span>'}).join('')+'</div></div>';
  h+='<div class="frow"><div class="chips">'+[['','全部'],['win','中獎'],['wait','未開獎']].map(function(x){return'<span class="cp'+(FS.invF===x[0]?' on':'')+'" data-invf="'+x[0]+'">'+x[1]+'</span>'}).join('')+'</div><span class="fsum">'+L.length+' 張・$'+money(L.reduce(function(s,x){return s+numOf(x['金額'])},0))+'</span></div>';
- return h+(L.length?L.slice(0,300).map(function(s){return'<div class="li" style="--c:'+(s['兌獎狀態']==='中獎'?'#fa5252':s['類別']==='加油'?'#5aa9ff':'#ffa94d')+'"><div class="lm"><b class="tipx">'+esc(s['資料來源']||'未知店家')+'・'+esc(s['發票號碼'])+'</b><small>'+esc(normDate(s['購買日期']))+'・'+esc(periodLabel(s['期別']))+'</small><div><span class="tgx" style="background:#3b5568">'+esc(s['類別']||'其他')+'</span>'+stTag(s)+'</div></div><div class="la xo">$'+money(s['金額'])+'</div></div>'}).join(''):'<div class="none">沒有發票</div>')}
+ return h+(L.length?L.map(function(s){return'<div class="li" style="--c:'+(s['兌獎狀態']==='中獎'?'#fa5252':s['類別']==='加油'?'#5aa9ff':'#ffa94d')+'"><div class="lm"><b class="tipx">'+esc(s['資料來源']||'未知店家')+'・'+esc(s['發票號碼'])+'</b><small>'+esc(normDate(s['購買日期']))+'・'+esc(periodLabel(s['期別']))+'</small><div><span class="tgx" style="background:#3b5568">'+esc(s['類別']||'其他')+'</span>'+stTag(s)+'</div></div><div class="la xo">$'+money(s['金額'])+'</div></div>'}).join(''):'<div class="none">沒有發票</div>')}
 function finLed(){var m=FS.m||now().key.slice(0,7),all=fLed().filter(function(l){return mKey(l['日期'])===m}),L=all.filter(function(l){return!FS.type||l['收支']===FS.type});
  var out=all.filter(function(l){return l['收支']!=='收入'}).reduce(function(s,l){return s+ledAmt(l)},0),inc=all.filter(function(l){return l['收支']==='收入'}).reduce(function(s,l){return s+ledAmt(l)},0);
  var h='<div class="frow"><span class="mn"><span class="cb2" data-mv="-1">‹</span><b>'+m.replace('/',' 年 ')+' 月</b><span class="cb2" data-mv="1">›</span></span><div class="chips">'+[['','全部'],['支出','支出'],['收入','收入']].map(function(x){return'<span class="cp'+(FS.type===x[0]?' on':'')+'" data-lt="'+x[0]+'">'+x[1]+'</span>'}).join('')+'</div></div>';
@@ -2196,11 +2196,11 @@ function finFuel(){var all=(fD().fuel||[]).slice().sort(function(a,b){return num
  var h=cars.length>1?'<div class="frow"><div class="chips">'+[['','全部車輛']].concat(cars.map(function(c){return[c,c]})).map(function(x){return'<span class="cp'+(FS.car===x[0]?' on':'')+'" data-car="'+esc(x[0])+'">'+esc(x[1])+'</span>'}).join('')+'</div></div>':'';
  h+='<div class="kps k4">'+kpi('目前里程',(L.length?money(numOf(L[0]['里程數'])):0)+' km','記錄 '+L.length+' 次','#5aa9ff')+kpi('平均油耗',(avg?avg.toFixed(1):'—')+' km/L','累計 '+money(dist)+' km','#3dd9b5')+kpi('每公里花費',pk?'$'+pk.toFixed(2):'—','','#ff8f5a')+kpi('本月油錢','$'+money(mc),'','#b79cff')+'</div>';
  if(!L.length)return h+'<div class="none">還沒有加油紀錄</div>';
- return h+'<table class="tb ft t-fuel"><tr><th>日期</th><th>車輛</th><th>里程</th><th>行駛</th><th>油品</th><th>公升</th><th>金額</th><th>油耗</th></tr>'+L.slice(0,200).map(function(f){return'<tr><td>'+esc(normDate(f['日期']))+'</td><td>'+esc(f['車輛'])+'</td><td>'+money(numOf(f['里程數']))+'</td><td>'+(f['行駛里程']?money(numOf(f['行駛里程'])):'—')+'</td><td>'+esc(f['油品'])+'</td><td>'+esc(f['公升'])+'</td><td>$'+money(numOf(f['金額']))+'</td><td>'+(f['油耗']?esc(f['油耗']):'—')+'</td></tr>'}).join('')+'</table><div class="fn">油耗＝這次與上次里程差 ÷ 這次加油公升數（每次都加滿最準確）。</div>'}
+ return h+'<table class="tb ft t-fuel"><tr><th>日期</th><th>車輛</th><th>里程</th><th>行駛</th><th>油品</th><th>公升</th><th>金額</th><th>油耗</th></tr>'+L.map(function(f){return'<tr><td>'+esc(normDate(f['日期']))+'</td><td>'+esc(f['車輛'])+'</td><td>'+money(numOf(f['里程數']))+'</td><td>'+(f['行駛里程']?money(numOf(f['行駛里程'])):'—')+'</td><td>'+esc(f['油品'])+'</td><td>'+esc(f['公升'])+'</td><td>$'+money(numOf(f['金額']))+'</td><td>'+(f['油耗']?esc(f['油耗']):'—')+'</td></tr>'}).join('')+'</table><div class="fn">油耗＝這次與上次里程差 ÷ 這次加油公升數（每次都加滿最準確）。</div>'}
 function finOil(){var L=(fD().oil||[]).slice().reverse(),c=L[0],p=L[1];if(!c)return'<div class="none">還沒有油價資料</div>';
  var df=function(k){if(!p)return'';var d=Math.round((numOf(c[k])-numOf(p[k]))*10)/10;return d>0?'▲ '+d:d<0?'▼ '+(-d):'持平'};
  return'<div class="fn" style="margin:0 4px 10px">中油馬公站零售價（元／公升）・'+esc(c['生效日期'])+' 起</div><div class="kps k4">'+[['92無鉛','#3dd9b5'],['95無鉛','#5aa9ff'],['98無鉛','#b79cff'],['超級柴油','#ffa94d']].map(function(x){return kpi(x[0],esc(c[x[0]]),df(x[0]),x[1])}).join('')+'</div>'+
-  (L.length>1?'<table class="tb ft t-fuel"><tr><th>生效日期</th><th>92</th><th>95</th><th>98</th><th>柴油</th></tr>'+L.slice(0,30).map(function(o){return'<tr><td>'+esc(o['生效日期'])+'</td><td>'+esc(o['92無鉛'])+'</td><td>'+esc(o['95無鉛'])+'</td><td>'+esc(o['98無鉛'])+'</td><td>'+esc(o['超級柴油'])+'</td></tr>'}).join('')+'</table>':'')}
+  (L.length>1?'<table class="tb ft t-fuel"><tr><th>生效日期</th><th>92</th><th>95</th><th>98</th><th>柴油</th></tr>'+L.map(function(o){return'<tr><td>'+esc(o['生效日期'])+'</td><td>'+esc(o['92無鉛'])+'</td><td>'+esc(o['95無鉛'])+'</td><td>'+esc(o['98無鉛'])+'</td><td>'+esc(o['超級柴油'])+'</td></tr>'}).join('')+'</table>':'')}
 var FTABS=[['ov','總覽','#ffa94d'],['inv','發票','#a9e34b'],['led','收支','#3dd9b5'],['fuel','里程油耗','#5aa9ff'],['oil','油價','#b79cff']];
 function finRender(el){el=el||MODS.fin.el;var b=el.querySelector('.mbody');
  el.querySelector('.mbar').innerHTML=FTABS.map(function(t){return'<span class="tab'+(FS.tab===t[0]?' on':'')+'" data-tab="'+t[0]+'" style="--c:'+t[2]+'">'+t[1]+'</span>'}).join('');
@@ -2254,7 +2254,7 @@ function mapPickList(el){var sd=el.querySelector('.mside');MP.sel=null;
 /* 隨機挑選的 12 筆要避開右側（手機在下方）的清單框，全部露在框外 */
 function mapFitPick(){if(!MP.pick||!MP.pick.length)return;var sd=MODS.map.el.querySelector('.mside'),o={paddingTopLeft:[40,40],paddingBottomRight:[40,40],maxZoom:15};if(sd&&!sd.hidden){if(MOB)o.paddingBottomRight=[40,sd.offsetHeight+30];else o.paddingBottomRight=[sd.offsetWidth+40,40]}MP.map.fitBounds(MP.pick.map(function(d){return[d.lat,d.lng]}),o)}
 function mapSel(d){var el=MODS.map.el,sd=el.querySelector('.mside'),pv=sd.hidden?null:MP.sel;if(pv!==d){var lst=!!(MP.pick&&!pv&&!sd.hidden);vLevel({msel:1,f:function(){if(pv)mapSel(pv);else if(lst&&MP.pick){mapPickList(el);mapFitPick()}else{sd.hidden=true;MP.sel=null}}})}MP.sel=d;
- var near=MP.all.filter(function(x){return x!==d&&x.home}).map(function(x){return[x,dist(d,x)]}).filter(function(x){return x[1]<2500}).sort(function(a,b){return a[1]-b[1]}).slice(0,8);
+ var near=MP.all.filter(function(x){return x!==d&&x.home}).map(function(x){return[x,dist(d,x)]}).filter(function(x){return x[1]<2500}).sort(function(a,b){return a[1]-b[1]});
  sd.innerHTML='<span class="mx" data-mclose>✕</span><div class="mh"><span class="gtag" style="background:'+d.c+'">'+d.g+'</span><b>'+esc(d.name)+'</b></div><div class="mt" style="color:'+d.c+'">'+esc(d.t)+'</div>'+picHtml(d.o||{})+
   d.P.map(function(x){return'<div class="mf"><span>'+esc(x[0])+'</span>'+esc(x[1])+'</div>'}).join('')+'<a class="mgo" href="'+navUrl(d.lat,d.lng)+'" target="_blank" rel="noopener">導航前往</a>'+
   (near.length?'<div class="mnh">附近</div>'+near.map(function(x,i){return'<div class="mn2" data-near="'+i+'"><i style="background:'+x[0].c+'">'+x[0].g+'</i><span class="tipx">'+esc(x[0].name)+'</span><em>'+(x[1]<1000?Math.round(x[1])+' 公尺':(x[1]/1000).toFixed(1)+' 公里')+'</em></div>'}).join(''):'');
@@ -2574,8 +2574,8 @@ function gfItem(x,i){var e=gfExt(x),c=FMC[e]||'#5a7d99',fd=String(x.folder||'').
 function gfBody(b){var L=GFL.slice(b.s,b.s+b.n),h,O=[];L.forEach(function(x,k){if(!x.gone)O.push(k)});
  if(GV=='dt')h='<div class="gdt"><table><tr><th>名稱</th><th>修改日期</th><th>類型</th><th>位置</th></tr>'+L.map(function(x,k){var e=gfExt(x),c=FMC[e]||'#5a7d99',fd=String(x.folder||'').split(/[\\\/]/);return'<tr class="gf" data-gf="'+(b.s+k)+'" title="'+esc(x.path)+'"><td><span class="gdot" style="background:'+c+'"></span>'+esc(x.name)+'</td><td>'+fmTime(x.mtime)+'</td><td>'+esc(e)+'</td><td>'+esc(fd[fd.length-1]||'')+'</td></tr>'}).join('')+'</table></div>';
  else h='<div class="gfl gl-'+GV+'">'+O.map(function(k){return gfItem(L[k],b.s+k)}).join('')+'</div>';
- return h+(b.more>0?'<div class="hint">另外還有 '+b.more+' 個，打更完整的名稱可以縮小範圍</div>':'')}
-function gfBlock(L,more){var S0=L.slice(0,40),b={s:GFL.length,n:S0.length,more:more||0};GFL=GFL.concat(S0);GFB.push(b);var bi=GFB.length-1;setTimeout(gthLoad,0);
+ return h}
+function gfBlock(L,more){var S0=L.slice(),b={s:GFL.length,n:S0.length,more:0};GFL=GFL.concat(S0);GFB.push(b);var bi=GFB.length-1;setTimeout(gthLoad,0);
  return'<div class="gfw" data-gfw="'+bi+'"><div class="gvb"><button type="button" class="gvbtn" data-gvm="'+bi+'">檢視：<span class="gvn">'+gvName(GV)+'</span> ▾</button></div><div class="gvbody">'+gfBody(b)+'</div></div>'}
 function gfRedraw(){Array.prototype.forEach.call(document.querySelectorAll('.gfw[data-gfw]'),function(w){var b=GFB[+w.getAttribute('data-gfw')];if(!b)return;w.querySelector('.gvbody').innerHTML=gfBody(b);var n=w.querySelector('.gvn');if(n)n.textContent=gvName(GV)});gthLoad()}
 function gvClose(){var m=document.querySelector('.gvmenu');if(m)m.remove()}
@@ -2647,7 +2647,7 @@ function cloudFind(toks){var fs=hasFs(),loc=fs?driveFind(toks).catch(function(){
  gas=CONN.pw?gasFind(toks).catch(function(e){if(e&&e.auth)auth=true;if(!fs)throw e;return[]}):Promise.resolve([]);
  return Promise.all([loc,gas]).then(function(R){var L1=R[0]||[],L2=R[1]||[],seen={};L1.forEach(function(x){seen[String(x.name).toLowerCase()]=1});
   var L3=L2.filter(function(x){return!seen[String(x.name).toLowerCase()]});L3.more=L2.more||0;
-  L1.forEach(function(x){x.loc=1});var A=L1.concat(L3);return{n:A.length,html:A.length?gfBlock(A,(L1.length>40?L1.length-40:0)+L3.more):'',auth:auth}})}
+  L1.forEach(function(x){x.loc=1});var A=L1.concat(L3);return{n:A.length,html:A.length?gfBlock(A,0):'',auth:auth}})}
 function driveTail(toks){if(!toks.length||!(hasFs()||CONN.pw))return;var my=++GQN,dv=$('dv').querySelector('.res')||$('dv'),z=document.createElement('div');z.className='gdz';z.innerHTML='<h3>雲端硬碟檔案</h3><div class="hint">搜尋中…</div>';dv.appendChild(z);
  cloudFind(toks).then(function(o){if(o.n)z.innerHTML='<h3>雲端硬碟檔案</h3>'+o.html;else if(z.parentNode)z.parentNode.removeChild(z)}).catch(function(){if(z.parentNode)z.parentNode.removeChild(z)})}
 function withDrive(toks,h,tag,none){var my=++GQN,fs=hasFs();
@@ -2924,7 +2924,7 @@ var LKIND={t:['廟宇','#b42318'],s:['景點','#0f766e'],g:['公務單位','#575
 function lanKind(s){return s.tk&&LF.T[s.tk]?'t':s.sk&&LF.S[s.sk]?'s':s.sk&&LF.G[s.sk]?'g':'p'}
 /* ===================== 查詢規則（照熊熊綜合系統、熊寶工作中消化後套用）=====================
    區分：資料種類各自顏色、區域分組各自底色
-   限制：過期不顯示、美食不列水果伴手禮、白沙北環不含離島、超過 20 筆先問鄉市或類別
+   限制：過期不顯示、美食不列水果伴手禮、白沙北環不含離島；結果一律全部列出，不設筆數上限
    判斷：完整名稱只列那一筆、名稱加屬性只回屬性、一般詞列最多的那種、地點加種類取交集、元宵電影主題列表、找不到地點才查活動
    呈現：多筆表格（區域合併上色）、單筆資料框附原表照片、深色格白字淺色格黑字、不用藍字粗體粉紅 */
 var AREA_BG=[['#e2edfa','#c3d8f2'],['#e4f3e1','#c9e6c3'],['#fdeedd','#f6d6b2'],['#f1e4f5','#dfc6e8'],['#dff3f2','#b9e2df'],['#fff3c4','#f5df8f'],['#fde4e4','#f5c4c4'],['#ececec','#d6d6d6']];
@@ -2940,7 +2940,7 @@ function cv(v){v=clean(v);return v&&v!='—'?v:''}
 /* ---- 原表照片：圖資來源（雲端硬碟連結，可能好幾張）---- */
 function imgOf(o){return cv(o['圖資來源'])||cv(o['景點圖資'])||cv(o['廟宇圖資'])}
 function driveId(u){var m=String(u||'').match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i)||String(u||'').match(/drive\.google\.com\/[^\s]*[?&]id=([a-zA-Z0-9_-]+)/i);return m?m[1]:''}
-function picIds(o){var ids=[];String(imgOf(o)).split(/[\s,，、]+/).forEach(function(u){var id=driveId(u);if(id&&ids.indexOf(id)<0)ids.push(id)});return ids.slice(0,4)}
+function picIds(o){var ids=[];String(imgOf(o)).split(/[\s,，、]+/).forEach(function(u){var id=driveId(u);if(id&&ids.indexOf(id)<0)ids.push(id)});return ids}
 function picHtml(o){var ids=picIds(o);if(!ids.length)return'';return'<div class="pics">'+ids.map(function(id){return'<a class="pic" href="https://drive.google.com/thumbnail?id='+id+'&amp;sz=w1600" target="_blank" rel="noopener"><img src="https://lh3.googleusercontent.com/d/'+id+'=w900" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.style.display=\'none\'"></a>'}).join('')+'</div>'}
 /* ---- 限制 ---- */
 function foodOk(o){return String(o['主類別']||'').split(/[／\/、,，\s]+/).filter(Boolean).some(function(x){return x!='水果'&&x!='伴手禮'})}
@@ -3017,7 +3017,7 @@ function placeSearch(o){var q=o.q,all=/全部/.test(q),tk=(o.tk||[]).filter(func
    return{title:nameOf(x1),tag:g1.ty+'・'+areaOf(x1),n:1,html:'<div class="card dc"><div class="t" hidden>'+esc(nameOf(x1))+'</div><table class="kt" data-mf="1">'+(rs.length?rs.map(function(r){return'<tr><td style="background:'+c.c+';color:#fff">'+esc(r[0])+'</td><td style="background:'+c.l+';color:#1b2733">'+esc(cv(r[1]))+'</td></tr>'}).join(''):'<tr><td style="background:'+c.c+';color:#fff">'+esc(AT.f[0])+'</td><td style="background:'+c.l+';color:#1b2733">沒有這項資料</td></tr>')+'</table>'+(AT.map?linkChips(x1):'')+'<div class="chips"><span class="chip" data-ri="'+rwi(g1.ty,x1)+'">看完整資料</span></div></div>'}}
   return{title:nameOf(x1),tag:g1.ty+'・'+areaOf(x1),n:1,one:[g1.ty,x1],html:tierHint(g1.t,tk)+detailHtml(g1.ty,x1)}}
  var h='';G.forEach(function(g){var L=g.L,more='';
-  if(g.ty=='美食'&&L.length>7&&!all){L=shuffle(L).slice(0,7);more='<div class="hint">共 '+g.L.length+' 家，隨機列出 7 家　<span class="chip" data-q="'+esc('全部 '+qq)+'">列出全部</span><span class="chip" data-q="'+esc(qq)+'">換一批</span></div>'}
+  if(false){}
   L=byArea(L);if(G.length>1)h+='<h3 class="th" style="background:'+TY[g.ty].c+'">'+g.ty+(g.ty=='美食'?'':' '+L.length+' '+TY[g.ty].u)+'</h3>';h+=more+areaTable(g.ty,L,SPEC[g.ty].h,SPEC[g.ty].r)});
  return{title:qq,tag:G.length==1&&G[0].ty!='美食'?G[0].L.length+' '+TY[G[0].ty].u:'',n:total,html:tierHint(Math.max.apply(null,G.map(function(g){return g.t})),tk)+h}}
 /* 名稱加屬性（電話、地址、營業時間、主祀…）：只回那一項 */
@@ -3034,7 +3034,7 @@ function itemRows(L,nod){if(!L.length)return'<div class="hint">沒有資訊</div
 var IX=[];function ITX(x){IX.push(x);return IX.length-1}
 function itemDetail(x){var cc=CATC[x.cat]||CATC['提醒'],f=[['日期',dlab(x.date)],['時間',isHM(x.time)?x.time:(x.time||'整天')],['類別',x.cat]].concat(x.det);
  show(x.title,'<div class="card dc"><div class="t" hidden>'+esc(x.title)+'</div><table class="kt" data-mf="1">'+f.filter(function(r){return cv(r[1])}).map(function(r){return'<tr><td style="background:'+cc[0]+';color:#fff">'+esc(r[0])+'</td><td style="background:'+cc[1]+';color:#1b2733">'+esc(r[1])+'</td></tr>'}).join('')+'</table></div>',x.cat)}
-/* 找不到地點時查活動：之後的、依日期、最多 10 筆 */
+/* 找不到地點時查活動：之後的、依日期、全部列出 */
 function actSearch(tk){var itx=itxS;return ITEMS.filter(function(x){return x.date>=now().key&&allIn(itx(x),tk)})}
 /* ---- 元宵：之後還沒結束的廟宇元宵活動，區域分組表格；點廟名看完整元宵資訊和照片 ---- */
 function lanTemples(reg){return(D.temple||[]).filter(function(o){return lanOn(o)&&(!reg||String(o['區域(鄉市)']||'').indexOf(reg)>=0)})}
