@@ -1,0 +1,33 @@
+name: 路線圖下載實測
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 安裝瀏覽器
+        run: |
+          mkdir t && cd t && npm init -y >/dev/null && npm i playwright@1.49.1 >/dev/null && npx playwright install --with-deps chromium >/dev/null
+      - name: 下載各路線圖
+        working-directory: t
+        run: |
+          cat > r.mjs <<'JS'
+          import {chromium} from 'playwright';
+          const b=await chromium.launch();const p=await b.newPage({viewport:{width:1440,height:900},acceptDownloads:true,timezoneId:'Asia/Taipei'});
+          p.on('pageerror',e=>console.log('PAGEERR',e.message));
+          await p.goto('https://bearbabybaby-ai.github.io/bearbao-webos/?v='+Date.now());await p.waitForTimeout(3000);
+          await p.locator('.item',{hasText:'元宵路線'}).first().click();await p.waitForTimeout(4000);
+          const names=await p.$$eval('[data-lr]',a=>a.map(x=>x.textContent));console.log(names);
+          for(let i=0;i<names.length;i++){await p.locator('[data-lr]').nth(i).click();await p.waitForTimeout(1500);
+            const [d]=await Promise.all([p.waitForEvent('download',{timeout:90000}),p.locator('[data-rdl]').first().click()]);
+            await d.saveAs('out/'+i+'.png');console.log('saved',i,d.suggestedFilename())}
+          await p.screenshot({path:'out/screen.png'});await b.close();
+          JS
+          mkdir -p out && node r.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: img
+          path: t/out
