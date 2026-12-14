@@ -1294,8 +1294,8 @@ function factView(k,c){if(c=='分海')return viewTide(k,1);if(c=='日出')return
 /* ================= 顯示區預設：第一層大類別（使用者指定 2026/12/14）=================
    重要資訊提醒（今天起 30 天內全列，每種資訊各自顏色，生日加小蛋糕）、收支（本月）、分海（點了顯示分海表）、
    潮汐（點了先選區域再顯示）、日出日落（直接顯示）、免稅卡（照熊寶工作中：輸入航班、離境時間產生免稅卡） */
-var HMC={rem:['#0c8599','#dcf5f7'],fin:['#e8590c','#ffe8d6'],sea:['#0b7285','#d7f2f5'],tide:['#1971c2','#dcebfb'],sun:['#c2255c','#fde2ec'],card:['#6741d9','#ece4ff']};
-var CAKE='<svg class="cake" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="12" width="18" height="9" rx="2" fill="#f783ac"/><rect x="3" y="15" width="18" height="2.2" fill="#fff3bf"/><rect x="11" y="6" width="2" height="6" rx="1" fill="#74c0fc"/><path d="M12 2.2c1.3 1.4 1.6 2.4.9 3.2-.5.5-1.3.5-1.8 0-.7-.8-.4-1.8.9-3.2z" fill="#ffa94d"/></svg>';
+var HMC={rem:['#0c8599','#dcf5f7'],fin:['#e8590c','#ffe8d6'],sea:['#2f9e44','#e3f6e5'],tide:['#1971c2','#dcebfb'],sun:['#a77b00','#fff4cc'],card:['#6741d9','#ece4ff']};
+var CAKE='<svg class="cake" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="12" width="18" height="9" rx="2" fill="#e8590c"/><rect x="3" y="15" width="18" height="2.2" fill="#fff3bf"/><rect x="11" y="6" width="2" height="6" rx="1" fill="#74c0fc"/><path d="M12 2.2c1.3 1.4 1.6 2.4.9 3.2-.5.5-1.3.5-1.8 0-.7-.8-.4-1.8.9-3.2z" fill="#ffa94d"/></svg>';
 function hmRow(key,name,body,click){var c=HMC[key];return'<tr'+(click?' data-hm="'+key+'"':'')+' class="hmr'+(click?' hmc':'')+'"><td class="hmk" style="background:'+c[0]+'">'+name+'</td><td class="hmv" style="background:'+c[1]+'">'+body+'</td></tr>'}
 function hmRem(k){var to=addDays(k,29),L=ITEMS.filter(function(x){return x.date>=k&&x.date<=to&&!(IS_WEB&&x.cat=='生日')}).slice().sort(function(a,b){var ta=isHM(a.time)?a.time:'',tb=isHM(b.time)?b.time:'';return(a.date+ta).localeCompare(b.date+tb)});
  if(!L.length)return'<span class="hmn">'+(BOOT>0?'讀取中…':'30 天內沒有資訊')+'</span>';
@@ -3198,7 +3198,7 @@ document.addEventListener('click',function(e){var dv=$('dv');if(!dv||!dv.contain
  var r=e.target.closest('[data-ri]');if(r){var x=RW[+r.getAttribute('data-ri')];if(x)showDetail(x[0],x[1]);return}
  var it=e.target.closest('[data-ii]');if(it){var y=IX[+it.getAttribute('data-ii')];if(y)itemDetail(y)}});
 /* 有日期的表格：每一天一個顏色（隔天換色）；同一天多筆時電腦版日期合併成一格 */
-var DAY_C=[['#a87b00','#fff4c7'],['#00897b','#dcf3ef'],['#6741d9','#ece4ff'],['#e8590c','#ffe8d6'],['#2e7d32','#e4f3e1'],['#0c8599','#dcf5f7'],['#8f5b00','#fbefd5'],['#c2255c','#fde4ee']];
+var DAY_C=[['#a87b00','#fff4c7'],['#00897b','#dcf3ef'],['#6741d9','#ece4ff'],['#e8590c','#ffe8d6'],['#2e7d32','#e4f3e1'],['#0c8599','#dcf5f7'],['#8f5b00','#fbefd5'],['#5c4033','#efe5df']];
 /* 本身有類別顏色的列（滿潮乾潮、收入支出、各航空公司）保留原色；手機分組標題也用該類顏色 */
 var SEM_RE=/\b(r-(hi|lo|in|out)|a-(ae|ur|da|ot)|s-(?:tnc|hia|hy|fl|mt|ot)(?:-(?:in|out|b))?)\b/,SEM_C={'r-hi':['#d32f2f','#fde3e1'],'r-lo':['#1565c0','#e2edfa'],'r-in':['#2e7d32','#e4f3e1'],'r-out':['#d9480f','#ffe8d1'],'a-ae':['#6741d9','#ece4ff'],'a-ur':['#2b8a3e','#e3f4e6'],'a-da':['#d9480f','#ffe8d6'],'a-ot':['#455a64','#e7edf0'],'s-tnc':['#283593','#e8eaf6'],'s-tnc-in':['#283593','#e8eaf6'],'s-tnc-out':['#c62828','#fdecea'],'s-hia':['#00695c','#e0f2f1'],'s-hia-b':['#ef6c00','#fff0e0'],'s-hy':['#6d4c41','#efebe9'],'s-hy-in':['#6d4c41','#efebe9'],'s-hy-out':['#2e7d32','#e8f5e9'],'s-fl':['#bf360c','#fbe9e7'],'s-mt':['#6a1b9a','#f3e5f5'],'s-ot':['#455a64','#e7edf0'],'s-ot-in':['#455a64','#e7edf0'],'s-ot-out':['#8e24aa','#f3e5f5']};
 function dayTint(root){Array.prototype.forEach.call(root.querySelectorAll('table.tb:not(.it):not([data-dt])'),function(t){t.setAttribute('data-dt','1');
