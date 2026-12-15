@@ -720,7 +720,7 @@ html.m,html.m body{height:auto;min-height:100%}
 #dv .res .rdel:hover{background:#ffe3d1}
 #dv .res .rmod{height:30px;padding:0 14px;border-radius:15px;border:1px solid #2f9e44;background:#ebfbee;color:#2b8a3e;font-size:14px;cursor:pointer;font-family:inherit;white-space:nowrap;line-height:28px;margin-right:6px}#dv .res table td.cdel{white-space:nowrap!important;overflow-wrap:normal!important}#dv .res td.cdel .rmod,#dv .res td.cdel .rdel{display:inline-block;vertical-align:middle;float:none}#dv .res .itr .ith .rmod{margin-left:auto;height:28px;line-height:26px}#dv .res .itr .ith .rmod+.rdel{margin-left:0}
 #dv .res .rdel:disabled{opacity:.6;cursor:default}
-.hmtab .hmevs{display:flex;flex-wrap:wrap;gap:6px}.hmtab .hmev{border-radius:8px;padding:2px 10px;white-space:nowrap;border:1px solid rgba(0,0,0,.08)}
+.hmtab .hmevs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px 6px}.m .hmtab .hmevs{grid-template-columns:repeat(2,minmax(0,1fr))}.hmtab .hmev{display:flex;border-radius:7px;overflow:hidden;white-space:nowrap;font-size:14px;line-height:22px}.hmtab .hmek{color:#fff;padding:2px 6px;flex:0 0 auto;text-align:center}.hmtab .hmet{color:#1b2733;padding:2px 6px;flex:1 1 auto;text-align:center}
 .hmtab .hmdi{display:flex;align-items:center;gap:10px;padding:3px 0;cursor:pointer}.hmtab .hmdi+.hmdi{border-top:1px solid rgba(0,0,0,.08)}.hmtab .hmtg{color:#fff;border-radius:8px;padding:1px 10px;font-size:14px;white-space:nowrap}.hmtab .hmdt{white-space:nowrap;color:#5c4a32}.hmtab .hmdi:hover .hmdn{text-decoration:underline}
 .shpick{position:fixed;z-index:9999;background:#fffaf2;border:1px solid #e2cba6;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.35);min-width:150px}.shpick .sht{font-size:13px;color:#5c4a32;padding:0 4px}.shpick button{height:36px;border-radius:18px;border:0;color:#fff;font-size:15px;cursor:pointer;font-family:inherit;white-space:nowrap}.shpick .shl{background:#06c755}.shpick .shf{background:#1877f2}.shpick .sho{background:#7c8ea3}
 #dv .gfhd,#dv .res .stk,#dv .res>.mxbar{position:sticky;top:0;z-index:6;background:#111d38;margin-left:-6px;margin-right:-6px;padding:8px 6px 2px;box-shadow:0 6px 10px -6px rgba(0,0,0,.6)}#dv .gfhd .gvb{flex-wrap:wrap;margin:0 0 8px}#dv .res>.mxbar{padding-bottom:8px}.gf.gv-s .gm b,.gf.gv-ls .gm b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;word-break:break-all!important}.gf.gv-xl .gm b,.gf.gv-l .gm b,.gf.gv-m .gm b{display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important}
@@ -1325,11 +1325,11 @@ function hmFin(k){if(!FIN){if(CONN.pw&&!HMF){HMF=1;finCall('bootstrap',{}).then(
  if(!L.length)return'<span class="hmn">當日沒收支紀錄</span>';
  return'<span class="hmn">'+dn+'　收入 '+si.toLocaleString()+' 元　支出 '+so.toLocaleString()+' 元　共 '+L.length+' 筆</span>'}
 /* 奎壁山分海：緩慢分海、緩慢合海、滿潮、乾潮依時間排在一起，每種各自顏色 */
-var HMEV={'緩慢分海':['#e3fafc','#0b5560'],'緩慢合海':['#f0ebff','#4c2fa8'],'滿潮':['#ffe5e5','#a61b1b'],'乾潮':['#e3f0fd','#14528f']};
+var HMEV={'緩慢分海':['#0c8599','#d3f4f7'],'緩慢合海':['#6741d9','#ebe3ff'],'滿潮':['#c92a2a','#ffe0e0'],'乾潮':['#1864ab','#dbeafc']};
 function hmSea(k){var R=tideRows().filter(function(x){return x.date==k}),E=[],seen={},add=function(t,n){if(!isHM(t)||seen[n+t])return;seen[n+t]=1;E.push({t:t,n:n})};
  R.forEach(function(x){add(x.sep,'緩慢分海');add(x.mer,'緩慢合海');if(/滿潮/.test(x.st))add(x.time,'滿潮');else if(/乾潮/.test(x.st))add(x.time,'乾潮')});
  if(!E.length)return'<span class="hmn">沒有資料</span>';E.sort(function(a,b){return a.t.localeCompare(b.t)});
- return'<span class="hmevs">'+E.map(function(e){var c=HMEV[e.n];return'<span class="hmev" style="background:'+c[0]+';color:'+c[1]+'">'+e.t+' '+e.n+'</span>'}).join('')+'</span>'}
+ return'<span class="hmevs">'+E.map(function(e){var c=HMEV[e.n];return'<span class="hmev"><span class="hmek" style="background:'+c[0]+'">'+e.n+'</span><span class="hmet" style="background:'+c[1]+'">'+e.t+'</span></span>'}).join('')+'</span>'}
 /* 潮汐：分海那一列已經是奎壁山，這裡只列可以看的區域，點進去選區域再顯示 */
 function hmTide(k){return'<span class="hmn">'+TPL.join('、')+'　點進去選區域</span>'}
 function hmSun(k){var r=tideRows().filter(function(x){return x.date==k&&(x.rise||x.set)})[0];if(!r)return'<span class="hmn">沒有資料</span>';return'<span class="hmn">日出 '+(r.rise||'—')+'　日沒 '+(r.set||'—')+'</span>'}
