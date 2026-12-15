@@ -3056,18 +3056,21 @@ function cloudBound(p,ms,onTimeout){return new Promise(function(ok,no){var id=se
 function gasJSON(o,ms){var c=typeof AbortController==='function'?new AbortController():null, opt={method:'POST',body:JSON.stringify(o),redirect:'follow'};
  if(c)opt.signal=c.signal;
  return cloudBound(fetch(GAS_DRIVE,opt).then(function(r){if(!r.ok)throw new Error('雲端回應錯誤（'+r.status+'）');return r.json()}),ms,function(){if(c)c.abort()})}
-function gasFind(toks){var q=toks.join(' '),end=Date.now()+35000,files=[],seen=Object.create(null),cursors=Object.create(null);
+function gasFind(toks){var q=toks.join(' '),end=Date.now()+35000,files=[],seen=Object.create(null),cursors=Object.create(null),restarted=false;
  var GM={'application/vnd.google-apps.spreadsheet':'GSHEET','application/vnd.google-apps.document':'GDOC','application/vnd.google-apps.presentation':'GSLIDES'};
  function finish(partial,message){files.partial=!!partial;files.message=message||'';return files}
  function next(cursor){var remain=end-Date.now();if(remain<500)return Promise.resolve(finish(true,'雲端搜尋逾時，結果可能不完整。'));
   var o={q:q,pw:CONN.pw};if(cursor)o.cursor=cursor;
   return gasJSON(o,Math.min(15000,remain)).then(function(res){
-   if(!res||!res.ok){var e=new Error(res&&res.err||'雲端搜尋失敗');e.auth=!!(res&&/密碼/.test(res.err||''));if(cursor&&!e.auth)return finish(true,e.message);throw e}
+   if(!res||!res.ok){var e=new Error(res&&res.err||'雲端搜尋失敗');e.auth=!!(res&&/密碼/.test(res.err||''));var expired=cursor&&!e.auth&&res&&(res.expired===true||/延續搜尋已失效/.test(res.err||''));
+    if(expired&&!restarted&&end-Date.now()>=7500){restarted=true;cursors=Object.create(null);return next('')}
+    if(expired)return finish(true,'雲端搜尋未完成，下方保留已找到的檔案。');
+    if((cursor||restarted)&&!e.auth)return finish(true,e.message);throw e}
    (res.files||[]).forEach(function(f){var k=f.id||String(f.folder)+'/'+f.name;if(seen[k])return;seen[k]=1;files.push({id:f.id||'',mime:f.mime||'',size:f.size,name:f.name,url:f.url,folder:f.folder||'',dir:!!f.dir,mtime:f.time,lock:!!f.lock,cap:f.cap||null,gx:GM[f.mime]||'',path:(f.folder?f.folder+'/':'')+f.name})});
    if(res.complete!==false&&!res.more)return finish(false,'');
    var c=String(res.cursor||'');if(c&&!cursors[c]){cursors[c]=1;return next(c)}
    return finish(true,res.message||'雲端沒有掃完，結果可能不完整。')
-  }).catch(function(e){if(cursor&&!(e&&e.auth))return finish(true,e&&e.timeout?'雲端搜尋逾時，結果可能不完整。':'雲端未能繼續搜尋，結果可能不完整。');throw e})}
+  }).catch(function(e){if((cursor||restarted)&&!(e&&e.auth))return finish(true,e&&e.timeout?'雲端搜尋逾時，結果可能不完整。':'雲端未能繼續搜尋，結果可能不完整。');throw e})}
  return next('')}
 /* 雲端硬碟檔案的檢視：超大圖示、大圖示、中圖示、小圖示、清單、詳細資料、並排、內容（跟電腦檔案總管一樣可以切換）。
    小圖：雲端的圖片、PDF、Google 文件／簡報／試算表向雲端要；電腦上的檔案由電腦程式產生；只記在這次開啟的記憶裡，不存裝置 */
@@ -3324,7 +3327,7 @@ function cloudFind(toks){var fs=hasFs(),locFailed=false,loc=fs?cloudBound(driveF
 function driveTail(toks){if(!toks.length)return;var res=$('dv').querySelector('.res');if(!res)return;
  var z=document.createElement('section'),h='<h3>雲端硬碟檔案</h3>';z.className='gdz';res.classList.add('gdual');res._driveTerms=toks.slice();res.appendChild(z);
  var attempt=0;
- function banner(msg,action,label,html){z.innerHTML=h+(msg?'<div class="hint" role="status">'+esc(msg)+'</div>':'')+(action?'<button type="button" class="sec gd-retry">'+esc(label)+'</button>':'')+(html||'');var b=z.querySelector('.gd-retry');if(b)b.onclick=action}
+ function banner(msg,action,label,html){z.innerHTML=h+(msg?'<div class="hint" role="status">'+esc(msg)+'</div>':'')+(action?'<button type="button" class="gvbtn gd-retry">'+esc(label)+'</button>':'')+(html||'');var b=z.querySelector('.gd-retry');if(b)b.onclick=action}
  function link(msg,html){banner(msg,function(){if(!z.isConnected)return;PEND={pw:1,run:run};pwMode(true)},'連線搜尋',html)}
  function run(){var seq=++attempt;if(!hasFs()&&!CONN.pw){link('連線後可搜尋「2026 gemini」與「WebOS」內符合的檔案。');return}
   banner('搜尋中…');
