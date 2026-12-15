@@ -32,6 +32,11 @@ final class BgSync {
     private static final Pattern DATES = Pattern.compile("(\\d{4})\\s*[/\\-.年]\\s*(\\d{1,2})\\s*[/\\-.月]\\s*(\\d{1,2})");
     private static final Pattern FRACTION = Pattern.compile("^0?\\.\\d+$");
 
+    private static List<List<String>> lastSpecial, lastActivity;
+    private static final String[][] FIXED_MARKS = {
+        {"01/01", "元旦"}, {"02/28", "和平紀念日"}, {"04/04", "兒童節"}, {"05/01", "勞動節"},
+        {"09/28", "教師節"}, {"10/10", "國慶日（雙十節）"}, {"10/25", "光復節"}, {"12/25", "行憲紀念日"}, {"12/25", "聖誕節"}
+    };
     private BgSync() {}
 
     /** 在背景執行緒呼叫；回傳是否有資料更新 */
@@ -373,13 +378,37 @@ final class BgSync {
         return new String[]{two, "#0F766E", "📌", it.cat};
     }
 
+    private static String dedupName(String s) {
+        return s.replaceAll("[\\s\\p{P}\\p{S}]+", "").replaceFirst("搶票日?$", "");
+    }
+
+    private static boolean sameMark(Item a, Item b) {
+        String x = dedupName(a.name), y = dedupName(b.name);
+        if (x.isEmpty() || y.isEmpty()) return false;
+        if (birthday(a) != birthday(b) || festival(a) != festival(b)) return false;
+        if (!a.time.isEmpty() && !b.time.isEmpty() && !a.time.equals(b.time)) return false;
+        if (x.equals(y)) return true;
+        // 跟網頁類似，同一日跨來源、同類的簡寫合成一筆，不合併兩筆獨立提醒。
+        return !a.src.equals(b.src) && !birthday(a) && !festival(a) && x.length() >= 4 && y.length() >= 4
+            && ("remind".equals(a.src) || "remind".equals(b.src)) && (x.contains(y) || y.contains(x));
+    }
+
     private static String buildCal(SharedPreferences p) {
         List<List<String>> sp = sheet(GID_SPECIAL, "特殊日期"), ac = sheet(GID_ACTIVITY, "活動列表");
-        if (sp == null && ac == null) return null;   /* 沒網路：這次不更新 */
+        if (sp != null && !sp.isEmpty()) lastSpecial = sp;
+        if (ac != null && !ac.isEmpty()) lastActivity = ac;
+        /* 單一來源暫時失敗不清掉上一份有效資料。 */
+        if (lastSpecial == null && lastActivity == null && WidgetData.memReminders == null) return null;
         String today = WidgetData.dateKey(WidgetData.today());
         List<Item> base = new ArrayList<>();
-        base.addAll(parseSheet(sp, true));
-        base.addAll(parseSheet(ac, false));
+        base.addAll(parseSheet(lastSpecial, true));
+        base.addAll(parseSheet(lastActivity, false));
+        // 與 WebOS 月曆同樣保留固定日期標記；鎖屏右下不列節日。
+        for (String[] pair : FIXED_MARKS) {
+            Item x = new Item(); x.src = "fixed"; x.name = pair[1]; x.cat = "節日";
+            x.start = x.end = today.substring(0, 4) + "/" + pair[0]; x.yearly = true; x.time = "";
+            base.add(x);
+        }
         Set<String> yearlyNames = new HashSet<>(), keys = new HashSet<>();
         for (Item it : base) { if (it.yearly) yearlyNames.add(it.name); keys.add(it.name + "|" + it.start); }
         List<Item> items = new ArrayList<>(base);
@@ -402,8 +431,15 @@ final class BgSync {
                 JSONArray cell = new JSONArray();
                 JSONObject birthdayMark = null;
                 List<JSONObject> otherMarks = new ArrayList<>();
+                List<Item> dated = new ArrayList<>();
                 for (Item it : vis) {
                     if (!occurs(it, k)) continue;
+                    int duplicate = -1;
+                    for (int j = 0; j < dated.size(); j++) if (sameMark(it, dated.get(j))) { duplicate = j; break; }
+                    if (duplicate == -1) dated.add(it);
+                    else if (it.name.length() > dated.get(duplicate).name.length()) dated.set(duplicate, it);
+                }
+                for (Item it : dated) {
                     boolean shown = it.yearly || dayNo(it.end) - dayNo(it.start) < 7 || it.start.equals(k);
                     String[] l = look(it);
                     if (shown) {
@@ -411,7 +447,7 @@ final class BgSync {
                         if (birthday(it) && birthdayMark == null) birthdayMark = m;
                         else if (otherMarks.size() < 2) otherMarks.add(m);
                     }
-                    if (d >= tToday && !festival(it) && (it.yearly || it.start.equals(k)) &&
+                    if (d >= tToday && d <= tToday + 30 && !festival(it) && (it.yearly || it.start.equals(k)) &&
                         (upcoming.size() < 4 || (nextBirthday == null && birthday(it) && d <= tToday + 30))) {
                         boolean allDay = "生日紀念".equals(l[3]) || "節日".equals(l[3]);
                         JSONObject e = new JSONObject();

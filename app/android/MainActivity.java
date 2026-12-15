@@ -50,6 +50,7 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         try { LockCalendar.schedule(getApplicationContext()); } catch (Throwable e) { }
         try { BgNotify.scheduleMorning(getApplicationContext()); } catch (Throwable e) { }
+        try { LockCalendar.refreshAsync(getApplicationContext()); } catch (Throwable e) { }
         try { ReminderWidget.refresh(getApplicationContext()); } catch (Throwable e) { }
         viewJs(getIntent(), 0);
         micPerm = registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
@@ -272,7 +273,8 @@ public class MainActivity extends BridgeActivity {
         @JavascriptInterface
         public String widgetRefresh() {
             try {
-                WidgetData.memReminders = null;
+                WidgetData.remAt = 0;
+                WidgetData.calAt = 0;
                 ReminderWidget.refresh(getApplicationContext());
                 LockCalendar.refreshAsync(getApplicationContext());
             } catch (Throwable e) { }

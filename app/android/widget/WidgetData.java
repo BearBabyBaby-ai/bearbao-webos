@@ -247,6 +247,7 @@ final class WidgetData {
     static final class Weather {
         String icon, sky, temp, wind, wave, riskText;
         int rain = -1, riskLevel;
+        boolean hasWave, hasForecast;
     }
 
     private static final double[] LIM = {0.3, 1.6, 3.4, 5.5, 8.0, 10.8, 13.9, 17.2, 20.8, 24.5, 28.5, 32.7};
@@ -275,7 +276,7 @@ final class WidgetData {
         try {
             JSONObject o = new JSONObject(raw);
             return !area(context).equals(o.optString("area")) || !dateKey(today()).equals(o.optString("date"))
-                || !o.has("wk") || System.currentTimeMillis() - o.optLong("at") > 3600000L;
+                || (System.currentTimeMillis() - o.optLong("at") > (o.optBoolean("complete") ? 3600000L : 5 * 60000L));
         } catch (Exception e) {
             return true;
         }
@@ -283,8 +284,8 @@ final class WidgetData {
 
     private static String get(String url) throws Exception {
         HttpURLConnection con = (HttpURLConnection) new URL(url).openConnection();
-        con.setConnectTimeout(10000);
-        con.setReadTimeout(10000);
+        con.setConnectTimeout(4000);
+        con.setReadTimeout(4500);
         try {
             BufferedReader r = new BufferedReader(new InputStreamReader(con.getInputStream(), "UTF-8"));
             StringBuilder b = new StringBuilder();
@@ -310,42 +311,72 @@ final class WidgetData {
             + "&ElementName=" + enc("天氣現象,最高溫度,最低溫度,12小時降雨機率,風向,風速");
     }
 
-    /** 在背景執行緒呼叫 */
+    private static final Object WX_LOCK = new Object();
+    private static String fetchingWeather = "";
+    private static long wxGeneration;
+
+    /** 並行讀來源；氣象／海況先回哪一份就先更新，不等待最慢的來源。 */
     static void fetchWeather(Context context) {
-        String name = area(context);
-        double[] a = AREAS.get(name);
-        JSONObject o = new JSONObject();
+        final String name = area(context), day = dateKey(today()), key = name + "|" + day;
+        final double[] a = AREAS.get(name);
+        if (a == null) return;
+        final long generation;
+        synchronized (WX_LOCK) {
+            if (key.equals(fetchingWeather) || !needFetch(context)) return;
+            fetchingWeather = key;
+            generation = ++wxGeneration;
+        }
+        java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(4);
+        java.util.concurrent.CompletionService<JSONObject> ready = new java.util.concurrent.ExecutorCompletionService<>(pool);
         try {
-            o.put("area", name);
-            o.put("date", dateKey(today()));
-            o.put("at", System.currentTimeMillis());
+            final JSONObject o = new JSONObject();
+            o.put("area", name); o.put("date", day); o.put("at", System.currentTimeMillis());
+            // 只保留該區、同一天已成功的結果作為暫時備援。
             try {
-                o.put("wk", new JSONObject(get(cwaWeek(name))));
-            } catch (Exception ignored) {
-            }
-            try {
-                // 海面預報只留「澎湖海面」
-                JSONObject sea = new JSONObject(get(CWA_SEA));
-                JSONObject locs = sea.getJSONObject("cwaopendata").getJSONObject("Dataset").getJSONObject("Locations");
-                JSONArray arr = locs.optJSONArray("Location");
-                if (arr != null) for (int i = 0; i < arr.length(); i++) {
-                    JSONObject l = arr.getJSONObject(i);
-                    if (l.optString("LocationName").contains("澎湖")) { o.put("sea", l); break; }
+                JSONObject last = new JSONObject(memWx);
+                if (name.equals(last.optString("area")) && day.equals(last.optString("date"))) {
+                    for (String part : new String[]{"wk","sea","fc","ma"}) if (last.has(part)) o.put(part,last.get(part));
                 }
-            } catch (Exception ignored) {
+            } catch (Exception ignored) {}
+            ready.submit(() -> new JSONObject().put("wk", new JSONObject(get(cwaWeek(name)))));
+            ready.submit(() -> {
+                JSONObject sea = new JSONObject(get(CWA_SEA));
+                JSONArray locs = sea.getJSONObject("cwaopendata").getJSONObject("Dataset").getJSONObject("Locations").optJSONArray("Location");
+                if (locs != null) for (int n = 0; n < locs.length(); n++) {
+                    JSONObject l = locs.getJSONObject(n);
+                    if (l.optString("LocationName").contains("澎湖")) return new JSONObject().put("sea", l);
+                }
+                return new JSONObject();
+            });
+            ready.submit(() -> new JSONObject().put("fc", new JSONObject(get(String.format(Locale.ROOT, "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&timezone=Asia%%2FTaipei&wind_speed_unit=ms&forecast_days=1"
+                + "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant", a[0], a[1])))));
+            ready.submit(() -> new JSONObject().put("ma", new JSONObject(get(String.format(Locale.ROOT, "https://marine-api.open-meteo.com/v1/marine?latitude=%.2f&longitude=%.2f&timezone=Asia%%2FTaipei&forecast_days=1&daily=wave_height_max", a[2], a[3])))));
+            long until = android.os.SystemClock.elapsedRealtime() + 8000;
+            for (int n = 0; n < 4; n++) {
+                long left = until - android.os.SystemClock.elapsedRealtime();
+                if (left <= 0) break;
+                java.util.concurrent.Future<JSONObject> f = ready.poll(left, java.util.concurrent.TimeUnit.MILLISECONDS);
+                if (f == null) break;
+                try {
+                    JSONObject part = f.get();
+                    for (java.util.Iterator<String> keys = part.keys(); keys.hasNext();) {
+                        String field = keys.next(); o.put(field, part.get(field));
+                    }
+                    Weather parsed = parse(o);
+                    if (parsed == null || part.length() == 0) continue;
+                    o.put("complete", parsed.hasWave && parsed.hasForecast);
+                    synchronized (WX_LOCK) {
+                        if (generation != wxGeneration || !name.equals(area(context)) || !day.equals(dateKey(today()))) return;
+                        memWx = o.toString();
+                    }
+                    ReminderWidget.render(context);
+                } catch (Exception ignored) {}
             }
-            try {
-                o.put("fc", new JSONObject(get(String.format(Locale.ROOT, "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&timezone=Asia%%2FTaipei&wind_speed_unit=ms&forecast_days=1"
-                    + "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant", a[0], a[1]))));
-            } catch (Exception ignored) {
-            }
-            try {
-                o.put("ma", new JSONObject(get(String.format(Locale.ROOT, "https://marine-api.open-meteo.com/v1/marine?latitude=%.2f&longitude=%.2f&timezone=Asia%%2FTaipei&forecast_days=1&daily=wave_height_max", a[2], a[3]))));
-            } catch (Exception ignored) {
-            }
-            if (!o.has("wk") && !o.has("fc")) return;
-            memWx = o.toString();
-        } catch (Exception ignored) {
+        } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+        catch (Exception ignored) {}
+        finally {
+            pool.shutdownNow();
+            synchronized (WX_LOCK) { if (generation == wxGeneration) fetchingWeather = ""; }
         }
     }
 
@@ -418,7 +449,7 @@ final class WidgetData {
                 if (!Double.isNaN(l) && (Double.isNaN(lo) || l < lo)) lo = l;
                 if (!Double.isNaN(p) && (Double.isNaN(pop) || p > pop)) pop = p;
             }
-            if (main >= 0) {
+            if (main >= 0 && !Double.isNaN(lo) && !Double.isNaN(hi)) {
                 String t = val(sky.getJSONObject(main), "Weather");
                 w.icon = emoji(t);
                 w.sky = t;
@@ -431,14 +462,21 @@ final class WidgetData {
         }
         JSONObject fd = o.optJSONObject("fc") == null ? null : o.optJSONObject("fc").optJSONObject("daily");
         if (!cwa) {
-            if (fd == null) return null;
+            if (fd == null || Double.isNaN(first(fd, "weather_code")) || Double.isNaN(first(fd, "temperature_2m_min"))
+                || Double.isNaN(first(fd, "temperature_2m_max")) || Double.isNaN(first(fd, "wind_speed_10m_max"))
+                || Double.isNaN(first(fd, "wind_direction_10m_dominant"))) {
+                if (!o.has("sea") && !o.has("ma")) return null;
+                fd = null; w.icon = "🌬️"; w.sky = "天氣暫無資料"; w.temp = ""; w.wind = "風力暫無資料";
+            } else {
             int code = (int) first(fd, "weather_code");
             w.sky = omSky(code);
             w.icon = emoji(w.sky);
             w.temp = Math.round(first(fd, "temperature_2m_min")) + "～" + Math.round(first(fd, "temperature_2m_max")) + "°C";
             double dir = first(fd, "wind_direction_10m_dominant");
             w.wind = DIRS[(int) Math.round((((dir % 360) + 360) % 360) / 45.0) % 8] + "風" + bft(first(fd, "wind_speed_10m_max")) + "級";
+            }
         }
+        w.hasForecast = cwa || fd != null;
         if (w.rain < 0 && fd != null) { double r = first(fd, "precipitation_probability_max"); if (!Double.isNaN(r)) w.rain = (int) Math.round(r); }
         // 浪高、陣風：氣象署澎湖海面今天；沒有就用 Open-Meteo
         String waveTxt = null, waveType = "";
@@ -469,6 +507,8 @@ final class WidgetData {
                 waveType = wave < 0.5 ? "平穩" : wave < 1.25 ? "小浪" : wave < 2.5 ? "中浪" : wave < 4 ? "大浪" : "巨浪";
             }
         }
+        w.hasWave = !Double.isNaN(wave);
+        if (!w.hasWave && !w.hasForecast) return null;
         w.wave = waveTxt == null ? "浪高 尚無資訊" : "浪高 " + waveTxt + (waveType.isEmpty() ? "" : "（" + waveType + "）");
         // 出海建議依浪高判斷
         if (Double.isNaN(wave)) { w.riskLevel = 1; w.riskText = "出海建議：尚無資訊"; }

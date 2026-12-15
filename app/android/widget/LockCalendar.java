@@ -62,7 +62,11 @@ final class LockCalendar {
         new Thread(new Runnable() {
             @Override
             public void run() {
-                try { refresh(app, false); } catch (Throwable ignored) {}
+                try {
+                    boolean changed = BgSync.run(app);
+                    if (WidgetData.memCal != null) refresh(app, false);
+                    if (changed) ReminderWidget.render(app);
+                } catch (Throwable ignored) {}
             }
         }).start();
     }
@@ -131,7 +135,7 @@ final class LockCalendar {
         SharedPreferences p = WidgetData.prefs(c);
         int[] wh = screenSize(c);
         int[] ym = shownMonth();
-        String sig = WidgetData.dateKey(WidgetData.today()) + "|" + ym[0] + ym[1] + "|" + wh[0] + "x" + wh[1] + "|" + bgFile(c).lastModified()
+        String sig = "cal-v2|" + WidgetData.dateKey(WidgetData.today()) + "|" + ym[0] + ym[1] + "|" + wh[0] + "x" + wh[1] + "|" + bgFile(c).lastModified()
             + "|" + String.valueOf(WidgetData.memCal).hashCode() + "|" + String.valueOf(WidgetData.memTide).hashCode();
         schedule(c);
         if (!force && sig.equals(p.getString("xb.lockSig", ""))) return true;

@@ -16,8 +16,9 @@ public class LockCalReceiver extends BroadcastReceiver {
             public void run() {
                 try {
                     boolean changed = BgSync.run(app);   /* 先自己去抓最新資料（不用開 App） */
-                    LockCalendar.refresh(app, false);
+                    if (WidgetData.memCal != null) LockCalendar.refresh(app, false);
                     if (changed) ReminderWidget.render(app);
+                    if (WidgetData.needFetch(app)) ReminderWidget.refresh(app);
                     if (Intent.ACTION_BOOT_COMPLETED.equals(action)) LockCalendar.schedule(app);
                     BgNotify.check(app, "com.bearbaby.webos.MORNING".equals(action));
                 } catch (Throwable ignored) {
