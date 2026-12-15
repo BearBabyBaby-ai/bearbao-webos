@@ -1757,10 +1757,10 @@ function wxCW(n){if(WXC[n])return WXC[n];if(!CONN.pw)return Promise.resolve(null
  var p=gasCall({op:'cwa',tid:T[1]}).then(function(j){var h={},c={};(j.h||[]).forEach(function(x){h[x.d+' '+x.t]=x});(j.c||[]).forEach(function(x){c[x.d+' '+x.t]=x});return{h:h,c:c}}).catch(function(){delete WXC[n];return null});WXC[n]=p;return p}
 function wxRows(d,n,O,C,all){var t=now(),out=[];for(var hr=0;hr<24;hr++){var tm=p2(hr)+':00',k=d+' '+tm;if(!all&&d==t.key&&hr<t.h)continue;
   var o=O&&O[k]||{},a=C&&C.h[k],b=C&&C.c[k],r={t:tm};
-  if(a){r.wx=a.wx||o.wx||'—';r.temp=a.temp!=null?a.temp:o.temp;r.at=a.at!=null?a.at:o.at;r.rh=a.rh||(o.rh!=null?o.rh+'%':'');r.pop=a.pop||(o.pop!=null?o.pop+'%':'');r.bf=a.bf;r.wd=a.wd;r.ws=a.ws}
+  if(a){r.wx=a.wx||o.wx||'—';r.temp=a.temp!=null?a.temp:o.temp;r.at=a.at!=null?a.at:o.at;r.rh=a.rh||(o.rh!=null?o.rh+'%':'');r.pop=(a.pop==null||a.pop==='')?(o.pop!=null?o.pop+'%':''):a.pop;r.bf=a.bf;r.wd=a.wd;r.ws=a.ws}
   else{r.wx=o.wx||'—';r.temp=o.temp;r.at=o.at;r.rh=o.rh!=null?o.rh+'%':'';r.pop=o.pop!=null?o.pop+'%':'';r.bf=o.bf!=null?String(o.bf):'';r.wd=o.wd||'';r.ws=o.ws!=null?o.ws.toFixed(1):''}
   if(b){r.cs=b.cs;r.cd=b.cd;r.wh=b.wh;r.wr=b.wr}else{r.cs=o.cs!=null?o.cs.toFixed(1):'';r.cd=o.cd||'';r.wh=o.wh!=null?Number(o.wh).toFixed(1):'';r.wr=o.wr||''}
-  if(r.temp==null&&!r.bf&&!r.wh)continue;out.push(r)}return out}
+  if(r.temp==null&&!r.bf&&!r.wh&&(r.pop==null||r.pop===''))continue;out.push(r)}return out}
 function wxBar(lv1){var t=now(),D=[];for(var i=0;i<7;i++)D.push(addDays(t.key,i));
  return'<div class="stk wxbar">'+(lv1?'':'<label>日期 <select class="wxsel" data-wx="d">'+D.map(function(d){return'<option value="'+d+'"'+(d==WXP.d?' selected':'')+'>'+dlab(d)+'</option>'}).join('')+'</select></label>')+
   '<label>地點 <select class="wxsel" data-wx="t">'+WXT.map(function(x){return'<option'+(x[0]==WXP.t?' selected':'')+'>'+x[0]+'</option>'}).join('')+'</select></label></div>'}
@@ -1768,12 +1768,12 @@ function wxBar(lv1){var t=now(),D=[];for(var i=0;i<7;i++)D.push(addDays(t.key,i)
 var WX_RAIN=['#eef6ff','#dcecff','#cae2ff','#b6d6ff','#a0c8fd','#89b9f9','#71a7f1','#5a94e6','#4381d8','#2e6cc8','#1d55a8'],WX_TEMP=[[-1e9,'#3f259e'],[-5,'#5a3fc4'],[0,'#7458da'],[5,'#9078e8'],[10,'#ad9cf5'],[15,'#cfc4fb'],[20,'#fdf3c4'],[25,'#fdd89a'],[30,'#fcb871'],[35,'#f8924f'],[40,'#ec5a48'],[45,'#c21f1f']];
 function wxTc(t){var c=WX_TEMP[0][1];WX_TEMP.forEach(function(x){if(t>=x[0])c=x[1]});return c}
 function wxTst(lo,hi){if(lo==null)return'';if(hi==null)hi=lo;var a=wxTc(lo),z=wxTc(hi),dk=function(t){return t<5||t>=40};return' style="background-color:'+a+';'+(a!=z?'background-image:linear-gradient(90deg,'+a+','+z+');':'')+'color:'+(dk(lo)&&dk(hi)?'#fff':'#1b2733')+'"'}
-function wxPst(n){n=parseInt(n,10);if(isNaN(n))return'';var k=Math.max(0,Math.min(10,Math.floor(n/10)));return' style="background:'+WX_RAIN[k]+';color:'+(k>=7?'#fff':'#1b2733')+'"'}
+function wxPst(n,mark){if(mark&&wxNum(n)>=50)return' style="background:#a61b29;color:#fff"';n=parseInt(n,10);if(isNaN(n))return'';var k=Math.max(0,Math.min(10,Math.floor(n/10)));return' style="background:'+WX_RAIN[k]+';color:'+(k>=7?'#fff':'#1b2733')+'"'}
 function wxNum(v){var m=String(v==null?'':v).match(/-?\d+(?:\.\d+)?/);return m?parseFloat(m[0]):null}
 function wxCls(h){return h.replace(/<tr([^>]*)>([\s\S]*?)<\/tr>/g,function(a,at,b){var i=0;return'<tr'+at+'>'+b.replace(/<td(?=[\s>])/g,function(){i++;return'<td class="w'+i+'"'})+'</tr>'})}
 function wxTable(R){if(!R.length)return'<div class="hint">這一天沒有逐時預報</div>';
  return wxCls('<table class="tb t-wxh"><tr><th>時間</th><th>天氣</th><th>溫度</th><th>體感溫度</th><th>相對溼度</th><th>降雨機率</th><th>風級・風向・風速</th><th>流速・流向</th><th>浪高・浪向</th></tr>'+R.map(function(r){
-  return'<tr><td>'+r.t+'</td><td>'+esc(r.wx)+'</td><td'+wxTst(r.temp)+'>'+(r.temp!=null?r.temp+'°C':'—')+'</td><td'+wxTst(r.at)+'>'+(r.at!=null?r.at+'°C':'—')+'</td><td>'+(r.rh||'—')+'</td><td'+wxPst(r.pop)+'>'+(r.pop||'—')+'</td><td>'+(r.bf?r.bf+' 級 ':'')+esc(r.wd||'')+(r.ws?'<br>'+r.ws+' m/s':'')+'</td><td>'+(r.cs!==''&&r.cs!=null?r.cs+' m/s<br>':'')+esc(r.cd||'')+(r.cs===''&&!r.cd?'—':'')+'</td><td>'+(r.wh?r.wh+' 公尺<br>':'')+esc(r.wr||'')+(!r.wh&&!r.wr?'—':'')+'</td></tr>'}).join('')+'</table>')}
+  return'<tr><td>'+r.t+'</td><td>'+esc(r.wx)+'</td><td'+wxTst(r.temp)+'>'+(r.temp!=null?r.temp+'°C':'—')+'</td><td'+wxTst(r.at)+'>'+(r.at!=null?r.at+'°C':'—')+'</td><td>'+(r.rh||'—')+'</td><td'+wxPst(r.pop,true)+'>'+(r.pop==null||r.pop===''?'—':typeof r.pop==='number'?r.pop+'%':r.pop)+'</td><td>'+(r.bf?r.bf+' 級 ':'')+esc(r.wd||'')+(r.ws?'<br>'+r.ws+' m/s':'')+'</td><td>'+(r.cs!==''&&r.cs!=null?r.cs+' m/s<br>':'')+esc(r.cd||'')+(r.cs===''&&!r.cd?'—':'')+'</td><td>'+(r.wh?r.wh+' 公尺<br>':'')+esc(r.wr||'')+(!r.wh&&!r.wr?'—':'')+'</td></tr>'}).join('')+'</table>')}
 /* 第一層：今天起 7 天，每天溫度、體感溫度、降雨機率、風級、風速的最高與最低；點一天進第二層（那天每小時） */
 function wxDays(n,from,to){if(n)WXP.t=n;WXP.lv=1;WXP.r=from?[from,to]:null;var t=now().key,e=addDays(t,6);if(from&&(to<t||from>e)){show('天氣','<div class="hint">'+dlab(from)+'～'+dlab(to)+'沒有天氣預報（只有今天起 7 天）</div>','');return}
  show(from?'天氣　'+dlab(from)+'～'+dlab(to):'天氣',wxBar(1)+'<div class="wxbody"><div class="hint">讀取中…</div></div>','');wxFill()}
@@ -1785,10 +1785,31 @@ function wxSum(O,C,n){var t=now(),out=[];for(var i=0;i<7;i++){var d=addDays(t.ke
 function wxDayTable(S){if(!S.length)return'<div class="hint">沒有天氣預報</div>';var hl=function(x){return x?'最高 '+x[1]+'<br>最低 '+x[0]:'—'};
  return wxCls('<table class="tb t-wxd"><tr><th>日期</th><th>溫度<br>（°C）</th><th>體感溫度<br>（°C）</th><th>降雨機率<br>（%）</th><th>風級<br>（級）</th><th>風速<br>（m/s）</th></tr>'+S.map(function(x){return'<tr data-wxd="'+x.d+'"><td>'+dlab(x.d)+'</td><td'+(x.t?wxTst(x.t[0],x.t[1]):'')+'>'+hl(x.t)+'</td><td'+(x.a?wxTst(x.a[0],x.a[1]):'')+'>'+hl(x.a)+'</td><td'+(x.p?wxPst(x.p[1]):'')+'>'+hl(x.p)+'</td><td>'+hl(x.b)+'</td><td>'+hl(x.w&&[x.w[0].toFixed(1),x.w[1].toFixed(1)])+'</td></tr>'}).join('')+'</table>')}
 document.addEventListener('click',function(e){var r=e.target.closest&&e.target.closest('#dv tr[data-wxd]');if(!r||$('dv').querySelector('.res.mxon'))return;wxPage(r.getAttribute('data-wxd'))});
+function wxRainAsked(q){return /下雨|降雨|會不會有雨|有沒有雨|會有雨|帶傘|帶雨傘|要撐傘|帶雨衣/.test(q)&&!/(?:下雨|降雨).*(?:檔案|文件|圖片|圖資)/.test(q)}
+function wxRainWindow(q,P){
+ if(P.time){var h=+P.time.slice(0,2);return[h,h]}
+ if(/清晨|凌晨/.test(q))return[0,5];if(/早上|上午|今早|明早/.test(q))return[6,11];
+ if(/中午/.test(q))return[11,13];if(/下午/.test(q))return[12,17];if(/傍晚/.test(q))return[16,19];
+ if(/今晚|明晚|晚上|夜間/.test(q))return[18,23];return[0,23]
+}
+function wxRainPct(r){var v=wxNum(r.pop);return v!=null&&v>=0&&v<=100?v:null}
+function wxRainNotice(R){var groups=[],prev=-2;R.forEach(function(r){var h=+r.t.slice(0,2),p=wxRainPct(r);if(p==null||p<50)return;var g=groups[groups.length-1];if(g&&h===prev+1){g.to=r.t;g.max=Math.max(g.max,p)}else groups.push({from:r.t,to:r.t,max:p});prev=h});
+ return groups.length?'<div class="card wxrain-note" role="note"><div class="t">降雨機率較高</div><div class="m">'+groups.map(function(x){return x.from+(x.to===x.from?'':'–'+x.to)+'（'+(x.to===x.from?'':'最高 ')+x.max+'%）'}).join('、')+'</div></div>':''}
+function wxRainSummary(R,expected){var L=R.map(wxRainPct).filter(function(v){return v!==null});if(!L.length)return'這個時段沒有降雨機率資料，暫時無法判斷。';
+ var p=Math.max.apply(null,L),partial=L.length<expected,lead=p>=50?'有下雨的可能':p>0?'下雨機率偏低':partial?'目前有資料的時段未顯示降雨機會':'預報不太會下雨';
+ return lead+'，降雨機率'+(partial?'（有資料的時段）':'')+(expected>1?'最高 ':' ')+p+'%。'}
+function wxRainResult(Q,O,C,n){var t=now(),out=[];for(var i=0;i<Q.days;i++){var d=addDays(Q.d,i);if(d<t.key||d>addDays(t.key,6))continue;
+  var R=wxRows(d,n,O,C),lo=Math.max(Q.w[0],d===t.key?t.h:0),R0=R.filter(function(r){var h=+r.t.slice(0,2);return h>=lo&&h<=Q.w[1]});
+  var scope=(Q.w[0]===0&&Q.w[1]===23?(d===t.key?'今天接下來':''):(Q.w[0]===Q.w[1]?p2(Q.w[0])+':00':p2(Q.w[0])+':00–'+p2(Q.w[1])+':59'));
+  out.push('<div class="card wxrain-answer"><div class="t">'+esc(dlab(d)+(scope?'　'+scope:''))+'</div><div class="m">'+esc(wxRainSummary(R0,Math.max(1,Q.w[1]-lo+1)))+'</div></div>'+wxRainNotice(Q.days===1?R:R0)+(Q.days===1?wxTable(R):''))}
+ return out.join('')||'<div class="hint">指定時間不在目前的七天預報範圍內。</div>'}
+function wxRainPage(q,P,n){if(n)WXP.t=n;WXP.d=P.key||now().key;WXP.lv=3;
+ WXP.rain={d:WXP.d,days:P.days||1,w:wxRainWindow(q,P)};
+ show('降雨預報',wxBar(1)+'<div class="wxbody"><div class="hint">讀取中…</div></div>','');wxFill()}
 function wxFill(){var d=WXP.d,n=WXP.t,my=(WXP.seq=(WXP.seq||0)+1);
  Promise.all([wxOM(n).catch(function(){return null}),wxCW(n)]).then(function(a){if(my!=WXP.seq)return;var b=document.querySelector('#dv .wxbody');if(!b)return;
   if(!a[0]&&!a[1]){b.innerHTML='<div class="hint">天氣資料暫時無法讀取，請稍後再試</div>';return}
-  b.innerHTML=WXP.lv==1?wxDayTable(wxSum(a[0],a[1],n).filter(function(x){return!WXP.r||x.d>=WXP.r[0]&&x.d<=WXP.r[1]})):wxTable(wxRows(d,n,a[0],a[1]));try{mxBar()}catch(e){}if(MOB)mFit($('dv'));try{var r=document.querySelector('#dv .res'),c=r&&r.querySelector('.cpr');if(c)c.remove();cpRow()}catch(e){}})}
+  b.innerHTML=WXP.lv==3?wxRainResult(WXP.rain,a[0],a[1],n):WXP.lv==1?wxDayTable(wxSum(a[0],a[1],n).filter(function(x){return!WXP.r||x.d>=WXP.r[0]&&x.d<=WXP.r[1]})):(function(R){return wxRainNotice(R)+wxTable(R)})(wxRows(d,n,a[0],a[1]));try{mxBar()}catch(e){}if(MOB)mFit($('dv'));try{var r=document.querySelector('#dv .res'),c=r&&r.querySelector('.cpr');if(c)c.remove();cpRow()}catch(e){}})}
 document.addEventListener('change',function(e){var t=e.target;if(!t.matches||!t.matches('#dv .wxsel'))return;WXP[t.getAttribute('data-wx')]=t.value;if(t.getAttribute('data-wx')=='d')setHead('天氣　'+dlab(t.value),'',true);var b=document.querySelector('#dv .wxbody');if(b)b.innerHTML='<div class="hint">讀取中…</div>';wxFill()});
 function viewWx(day,days,town){if(!day){wxDays(town||'');return}if(days==1&&town)WXP.t=town;if(!(day&&days>1)){wxPage(day||now().key,'');return}
  wxDays(town||'',day,addDays(day,days-1))}
@@ -2039,7 +2060,7 @@ function ask(raw,driveQuery){var q=raw.trim();if(!q){$('vx').onclick();return}
  /* 直接打項目名稱（可加打開、開啟、進入、看…）就開該項目 */
  var oq=q.replace(/\s/g,'').replace(/^(?:幫我|請|我要|我想)?(?:打開|開啟|開|進入|進去|切到|切換到|去|看|看一下|用)?/,'').replace(/(?:頁面|畫面|系統|功能|一下|吧)$/,''),OA={'報價':'做報價','報價系統':'做報價','編年史':'熊寶編年史','熊熊澎湖之旅':'澎湖之旅','元宵地圖':'元宵路線','電影場景':'電影取景','電影取景地圖':'電影取景'};
  oq=OA[oq]||oq;for(var si=0;si<SYS.length;si++){if(SYS[si][0]==oq&&oq!='收支'&&oq!='檔案總管'){openSys(si);return}}
- if(fmShown()&&hasFs()&&!FX.edit&&!has(/天氣|下雨|溫度|航班|班機|飛機|機位|分海|潮|日出|日落|提醒|集章|美食|吃|景點|廟|活動|行程|生日|節日|搶票|支出|收入|收支|花了|花費|花多少|開銷|開支|消費|記帳|餘額|存款|發票|兌獎|對獎|油價|油耗|里程/)){var cr=inCloud(FX.cur);VNEW=0;FX.sroot=cr?'雲端硬碟':'';fmSearch(q.trim(),cr?FX.cloud:'');return}
+ if(fmShown()&&hasFs()&&!FX.edit&&!wxRainAsked(q)&&!has(/天氣|下雨|溫度|航班|班機|飛機|機位|分海|潮|日出|日落|提醒|集章|美食|吃|景點|廟|活動|行程|生日|節日|搶票|支出|收入|收支|花了|花費|花多少|開銷|開支|消費|記帳|餘額|存款|發票|兌獎|對獎|油價|油耗|里程/)){var cr=inCloud(FX.cur);VNEW=0;FX.sroot=cr?'雲端硬碟':'';fmSearch(q.trim(),cr?FX.cloud:'');return}
  if(P.bad){show('查詢結果','<div class="hint">日期不正確，請再確認一次</div>');return}
  if(isZhuyin(q)){show('查詢結果','<div class="hint">看起來輸入法沒有切到中文，請切換後再打一次</div>');return}
  if(has(/集章|蓋章|集點|章數|幾個章/)){viewStamp(q);return}
@@ -2074,7 +2095,7 @@ function ask(raw,driveQuery){var q=raw.trim();if(!q){$('vx').onclick();return}
  if(has(/吃|美食|餐|早餐|午餐|晚餐|宵夜|小吃|咖啡|飲料|冰|火鍋|海鮮|麵|飯|甜點|餐廳/)){var fT=function(x){return ntoks(x.replace(/美食|好吃|吃/g,' '))},tk=fT(r);var PF=placeSearch({q:q,tk:tk,tk0:fT(r0),reg:reg,force:'美食'});
   if(PF||!tk.length){if(PF)showPlace(PF);else show('美食','<div class="hint">找不到符合的店家</div>',reg||'');driveTail(cloudTk);return}}
  if(has(/廟|宮|殿|寺|主祀|拜拜|乞龜/)){var tT=function(x){return ntoks(x.replace(/廟宇|拜拜|祭拜|參拜|供奉|奉祀|主祀|主神|拜(?=\S)|(?:^|\s)廟(?=\s|$)|的廟|宮廟|寺廟/g,' '))},tk2=tT(r);var PT=placeSearch({q:q,tk:tk2,tk0:tT(r0),reg:reg,force:'廟宇'});if(PT||!tk2.length){if(PT)showPlace(PT);else show('廟宇','<div class="hint">找不到符合的廟宇</div>',reg||'');driveTail(cloudTk);return}}
- if(has(/帶傘|雨傘|撐傘|天氣|下雨|降雨|雨|溫度|氣溫|幾度|冷|熱|颳風|風大|風速|晴|陰|風浪|浪高|浪大/)){var wt=null;WXT.forEach(function(x){if(!wt&&q.indexOf(x[0])>=0)wt=x[0]});if(!wt&&/澎南|風櫃|山水|嵵裡/.test(q))wt='馬公';if(/這週|本週|這周|本周|這禮拜|這星期|一週|一周|一星期|這幾天|最近幾天|未來|接下來|七天|7天|一個禮拜/.test(q)){wxDays(wt||'');return}viewWx(P.key,P.days,wt);return}
+ if(has(/帶傘|雨傘|撐傘|天氣|下雨|降雨|雨|溫度|氣溫|幾度|冷|熱|颳風|風大|風速|晴|陰|風浪|浪高|浪大/)){var wt=null;WXT.forEach(function(x){if(!wt&&q.indexOf(x[0])>=0)wt=x[0]});if(!wt&&/澎南|風櫃|山水|嵵裡/.test(q))wt='馬公';if(wxRainAsked(q)){wxRainPage(q,P,wt);return}if(/這週|本週|這周|本周|這禮拜|這星期|一週|一周|一星期|這幾天|最近幾天|未來|接下來|七天|7天|一個禮拜/.test(q)){wxDays(wt||'');return}viewWx(P.key,P.days,wt);return}
  if(has(/景點|好玩|走走|逛|看海|夕陽|玩/)){var sT=function(x){return ntoks(x.replace(/景點|好玩|走走|玩/g,' '))},tk3=sT(r);var PS=placeSearch({q:q,tk:tk3,tk0:sT(r0),reg:reg,force:'景點'});if(PS||!tk3.length){if(PS)showPlace(PS);else show('景點','<div class="hint">找不到符合的景點</div>',reg||'');driveTail(cloudTk);return}}
  var cat=has(/生日/)?'生日':has(/搶票|機票/)?'搶票':has(/節日|節慶|假日|放假|連假/)?'節日':has(/活動/)?'活動':has(/提醒/)?'提醒':null;
  var GEN=/資訊|資料|狀況|情況|訊息|消息|行程|安排|事情|事|全部|所有|一整天|整天|概況|總覽|那天|當天|這天|那一天|這一天/g;
