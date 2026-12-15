@@ -1467,7 +1467,7 @@ function vBack(){var s=VH.pop();if(!s)return false;if(PEND&&PEND.pw){PEND=null;p
  requestAnimationFrame(function(){dv.scrollTop=s.s;try{window.dispatchEvent(new Event('resize'))}catch(e){}});return true}
 window.addEventListener('popstate',function(){if(VH.length){vBack();return}if(!atHome())backHome()});
 /* 手機 APP 的實體返回鍵：由 APP 程式本身攔下後問這裡；顯示區開著就關掉回首頁並回 'home'，已在首頁才回 'exit' 讓 APP 離開 */
-window.__wbBack=function(){var h=false;try{h=atHome()}catch(e){}try{if(VH.length&&vBack())return'home';if(!h){backHome();return'home'}}catch(e){if(!h){try{RT.classList.remove('mo');goHome()}catch(e2){}return'home'}}return h?'exit':'home'};
+window.__wbBack=function(){if(document.querySelector('.shpick')){shClose();return'home'}var h=false;try{h=atHome()}catch(e){}try{if(VH.length&&vBack())return'home';if(!h){backHome();return'home'}}catch(e){if(!h){try{RT.classList.remove('mo');goHome()}catch(e2){}return'home'}}return h?'exit':'home'};
 /* 舊版 APP（1.3.0 以前沒有 APP 本身攔返回鍵）：頁面自己接返回鍵，不在首頁就回上一層，在首頁才離開 */
 (function(){try{var C=window.Capacitor,AP=C&&C.Plugins&&C.Plugins.App;if(!AP||!AP.addListener)return;AP.addListener('backButton',function(){var r='exit';try{r=window.__wbBack()}catch(e){}if(r!=='home'&&AP.exitApp)AP.exitApp()})}catch(e){}})();
 $('vx').onclick=function(){if(isMo()){history.back();return}if(VH.length&&vBack())return;goHome()};
@@ -2168,7 +2168,7 @@ document.addEventListener('click',function(e){var t=e.target;if(!t.closest)retur
   mxBar();return}
  if(!res.classList.contains('mxon')||t.closest('button,a,input,select,textarea'))return;
  var r=t.closest('tr,.itr');if(!r||!res.contains(r)||!r.querySelector('.mxc'))return;e.preventDefault();e.stopPropagation();
- if(MX.busy)return;r.classList.toggle('mxsel');MX.del='';mxBar()},true);
+ if(r.classList.contains('gone')||MX.busy)return;r.classList.toggle('mxsel');MX.del='';mxBar()},true);
 window.__wbMx={pub:function(){var r=$('dv').querySelector('.res');return mxClone(r,cpPub)},jpg:function(){var r=$('dv').querySelector('.res');return mxClone(r,cpCanvas).toDataURL('image/jpeg',0.7)}};
 (function(){var go=function(){var dv=$('dv');if(!dv){setTimeout(go,300);return}var tm=0;new MutationObserver(function(){clearTimeout(tm);tm=setTimeout(function(){try{mxBar()}catch(e){}},30)}).observe(dv,{childList:true})};go()})();
 
@@ -2953,8 +2953,9 @@ function fvAct(k){var F=FV;if(!F)return;var x=F.x;
 var FBT=null,FBT_GO=0,SH_NM={line:'LINE',fb:'Facebook'};
 var SH_SEL='[data-fv="sh"],[data-cl="sh"],[data-cl="msh"],[data-gma="sh"],[data-fa="share"],[data-al="mshare"],[data-al="share"],[data-mx="share"]';
 function shClose(){var m=document.querySelector('.shpick');if(m)m.remove()}
+window.addEventListener('popstate',shClose,true);window.addEventListener('resize',shClose);document.addEventListener('scroll',shClose,true);
 window.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;
- var o=t.closest('[data-shto]');if(o){e.preventDefault();e.stopPropagation();var m=o.closest('.shpick'),b=m&&m._btn;shClose();if(!b||!document.body.contains(b))return;FBT=o.getAttribute('data-shto');FBT_GO=1;try{b.click()}finally{FBT_GO=0}return}
+ var o=t.closest('[data-shto]');if(o){e.preventDefault();e.stopPropagation();var m=o.closest('.shpick'),b=m&&m._btn;shClose();if(!b||!document.body.contains(b))return;FBT=o.getAttribute('data-shto');FBT_GO=1;try{b.click()}finally{FBT_GO=0;FBT=null}return}
  if(!t.closest('.shpick'))shClose();
  var b=t.closest(SH_SEL);if(!b||FBT_GO||b.disabled)return;e.preventDefault();e.stopPropagation();
  fbPre(b);var m=document.createElement('div');m.className='shpick';m._btn=b;m.innerHTML='<div class="sht">分享到</div><button type="button" data-shto="line" class="shl">LINE</button><button type="button" data-shto="fb" class="shf">Facebook</button><button type="button" data-shto="other" class="sho">其他</button>';
@@ -3901,7 +3902,9 @@ var CL={cur:'',d:null,open:'',edit:'',del:'',mode:null,ups:[],msg:'',busy:0,boun
 var CL_CH=8388608;
 function cloudWant(v){var s=String(v||'').replace(/\s+/g,'');return/^(?:打開|開啟|開|看|進|我的|到)?(?:webos)?(?:雲端|雲端硬碟|雲端檔案|雲端資料夾|google雲端|谷歌雲端|雲端空間)(?:檔案|資料夾)?$/i.test(s)||/^(?:我要|幫我|要)?(?:上傳|傳)(?:檔案|文件)(?:到雲端|上雲端)?$/.test(s)||/^(?:檔案|文件)上傳$/.test(s)||/^webos(?:資料夾|檔案)$/i.test(s)}
 function gasCall(o){o.pw=CONN.pw;return fetch(GAS_DRIVE,{method:'POST',body:JSON.stringify(o),redirect:'follow'}).then(function(r){return r.json()}).then(function(j){
- if(!j||!j.ok){if(j&&/密碼/.test(j.err||'')){try{CONN.pw=localStorage.getItem('wb.pw')||CONN.pw}catch(_){}var e=new Error('連線密碼不對');e.pw=1;throw e}var er=new Error(j&&j.err&&/[一-鿿]/.test(j.err)?j.err:'雲端連線失敗，請稍後再試');if(j&&j.big)er.big=1;throw er}pwKeep(true);return j})}
+ if(!j||!j.ok){if(j&&/密碼/.test(j.err||'')){try{CONN.pw=localStorage.getItem('wb.pw')||CONN.pw}catch(_){}var e=new Error('連線密碼不對');e.pw=1;throw e}var er=new Error(j&&j.err&&/[一-鿿]/.test(j.err)?j.err:'雲端連線失敗，請稍後再試');if(j&&j.big)er.big=1;throw er}pwKeep(true);
+ /* 雲端程式還是舊版時，不認得的動作會回搜尋結果，不能當成成功 */
+ if(o.op&&o.op!='ls'&&j.files!==undefined)throw new Error('雲端程式還沒更新，請把新版雲端程式貼上並重新部署後再試');return j})}
 function clB64(b){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){var s=String(r.result||''),i=s.indexOf(',');ok(i>=0?s.slice(i+1):s)};r.onerror=function(){no(new Error('讀不到這個檔案'))};r.readAsDataURL(b)})}
 /* 直接傳：整個原檔 PUT 進 Google 雲端的上傳通道 */
 function clDirect(url,f,prog){return new Promise(function(ok,no){var x;try{x=new XMLHttpRequest();x.open('PUT',url,true)}catch(e){no(e);return}
