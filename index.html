@@ -173,6 +173,7 @@ td{padding:11px 14px;white-space:nowrap;font-weight:400}
 .res{padding:6px 22px 22px}
 #dv .res.gdual::before{content:'試算表資料';display:block;font-size:1.12em;font-weight:600;margin:.4em 0}
 #dv .res.gdual>.gdz{min-width:0}
+.clrow .clfacts{display:flex;gap:4px 14px;flex-wrap:wrap}.clrow .clfacts span{white-space:nowrap}
 #dv .res.gdual>.gdz{margin-top:18px;padding-top:12px;border-top:1px solid rgba(183,210,255,.3)}
 .res h3{font-size:19px;font-weight:400;margin:14px 0 8px;color:#cfe8ff;white-space:nowrap}
 .res .hint{font-size:16px;color:#9fbccb;margin:6px 0}
@@ -1505,7 +1506,7 @@ function vDrop(fn){for(var i=VH.length-1;i>=0;i--)if(fn(VH[i]))VH.splice(i,1)}
 function vDay(){if(VNEW)VNEW=0;if(MODE=='day'){var s={y:SY,m:SM,d:SD,i:SEL,Y:Y,M:M},cl=MOB&&!isMo();vLevel({day:1,f:function(){SY=s.y;SM=s.m;SD=s.d;SEL=s.i;Y=s.Y;M=s.M;MODE='day';cal();if(cl)RT.classList.remove('mo')}})}else vPush(null)}
 function vBack(){if(typeof ttsLeave=='function')ttsLeave();var s=VH.pop();if(!s)return false;leaveDutyInput();if(PEND&&PEND.pw){PEND=null;pwMode(false)}if(s.f){VRS=1;try{s.f()}catch(e){}VRS=0;if(MODE!='day')$('vx').hidden=false;return true}var dv=$('dv');if(PEND&&PEND.pw){pwMode(false)}PEND=null;dv.innerHTML='';s.n.forEach(function(x){dv.appendChild(x)});dv.className=s.c;MODE=s.m;$('vt').textContent=s.t;dateHead(s.dk);$('vtag').textContent=s.g;$('vx').hidden=false;
  Array.prototype.forEach.call(document.querySelectorAll('.item'),function(e){e.classList.toggle('on',+e.getAttribute('data-i')==s.i)});dv.scrollTop=s.s;
- requestAnimationFrame(function(){dv.scrollTop=s.s;try{window.dispatchEvent(new Event('resize'))}catch(e){}});return true}
+ requestAnimationFrame(function(){dv.scrollTop=s.s;try{if(typeof gthLoad==='function')gthLoad();window.dispatchEvent(new Event('resize'))}catch(e){}});return true}
 window.addEventListener('popstate',function(){if(VH.length){vBack();return}if(!atHome())backHome()});
 /* 手機 APP 的實體返回鍵：由 APP 程式本身攔下後問這裡；顯示區開著就關掉回首頁並回 'home'，已在首頁才回 'exit' 讓 APP 離開 */
 window.__wbBack=function(){if(document.querySelector('.shpick')){shClose();return'home'}var h=false;try{h=atHome()}catch(e){}try{if(VH.length&&vBack())return'home';if(!h){backHome();return'home'}}catch(e){if(!h){try{RT.classList.remove('mo');goHome()}catch(e2){}return'home'}}return h?'exit':'home'};
@@ -3018,7 +3019,13 @@ function fileAsk(q){var s=q.replace(/\s+/g,' ').trim();
  if(/^(?:打開|開啟|開|進入|去)?\s*(?:雲端硬碟|雲端|google\s*雲端硬碟|google\s*drive|drive)\s*$/i.test(s))return{open:'cloud'};
  var fileW=/檔案|資料夾|文件|檔|照片|相片|圖片|影片/,where=/電腦|本機|雲端|硬碟|桌面|下載/,act=/找|搜尋|搜|查|有沒有|在哪|位置/;
  if(!(act.test(s)&&(fileW.test(s)||where.test(s))))return null;
- var cloud=/雲端/.test(s),kw=s.replace(/幫我|幫忙|請|麻煩|一下|下|搜尋|搜|找找|找|查詢|查|看看|電腦|本機|雲端硬碟|雲端|硬碟|google|裡面|裡|內|上面|上|有沒有|有無|在哪裡|在哪邊|在哪|放在|位置|叫做|叫|名稱是|名字是|名字|含有|包含|關於|檔案|資料夾|文件|的檔|檔|嗎|呢|[?？。，,!！]/gi,' ').replace(/\s+/g,' ').trim().replace(/^的+|的+$/g,'').trim();
+ var cloud=/雲端/.test(s),qm=s.match(/[「『“"]([^」』”"]+)[」』”"]/),kw;
+ if(qm)kw=qm[1].trim();
+ else{var actStart=/^(?:搜尋|找找|找|查詢|查|有沒有|有無)\s*/,whereStart=/^(?:Google\s*Drive|Google\s*雲端硬碟|雲端硬碟|雲端|本機|電腦|桌面|下載)(?:裡面|裡|內|上面)?(?:的)?\s*/i;
+ kw=s.replace(/^(?:(?:請|麻煩|幫我|幫忙|我要|想要)\s*)+/,'');var actFirst=actStart.test(kw);if(actFirst)kw=kw.replace(actStart,'');
+ var sourceFirst=whereStart.test(kw);if(sourceFirst){kw=kw.replace(whereStart,'');if(!actFirst)kw=kw.replace(actStart,'')}
+ kw=kw.replace(/^(?:檔案名稱|檔名|資料夾|檔案|文件)(?:叫做|名稱是|名字是|含有|包含|叫)?\s*/,'');
+ kw=kw.replace(/\s*(?:在哪裡|在哪邊|在哪|的位置)[？?。]?$|[？?。！!]+$/,'').trim()}
  if(!kw)return{open:cloud?'cloud':'local'};return{q:kw,cloud:cloud}}
 function fmIdx(){for(var i=0;i<SYS.length;i++)if(SYS[i][0]=='檔案總管')return i;return-1}
 function fileGo(F,switchTab){var inFm=MODE=='sys'&&fmShown();
@@ -3103,7 +3110,7 @@ function gmxSel(){return Object.keys(GMX&&GMX.sel||{}).map(function(i){return GF
 function gmxRight(x,k){if(!x||x.lock&&/trash|move/.test(k))return false;
  var c=x.cap||x.capabilities;if(c&&typeof c[k]=='boolean')return c[k];return !x.readOnly||k=='download'}
 function gmxCaps(){var X=gmxSel(),can=function(k,allowFolder){return X.length&&X.every(function(x){return (allowFolder||!x.dir||x.loc)&&gmxRight(x,k)})};
- return {trash:can('trash',true),copy:can('copy',false),move:can('move',false),download:X.some(function(x){return !x.dir&&gmxRight(x,'download')})}
+ return {trash:can('trash',true)&&X.every(function(x){return !(x.loc&&x.dir)}),copy:can('copy',false),move:can('move',false),download:X.some(function(x){return !x.dir&&gmxRight(x,'download')})}
 }
 function gmxBar(){var w=gmxW();if(!w)return;var bar=w.querySelector('.gmxb'),n=gmxSel().length,d=n&&!GMX.busy?'':' disabled',C=gmxCaps(),guard=function(k){return C[k]?d:' disabled'};bar.hidden=false;
  bar.innerHTML='<span class="mxn">已選 '+n+' 個</span>'+(GMX.del?'<span class="mxq">選的 '+n+' 個'+(gmxSel().some(function(x){return x.loc})?'丟進資源回收筒或雲端垃圾桶':'丟進雲端垃圾桶，30 天內可以救回')+'</span><button type="button" class="mxb mxd" data-gma="delok"'+guard('trash')+'>確定刪除</button><button type="button" class="mxb" data-gma="delno">取消</button>':
@@ -3111,9 +3118,14 @@ function gmxBar(){var w=gmxW();if(!w)return;var bar=w.querySelector('.gmxb'),n=g
   '<button type="button" class="mxb" data-gma="off"'+(GMX.busy?' disabled':'')+'>取消多選</button>'+(GMX.msg?'<span class="mxm">'+esc(GMX.msg)+'</span>':'')}
 function gmxOff(){var w=gmxW();if(w){var bar=w.querySelector('.gmxb');bar.hidden=true;bar.innerHTML='';var t=w.querySelector('[data-gmx]');if(t)t.classList.remove('on')}GMX=null;gfRedraw()}
 function gmxSay(t){if(!GMX)return;GMX.msg=t;gmxBar()}
-function gmxDel(){if(!gmxCaps().trash)return;var X=gmxSel(),i=0,ok=0,bad=0;GMX.busy=1;GMX.del=0;
- (function next(){if(!GMX)return;if(i>=X.length){GMX.busy=0;GMX.sel={};gfRedraw();gmxSay('已刪除 '+ok+' 個'+(bad?'，'+bad+' 個沒有刪掉，請再試一次':''));return}var x=X[i++];gmxSay('刪除中 '+i+'／'+X.length+'…');
-  (x.loc?Promise.resolve(window.bosfs&&bosfs.trash?bosfs.trash(x.path):Promise.reject(new Error('請先更新電腦程式'))):gasCall({op:'ftrash',id:x.id})).then(function(){x.gone=1;ok++;next()},function(e){if(e&&e.pw){GMX.busy=0;gmxSay('先在下方輸入連線密碼');PEND={pw:1,run:function(){if(GMX)gmxDel()}};pwMode(true);return}bad++;next()})})()}
+function gmxDel(){if(!gmxCaps().trash)return;var owner=GMX,X=gmxSel(),i=0,ok=0,bad=0,unknown=0;owner.busy=1;owner.del=0;
+ (function next(){if(GMX!==owner){owner.busy=0;return}if(i>=X.length){owner.busy=0;owner.sel={};gfRedraw();gmxSay('已刪除 '+ok+' 個'+(bad?'，'+bad+' 個未刪除':'')+(unknown?'，'+unknown+' 個結果尚未確認，請先重新搜尋確認':'') );return}
+  var x=X[i++];gmxSay('刪除中 '+i+'／'+X.length+'…');
+  (x.loc?Promise.resolve(window.bosfs&&bosfs.trash?bosfs.trash(x.path):Promise.reject(new Error('請先更新電腦程式'))):gasCall({op:x.dir?'trash':'ftrash',id:x.id})).then(function(j){if(x.loc&&j!==true){bad++;next();return}x.gone=1;ok++;next()},function(e){
+   if(GMX!==owner){owner.busy=0;return}
+   if(e&&e.pw){owner.busy=0;gmxSay('先在下方輸入連線密碼');PEND={pw:1,run:function(){if(GMX===owner)gmxDel()}};pwMode(true);return}
+   if(e&&(e.timeout||e.unconfirmed))unknown++;else bad++;next()
+  })})()}
 function gmxCopy(op){if(!gmxCaps()[op])return;var X=gmxSel(),loc=X.filter(function(x){return x.loc}),cl=X.filter(function(x){return!x.loc&&!x.dir}),note=[];
  if(loc.length){if(hasFs()){FX.clip={paths:loc.map(function(x){return x.path}),move:op=='move'};note.push('電腦上的 '+loc.length+' 個，到檔案總管要放的資料夾按「貼上到這裡」')}else note.push('電腦上的檔案要在電腦程式處理')}
  if(X.some(function(x){return x.dir&&!x.loc}))note.push('雲端的資料夾不能從搜尋結果'+(op=='move'?'搬移':'複製')+'，已略過');
@@ -3126,7 +3138,7 @@ document.addEventListener('click',function(e){var t=e.target;if(!t.closest)retur
   if(k=='all'){var L=gmxL(),all=L.length&&L.every(function(i){return GMX.sel[i]});GMX.sel={};if(!all)L.forEach(function(i){GMX.sel[i]=1});gfRedraw();gmxBar();return}
   if(k=='del'){GMX.del=1;gmxBar();return}if(k=='delno'){GMX.del=0;gmxBar();return}
   if(k=='delok'){if(!CONN.pw&&gmxSel().some(function(x){return!x.loc})){gmxSay('先在下方輸入連線密碼');PEND={pw:1,run:function(){if(GMX)gmxDel()}};pwMode(true);return}gmxDel();return}
-  if(k=='dl'||k=='sh'){var X=gmxSel().filter(function(x){return !x.dir&&gmxRight(x,'download')});if(!X.length)return;GMX.busy=1;gmxBar();(k=='dl'?fbDl(X,say):fbShare(X,say)).then(function(r){if(!GMX)return;GMX.busy=0;gmxSay(r)},function(er){if(!GMX)return;GMX.busy=0;if(er&&er.pw){gmxSay('先在下方輸入連線密碼');PEND={pw:1,run:function(){}};pwMode(true);return}gmxSay(errText(er,'處理失敗，請稍後再試'))});return}
+  if(k=='dl'||k=='sh'){var X=gmxSel().filter(function(x){return !x.dir&&gmxRight(x,'download')});if(!X.length)return;var job=GMX;job.busy=1;gmxBar();var update=function(v){if(GMX===job)gmxSay(v)};(k=='dl'?fbDl(X,update):fbShare(X,update)).then(function(r){job.busy=0;if(GMX!==job)return;gmxSay(r)},function(er){job.busy=0;if(GMX!==job)return;if(er&&er.pw){gmxSay('先在下方輸入連線密碼');PEND={pw:1,run:function(){}};pwMode(true);return}gmxSay(errText(er,'處理失敗，請稍後再試'))});return}
   if(k=='cp'||k=='mv'){gmxCopy(k=='cp'?'copy':'move');return}
   return}
  if(!GMX)return;var r=t.closest('[data-gf]');if(!r)return;var w=r.closest('.gfw');if(!w||+w.getAttribute('data-gfw')!=GMX.b)return;e.preventDefault();e.stopPropagation();if(GMX.busy)return;
@@ -3153,8 +3165,8 @@ function fvClose(keep){var m=document.querySelector('.fvpop');if(m)m.remove();if
 function fvLoad(){var F=FV,x=F.x,done=function(){if(FV===F){fvDraw()}};
  if(F.k=='txt'){(x.loc?Promise.resolve(bosfs.read(x.path)).then(function(o){if(!o||o.text==null)throw new Error('這個檔案打不開');return o.text}):gasCall({op:'ftext',id:x.id}).then(function(j){return j.text||''}))
    .then(function(s){F.txt=s;F.msg=''}).catch(function(e){F.msg=fvErr(e,'這個檔案打不開，請稍後再試')}).then(done);return}
- var p=x.loc?(window.bosfs&&bosfs.img?Promise.resolve(bosfs.img(x.path)).then(function(u){if(u)return u;return bosfs.thumb(x.path,400)}):Promise.resolve(bosfs.thumb(x.path,400))):gasCall({op:'img',id:x.id,s:2400}).then(function(j){return'data:'+j.m+';base64,'+j.d});
- p.then(function(u){if(!u)throw new Error('這張圖讀不到');F.src=u;F.full=1;F.msg=x.loc?'':'原圖載入中…'}).catch(function(e){F.msg=F.src?'原圖載入中…':fvErr(e,'這張圖讀不到，請稍後再試')}).then(function(){done();if(x.loc||FV!==F)return;
+ var p=x.loc?(window.bosfs&&bosfs.img?Promise.resolve(bosfs.img(x.path)).then(function(u){if(u)return u;return bosfs.thumb(x.path,400)}):Promise.resolve(bosfs.thumb(x.path,400))):gasCall({op:'img',id:x.id,s:2400}).then(function(j){F.original=j.original===true;return'data:'+j.m+';base64,'+j.d});
+ p.then(function(u){if(!u)throw new Error('這張圖讀不到');F.src=u;F.full=x.loc||F.original?2:1;F.msg=x.loc||F.original?'':'原圖載入中…'}).catch(function(e){F.msg=F.src?'原圖載入中…':fvErr(e,'這張圖讀不到，請稍後再試')}).then(function(){done();if(x.loc||F.original||FV!==F)return;
   gasCall({op:'raw',id:x.id}).then(function(j){if(FV!==F)return;F.src='data:'+(j.m||fvMime(x))+';base64,'+j.d;F.full=2;F.msg='';fvDraw()}).catch(function(e){if(FV!==F)return;F.msg=e&&e.big?(F.src?'目前顯示預覽圖；原檔太大，可在雲端開啟。':'原檔太大，可在雲端開啟。'):(F.src?'目前顯示預覽圖；原檔未能載入。':fvErr(e,'這張圖讀不到，請稍後再試'));fvDraw()})})}
 function fvDraw(){var F=FV;if(!F)return;var m=document.querySelector('.fvpop');if(!m){m=document.createElement('div');m.className='fvpop';document.body.appendChild(m);fvBind(m)}
  var x=F.x,e=gfExt(x),c=FMC[e]||'#5a7d99',body;
@@ -3177,23 +3189,23 @@ function fvBind(m){var P={},d0=0,z0=1,last=null;
   if(k.length==1&&last){FV.px+=e.clientX-last.x;FV.py+=e.clientY-last.y;last={x:e.clientX,y:e.clientY};fvApply()}});
  var up=function(e){delete P[e.pointerId];if(Object.keys(P).length<2)d0=0;last=null};m.addEventListener('pointerup',up);m.addEventListener('pointercancel',up)}
 function fvMsg(s){if(!FV)return;FV.msg=s;FV.busy=0;fvDraw()}
-function fvBytes(){var F=FV,x=F.x;if(F.k=='txt'){if(F.txt==null)return Promise.reject(new Error('內容還在讀取，好了再試'));return Promise.resolve({d:btoa(unescape(encodeURIComponent(F.txt))),m:'text/plain'})}
- if(F.full==2&&/^data:/.test(F.src||'')){var c=F.src.indexOf(',');return Promise.resolve({d:F.src.slice(c+1),m:F.src.slice(5,F.src.indexOf(';'))})}
- return gasCall({op:'raw',id:x.id}).then(function(j){return{d:j.d,m:j.m}}).catch(function(e){if(e&&e.big)return gasCall({op:'img',id:x.id,s:2400}).then(function(j){return{d:j.d,m:j.m}});throw e})}
+function fvBytes(){var F=FV,x=F.x;
+ if(F.k==='img'&&F.full===2&&/^data:/.test(F.src||'')){var c=F.src.indexOf(',');return Promise.resolve({d:F.src.slice(c+1),m:F.src.slice(5,F.src.indexOf(';'))})}
+ return gasCall({op:'raw',id:x.id}).then(function(j){return{d:j.d,m:j.m}}).catch(function(e){if(e&&e.big)throw new Error('原檔太大，請在 Google 雲端硬碟開啟並下載原檔。');throw e})}
 function fvAct(k){var F=FV;if(!F)return;var x=F.x;if((k=='del'||k=='delok')&&x.readOnly||/^(dl|sh|cp)$/.test(k)&&x.canDownload===false)return;
  if(k=='x'){fvClose();return}
  if(k=='zi'){fvZoom(1.25);return}if(k=='zo'){fvZoom(1/1.25);return}if(k=='fit'){F.z=1;F.px=F.py=0;fvApply();return}
  if(k=='del'){F.del=1;fvDraw();return}if(k=='delno'){F.del=0;fvDraw();return}
  if(F.busy)return;
  if(k=='delok'){F.busy=1;F.del=0;F.msg='刪除中…';fvDraw();(x.loc?Promise.resolve(window.bosfs&&bosfs.trash?bosfs.trash(x.path):Promise.reject(new Error('請先更新電腦程式才能在這裡刪除'))):gasCall({op:'ftrash',id:x.id}))
-   .then(function(){x.gone=1;var af=F.after;fvClose();if(af)af(x);else gfRedraw()}).catch(function(e){if(FV===F)fvMsg(errText(e,'刪除失敗，請稍後再試'))});return}
+   .then(function(){x.gone=1;var af=F.after;if(FV===F){fvClose();if(af)af(x);else gfRedraw()}else if(!FV){if(af)af(x);else gfRedraw()}}).catch(function(e){if(FV===F)fvMsg(errText(e,'刪除失敗，請稍後再試'))});return}
  if(k=='sh'){F.busy=1;F.msg='準備分享中…';fvDraw();fbShare([x],function(t){if(FV===F){F.msg=t;fvDraw()}}).then(function(t){if(FV===F)fvMsg(t)},function(e){if(FV===F)fvMsg(errText(e,'分享失敗，請稍後再試'))});return}
  if(k=='dl'){F.busy=1;F.msg='下載中…';fvDraw();
-  if(x.loc){var dl=FX.dl;if(!dl||!window.bosfs){fvMsg('找不到下載資料夾');return}fbTrack('處理下載',1,function(){return bosfs.copy([x.path],dl)}).then(function(R){var r=R&&R[0];if(!r||r.error)throw new Error(r&&r.error||'未確認存檔');if(FV===F)fvMsg('已存到下載資料夾')}).catch(function(e){fvMsg(errText(e,'下載失敗，請再試一次'))});return}
+  if(x.loc){var dl=FX.dl;if(!dl||!window.bosfs){fvMsg('找不到下載資料夾');return}fbTrack('處理下載',1,function(){return bosfs.copy([x.path],dl)}).then(function(R){var r=R&&R[0];if(!r||r.error)throw new Error(r&&r.error||'未確認存檔');if(FV===F)fvMsg('已存到下載資料夾')}).catch(function(e){if(FV===F)fvMsg(errText(e,'下載失敗，請再試一次'))});return}
   fbTrack('讀取下載檔案',1,function(){return fvBytes()}).then(function(o){if(FV!==F)return;var mm=o.m||fvMime(x),N=window.BosNative;
    if(N&&N.saveFile){var r='';try{r=N.saveFile(o.d,mm,x.name)}catch(er){r='fail'}fvMsg(r==='ok'?'已存到手機的「下載」資料夾':'下載失敗，請再試一次');return}
    var u=URL.createObjectURL(fvB64toBlob(o.d,mm)),a=document.createElement('a');a.href=u;a.download=x.name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},60000);fvMsg('已開始下載')})
-  .catch(function(e){fvMsg(errText(e,'下載失敗，請再試一次'))});return}
+  .catch(function(e){if(FV===F)fvMsg(errText(e,'下載失敗，請再試一次'))});return}
  if(k=='cp'){if(F.k=='txt'){if(F.txt==null){fvMsg('內容還在讀取，好了再複製');return}
    var ok=function(){fvMsg('已複製文字')},old=function(){var ta=document.createElement('textarea');ta.value=F.txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();var r=false;try{r=document.execCommand('copy')}catch(er){}ta.remove();fvMsg(r?'已複製文字':'複製失敗，請再試一次')};
    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(F.txt).then(ok,old);else old();return}
@@ -3244,7 +3256,7 @@ function fbTrack(label,total,work){
 }
 var FBP=null;
 function fbKey(X){return X.map(function(x){return x.loc?x.path:x.id}).join('|')}
-/* 讀檔案內容：分享、下載都用原檔原大小（只有超過雲端程式一次能傳的 30MB 才改大圖）。
+/* 讀檔案內容：分享、下載都用原檔原大小；太大時保留原檔，不自動改成預覽圖。
    讀過的放在這次開著的記憶裡（至少留 12 個，一次分享幾個就留幾個），按分享時先在背景開始讀，選好 LINE／Facebook 時通常已經讀好 */
 var FBC={},FBK=[],FBMAX=12;
 function fbOne(x){var k=x.loc?x.path:x.id;if(FBC[k])return FBC[k];
@@ -3253,8 +3265,7 @@ function fbGet(x){if(x.loc){var k=fvKind(x);
   if(k=='img'&&window.bosfs&&bosfs.img)return Promise.resolve(bosfs.img(x.path)).then(function(u){if(!u)throw new Error('讀不到「'+x.name+'」');var c=u.indexOf(',');return{d:u.slice(c+1),m:u.slice(5,u.indexOf(';')),name:x.name}});
   if(k=='txt'&&window.bosfs)return Promise.resolve(bosfs.read(x.path)).then(function(o){if(!o||o.text==null)throw new Error('讀不到「'+x.name+'」');return{d:btoa(unescape(encodeURIComponent(o.text))),m:'text/plain',name:x.name}});
   return Promise.reject(new Error('電腦上的「'+x.name+'」只能下載，不能分享'))}
- var small=function(){return gasCall({op:'img',id:x.id,s:2400}).then(function(j){return{d:j.d,m:j.m||'image/jpeg',name:String(x.name).replace(/\.[^.]+$/,'')+'.jpg'}})};
- return gasCall({op:'raw',id:x.id}).then(function(j){return{d:j.d,m:j.m||fvMime(x),name:x.name}},function(e){if(e&&e.big&&fvKind(x)=='img')return small();if(e&&e.big)throw new Error('「'+x.name+'」太大，請在雲端開啟');throw e})}
+ return gasCall({op:'raw',id:x.id}).then(function(j){return{d:j.d,m:j.m||fvMime(x),name:x.name}},function(e){if(e&&e.big)throw new Error('「'+x.name+'」原檔太大，請在 Google 雲端硬碟開啟下載');throw e})}
 /* 一次最多同時讀 4 個 */
 function fbAll(L,each){var R=new Array(L.length),i=0,done=0;return new Promise(function(ok){if(!L.length){ok(R);return}
  function run(){if(i>=L.length)return;var n=i++;each(L[n],n).then(function(v){R[n]=v},function(e){R[n]={err:e}}).then(function(){done++;if(done>=L.length)ok(R);else run()})}
@@ -3306,10 +3317,10 @@ function cloudKeywords(q){return String(q||'').replace(/^\s*(?:(?:請|幫我|麻
 function cloudKeyPath(v){return String(v||'').replace(/\\/g,'/').replace(/\/+$/,'').toLowerCase()}
 function cloudFind(toks){var fs=hasFs(),locFailed=false,loc=fs?cloudBound(driveFind(toks),8000).catch(function(){locFailed=true;return[]}):Promise.resolve([]),auth=false,failed=false,timed=false,
  gas=CONN.pw?gasFind(toks).catch(function(e){if(e&&e.auth)auth=true;else{failed=true;timed=!!(e&&e.timeout)}return[]}):Promise.resolve([]);
- return Promise.all([loc,gas]).then(function(R){var L1=R[0]||[],L2=R[1]||[],seen=Object.create(null),base=cloudKeyPath(FX.cloud);
-  L1.forEach(function(x){x.loc=1;var p=cloudKeyPath(x.path);if(base&&p.indexOf(base+'/')===0)seen[p.slice(base.length+1)]=1});
-  var A=L1.concat(L2.filter(function(x){return !seen[cloudKeyPath(x.path)]}));
-  return{n:A.length,html:A.length?gfBlock(A,0):'',auth:auth,failed:failed,timed:timed,partial:!!L2.partial,message:L2.message||'',locFailed:locFailed,connected:!!CONN.pw}})}
+ return Promise.all([loc,gas]).then(function(R){var L1=R[0]||[],L2=R[1]||[],remote=Object.create(null),base=cloudKeyPath(FX.cloud);
+   L2.forEach(function(x){remote[cloudKeyPath(x.path)]=true});
+   var A=L1.filter(function(x){x.loc=1;var p=cloudKeyPath(x.path);return !(base&&p.indexOf(base+'/')===0&&remote[p.slice(base.length+1)])}).concat(L2);
+ return{n:A.length,html:A.length?gfBlock(A,0):'',auth:auth,failed:failed,timed:timed,partial:!!L2.partial,message:L2.message||'',locFailed:locFailed,connected:!!CONN.pw}})}
 function driveTail(toks){if(!toks.length)return;var res=$('dv').querySelector('.res');if(!res)return;
  var z=document.createElement('section'),h='<h3>雲端硬碟檔案</h3>';z.className='gdz';res.classList.add('gdual');res._driveTerms=toks.slice();res.appendChild(z);
  var attempt=0;
@@ -3317,12 +3328,12 @@ function driveTail(toks){if(!toks.length)return;var res=$('dv').querySelector('.
  function link(msg,html){banner(msg,function(){if(!z.isConnected)return;PEND={pw:1,run:run};pwMode(true)},'連線搜尋',html)}
  function run(){var seq=++attempt;if(!hasFs()&&!CONN.pw){link('連線後可搜尋「2026 gemini」與「WebOS」內符合的檔案。');return}
   banner('搜尋中…');
-  cloudFind(toks).then(function(o){if(seq!==attempt||!z.isConnected)return;
+  cloudFind(toks).then(function(o){if(seq!==attempt)return;
    var msg=o.auth?'雲端連線密碼不正確，請重新輸入。':!o.connected?(o.locFailed?'電腦同步搜尋逾時，可再連線搜尋雲端。':'目前只搜尋電腦已同步的檔案，可再連線搜尋雲端。'):'';
    if(msg){link(msg,o.html);return}
    if(o.timed||o.failed||o.partial){msg=o.message||(o.timed?'雲端搜尋逾時。':'雲端硬碟暫時無法搜尋。');if(o.n&&!o.partial)msg+=' 下方只顯示已找到的同步檔案。';banner(msg,run,'重新搜尋',o.html);return}
    banner(o.n?(o.locFailed?'電腦同步搜尋逾時，下方是雲端搜尋結果。':''):'兩個指定資料夾內沒有符合的檔案。',o.locFailed?run:null,'重新搜尋',o.html)
-  }).catch(function(){if(seq===attempt&&z.isConnected)banner('雲端硬碟暫時無法搜尋。',run,'重新搜尋')})}
+  }).catch(function(){if(seq===attempt)banner('雲端硬碟暫時無法搜尋。',run,'重新搜尋')})}
  run()}
 function withDrive(toks,h,tag){show('查詢結果',h||'<div class="hint">試算表沒有符合的資料。</div>',tag);driveTail(toks)}
 
@@ -4315,7 +4326,7 @@ function upSend(){var W=UP.L.filter(function(x){return!x.done});if(!W.length)ret
 var CL={cur:'',d:null,open:'',edit:'',del:'',mode:null,ups:[],msg:'',busy:0,bound:0,seq:0};
 var CL_CH=8388608;
 function cloudWant(v){var s=String(v||'').replace(/\s+/g,'');return/^(?:打開|開啟|開|看|進|我的|到)?(?:webos)?(?:雲端|雲端硬碟|雲端檔案|雲端資料夾|google雲端|谷歌雲端|雲端空間)(?:檔案|資料夾)?$/i.test(s)||/^(?:我要|幫我|要)?(?:上傳|傳)(?:檔案|文件)(?:到雲端|上雲端)?$/.test(s)||/^(?:檔案|文件)上傳$/.test(s)||/^webos(?:資料夾|檔案)$/i.test(s)}
-function gasCall(o){o.pw=CONN.pw;var read=/^(?:ls|readls|thumbs|img|raw|ftext|doc|album)$/.test(o.op||'');return (read?gasJSON(o,/^(?:img|raw)$/.test(o.op)?45000:15000):fetch(GAS_DRIVE,{method:'POST',body:JSON.stringify(o),redirect:'follow'}).then(function(r){return r.json()})).then(function(j){
+function gasCall(o){o.pw=CONN.pw;var read=/^(?:ls|readls|thumbs|img|raw|ftext|doc|album)$/.test(o.op||''),mutation=/^(?:mkdir|rename|trash|ftrash|copy|move|fcopy|fmove|docsave)$/.test(o.op||'');return (read?gasJSON(o,/^(?:img|raw)$/.test(o.op)?45000:15000):mutation?gasJSON(o,35000).catch(function(){var e=new Error('雲端未回傳操作結果，請先重新整理確認，不要直接重送。');e.unconfirmed=true;throw e}):fetch(GAS_DRIVE,{method:'POST',body:JSON.stringify(o),redirect:'follow'}).then(function(r){return r.json()})).then(function(j){
  if(!j||!j.ok){if(j&&/密碼/.test(j.err||'')){try{CONN.pw=localStorage.getItem('wb.pw')||CONN.pw}catch(_){}var e=new Error('連線密碼不對');e.pw=1;throw e}var er=new Error(j&&j.err&&/[一-鿿]/.test(j.err)?j.err:'雲端連線失敗，請稍後再試');if(j&&j.big)er.big=1;throw er}pwKeep(true);
  /* 雲端程式還是舊版時，不認得的動作會回搜尋結果，不能當成成功 */
  if(o.op&&o.op!='ls'&&!(o.op=='readls'&&j.readOnly===true&&j.scope==='gemini')&&j.files!==undefined)throw new Error('雲端程式還沒更新，請把新版雲端程式貼上並重新部署後再試');return j})}
@@ -4352,7 +4363,7 @@ function clRight(x,op){
  if(x.capKnown===false&&CL.d&&CL.d.scope&&!CL.d.readOnly)return !x.readOnly;
  return CL.rootKind!='gemini'&&!x.readOnly;
 }
-function clDest(){var d=CL.d;return d&&!d.readOnly&&clRight(d,'add')}
+function clDest(){var d=CL.d;return !CL.loading&&d&&!d.readOnly&&clRight(d,'add')}
 function clSort(a,b){
  if(a.dir!==b.dir)return a.dir?-1:1;
  var k=CL.sort||'time-',name=function(x,y){return String(x.name).localeCompare(String(y.name),'zh-Hant',{numeric:true})},m=k.slice(0,-1),q=m=='name'?name(a,b):m=='size'?(+a.size||0)-(+b.size||0):m=='type'?gfExt(a).localeCompare(gfExt(b),'zh-Hant'):(+a.time||0)-(+b.time||0);
@@ -4371,7 +4382,7 @@ function clFileCtl(v,n,allowed,id){return '<button type="button" class="sec" dat
 function clHtml(){var d=CL.d,rd=CL.rootKind=='gemini',h='<div class="nocp"></div><div class="stk">'+fmTabs('cloud')+
   '<div class="fmsrc" role="group" aria-label="雲端資料夾"><button type="button" data-cl="root-webos" aria-pressed="'+(!rd)+'">WebOS</button><button type="button" data-cl="root-gemini" aria-pressed="'+rd+'">2026 gemini</button></div>';
  if(d){h+='<div class="clpath">'+d.path.map(function(p,i){return(i?'<span class="clsep">›</span>':'')+(i<d.path.length-1?'<button class="clpb" data-cl="go" data-id="'+esc(p.id)+'">'+esc(p.name)+'</button>':'<span class="clpc">'+esc(p.name)+'</span>')}).join('')+'</div>'}
- if(d)h+=clListBar();if(d&&d.complete===false)h+=clFileCtl('retrydir','重試載入',!CL.busy);
+ if(d)h+=clListBar();if(d&&d.complete===false)h+=clFileCtl('retrydir',d.cursor?'載入更多':'重試載入',!CL.busy&&!CL.loading);
  if(CL.mode){var M=CL.mode;h+='<div class="clmode"><div>'+(M.op=='move'?'搬移':'複製')+(M.ids?esc(M.name):'「'+esc(M.name)+'」')+'：進到要放的資料夾再按下面的按鈕</div><div class="acts"><button class="pri" data-cl="here"'+(CL.busy||!clDest()?' disabled':'')+'>'+(M.op=='move'?'搬到這裡':'複製到這裡')+'</button><button class="sec" data-cl="mcancel">取消</button></div></div>'}
  else if(d&&CL.sel){var L0=clSelItems(),n=L0.length,all=function(k){return n&&L0.every(function(x){return clMut(x,k)})},file=function(k){return L0.some(function(x){return !x.dir&&clRight(x,k)})};
   h+='<div class="clmode clmulti"><div>已選 '+n+' 項</div>'+(CL.del=='*'?'<div class="clacts cldel"><span>選的 '+n+' 項丟進雲端垃圾桶，30 天內可以救回</span>'+clFileCtl('mdelok','確定刪除',all('trash')&&!CL.busy)+clFileCtl('dcancel','取消',!CL.busy)+'</div>':
@@ -4383,8 +4394,8 @@ function clHtml(){var d=CL.d,rd=CL.rootKind=='gemini',h='<div class="nocp"></div
  if(!d)return h;
  if(CL.edit=='new')h+='<div class="clrow cledit">'+clIcon({dir:1,name:''})+'<input class="clin" data-clin="new" value="新資料夾" maxlength="200"><button class="clok" data-cl="newok">確定</button><button class="clno" data-cl="ecancel">取消</button></div>';
  var L=d.dirs.concat(d.files).sort(clSort),vw=CL.view||'tl',grid=/^(xl|l|m|s)$/.test(vw);
- if(!L.length)h+='<div class="hint">這個資料夾是空的。</div>';
- h+='<div class="cll clv-'+vw+'"'+(grid?' style="display:grid;gap:7px;align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,'+({xl:245,l:200,m:160,s:125}[vw])+'px),1fr))"':'')+'>'+L.map(function(x){var id=esc(x.id),sub=(x.dir?'資料夾':fmSize(x.size))+'・'+fmTime(x.time),icon=clFileIcon(x),meta=vw=='ls'?'':'<small>'+esc(sub)+'</small>';
+ if(!L.length&&d.complete!==false&&!CL.loading)h+='<div class="hint">這個資料夾是空的。</div>';
+ h+='<div class="cll clv-'+vw+'"'+(grid?' style="display:grid;gap:7px;align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,'+({xl:245,l:200,m:160,s:125}[vw])+'px),1fr))"':'')+'>'+L.map(function(x){var id=esc(x.id),sub=(x.dir?'資料夾':fmSize(x.size))+'・'+fmTime(x.time),icon=clFileIcon(x),meta=vw=='ls'?'':vw=='dt'?'<small class="clfacts"><span>修改：'+esc(fmTime(x.time))+'</span><span>類型：'+esc(x.dir?'資料夾':gfExt(x))+'</span><span>大小：'+esc(x.dir?'—':fmSize(x.size))+'</span></small>':vw=='ct'?'<small>'+esc(sub)+'</small><small>位置：'+esc(d.path.map(function(k){return k.name}).join(' › '))+'</small>':'<small>'+esc(sub)+'</small>';
   if(CL.edit==x.id)return'<div class="clrow cledit">'+clIcon(x)+'<input class="clin" data-clin="'+id+'" value="'+esc(x.name)+'" maxlength="200"><button class="clok" data-cl="renok" data-id="'+id+'">確定</button><button class="clno" data-cl="ecancel">取消</button></div>';
   if(CL.sel&&!CL.mode)return'<div class="clrow clpick'+(CL.sel[x.id]?' on':'')+(x.lock?' lk':'')+'" data-cl="pick" data-id="'+id+'" title="'+esc(x.name)+'"><span class="clck">'+(CL.sel[x.id]?'✓':'')+'</span>' +icon+'<div class="gm"><b>'+esc(x.name)+'</b>'+meta+'</div></div>';
   var r='<div class="clrow'+(CL.open==x.id?' on':'')+'" data-cl="item" data-id="'+id+'" title="'+esc(x.name)+'">' +icon+'<div class="gm"><b>'+esc(x.name)+'</b>'+meta+'</div>'+(CL.mode?'':'<button class="clmore" data-cl="more" data-id="'+id+'" aria-label="更多">⋯</button>')+'</div>';
@@ -4400,22 +4411,23 @@ function clView(force){var r=document.querySelector('#dv .res.clres');if(r&&MODE
 function clNeedPw(run){CL.msg='請在下方輸入框輸入連線密碼後按送出，就會打開雲端檔案';clView();PEND={pw:1,run:function(){CL.msg='';run()}};pwMode(true)}
 function clErr(e,run){if(e&&e.pw){CL.busy=0;CL.msg='連線密碼不對，請在下方輸入框重新輸入後按送出';clView();PEND={pw:1,run:function(){CL.msg='';run()}};pwMode(true);return}CL.busy=0;CL.msg=errText(e,'雲端連線失敗，請稍後再試');clView()}
 /* 進資料夾：push 為真時記下上一層，返回鍵退回上一層資料夾 */
-function clGo(id,push){if(!CONN.pw){clNeedPw(function(){clGo(id,push)});return}
- var rd=CL.rootKind=='gemini',prev=CL.d?CL.d.id:null,my=++CL.seq;CL.msg='讀取中…';CL.open='';CL.edit='';CL.del='';CL.otherFallback=false;clView();
- gasCall({op:'ls',scope:rd?'gemini':'webos',id:id||''}).then(function(j){if(my!=CL.seq||!clOn())return;
+function clGo(id,push,cursor){if(!CONN.pw){clNeedPw(function(){clGo(id,push,cursor)});return}
+ var rd=CL.rootKind=='gemini',prev=CL.d?CL.d.id:null,my=++CL.seq;CL.loading=my;CL.msg='讀取中…';CL.open='';CL.edit='';CL.del='';CL.otherFallback=false;clView();
+ gasCall({op:'ls',scope:rd?'gemini':'webos',id:id||'',cursor:cursor||''}).then(function(j){if(my!=CL.seq||!clOn())return;
   if((rd||j.scope)&&(j.scope!==(rd?'gemini':'webos')||!Array.isArray(j.path)||!j.path.length||j.path[0].id!==j.root))throw new Error('雲端資料夾回應與所選來源不符');
+  CL.loading=0;if(cursor&&CL.d&&CL.d.id===j.id){var prior=CL.d,merge=function(a,b){var D=Object.create(null);a.concat(b).forEach(function(x){D[x.id]=x});return Object.keys(D).map(function(k){return D[k]})};j.dirs=merge(prior.dirs,j.dirs);j.files=merge(prior.files,j.files)}
   if(prev&&prev!=j.id)CL.sel=null;
-  if(push&&prev&&prev!=j.id)vLevel({clnav:1,f:function(){clGo(prev,false)}});CL.d=j;CL.cur=j.id;CL.msg=[CL.after||'',j.complete===false?j.message||'資料夾還沒完整載入，請重試。':''].filter(Boolean).join('；');CL.after='';clView();if(clDest()&&CL.q){var Q=CL.q;CL.q=null;clUpload(Q)}}).catch(function(e){if(my!=CL.seq||!clOn())return;
-  if(rd&&!(e&&e.pw)){CL.d=null;CL.otherFallback=true;CL.msg=errText(e,'雲端端點目前不支援瀏覽這個資料夾');clView();return}
-  clErr(e,function(){clGo(id,push)})})}
+  if(push&&prev&&prev!=j.id)vLevel({clnav:1,f:function(){clGo(prev,false)}});CL.d=j;CL.cur=j.id;CL.msg=[CL.after||'',j.complete===false?j.message||'資料夾還沒完整載入，請重試。':''].filter(Boolean).join('；');CL.after='';clView();if(clDest()&&CL.q){var Q=CL.q;CL.q=null;clUpload(Q)}}).catch(function(e){if(my!=CL.seq||!clOn())return;CL.loading=0;
+  if(rd&&!cursor&&!(e&&e.pw)){CL.d=null;CL.otherFallback=true;CL.msg=errText(e,'雲端端點目前不支援瀏覽這個資料夾');clView();return}
+  clErr(e,function(){clGo(id,push,cursor)})})}
 function clOn(){return MODE=='q'&&$('vt').textContent=='雲端檔案'&&!!document.querySelector('#dv .res.clres')}
 function clReload(){if(CL.d)clGo(CL.d.id,false)}
 function clInput(){var i=document.getElementById('clf');if(!i){i=document.createElement('input');i.type='file';i.id='clf';i.multiple=true;i.style.display='none';document.body.appendChild(i);
- i.onchange=function(){var F=Array.prototype.slice.call(i.files||[]);i.value='';if(!F.length)return;if(CL.d)clUpload(F);else CL.q=(CL.q||[]).concat(F)}}return i}
-function clUpload(F){if(!clDest())return;var to=CL.d.id,toName=CL.d.path[CL.d.path.length-1].name;
+ i.onchange=function(){var F=Array.prototype.slice.call(i.files||[]),id=i._wbFolder,n=i._wbFolderName;i._wbFolder='';i._wbFolderName='';i.value='';if(!F.length)return;if(id)clUpload(F,id,n);else if(CL.d)clUpload(F);else CL.q=(CL.q||[]).concat(F)}}return i}
+function clUpload(F,dest,name){if(!dest&&!clDest())return;var to=dest||CL.d.id,toName=name||CL.d.path[CL.d.path.length-1].name;
  var U=F.map(function(f){return{f:f,name:f.name||'未命名',p:0,done:0,err:'',to:toName}});CL.ups=CL.ups.concat(U);clView();var i=0;
  function next(){if(i>=U.length){if(CL.d&&CL.d.id==to)clReload();return}var u=U[i++];
-  cloudPut(u.f,{parent:to,name:u.name},function(p){u.p=p;clView()}).then(function(){u.done=1;u.p=1;clView();next()},function(e){if(e&&e.pw){U.slice(i-1).forEach(function(x){x.err='';x.p=0});CL.ups=CL.ups.filter(function(x){return U.indexOf(x)<0});clErr(e,function(){clUpload(U.map(function(x){return x.f}))});return}
+  cloudPut(u.f,{parent:to,name:u.name},function(p){u.p=p;clView()}).then(function(){u.done=1;u.p=1;clView();next()},function(e){if(e&&e.pw){var pending=U.slice(i-1);CL.ups=CL.ups.filter(function(x){return pending.indexOf(x)<0});clErr(e,function(){clUpload(pending.map(function(x){return x.f}),to,toName)});return}
    u.err=errText(e,'上傳失敗，請稍後再試');clView();next()})}
  next()}
 function clDo(o,ok){CL.busy=1;CL.msg='處理中…';clView();gasCall(o).then(function(j){CL.busy=0;CL.msg='';if(ok)ok(j);clReload()}).catch(function(e){clErr(e,function(){clDo(o,ok)})})}
@@ -4428,8 +4440,9 @@ function clClick(k,id){if(CL.busy&&k!='mcancel')return;var x=id?clFind(id):null;
   if(PEND&&PEND.pw){PEND=null;pwMode(false)}
   CL.seq++;CL.rootKind=side;CL.d=null;CL.q=null;CL.cur='';CL.sel=null;CL.open='';CL.edit='';CL.del='';CL.otherFallback=false;vDrop(function(e){return e.clnav});clGo('',false);return
  }
- if(k=='retrydir'){clReload();return}
  if(k=='thumb'){CL.thumb=CL.thumb===false;clView();return}
+ if(CL.loading&&k!=='mcancel')return;
+ if(k=='retrydir'){if(CL.d)clGo(CL.d.id,false,CL.d.cursor||'');return}
  if(k=='pick'&&!CL.sel)return;var required={ren:'rename',renok:'rename',del:'trash',delok:'trash',move:'move',copy:'copy'}[k];if(required&&!clMut(x,required)){CL.msg='Google Drive 不允許對此項目執行這個操作';clView();return}
  if(/^(upl|new|newok|here)$/.test(k)&&!clDest()){CL.msg='Google Drive 不允許寫入這個資料夾';clView();return}
  if(k=='go'){clGo(id,true);return}
@@ -4444,7 +4457,7 @@ function clClick(k,id){if(CL.busy&&k!='mcancel')return;var x=id?clFind(id):null;
  if(k=='mdelok'){var Z=clSelItems();if(!Z.length||!Z.every(function(y){return clMut(y,'trash')}))return;CL.del='';CL.sel=null;clSeq(Z.map(function(y){return{op:'trash',id:y.id}}));return}
  if(k=='mmove'||k=='mcopy'){var chosen=clSelItems(),op=k=='mcopy'?'copy':'move';if(chosen.some(function(y){return!clMut(y,op)}))return;var J=chosen.map(function(y){return y.id});if(!J.length){CL.msg='資料夾不能複製，請選檔案';clView();return}CL.mode={op:k=='mmove'?'move':'copy',ids:J,name:' '+J.length+' 項',from:CL.d.id};CL.sel=null;clView();return}
  if(k=='more'){CL.open=CL.open==id?'':id;CL.del='';CL.edit='';clView();return}
- if(k=='upl'){try{clInput().click()}catch(er){}return}
+ if(k=='upl'){try{var inp=clInput();inp._wbFolder=CL.d.id;inp._wbFolderName=CL.d.path[CL.d.path.length-1].name;inp.click()}catch(er){}return}
  if(k=='uclear'){CL.ups=CL.ups.filter(function(u){return!(u.done||u.err)});clView();return}
  if(k=='new'){CL.edit='new';CL.open='';clView();var i=document.querySelector('[data-clin="new"]');if(i){i.focus();i.select()}return}
  if(k=='ren'){CL.edit=id;clView();var j=document.querySelector('[data-clin="'+id+'"]');if(j){j.focus();var n=j.value,dot=n.lastIndexOf('.');try{j.setSelectionRange(0,x&&!x.dir&&dot>0?dot:n.length)}catch(er){}}return}
@@ -4461,8 +4474,8 @@ function clClick(k,id){if(CL.busy&&k!='mcancel')return;var x=id?clFind(id):null;
 /* 雲端檔案的下載、分享（跟雲端搜尋結果、相簿同一套） */
 function clFile(op,X){CL.busy=1;var say=function(t){CL.msg=t;clView()};(op=='dl'?fbDl(X,say):fbShare(X,say)).then(function(t){CL.busy=0;CL.msg=t;clView()},function(e){clErr(e,function(){clFile(op,X)})})}
 /* 多選：一項一項處理，處理完重新整理，失敗的列出來 */
-function clSeq(O,note){var i=0,bad=0;CL.busy=1;function next(){if(i>=O.length){CL.busy=0;CL.after=[note||'',bad?bad+' 項沒有處理成功，請再試一次':''].filter(Boolean).join('；');clReload();return}var o=O[i++];CL.msg='處理中 '+i+'／'+O.length+'…';clView();
- gasCall(o).then(next,function(e){if(e&&e.pw){CL.busy=0;clErr(e,function(){clSeq(O.slice(i-1))});return}bad++;next()})}next()}
+function clSeq(O,note){var i=0,bad=0,unknown=0;CL.busy=1;function next(){if(i>=O.length){CL.busy=0;CL.after=[note||'',bad?bad+' 項未成功':'',unknown?unknown+' 項結果尚未確認，請先重新整理確認':''].filter(Boolean).join('；');clReload();return}var o=O[i++];CL.msg='處理中 '+i+'／'+O.length+'…';clView();
+ gasCall(o).then(next,function(e){if(e&&e.pw){CL.busy=0;clErr(e,function(){clSeq(O.slice(i-1))});return}if(e&&(e.timeout||e.unconfirmed))unknown++;else bad++;next()})}next()}
 /* 雲端文件：Google 文件、試算表在這裡看；文字檔可以直接改 */
 function clDocOk(x){var m=x.mime||'',n=x.name||'';return m=='application/vnd.google-apps.document'||m=='application/vnd.google-apps.spreadsheet'||/^text\//.test(m)||/json|javascript|xml|csv/.test(m)||/\.(txt|md|csv|json|js|gs|css|html?|xml|log|ini|yml|yaml)$/i.test(n)}
 var DOC={x:null,j:null,ed:false,msg:''};
@@ -4477,16 +4490,16 @@ function clDocHtml(){var j=DOC.j,x=DOC.x,h='<div class="nocp"></div><div class="
  return h+'<pre class="doctx">'+esc(j.text||'（沒有內容）')+'</pre>'}
 function clDocView(){var r=document.querySelector('#dv .res.docres');if(r&&MODE=='q'){r.innerHTML=clDocHtml();return}show(DOC.x?DOC.x.name:'文件',clDocHtml(),'');var e=document.querySelector('#dv .res');if(e)e.classList.add('docres')}
 function clDoc(x){vLevel({f:function(){CL.sel=null;DOC.x=null;clView(true);clReload()}});DOC={x:x,j:null,ed:false,msg:'讀取中…'};clDocView();
- gasCall({op:'doc',id:x.id}).then(function(j){if(DOC.x!==x)return;DOC.j=j;DOC.msg='';clDocView()}).catch(function(e){if(DOC.x!==x)return;if(e&&e.pw){DOC.msg='連線密碼不對，請在下方輸入框重新輸入後按送出';clDocView();PEND={pw:1,run:function(){clDoc(x)}};pwMode(true);return}DOC.msg=errText(e,'打不開這個檔案');clDocView()})}
+ gasCall({op:'doc',id:x.id}).then(function(j){if(DOC.x!==x||!document.querySelector('#dv .res.docres'))return;DOC.j=j;DOC.msg='';clDocView()}).catch(function(e){if(DOC.x!==x||!document.querySelector('#dv .res.docres'))return;if(e&&e.pw){DOC.msg='連線密碼不對，請在下方輸入框重新輸入後按送出';clDocView();PEND={pw:1,run:function(){clDoc(x)}};pwMode(true);return}DOC.msg=errText(e,'打不開這個檔案');clDocView()})}
 document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-doc]');if(!b||!b.closest('.docres'))return;e.stopPropagation();var k=b.getAttribute('data-doc'),j=DOC.j;
  if(k=='open'){try{window.open(DOC.x.url,'_blank')}catch(er){}return}
  if(k=='edit'&&clRight(DOC.x,'edit')){DOC.ed=true;DOC.msg='';clDocView();var t=document.querySelector('[data-docin]');if(t)t.focus();return}
  if(k=='cancel'){DOC.ed=false;DOC.msg='';clDocView();return}
  if(k=='say'){if(TTS.owner===b&&TTS.on){ttsStop();return}var raw=j&&j.text||'';if(raw.trim()){ttsSay(raw,function(){b.textContent='朗讀'},b,true);if(TTS.on)b.textContent='停止朗讀'}return}
- if(k=='save'&&clRight(DOC.x,'edit')){var t2=document.querySelector('[data-docin]'),v=t2?t2.value:'';DOC.msg='儲存中…';var keep=v;
-  gasCall({op:'docsave',id:DOC.x.id,text:v,time:j.time}).then(function(r){j.text=keep;j.time=r.time;DOC.ed=false;DOC.msg='已儲存';clDocView()}).catch(function(er){DOC.msg=errText(er,'儲存失敗，請稍後再試');var r=document.querySelector('#dv .res.docres .hint');if(r)r.textContent=DOC.msg;else clDocView()});var h=document.querySelector('#dv .res.docres .hint');if(h)h.textContent=DOC.msg;return}},true);
-function cloudStart(upl){clBind();CL.rootKind='webos';CL.otherFallback=false;CL.seq++;CL.sel=null;CL.open='';CL.edit='';CL.del='';CL.mode=null;CL.msg='';CL.d=null;CL.q=null;
- clView(true);if(upl){try{clInput().click()}catch(e){}}
+ if(k=='save'&&clRight(DOC.x,'edit')){var t2=document.querySelector('[data-docin]'),v=t2?t2.value:'';DOC.msg='儲存中…';var keep=v,owner=DOC;
+  gasCall({op:'docsave',id:DOC.x.id,text:v,time:j.time}).then(function(r){if(DOC!==owner||!document.querySelector('#dv .res.docres'))return;j.text=keep;j.time=r.time;DOC.ed=false;DOC.msg='已儲存';clDocView()}).catch(function(er){if(DOC!==owner||!document.querySelector('#dv .res.docres'))return;DOC.msg=errText(er,'儲存失敗，請稍後再試');var r=document.querySelector('#dv .res.docres .hint');if(r)r.textContent=DOC.msg;else clDocView()});var h=document.querySelector('#dv .res.docres .hint');if(h)h.textContent=DOC.msg;return}},true);
+function cloudStart(upl){clBind();CL.rootKind='webos';CL.otherFallback=false;CL.loading=0;CL.seq++;CL.sel=null;CL.open='';CL.edit='';CL.del='';CL.mode=null;CL.msg='';CL.d=null;CL.q=null;
+ clView(true);if(upl){try{var p=clInput();p._wbFolder='';p._wbFolderName='';p.click()}catch(e){}}
  if(!CONN.pw)clNeedPw(function(){clGo('',false)});else clGo('',false)}
 
 /* ---------------- 相簿：看圖資上傳各類別資料夾的照片；可依類別、建立、修改、大小、檔案類別排列；放大、分享、刪除、上傳 ---------------- */
