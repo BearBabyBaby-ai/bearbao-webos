@@ -718,7 +718,9 @@ html.m,html.m body{height:auto;min-height:100%}
 #dv .res td.cdel,#dv .res th.cdel{width:1%;white-space:nowrap;text-align:center;padding-left:6px;padding-right:6px}
 #dv .res .rdel{height:30px;padding:0 14px;border-radius:15px;border:1px solid #e8590c;background:#fff4ec;color:#d9480f;font-size:14px;cursor:pointer;font-family:inherit;white-space:nowrap;line-height:28px}
 #dv .res .rdel:hover{background:#ffe3d1}
+#dv .res .rmod{height:30px;padding:0 14px;border-radius:15px;border:1px solid #2f9e44;background:#ebfbee;color:#2b8a3e;font-size:14px;cursor:pointer;font-family:inherit;white-space:nowrap;line-height:28px;margin-right:6px}#dv .res table td.cdel{white-space:nowrap!important;overflow-wrap:normal!important}#dv .res td.cdel .rmod,#dv .res td.cdel .rdel{display:inline-block;vertical-align:middle;float:none}#dv .res .itr .ith .rmod{margin-left:auto;height:28px;line-height:26px}#dv .res .itr .ith .rmod+.rdel{margin-left:0}
 #dv .res .rdel:disabled{opacity:.6;cursor:default}
+#dv .gmxb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}#dv .gmxb[hidden]{display:none}#dv .gmxb .mxb{height:30px;padding:0 14px;border-radius:15px;border:1px solid #2f9e44;background:#ebfbee;color:#2b8a3e;font-size:14px;cursor:pointer;font-family:inherit;white-space:nowrap;line-height:28px}#dv .gmxb .mxb.mxd{border-color:#e8590c;background:#fff4ec;color:#d9480f}#dv .gmxb .mxb[disabled]{opacity:.45;cursor:default}#dv .gmxb .mxn,#dv .gmxb .mxm{font-size:14px;color:#e9ecef}#dv .gmxb .mxq{font-size:14px;color:#ffd8a8}.gvbtn.on{outline:2px solid #2f9e44}#dv .gfw .gf.sel{outline:3px solid #2f9e44;outline-offset:-3px}
 #dv .res .mxbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}#dv .res .mxb{height:30px;padding:0 14px;border-radius:15px;border:1px solid #2f9e44;background:#ebfbee;color:#2b8a3e;font-size:14px;cursor:pointer;font-family:inherit;white-space:nowrap;line-height:28px}#dv .res .mxb.mxd{border-color:#e8590c;background:#fff4ec;color:#d9480f}#dv .res .mxb[disabled]{opacity:.45;cursor:default}#dv .res .mxn,#dv .res .mxq,#dv .res .mxm{font-size:14px;color:#e9ecef}#dv .res .mxq{color:#ffd8a8}#dv .res .mxc{width:30px;text-align:center;padding-left:4px;padding-right:4px}#dv .res .itr .mxc{display:inline-block;width:26px;vertical-align:middle}#dv .res .mxk{display:inline-block;width:18px;height:18px;border:2px solid #868e96;border-radius:4px;background:#fff;vertical-align:middle}#dv .res .mxsel .mxk{background:#2f9e44;border-color:#2f9e44;box-shadow:inset 0 0 0 3px #fff}#dv .res.mxon tr,#dv .res.mxon .itr{cursor:pointer}#dv .res tr.mxsel td:not(.mxc){outline:2px solid #2f9e44;outline-offset:-2px}#dv .res .itr.mxsel{box-shadow:0 0 0 2px #2f9e44}
 #dv .res .itr .ith .rdel{margin-left:auto;height:28px;line-height:26px}
 #dv .res .rdok{font-size:13.5px;color:#5c6b77;white-space:nowrap}
@@ -1435,7 +1437,7 @@ function showDayView(){var k=selKey(),L=BYDAY[k]||[],r=L[SEL];setHead('顯示區
  if(r.url)lines+='<div><b>導航</b><span><a href="'+esc(r.url)+'" target="_blank" rel="noopener">開啟地圖</a></span></div>';
  CTXI={x:r,k:k,at:Date.now()};var can=r.srcs&&r.srcs.length;
  $('dv').innerHTML='<div class="res"><div class="dv k-'+r.cat+'"><div class="vk">'+r.cat+'</div><div class="vb"><div class="vt">'+esc(r.title)+'</div><div class="vr"><span>'+dlab(k)+'</span><span>'+esc(tm)+'</span></div>'+(lines?'<div class="vl">'+lines+'</div>':'')+'</div></div>'+
-  (can?'<div class="itact"><button type="button" class="itmod" data-itmod="1">修改</button>'+xdBtn(xdReg({t:'it',x:r}))+'</div>':'<div class="hint">這筆是依日曆自動算出來的，不能修改或刪除</div>')+'</div>';try{cpRow()}catch(e){}}
+  (can?'<div class="itact"><button type="button" class="itmod" data-itmod="1">修改</button>'+xdBtn(xdReg({t:'it',x:r}),1)+'</div>':'<div class="hint">這筆是依日曆自動算出來的，不能修改或刪除</div>')+'</div>';try{cpRow()}catch(e){}}
 function mOpen(){if(MOB&&!isMo()){RT.classList.add('mo');try{history.pushState({mo:1},'')}catch(e){}}}
 function setHead(t,tag,back){$('dv').classList.remove('full');$('vt').textContent=t;$('vtag').textContent=tag||'';$('vx').hidden=!back;if(back)mOpen()}
 function atHome(){return MODE=='day'&&!isMo()&&!document.querySelector('.item.on')}
@@ -2051,7 +2053,9 @@ function saveRem(k,tm,title){var rep=/每年/.test(title)?'每年':/每月|每�
 
 /* ---------- 查詢結果每筆右側「刪除」：點了就刪那一筆（天氣、潮汐、航班沒有；預設顯示區沒有） ---------- */
 var XD=[];function xdReg(o){XD.push(o);return XD.length-1}
-function xdBtn(i){return'<button type="button" class="rdel" data-xd="'+i+'">刪除</button>'}
+function xdBtn(i,nomod){var o=XD[i];return(!nomod&&o&&o.t=='it'?'<button type="button" class="rmod" data-xm="'+i+'">修改</button>':'')+'<button type="button" class="rdel" data-xd="'+i+'">刪除</button>'}
+/* 清單每一列「修改」：記下這一筆，輸入框帶入「把「名稱」改成 」，接著打日期或時間 */
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.rmod');if(!b)return;e.preventDefault();e.stopPropagation();var o=XD[+b.getAttribute('data-xm')];if(!o||!o.x)return;CTXI={x:o.x,k:o.x.date,at:Date.now()};var q=$('q');q.value='把「'+o.x.title+'」改成 ';q.focus();try{q.setSelectionRange(q.value.length,q.value.length)}catch(er){}},true);
 function XDC(R){return R.some(function(r){return r.xd>=0})}
 function xdOne(s){if(s.k=='rem')return finCall('deleteReminder',{id:s.id});
  return gasCall({op:'rowdel',kind:s.k,name:s.name,date:s.raw}).then(function(j){if(j.del==null)throw new Error('雲端程式還沒更新，更新後才能刪');if(!j.del)throw new Error('雲端已經沒有這筆')})}
@@ -2089,7 +2093,7 @@ function mxBar(){var dv=$('dv'),res=dv&&dv.querySelector('.res');if(!res)return;
  else{var n=mxSel(res).length,dis=n&&!MX.busy?'':' disabled';
   h='<span class="mxn">已選 '+n+' 筆</span><button type="button" class="mxb" data-mx="all"'+(MX.busy?' disabled':'')+'>全選</button>'+
    (MX.del?'<span class="mxq">刪除這 '+mxSel(res).filter(mxCan).length+' 筆：'+esc(MX.del)+(mxNoDel(res)?'（另 '+mxNoDel(res)+' 筆依日曆算出來的不能刪）':'')+'</span><button type="button" class="mxb mxd" data-mx="delok"'+dis+'>確定刪除</button><button type="button" class="mxb" data-mx="delno">取消</button>':
-   '<button type="button" class="mxb mxd" data-mx="del"'+dis+'>刪除</button><button type="button" class="mxb" data-mx="txt"'+dis+'>輸出發表用文字</button><button type="button" class="mxb" data-mx="img"'+dis+'>轉圖片</button><button type="button" class="mxb" data-mx="share"'+dis+'>分享</button>')+
+   '<button type="button" class="mxb mxd" data-mx="del"'+dis+'>刪除</button><button type="button" class="mxb" data-mx="txt"'+dis+'>輸出發表用文字</button><button type="button" class="mxb" data-mx="img"'+dis+'>轉圖片</button><button type="button" class="mxb" data-mx="dl"'+dis+'>下載</button><button type="button" class="mxb" data-mx="share"'+dis+'>分享</button>')+
    '<button type="button" class="mxb" data-mx="off"'+(MX.busy?' disabled':'')+'>取消多選</button>'}
  if(MX.msg)h+='<span class="mxm">'+esc(MX.msg)+'</span>';bar.innerHTML=h}
 function mxMark(res,on){res.classList.toggle('mxon',!!on);
@@ -2111,7 +2115,7 @@ function mxClone(res,fn){var c=document.createElement('div');c.className='res mx
    for(var j=1;j<n&&dst[i+j];j++){var tg=dst[i+j],cl=td.cloneNode(true);tg.insertBefore(cl,tg.children[ix]||null)}})});
   Array.prototype.forEach.call(src,function(r,i){var d=dst[i];if(!d)return;if(r.tagName=='TR'&&!r.querySelector('td'))return;if(!r.classList.contains('mxsel'))d.remove()});
   c.appendChild(k)});
- Array.prototype.forEach.call(c.querySelectorAll('.cdel,.rdel,.rdok,.rdm,.mxc'),function(e){e.remove()});
+ Array.prototype.forEach.call(c.querySelectorAll('.cdel,.rdel,.rmod,.rdok,.rdm,.mxc'),function(e){e.remove()});
  Array.prototype.forEach.call(c.querySelectorAll('.mxsel,.gone'),function(e){e.classList.remove('mxsel');e.classList.remove('gone')});
  $('dv').appendChild(c);try{return fn(c)}finally{c.remove()}}
 function mxSay(s){MX.msg=s;mxBar();clearTimeout(MX.t);if(s&&!MX.busy)MX.t=setTimeout(function(){MX.msg='';mxBar()},3000)}
@@ -2147,10 +2151,11 @@ document.addEventListener('click',function(e){var t=e.target;if(!t.closest)retur
   else if(k=='txt'){var s=mxClone(res,cpPub);cpText(s).then(function(ok){mxSay(ok?'已複製發表用文字':'複製失敗')});return}
   else if(k=='img'){var cv=null;try{cv=mxClone(res,cpCanvas)}catch(er){}if(!cv){mxSay('圖片複製失敗');return}cpImg(cv).then(function(ok){mxSay(ok?'已複製成圖片，可直接貼上':'圖片複製失敗')});return}
   else if(k=='share'){mxShare(res);return}
+  else if(k=='dl'){var d0='';try{d0=mxClone(res,cpCanvas).toDataURL('image/jpeg',0.92).split(',')[1]}catch(er){}if(!d0){mxSay('下載失敗');return}var nm0=(cpTitle()||'熊寶WebOS').replace(/[\\\/:*?"<>|\s]+/g,'_')+'.jpg';mxSay(fbSave({d:d0,m:'image/jpeg',name:nm0})?(window.BosNative?'已存到手機的「下載」資料夾':'已下載圖片'):'下載失敗');return}
   mxBar();return}
  if(!res.classList.contains('mxon')||t.closest('button,a,input,select,textarea'))return;
  var r=t.closest('tr,.itr');if(!r||!res.contains(r)||!r.querySelector('.mxc'))return;e.preventDefault();e.stopPropagation();
- if(r.classList.contains('gone')||MX.busy)return;r.classList.toggle('mxsel');MX.del='';mxBar()},true);
+ if(MX.busy)return;r.classList.toggle('mxsel');MX.del='';mxBar()},true);
 window.__wbMx={pub:function(){var r=$('dv').querySelector('.res');return mxClone(r,cpPub)},jpg:function(){var r=$('dv').querySelector('.res');return mxClone(r,cpCanvas).toDataURL('image/jpeg',0.7)}};
 (function(){var go=function(){var dv=$('dv');if(!dv){setTimeout(go,300);return}var tm=0;new MutationObserver(function(){clearTimeout(tm);tm=setTimeout(function(){try{mxBar()}catch(e){}},30)}).observe(dv,{childList:true})};go()})();
 
@@ -2725,9 +2730,10 @@ function fmRender(wait){var el=fmEl();if(!el)return;var b=el.querySelector('.fli
 function selList(){return Object.keys(FX.sel).map(function(i){return FX.items[i]}).filter(Boolean)}
 function fmActs(el){var S=selList(),n=S.length,one=n==1?S[0]:null,dir=FX.view=='dir',cl=inCloud(FX.cur)||S.some(function(x){return inCloud(x.path)}),B=[];
  B.push(['copy','複製',n>0],['move','搬移',n>0],['paste',FX.clip?'貼上到這裡（'+FX.clip.paths.length+'）':'貼上到這裡',!!FX.clip&&dir]);
- B.push(['up','上傳到雲端',n>0&&!!FX.cloud&&!S.some(function(x){return inCloud(x.path)})],['down','下載到電腦',n>0&&S.every(function(x){return inCloud(x.path)})]);
- B.push(['read','讀取',!!one&&!one.dir],['open','開啟',!!one],['newf','寫入新檔',dir]);
- if(FX.view=='search')B.push(['where','打開所在資料夾',!!one]);
+ if(!FX.delq)B.push(['up','上傳到雲端',n>0&&!!FX.cloud&&!S.some(function(x){return inCloud(x.path)})],['down','下載到電腦',n>0&&S.every(function(x){return inCloud(x.path)})]);
+ if(FX.delq)B=[['delok','確定刪除 '+n+' 個（丟進資源回收筒）',n>0],['delno','取消',true]];else B.push(['del','刪除',n>0],['share','分享',n>0&&S.some(function(x){return!x.dir})]);
+ if(!FX.delq)B.push(['read','讀取',!!one&&!one.dir],['open','開啟',!!one],['newf','寫入新檔',dir]);
+ if(FX.view=='search'&&!FX.delq)B.push(['where','打開所在資料夾',!!one]);
  el.querySelector('.fmact').innerHTML=B.map(function(x){return'<button data-fa="'+x[0]+'"'+(x[2]?'':' disabled')+'>'+x[1]+'</button>'}).join('')}
 function fmEditor(el){var E=FX.edit,b=el.querySelector('.flist');el.querySelector('.fcnt').textContent=E.isNew?'寫入新檔':'讀取';
  b.innerHTML='<div class="fed">'+(E.isNew?'<input class="fnm" value="'+esc(E.name)+'" spellcheck="false">':'<div class="fnm2 tipx">'+esc(E.name)+'</div>')+'<textarea class="fta" spellcheck="false"></textarea></div>';
@@ -2737,7 +2743,7 @@ function fmClick(e){var t=e.target,el=fmEl();
  var pl=t.closest('[data-pl]');if(pl){var k=pl.dataset.pl;if(k=='__cloud'){if(!FX.cloud){fmNoCloud();return}fmGo(FX.cloudDir||FX.cloud)}else fmGo(FX.places[k].path);return}
  if(t.closest('.fup')){var p=parentOf(FX.cur);if(p)fmGo(p);return}
  if(t.closest('.fvw')){FX.thumb=!FX.thumb;fmRender();if(FX.thumb&&!(window.bosfs&&bosfs.thumb))fmMsg('電腦程式更新到 1.5.1 以後，圖片和影片才會顯示縮圖；重新開啟電腦程式就會自動更新');return}
- var r=t.closest('[data-fi]');if(r){var i=r.dataset.fi;if(FX.sel[i])delete FX.sel[i];else FX.sel[i]=1;r.classList.toggle('sel',!!FX.sel[i]);var n=Object.keys(FX.sel).length;el.querySelector('.fcnt').textContent=(n?'已選 '+n+' 個・':'')+FX.items.length+' 個';fmActs(el);return}
+ var r=t.closest('[data-fi]');if(r){var i=r.dataset.fi;FX.delq=0;if(FX.sel[i])delete FX.sel[i];else FX.sel[i]=1;r.classList.toggle('sel',!!FX.sel[i]);var n=Object.keys(FX.sel).length;el.querySelector('.fcnt').textContent=(n?'已選 '+n+' 個・':'')+FX.items.length+' 個';fmActs(el);return}
  var a=t.closest('[data-fa]');if(a&&!a.disabled)fmAct(a.dataset.fa)}
 function fmDbl(e){var r=e.target.closest('[data-fi]');if(!r)return;var x=FX.items[r.dataset.fi];if(!x)return;if(x.dir){fmGo(x.path);return}
  var fx={loc:1,path:x.path,name:x.name,size:x.size,mtime:x.mtime,folder:x.folder||parentOf(x.path)};if(fvKind(fx)){fvOpen(fx,function(){FX.items=FX.items.filter(function(y){return y.path!=x.path});FX.sel={};fmRender()});return}fmReadFile(x)}
@@ -2752,6 +2758,11 @@ function fmAct(k){var S=selList(),one=S[0];
  if(k=='paste'){var C=FX.clip,dest=FX.cur;(C.move?bosfs.move(C.paths,dest):bosfs.copy(C.paths,dest)).then(function(R){if(C.move)FX.clip=null;fmDone(R,C.move?'搬移':'複製','這個資料夾');return fmGo(dest)});return}
  if(k=='up'){var to=FX.cloudDir||FX.cloud;bosfs.copy(S.map(function(x){return x.path}),to).then(function(R){fmDone(R,'上傳',inCloud(to)?'雲端硬碟'+to.slice(FX.cloud.replace(/[\\\/]$/,'').length):'雲端硬碟');FX.sel={};fmRender()});return}
  if(k=='down'){bosfs.copy(S.map(function(x){return x.path}),FX.dl).then(function(R){fmDone(R,'下載','電腦的「下載」資料夾');FX.sel={};fmRender()});return}
+ if(k=='del'){FX.delq=1;fmActs(fmEl());return}
+ if(k=='delno'){FX.delq=0;fmActs(fmEl());return}
+ if(k=='delok'){FX.delq=0;var P=S.slice(),i=0,okn=0,badn=0;(function next(){if(i>=P.length){FX.items=FX.items.filter(function(y){return!y.gone});FX.sel={};fmRender();fmMsg('已刪除 '+okn+' 個，放進資源回收筒'+(badn?'；'+badn+' 個沒有刪掉':''),!!badn);return}var x=P[i++];fmMsg('刪除中 '+i+'／'+P.length+'…');
+   Promise.resolve(bosfs.trash?bosfs.trash(x.path):Promise.reject(new Error('請先更新電腦程式'))).then(function(){x.gone=1;okn++;next()},function(){badn++;next()})})();return}
+ if(k=='share'){fbShare(S.map(function(x){return{loc:1,path:x.path,name:x.name,dir:x.dir}}),function(t){fmMsg(t)}).then(function(t){fmMsg(t||'已打開分享')},function(e){fmMsg(errText(e,'分享失敗'),1)});return}
  if(k=='read'){fmReadFile(one);return}
  if(k=='open'){bosfs.open(one.path).then(function(r){if(r)fmMsg('打不開「'+one.name+'」',1)});return}
  if(k=='where'){bosfs.reveal(one.path);return}
@@ -2804,7 +2815,7 @@ function gfExt(x){return x.gx||fmExt(x)}
 function gthKey(x){return x.loc?'L:'+x.path:(x.id||'')}
 function gthOk(x){if(x.dir)return false;if(x.loc)return hasFs()&&!!bosfs.thumb;return!!(x.id&&(/^image\/|pdf|google-apps\.(document|presentation|spreadsheet)/.test(x.mime||'')||/\.(jpe?g|png|gif|webp|heic|pdf)$/i.test(x.name||'')))}
 function gthBox(x,c,e){var k=gthKey(x),ok=gthOk(x)&&!GTN[k];return'<span class="gth"'+(ok&&!GTH[k]?' data-th="'+esc(k)+'"':'')+' style="--c:'+c+'">'+(GTH[k]?'<img src="'+GTH[k]+'" alt="">':'<i>'+esc(e)+'</i>')+'</span>'}
-function gfItem(x,i,fx){var e=gfExt(x),c=FMC[e]||'#5a7d99',fd=String(x.folder||'').split(/[\\\/]/),fn=fd[fd.length-1]||'',tm=fmTime(x.mtime),tg='<span class="tgx" style="background:'+c+'">'+esc(e)+'</span>',nm='<b>'+esc(x.name)+'</b>',a='<div class="gf gv-'+GV+(fx&&FX.sel[i]?' sel':'')+'" '+(fx?'data-fi':'data-gf')+'="'+i+'" title="'+esc(x.path)+'">';
+function gfItem(x,i,fx){var e=gfExt(x),c=FMC[e]||'#5a7d99',fd=String(x.folder||'').split(/[\\\/]/),fn=fd[fd.length-1]||'',tm=fmTime(x.mtime),tg='<span class="tgx" style="background:'+c+'">'+esc(e)+'</span>',nm='<b>'+esc(x.name)+'</b>',a='<div class="gf gv-'+GV+(fx&&FX.sel[i]?' sel':'')+(!fx&&GMX&&GMX.sel[i]?' sel':'')+'" '+(fx?'data-fi':'data-gf')+'="'+i+'" title="'+esc(x.path)+'">';
  if(GV=='xl'||GV=='l'||GV=='m')return a+gthBox(x,c,e)+'<div class="gm">'+nm+'</div></div>';
  if(GV=='s')return a+gthBox(x,c,e)+'<div class="gm">'+nm+'</div></div>';
  if(GV=='ls')return a+tg+'<div class="gm">'+nm+'</div></div>';
@@ -2813,11 +2824,11 @@ function gfItem(x,i,fx){var e=gfExt(x),c=FMC[e]||'#5a7d99',fd=String(x.folder||'
 function gfSort(L,O){var k=GS0.k,d=GS0.d,v=function(x){return k=='name'?String(x.name||''):k=='type'?gfExt(x)+'\u0000'+String(x.name||''):k=='size'?(+x.size||0):(+x.mtime||0)};
  O.sort(function(a,b){var x=L[a],y=L[b];if(!!x.dir!=!!y.dir)return x.dir?-1:1;var p=v(x),q=v(y),r=typeof p=='number'?p-q:p.localeCompare(q,'zh-Hant');if(!r&&k!='name')r=String(x.name||'').localeCompare(String(y.name||''),'zh-Hant');return r*d})}
 function gfBody(b){var L=GFL.slice(b.s,b.s+b.n),h,O=[];L.forEach(function(x,k){if(!x.gone)O.push(k)});gfSort(L,O);
- if(GV=='dt')h='<div class="gdt"><table><tr><th>名稱</th><th>修改日期</th><th>類型</th><th>大小</th><th>位置</th></tr>'+O.map(function(k){var x=L[k],e=gfExt(x),c=FMC[e]||'#5a7d99',fd=String(x.folder||'').split(/[\\\/]/);return'<tr class="gf" data-gf="'+(b.s+k)+'" title="'+esc(x.path)+'"><td><span class="gdot" style="background:'+c+'"></span>'+esc(x.name)+'</td><td>'+fmTime(x.mtime)+'</td><td>'+esc(e)+'</td><td>'+(x.dir?'':fmSize(x.size==null?null:+x.size))+'</td><td>'+esc(fd[fd.length-1]||'')+'</td></tr>'}).join('')+'</table></div>';
+ if(GV=='dt')h='<div class="gdt"><table><tr><th>名稱</th><th>修改日期</th><th>類型</th><th>大小</th><th>位置</th></tr>'+O.map(function(k){var x=L[k],e=gfExt(x),c=FMC[e]||'#5a7d99',fd=String(x.folder||'').split(/[\\\/]/);return'<tr class="gf'+(GMX&&GMX.sel[b.s+k]?' sel':'')+'" data-gf="'+(b.s+k)+'" title="'+esc(x.path)+'"><td><span class="gdot" style="background:'+c+'"></span>'+esc(x.name)+'</td><td>'+fmTime(x.mtime)+'</td><td>'+esc(e)+'</td><td>'+(x.dir?'':fmSize(x.size==null?null:+x.size))+'</td><td>'+esc(fd[fd.length-1]||'')+'</td></tr>'}).join('')+'</table></div>';
  else h='<div class="gfl gl-'+GV+'">'+O.map(function(k){return gfItem(L[k],b.s+k)}).join('')+'</div>';
  return h}
 function gfBlock(L,more){var S0=L.slice(),b={s:GFL.length,n:S0.length,more:0};GFL=GFL.concat(S0);GFB.push(b);var bi=GFB.length-1;setTimeout(gthLoad,0);
- return'<div class="gfw" data-gfw="'+bi+'"><div class="gvb"><button type="button" class="gvbtn" data-gsm="'+bi+'">排序：<span class="gsn">'+gsName()+'</span> ▾</button><button type="button" class="gvbtn" data-gvm="'+bi+'">檢視：<span class="gvn">'+gvName(GV)+'</span> ▾</button></div><div class="gvbody">'+gfBody(b)+'</div></div>'}
+ return'<div class="gfw" data-gfw="'+bi+'"><div class="gvb"><button type="button" class="gvbtn" data-gsm="'+bi+'">排序：<span class="gsn">'+gsName()+'</span> ▾</button><button type="button" class="gvbtn" data-gvm="'+bi+'">檢視：<span class="gvn">'+gvName(GV)+'</span> ▾</button><button type="button" class="gvbtn" data-gmx="'+bi+'">多選</button></div><div class="gmxb" hidden></div><div class="gvbody">'+gfBody(b)+'</div></div>'}
 function gfRedraw(){if(typeof fmEl=='function'&&fmEl()&&!FX.edit)fmRender();Array.prototype.forEach.call(document.querySelectorAll('.gfw[data-gfw]'),function(w){var b=GFB[+w.getAttribute('data-gfw')];if(!b)return;w.querySelector('.gvbody').innerHTML=gfBody(b);var n=w.querySelector('.gvn');if(n)n.textContent=gvName(GV);var s=w.querySelector('.gsn');if(s)s.textContent=gsName()});gthLoad()}
 function gvClose(){var m=document.querySelector('.gvmenu');if(m)m.remove()}
 document.addEventListener('click',function(e){var o=e.target.closest&&e.target.closest('[data-gvo]');if(o){GV=o.getAttribute('data-gvo');gvClose();gfRedraw();e.stopPropagation();return}
@@ -2827,6 +2838,37 @@ document.addEventListener('click',function(e){var o=e.target.closest&&e.target.c
  m.innerHTML=kind=='v'?GVS.map(function(v){return'<div class="gvo'+(v[0]==GV?' on':'')+'" data-gvo="'+v[0]+'"><span class="gvi gvi-'+v[0]+'"></span>'+v[1]+'</div>'}).join(''):
   GSS.map(function(v){return'<div class="gvo'+(v[0]==GS0.k?' on':'')+'" data-gso="'+v[0]+'">'+v[1]+'</div>'}).join('')+'<div class="gvsep"></div><div class="gvo'+(GS0.d>0?' on':'')+'" data-gso="asc">遞增</div><div class="gvo'+(GS0.d<0?' on':'')+'" data-gso="desc">遞減</div>';
  if(kind=='s')m.style.right=(t.parentNode.getBoundingClientRect().right-t.getBoundingClientRect().right)+'px';t.parentNode.appendChild(m)},true);
+/* 雲端搜尋結果多選：全選、刪除、下載、分享、複製、搬移（跟雲端檔案、相簿、檔案總管同一套） */
+var GMX=null;
+function gmxW(){return GMX&&document.querySelector('.gfw[data-gfw="'+GMX.b+'"]')}
+function gmxL(){var b=GMX&&GFB[GMX.b];if(!b)return[];var L=[];for(var i=b.s;i<b.s+b.n;i++)if(GFL[i]&&!GFL[i].gone)L.push(i);return L}
+function gmxSel(){return Object.keys(GMX&&GMX.sel||{}).map(function(i){return GFL[+i]}).filter(function(x){return x&&!x.gone})}
+function gmxBar(){var w=gmxW();if(!w)return;var bar=w.querySelector('.gmxb'),n=gmxSel().length,d=n&&!GMX.busy?'':' disabled';bar.hidden=false;
+ bar.innerHTML='<span class="mxn">已選 '+n+' 個</span>'+(GMX.del?'<span class="mxq">選的 '+n+' 個'+(gmxSel().some(function(x){return x.loc})?'丟進資源回收筒或雲端垃圾桶':'丟進雲端垃圾桶，30 天內可以救回')+'</span><button type="button" class="mxb mxd" data-gma="delok"'+d+'>確定刪除</button><button type="button" class="mxb" data-gma="delno">取消</button>':
+  '<button type="button" class="mxb" data-gma="all"'+(GMX.busy?' disabled':'')+'>全選</button><button type="button" class="mxb mxd" data-gma="del"'+d+'>刪除</button><button type="button" class="mxb" data-gma="dl"'+d+'>下載</button><button type="button" class="mxb" data-gma="sh"'+d+'>分享</button><button type="button" class="mxb" data-gma="cp"'+d+'>複製</button><button type="button" class="mxb" data-gma="mv"'+d+'>搬移</button>')+
+  '<button type="button" class="mxb" data-gma="off"'+(GMX.busy?' disabled':'')+'>取消多選</button>'+(GMX.msg?'<span class="mxm">'+esc(GMX.msg)+'</span>':'')}
+function gmxOff(){var w=gmxW();if(w){var bar=w.querySelector('.gmxb');bar.hidden=true;bar.innerHTML='';var t=w.querySelector('[data-gmx]');if(t)t.classList.remove('on')}GMX=null;gfRedraw()}
+function gmxSay(t){if(!GMX)return;GMX.msg=t;gmxBar()}
+function gmxDel(){var X=gmxSel(),i=0,ok=0,bad=0;GMX.busy=1;GMX.del=0;
+ (function next(){if(!GMX)return;if(i>=X.length){GMX.busy=0;GMX.sel={};gfRedraw();gmxSay('已刪除 '+ok+' 個'+(bad?'，'+bad+' 個沒有刪掉，請再試一次':''));return}var x=X[i++];gmxSay('刪除中 '+i+'／'+X.length+'…');
+  (x.loc?Promise.resolve(window.bosfs&&bosfs.trash?bosfs.trash(x.path):Promise.reject(new Error('請先更新電腦程式'))):gasCall({op:'ftrash',id:x.id})).then(function(){x.gone=1;ok++;next()},function(e){if(e&&e.pw){GMX.busy=0;gmxSay('先在下方輸入連線密碼');PEND={pw:1,run:function(){if(GMX)gmxDel()}};pwMode(true);return}bad++;next()})})()}
+function gmxCopy(op){var X=gmxSel(),loc=X.filter(function(x){return x.loc}),cl=X.filter(function(x){return!x.loc&&!x.dir}),note=[];
+ if(loc.length){if(hasFs()){FX.clip={paths:loc.map(function(x){return x.path}),move:op=='move'};note.push('電腦上的 '+loc.length+' 個，到檔案總管要放的資料夾按「貼上到這裡」')}else note.push('電腦上的檔案要在電腦程式處理')}
+ if(X.some(function(x){return x.dir&&!x.loc}))note.push('雲端的資料夾不能從搜尋結果'+(op=='move'?'搬移':'複製')+'，已略過');
+ if(!cl.length){gmxSay(note.join('；'));return}
+ var ids=cl.map(function(x){return x.id});GMX=null;cloudStart();CL.mode={op:op,ids:ids,name:' '+ids.length+' 個',from:'',ext:1};CL.after=note.join('；');clView()}
+document.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;
+ var m=t.closest('[data-gmx]');if(m){e.preventDefault();e.stopPropagation();var bi=+m.getAttribute('data-gmx');if(GMX&&GMX.b==bi){gmxOff();return}if(GMX)gmxOff();GMX={b:bi,sel:{},msg:'',busy:0,del:0};m.classList.add('on');gmxBar();return}
+ var a=t.closest('[data-gma]');if(a&&GMX){e.preventDefault();e.stopPropagation();if(a.disabled)return;var k=a.getAttribute('data-gma'),say=gmxSay;
+  if(k=='off'){gmxOff();return}
+  if(k=='all'){var L=gmxL(),all=L.length&&L.every(function(i){return GMX.sel[i]});GMX.sel={};if(!all)L.forEach(function(i){GMX.sel[i]=1});gfRedraw();gmxBar();return}
+  if(k=='del'){GMX.del=1;gmxBar();return}if(k=='delno'){GMX.del=0;gmxBar();return}
+  if(k=='delok'){if(!CONN.pw&&gmxSel().some(function(x){return!x.loc})){gmxSay('先在下方輸入連線密碼');PEND={pw:1,run:function(){if(GMX)gmxDel()}};pwMode(true);return}gmxDel();return}
+  if(k=='dl'||k=='sh'){var X=gmxSel();GMX.busy=1;gmxBar();(k=='dl'?fbDl(X,say):fbShare(X,say)).then(function(r){if(!GMX)return;GMX.busy=0;gmxSay(r)},function(er){if(!GMX)return;GMX.busy=0;if(er&&er.pw){gmxSay('先在下方輸入連線密碼');PEND={pw:1,run:function(){}};pwMode(true);return}gmxSay(errText(er,'處理失敗，請稍後再試'))});return}
+  if(k=='cp'||k=='mv'){gmxCopy(k=='cp'?'copy':'move');return}
+  return}
+ if(!GMX)return;var r=t.closest('[data-gf]');if(!r)return;var w=r.closest('.gfw');if(!w||+w.getAttribute('data-gfw')!=GMX.b)return;e.preventDefault();e.stopPropagation();if(GMX.busy)return;
+ var i=r.getAttribute('data-gf');if(GMX.sel[i])delete GMX.sel[i];else GMX.sel[i]=1;GMX.del=0;r.classList.toggle('sel',!!GMX.sel[i]);gmxBar()},true);
 /* 電腦上的檔案小圖一次只做 2 張（大圖、A0 PDF 同時做太多會讓電腦程式記憶體爆掉而關閉） */
 var GTQ=[],GTL=0;
 function gthLocNext(){while(GTL<2&&GTQ.length){(function(k){var on=Array.prototype.some.call(document.querySelectorAll('.gth[data-th]'),function(s){return s.getAttribute('data-th')==k});if(!on){delete GTH['~'+k];return}GTL++;Promise.resolve(bosfs.thumb(k.slice(2),240)).then(function(u){if(u)GTH[k]=u;else GTN[k]=1}).catch(function(){GTN[k]=1}).then(function(){GTL--;gthPut();gthLocNext()})})(GTQ.shift())}}
@@ -2856,7 +2898,7 @@ function fvDraw(){var F=FV;if(!F)return;var m=document.querySelector('.fvpop');i
  else body='<pre class="fvtxt">'+(F.txt!=null?esc(F.txt):'')+'</pre>';
  var bar=F.del?'<span class="fvq">確定刪除「'+esc(x.name)+'」？'+(x.loc?'會放進資源回收筒':'會放進雲端硬碟的垃圾桶')+'</span><button data-fv="delok" class="fvb fvr">確定刪除</button><button data-fv="delno" class="fvb">取消</button>'
   :(F.k=='img'?'<button data-fv="zo" class="fvb">－</button><span class="fvz">'+Math.round(F.z*100)+'%</span><button data-fv="zi" class="fvb">＋</button><button data-fv="fit" class="fvb">符合視窗</button><span class="fvsp"></span>':'<span class="fvsp"></span>')+
-  '<button data-fv="dl" class="fvb">下載</button><button data-fv="cp" class="fvb">複製</button><button data-fv="del" class="fvb fvr">刪除</button>';
+  '<button data-fv="sh" class="fvb">分享</button><button data-fv="dl" class="fvb">下載</button><button data-fv="cp" class="fvb">複製</button><button data-fv="del" class="fvb fvr">刪除</button>';
  m.innerHTML='<div class="fvbox"><div class="fvh"><span class="tgx" style="background:'+c+'">'+esc(e)+'</span><b>'+esc(x.name)+'</b><button data-fv="x" class="fvx">✕</button></div><div class="fvc">'+body+(F.msg?'<div class="fvmsg">'+esc(F.msg)+'</div>':'')+'</div><div class="fvbar">'+bar+'</div></div>';var im=m.querySelector('.fvimg img');if(im){if(im.complete&&im.naturalWidth)fvFit(im);else im.onload=function(){fvFit(im)}}}
 function fvZoom(f,cx,cy){var F=FV;if(!F||!F.src)return;var z=Math.max(.1,Math.min(40,F.z*f));if(cx!=null){F.px=cx-(cx-F.px)*z/F.z;F.py=cy-(cy-F.py)*z/F.z}else{F.px*=z/F.z;F.py*=z/F.z}F.z=z;fvApply()}
 function fvFit(i){if(!FV||!i)return;var b=i.parentNode,W=b.clientWidth,H=b.clientHeight,w=i.naturalWidth||1,h=i.naturalHeight||1,s=Math.min(FV.full==2||FV.x.loc?1:9,W/w,H/h);if(!FV.nw||FV.nw!=w){var keep=FV.nw?FV.fw*FV.z/(w*s):FV.z;FV.nw=w;FV.fw=w*s;FV.fh=h*s;FV.z=keep}else{FV.fw=w*s;FV.fh=h*s}fvApply()}
@@ -2881,6 +2923,7 @@ function fvAct(k){var F=FV;if(!F)return;var x=F.x;
  if(F.busy)return;
  if(k=='delok'){F.busy=1;F.del=0;F.msg='刪除中…';fvDraw();(x.loc?Promise.resolve(window.bosfs&&bosfs.trash?bosfs.trash(x.path):Promise.reject(new Error('請先更新電腦程式才能在這裡刪除'))):gasCall({op:'ftrash',id:x.id}))
    .then(function(){x.gone=1;var af=F.after;fvClose();if(af)af(x);else gfRedraw()}).catch(function(e){if(FV===F)fvMsg(errText(e,'刪除失敗，請稍後再試'))});return}
+ if(k=='sh'){F.busy=1;F.msg='準備分享中…';fvDraw();fbShare([x],function(t){if(FV===F){F.msg=t;fvDraw()}}).then(function(t){if(FV===F)fvMsg(t)},function(e){if(FV===F)fvMsg(errText(e,'分享失敗，請稍後再試'))});return}
  if(k=='dl'){F.busy=1;F.msg='下載中…';fvDraw();
   if(x.loc){var dl=FX.dl;if(!dl||!window.bosfs){fvMsg('找不到下載資料夾');return}Promise.resolve(bosfs.copy([x.path],dl)).then(function(R){var r=R&&R[0];if(r&&r.error)throw new Error(r.error);fvMsg('已存到下載資料夾')}).catch(function(e){fvMsg(errText(e,'下載失敗，請再試一次'))});return}
   fvBytes().then(function(o){var mm=o.m||fvMime(x),N=window.BosNative;
@@ -2892,6 +2935,33 @@ function fvAct(k){var F=FV;if(!F)return;var x=F.x;
    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(F.txt).then(ok,old);else old();return}
   if(!F.src){fvMsg('圖片還在載入，好了再複製');return}F.busy=1;
   var im=new Image();im.onload=function(){var cv=document.createElement('canvas');cv.width=im.naturalWidth;cv.height=im.naturalHeight;cv.getContext('2d').drawImage(im,0,0);cpImg(cv).then(function(r){fvMsg(r?'已複製圖片':'複製失敗，請再試一次')})};im.onerror=function(){fvMsg('複製失敗，請再試一次')};im.src=F.src;return}}
+/* ---------- 檔案共用動作：下載、分享（小視窗、雲端搜尋結果、雲端檔案、相簿、檔案總管同一套） ---------- */
+var FBP=null;
+function fbKey(X){return X.map(function(x){return x.loc?x.path:x.id}).join('|')}
+function fbOne(x){if(x.loc){var k=fvKind(x);
+  if(k=='img'&&window.bosfs&&bosfs.img)return Promise.resolve(bosfs.img(x.path)).then(function(u){if(!u)throw new Error('讀不到「'+x.name+'」');var c=u.indexOf(',');return{d:u.slice(c+1),m:u.slice(5,u.indexOf(';')),name:x.name}});
+  if(k=='txt'&&window.bosfs)return Promise.resolve(bosfs.read(x.path)).then(function(o){if(!o||o.text==null)throw new Error('讀不到「'+x.name+'」');return{d:btoa(unescape(encodeURIComponent(o.text))),m:'text/plain',name:x.name}});
+  return Promise.reject(new Error('電腦上的「'+x.name+'」只能下載，不能分享'))}
+ return gasCall({op:'raw',id:x.id}).then(function(j){return{d:j.d,m:j.m||fvMime(x),name:x.name}},function(e){if(e&&e.big&&fvKind(x)=='img')return gasCall({op:'img',id:x.id,s:2400}).then(function(j){return{d:j.d,m:j.m||'image/jpeg',name:String(x.name).replace(/\.[^.]+$/,'')+'.jpg'}});if(e&&e.big)throw new Error('「'+x.name+'」太大，請在雲端開啟');throw e})}
+function fbSave(o){var N=window.BosNative;if(N&&N.saveFile){var r='';try{r=N.saveFile(o.d,o.m,o.name)}catch(e){r='fail'}return r==='ok'}
+ try{var u=URL.createObjectURL(fvB64toBlob(o.d,o.m)),a=document.createElement('a');a.href=u;a.download=o.name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},60000);return true}catch(e){return false}}
+/* 下載：電腦上的檔案複製到「下載」資料夾；雲端的檔案手機存到「下載」、電腦與網頁用瀏覽器下載；資料夾略過 */
+function fbDl(X,say){var loc=X.filter(function(x){return x.loc&&!x.dir}),cl=X.filter(function(x){return!x.loc&&!x.dir}),dirs=X.length-loc.length-cl.length,ok=0,bad=[],i=0,all=loc.length+cl.length;
+ var p=loc.length?(FX.dl&&window.bosfs?Promise.resolve(bosfs.copy(loc.map(function(x){return x.path}),FX.dl)).then(function(R){(R||[]).forEach(function(r){if(r&&r.error)bad.push(r.error);else ok++})}):Promise.resolve(loc.forEach(function(){bad.push('找不到下載資料夾')}))):Promise.resolve();
+ function next(){if(i>=cl.length)return;var x=cl[i++];say('下載中 '+(ok+bad.length+1)+'／'+all+'…');
+  return fbOne(x).then(function(o){if(fbSave(o))ok++;else bad.push('「'+x.name+'」下載失敗')},function(e){if(e&&e.pw)throw e;bad.push(errText(e,'「'+x.name+'」下載失敗'))}).then(next)}
+ return p.then(next).then(function(){var a=[];if(ok)a.push(window.BosNative&&!loc.length?'已存到手機的「下載」資料夾，共 '+ok+' 個':loc.length&&!cl.length?'已存到電腦的「下載」資料夾，共 '+ok+' 個':'已下載 '+ok+' 個');if(bad.length)a.push(bad.length+' 個沒下載（'+bad[0]+'）');if(dirs)a.push('資料夾不能下載，已略過');return a.join('；')||'沒有可以下載的檔案'})}
+/* 分享：手機 APP 用分享選單；瀏覽器能分享檔案就用裝置分享；不能分享的裝置提示改用下載 */
+function fbShareData(F,note,key){var N=window.BosNative;if(!F.length)return Promise.resolve(note||'沒有可以分享的檔案');
+ if(N&&N.shareFiles){var r='';try{r=N.shareFiles(JSON.stringify(F))}catch(e){r='fail'}return Promise.resolve(r==='ok'?(note||''):'分享沒有打開，請再試一次')}
+ var files=[];try{files=F.map(function(f){return new File([fvB64toBlob(f.d,f.m)],f.name,{type:f.m})})}catch(e){}
+ var ok=false;try{ok=files.length&&navigator.canShare&&navigator.canShare({files:files})}catch(e){}
+ if(ok)return navigator.share({files:files}).then(function(){FBP=null;return note||''},function(e){if(e&&e.name=='AbortError')return'';if(e&&e.name=='NotAllowedError'){FBP={k:key,F:F};return'檔案準備好了，請再按一次「分享」'}return'這台裝置沒辦法分享'+(F.length>1?'多個檔案':'這個檔案')+'，可以用下載'});
+ return Promise.resolve('這台裝置沒有分享選單，可以用下載')}
+function fbShare(X,say){var L=X.filter(function(x){return!x.dir}),key=fbKey(L),F=[],bad=[],i=0;
+ if(FBP&&FBP.k==key){var F0=FBP.F;FBP=null;return fbShareData(F0,'',key)}
+ function next(){if(i>=L.length)return Promise.resolve();var x=L[i++];say('準備分享 '+i+'／'+L.length+'…');return fbOne(x).then(function(o){F.push(o)},function(e){if(e&&e.pw)throw e;bad.push(errText(e,'「'+x.name+'」讀不到'))}).then(next)}
+ return next().then(function(){var n=[];if(bad.length)n.push(bad.length+' 個沒辦法分享（'+bad[0]+'）');if(L.length<X.length)n.push('資料夾不能分享，已略過');return fbShareData(F,n.join('；'),key)})}
 /* 雲端硬碟搜尋（2026 gemini、WebOS 資料夾）：電腦程式先搜電腦上同步的雲端硬碟資料夾，連線後一定同時搜雲端（Google 雲端硬碟本身的搜尋），
    兩邊合併；電腦上還沒同步到、或資料夾太大搜不完的檔案，由雲端補上。手機、網頁版搜雲端。 */
 function cloudFind(toks){var fs=hasFs(),loc=fs?driveFind(toks).catch(function(){return[]}):Promise.resolve([]),auth=false,
@@ -3343,7 +3413,7 @@ function dayTint(root){Array.prototype.forEach.call(root.querySelectorAll('table
 var CP_LAST={};var CP_SEP='\n----------------------------------------\n\n';
 /* 取元素文字：<br> 與區塊元素換行，按鈕、看路線、這兩個按鈕本身都不算 */
 function cpTxt(el){var out='';(function walk(n){if(n.nodeType==3){out+=n.nodeValue.replace(/\s+/g,' ');return}if(n.nodeType!=1)return;var t=n.tagName;
- if(t=='BR'){out+='\n';return}if(n.classList.contains('cdel')||n.classList.contains('gone')||n.classList.contains('rdok')||n.classList.contains('rdm'))return;if(t=='BUTTON'||t=='SCRIPT'||t=='STYLE'||t=='IMG'||t=='IFRAME'||n.classList.contains('cpr')||n.classList.contains('rtb')||n.classList.contains('rtl')||n.hidden)return;
+ if(t=='BR'){out+='\n';return}if(n.classList.contains('cdel')||n.classList.contains('mxc')||n.classList.contains('gone')||n.classList.contains('rdok')||n.classList.contains('rdm'))return;if(t=='BUTTON'||t=='SCRIPT'||t=='STYLE'||t=='IMG'||t=='IFRAME'||n.classList.contains('cpr')||n.classList.contains('rtb')||n.classList.contains('rtl')||n.hidden)return;
  var pc=n.parentNode&&n.parentNode.classList?n.parentNode.classList:null,line=t=='SPAN'&&pc&&pc.contains('sm'),gap=/(^| )(agr|itr|card)( |$)/.test(n.className||'');
  var blk=line||/^(DIV|P|H\d|LI|TR|UL|OL|SECTION)$/.test(t);if(blk&&out&&!/\n$/.test(out))out+='\n';
  for(var c=n.firstChild;c;c=c.nextSibling)walk(c);
@@ -3352,7 +3422,7 @@ function cpTxt(el){var out='';(function walk(n){if(n.nodeType==3){out+=n.nodeVal
  return out.split('\n').map(function(l){return l.replace(/\t+$/,'').replace(/[ \t]+$/,'').replace(/^ +/,'')}).join('\n').replace(/\n{3,}/g,'\n\n').trim()}
 function cpCell(c){return cpTxt(c).replace(/\t/g,' ').replace(/ +\n/g,'\n').trim()}
 /* 表格整理成：表頭＋每列（分組列另外標出） */
-function cpTable(t){var R=Array.prototype.slice.call(t.rows),head=[],rows=[],nd=function(cs){return Array.prototype.filter.call(cs,function(c){return!c.classList.contains('cdel')})};
+function cpTable(t){var R=Array.prototype.slice.call(t.rows),head=[],rows=[],nd=function(cs){return Array.prototype.filter.call(cs,function(c){return!c.classList.contains('cdel')&&!c.classList.contains('mxc')})};
  if(R.length&&R[0].querySelector('th')&&!R[0].querySelector('td')){head=nd(R[0].cells).map(cpCell);R=R.slice(1)}
  R.forEach(function(r){if(r.offsetParent===null&&r.style.display=='none'||r.classList.contains('gone'))return;var cs=nd(r.cells);if(!cs.length)return;
   if(cs.length==1&&(cs[0].colSpan>1||head.length>1)){rows.push({g:cpCell(cs[0]),el:cs[0]});return}
@@ -3802,7 +3872,7 @@ function clSort(a,b){return String(a.name).localeCompare(String(b.name),'zh-Hant
 function clHtml(){var d=CL.d,h='<div class="nocp"></div>';
  if(d){h+='<div class="clpath">'+d.path.map(function(p,i){return(i?'<span class="clsep">›</span>':'')+(i<d.path.length-1?'<button class="clpb" data-cl="go" data-id="'+esc(p.id)+'">'+esc(p.name)+'</button>':'<span class="clpc">'+esc(p.name)+'</span>')}).join('')+'</div>'}
  if(CL.mode){var M=CL.mode;h+='<div class="clmode"><div>'+(M.op=='move'?'搬移':'複製')+(M.ids?esc(M.name):'「'+esc(M.name)+'」')+'：進到要放的資料夾再按下面的按鈕</div><div class="acts"><button class="pri" data-cl="here"'+(CL.busy?' disabled':'')+'>'+(M.op=='move'?'搬到這裡':'複製到這裡')+'</button><button class="sec" data-cl="mcancel">取消</button></div></div>'}
- else if(d&&CL.sel){var n=Object.keys(CL.sel).length;h+='<div class="clmode clmulti"><div>已選 '+n+' 項</div>'+(CL.del=='*'?'<div class="clacts cldel"><span>選的 '+n+' 項丟進雲端垃圾桶，30 天內可以救回</span><button class="clno" data-cl="mdelok">確定刪除</button><button class="clok" data-cl="dcancel">取消</button></div>':'<div class="acts"><button class="sec" data-cl="mall">全選</button><button class="sec" data-cl="mmove"'+(n?'':' disabled')+'>搬移</button><button class="sec" data-cl="mcopy"'+(n?'':' disabled')+'>複製</button><button class="sec" data-cl="mdel"'+(n?'':' disabled')+'>刪除</button><button class="sec" data-cl="moff">取消多選</button></div>')+'</div>'}
+ else if(d&&CL.sel){var n=Object.keys(CL.sel).length;h+='<div class="clmode clmulti"><div>已選 '+n+' 項</div>'+(CL.del=='*'?'<div class="clacts cldel"><span>選的 '+n+' 項丟進雲端垃圾桶，30 天內可以救回</span><button class="clno" data-cl="mdelok">確定刪除</button><button class="clok" data-cl="dcancel">取消</button></div>':'<div class="acts"><button class="sec" data-cl="mall">全選</button><button class="sec" data-cl="mdl"'+(n?'':' disabled')+'>下載</button><button class="sec" data-cl="msh"'+(n?'':' disabled')+'>分享</button><button class="sec" data-cl="mmove"'+(n?'':' disabled')+'>搬移</button><button class="sec" data-cl="mcopy"'+(n?'':' disabled')+'>複製</button><button class="sec" data-cl="mdel"'+(n?'':' disabled')+'>刪除</button><button class="sec" data-cl="moff">取消多選</button></div>')+'</div>'}
  else if(d)h+='<div class="acts clbar"><button class="pri" data-cl="upl">上傳檔案</button><button class="sec" data-cl="new">新增資料夾</button><button class="sec" data-cl="mon">多選</button></div>';
  if(CL.ups.length){h+='<div class="clups">'+CL.ups.map(function(u){var c=u.err?'#ef5a5a':u.done?'#3fbf74':'#f0b429';return'<div class="clu"><span class="clbarx"><i style="width:'+Math.round((u.done?1:u.p)*100)+'%;background:'+c+'"></i></span><div class="clun">'+esc(u.name)+'</div><div class="clus" style="color:'+c+'">'+esc(u.err||(u.done?'已上傳到「'+u.to+'」':'上傳中 '+Math.round(u.p*100)+'%'))+'</div></div>'}).join('')+(CL.ups.every(function(u){return u.done||u.err})?'<div class="acts"><button class="sec" data-cl="uclear">清掉上傳清單</button></div>':'')+'</div>'}
  if(CL.msg)h+='<div class="hint">'+esc(CL.msg)+'</div>';
@@ -3817,7 +3887,7 @@ function clHtml(){var d=CL.d,h='<div class="nocp"></div>';
   if(CL.open==x.id&&!CL.mode){
    if(CL.del==x.id)r+='<div class="clacts cldel"><span>丟進雲端垃圾桶，30 天內可以救回</span><button class="clno" data-cl="delok" data-id="'+id+'">確定刪除</button><button class="clok" data-cl="dcancel">取消</button></div>';
    else if(x.lock)r+='<div class="clacts"><button data-cl="item" data-id="'+id+'">打開</button><span class="cllk">這個資料夾是固定用的，不能改名、搬移、刪除</span></div>';
-   else r+='<div class="clacts"><button data-cl="item" data-id="'+id+'">打開</button>'+(!x.dir&&clDocOk(x)?'<button data-cl="gopen" data-id="'+id+'">在雲端開啟</button>':'')+'<button data-cl="ren" data-id="'+id+'">改名</button>'+(x.dir?'':'<button data-cl="copy" data-id="'+id+'">複製</button>')+'<button data-cl="move" data-id="'+id+'">搬移</button><button data-cl="del" data-id="'+id+'">刪除</button></div>'}
+   else r+='<div class="clacts"><button data-cl="item" data-id="'+id+'">打開</button>'+(!x.dir&&clDocOk(x)?'<button data-cl="gopen" data-id="'+id+'">在雲端開啟</button>':'')+'<button data-cl="ren" data-id="'+id+'">改名</button>'+(x.dir?'':'<button data-cl="dl" data-id="'+id+'">下載</button><button data-cl="sh" data-id="'+id+'">分享</button><button data-cl="copy" data-id="'+id+'">複製</button>')+'<button data-cl="move" data-id="'+id+'">搬移</button><button data-cl="del" data-id="'+id+'">刪除</button></div>'}
   return r}).join('')+'</div>';
  return h}
 function clFind(id){var d=CL.d;if(!d)return null;for(var i=0;i<d.dirs.length;i++)if(d.dirs[i].id==id)return d.dirs[i];for(i=0;i<d.files.length;i++)if(d.files[i].id==id)return d.files[i];return null}
@@ -3852,6 +3922,7 @@ function clClick(k,id){if(CL.busy&&k!='mcancel')return;var x=id?clFind(id):null;
  if(k=='pick'){if(!x||x.lock){CL.msg=x&&x.lock?'固定用的資料夾不能選':'';clView();return}CL.msg='';if(CL.sel[id])delete CL.sel[id];else CL.sel[id]=1;clView();return}
  if(k=='mall'){var A=CL.d.dirs.concat(CL.d.files).filter(function(y){return!y.lock}),all=A.every(function(y){return CL.sel[y.id]});CL.sel={};if(!all)A.forEach(function(y){CL.sel[y.id]=1});clView();return}
  if(k=='mdel'){CL.del='*';clView();return}
+ if(k=='dl'||k=='sh'||k=='mdl'||k=='msh'){var X=(k=='dl'||k=='sh')?(x?[x]:[]):Object.keys(CL.sel||{}).map(clFind).filter(Boolean);if(!X.length)return;clFile(k=='dl'||k=='mdl'?'dl':'sh',X.map(function(y){return{id:y.id,name:y.name,mime:y.mime,size:y.size,dir:y.dir}}));return}
  if(k=='mdelok'){var I=Object.keys(CL.sel);CL.del='';CL.sel=null;clSeq(I.map(function(i){return{op:'trash',id:i}}));return}
  if(k=='mmove'||k=='mcopy'){var J=Object.keys(CL.sel);if(k=='mcopy')J=J.filter(function(i){var y=clFind(i);return y&&!y.dir});if(!J.length){CL.msg='資料夾不能複製，請選檔案';clView();return}CL.mode={op:k=='mmove'?'move':'copy',ids:J,name:' '+J.length+' 項',from:CL.d.id};CL.sel=null;clView();return}
  if(k=='more'){CL.open=CL.open==id?'':id;CL.del='';CL.edit='';clView();return}
@@ -3867,8 +3938,10 @@ function clClick(k,id){if(CL.busy&&k!='mcancel')return;var x=id?clFind(id):null;
  if(k=='delok'){CL.del='';CL.open='';clDo({op:'trash',id:id});return}
  if(k=='move'||k=='copy'){if(!x)return;CL.mode={op:k,id:id,name:x.name,from:CL.d.id};CL.open='';clView();return}
  if(k=='mcancel'){CL.mode=null;clView();return}
- if(k=='here'){var M=CL.mode;if(!M)return;if(M.op=='move'&&M.from==CL.d.id){CL.mode=null;CL.msg='已經在這個資料夾裡了';clView();return}
-  CL.mode=null;if(M.ids){var inP={};CL.d.path.forEach(function(p){inP[p.id]=1});var I=M.ids.filter(function(i){return!inP[i]});if(I.length<M.ids.length)CL.msg='資料夾不能搬進自己裡面，那些已略過';if(!I.length){clView();return}clSeq(I.map(function(i){return{op:M.op,id:i,to:CL.d.id}}),I.length<M.ids.length?CL.msg:'');return}clDo({op:M.op,id:M.id,to:CL.d.id},function(){CL.msg=''});return}}
+ if(k=='here'){var M=CL.mode;if(!M)return;if(M.op=='move'&&!M.ext&&M.from==CL.d.id){CL.mode=null;CL.msg='已經在這個資料夾裡了';clView();return}
+  CL.mode=null;if(M.ids){if(M.ext){clSeq(M.ids.map(function(i){return{op:M.op=='move'?'fmove':'fcopy',id:i,to:CL.d.id}}));if(M.done)M.done();return}var inP={};CL.d.path.forEach(function(p){inP[p.id]=1});var I=M.ids.filter(function(i){return!inP[i]});if(I.length<M.ids.length)CL.msg='資料夾不能搬進自己裡面，那些已略過';if(!I.length){clView();return}clSeq(I.map(function(i){return{op:M.ext?(M.op=='move'?'fmove':'fcopy'):M.op,id:i,to:CL.d.id}}),I.length<M.ids.length?CL.msg:'');return}clDo({op:M.op,id:M.id,to:CL.d.id},function(){CL.msg=''});return}}
+/* 雲端檔案的下載、分享（跟雲端搜尋結果、相簿同一套） */
+function clFile(op,X){CL.busy=1;var say=function(t){CL.msg=t;clView()};(op=='dl'?fbDl(X,say):fbShare(X,say)).then(function(t){CL.busy=0;CL.msg=t;clView()},function(e){clErr(e,function(){clFile(op,X)})})}
 /* 多選：一項一項處理，處理完重新整理，失敗的列出來 */
 function clSeq(O,note){var i=0,bad=0;CL.busy=1;function next(){if(i>=O.length){CL.busy=0;CL.after=[note||'',bad?bad+' 項沒有處理成功，請再試一次':''].filter(Boolean).join('；');clReload();return}var o=O[i++];CL.msg='處理中 '+i+'／'+O.length+'…';clView();
  gasCall(o).then(next,function(e){if(e&&e.pw){CL.busy=0;clErr(e,function(){clSeq(O.slice(i-1))});return}bad++;next()})}next()}
@@ -3925,7 +3998,7 @@ function alHtml(){var h='<div class="nocp"></div>';
  h+='<div class="alcats"><button class="alc'+(AL.cat?'':' on')+'" data-al="cat" data-c="" style="--c:#7c8ea3">全部 '+L.length+'</button>'+UP_CATS.map(function(c){return'<button class="alc'+(AL.cat==c?' on':'')+'" data-al="cat" data-c="'+esc(c)+'" style="--c:'+UP_COL[c]+'">'+esc(c)+' '+(n[c]||0)+'</button>'}).join('')+'</div>';
  h+='<div class="alsort"><span>排列</span>'+AL_SORT.map(function(s){return'<button class="als'+(AL.sort==s[0]?' on':'')+'" data-al="sort" data-s="'+s[0]+'">'+s[1]+'</button>'}).join('')+'</div>';
  if(AL.pick)h+='<div class="clmode"><div>要放進哪個類別？</div><div class="alpk">'+UP_CATS.map(function(c){return'<button data-al="upc" data-c="'+esc(c)+'" style="background:'+UP_COL[c]+'">'+esc(c)+'</button>'}).join('')+'<button class="sec" data-al="upx">取消</button></div></div>';
- else if(AL.sel){var sn=Object.keys(AL.sel).length;h+='<div class="clmode clmulti"><div>已選 '+sn+' 張</div>'+(AL.del=='*'?'<div class="clacts cldel"><span>選的 '+sn+' 張丟進雲端垃圾桶，30 天內可以救回</span><button class="clno" data-al="mdelok">確定刪除</button><button class="clok" data-al="dcancel">取消</button></div>':'<div class="acts"><button class="sec" data-al="mall">全選</button><button class="sec" data-al="mshare"'+(sn&&!AL.busy?'':' disabled')+'>分享</button><button class="sec" data-al="mdel"'+(sn&&!AL.busy?'':' disabled')+'>刪除</button><button class="sec" data-al="moff">取消多選</button></div>')+'</div>'}
+ else if(AL.sel){var sn=Object.keys(AL.sel).length;h+='<div class="clmode clmulti"><div>已選 '+sn+' 張</div>'+(AL.del=='*'?'<div class="clacts cldel"><span>選的 '+sn+' 張丟進雲端垃圾桶，30 天內可以救回</span><button class="clno" data-al="mdelok">確定刪除</button><button class="clok" data-al="dcancel">取消</button></div>':(AL.mv?alMvBar():'<div class="acts"><button class="sec" data-al="mall">全選</button><button class="sec" data-al="mshare"'+(sn&&!AL.busy?'':' disabled')+'>分享</button><button class="sec" data-al="mdl"'+(sn&&!AL.busy?'':' disabled')+'>下載</button><button class="sec" data-al="mcp"'+(sn&&!AL.busy?'':' disabled')+'>複製到…</button><button class="sec" data-al="mmv"'+(sn&&!AL.busy?'':' disabled')+'>搬到…</button><button class="sec" data-al="mdel"'+(sn&&!AL.busy?'':' disabled')+'>刪除</button><button class="sec" data-al="moff">取消多選</button></div>'))+'</div>'}
  else h+='<div class="acts clbar"><button class="pri" data-al="upl">上傳照片'+(AL.cat?'到'+esc(AL.cat):'')+'</button><button class="sec" data-al="mon">多選</button><button class="sec" data-al="map">照片地圖</button></div>';
  if(AL.ups.length){h+='<div class="clups">'+AL.ups.map(function(u){var c=u.err?'#ef5a5a':u.done?'#3fbf74':'#f0b429';return'<div class="clu"><span class="clbarx"><i style="width:'+Math.round((u.done?1:u.p)*100)+'%;background:'+c+'"></i></span><div class="clun">'+esc(u.name)+'</div><div class="clus" style="color:'+c+'">'+esc(u.err||(u.done?'已上傳到「'+u.cat+'」'+(u.stamp?'，編年史蓋了「'+u.stamp+'」的章':''):u.st||'上傳中 '+Math.round(u.p*100)+'%'))+'</div></div>'}).join('')+(AL.ups.every(function(u){return u.done||u.err})?'<div class="acts"><button class="sec" data-al="uclear">清掉上傳清單</button></div>':'')+'</div>'}
  if(AL.msg)h+='<div class="hint">'+esc(AL.msg)+'</div>';
@@ -3944,7 +4017,8 @@ function alViewer(){var V=AL.V,x=V[AL.v];var h='<div class="alv">';
  h+='<div class="alvn">'+esc(x.name)+'<span>'+(AL.v+1)+' / '+V.length+'</span></div>';
  h+='<div class="alinfo"><div><span>類別</span>'+alTag(x.cat,UP_COL[x.cat])+'</div><div><span>建立</span>'+esc(fmTime(x.time))+'</div><div><span>修改</span>'+esc(fmTime(x.mtime||x.time))+'</div><div><span>大小</span>'+esc(fmSize(x.size))+'</div><div><span>檔案類別</span>'+alTag(alType(x),alTC(alType(x)))+'</div></div>';
  if(AL.del)h+='<div class="clacts cldel alcf"><span>丟進雲端垃圾桶，30 天內可以救回</span><button class="clno" data-al="delok">確定刪除</button><button class="clok" data-al="dcancel">取消</button></div>';
- else h+='<div class="acts"><button class="pri" data-al="share"'+(AL.busy?' disabled':'')+'>分享</button><button class="sec" data-al="del"'+(AL.busy?' disabled':'')+'>刪除</button></div>';
+ else if(AL.mv)h+=alMvBar();
+ else h+='<div class="acts"><button class="pri" data-al="share"'+(AL.busy?' disabled':'')+'>分享</button><button class="sec" data-al="dl1"'+(AL.busy?' disabled':'')+'>下載</button><button class="sec" data-al="cpi"'+(AL.busy?' disabled':'')+'>複製圖片</button><button class="sec" data-al="cp1"'+(AL.busy?' disabled':'')+'>複製到…</button><button class="sec" data-al="mv1"'+(AL.busy?' disabled':'')+'>搬到…</button><button class="sec" data-al="del"'+(AL.busy?' disabled':'')+'>刪除</button></div>';
  if(AL.shr&&AL.shr.id==x.id){var S=AL.shr;h+='<div class="alsh">'+(S.again?'<div class="acts"><button class="pri" data-al="share2">分享這張</button></div>':'')+'<div class="acts">'+(S.dl?'<button data-al="dl">下載'+(S.small?'大圖':'原圖')+'</button>':'')+'<button data-al="cpi">複製圖片</button></div></div>'}
  if(AL.vmsg)h+='<div class="hint">'+esc(AL.vmsg)+'</div>';
  return h+'</div>'}
@@ -3965,7 +4039,7 @@ function alThumbs(){var my=++AL.tseq;
 function alBig(x){if(AL.big[x.id]||x.bl)return;x.bl=1;
  gasCall({op:'img',id:x.id,s:1600}).then(function(j){x.bl=0;AL.big[x.id]='data:'+j.m+';base64,'+j.d;if(alOn()&&AL.v>=0&&AL.V[AL.v]==x)alView()})
  .catch(function(e){x.bl=0;if(e&&e.pw){alErr(e,function(){alBig(x)});return}if(alOn()&&AL.v>=0&&AL.V[AL.v]==x){AL.vmsg=errText(e,'大圖讀不到，請稍後再試');alView()}})}
-function alShow(i){AL.v=i;AL.del=0;AL.vmsg='';AL.shr=null;alView();var x=AL.V[i];if(x)alBig(x);var d=$('dv');if(d)d.scrollTop=0}
+function alShow(i){AL.v=i;AL.del=0;AL.mv=null;AL.vmsg='';AL.shr=null;alView();var x=AL.V[i];if(x)alBig(x);var d=$('dv');if(d)d.scrollTop=0}
 function alB2blob(b64,m){var s=atob(b64),n=s.length,u=new Uint8Array(n);for(var i=0;i<n;i++)u[i]=s.charCodeAt(i);return new Blob([u],{type:m})}
 function alShareNow(){var S=AL.shr;if(!S)return;var file;try{file=new File([alB2blob(S.d,S.m)],S.name,{type:S.m})}catch(e){file=null}
  if(file&&navigator.canShare&&navigator.share){var ok=false;try{ok=navigator.canShare({files:[file]})}catch(e){}
@@ -4015,7 +4089,7 @@ function alClick(k,b){var x=AL.v>=0?AL.V[AL.v]:null;
  if(k=='upx'){AL.pick=0;alView();return}
  if(k=='uclear'){AL.ups=AL.ups.filter(function(u){return!(u.done||u.err)});alView();return}
  if(k=='mon'){AL.sel={};AL.del=0;alView();return}
- if(k=='moff'){AL.sel=null;AL.del=0;alView();return}
+ if(k=='moff'){AL.sel=null;AL.del=0;AL.mv=null;alView();return}
  if(k=='pick'){var y=AL.V[+b.getAttribute('data-i')];if(!y)return;if(AL.sel[y.id])delete AL.sel[y.id];else AL.sel[y.id]=1;alView();return}
  if(k=='mall'){var A=alList(),all=A.length&&A.every(function(z){return AL.sel[z.id]});AL.sel={};if(!all)A.forEach(function(z){AL.sel[z.id]=1});alView();return}
  if(k=='map'){vLevel({f:function(){AL.map=0;AL.mapObj=null;alView()}});AL.map=1;AL.mapObj=null;AL.sel=null;alView(true);return}
@@ -4023,7 +4097,12 @@ function alClick(k,b){var x=AL.v>=0?AL.V[AL.v]:null;
  if(k=='mapx'){if(VH.length){$('vx').onclick();return}AL.map=0;AL.mapObj=null;alView();return}
  if(k=='mapopen'){var mi=-1;AL.V=alList();AL.V.forEach(function(z,j){if(z.id==b.getAttribute('data-id'))mi=j});if(mi<0)return;AL.map=0;AL.mapObj=null;vLevel({f:function(){AL.v=-1;AL.map=1;AL.mapObj=null;alView(true)}});alShow(mi);return}
  if(AL.busy)return;
- if(k=='mdel'){AL.del='*';alView();return}
+ if(k=='mdel'){AL.del='*';AL.mv=null;alView();return}
+ if(k=='mdl'||k=='dl1'){var DX=k=='dl1'?(x?[x]:[]):(AL.L||[]).filter(function(z){return AL.sel&&AL.sel[z.id]});if(!DX.length)return;AL.busy=1;var say=function(t){if(k=='dl1')AL.vmsg=t;else AL.msg=t;alView()};
+  fbDl(DX,say).then(function(t){AL.busy=0;say(t)},function(e){AL.busy=0;AL.vmsg='';alErr(e,function(){alClick(k,b)})});return}
+ if(k=='mcp'||k=='mmv'||k=='cp1'||k=='mv1'){var ids=(k=='cp1'||k=='mv1')?(x?[x.id]:[]):Object.keys(AL.sel||{});if(!ids.length)return;AL.mv={op:k=='mcp'||k=='cp1'?'copy':'move',ids:ids,one:k=='cp1'||k=='mv1'};AL.del=0;alView();return}
+ if(k=='mvx'){AL.mv=null;alView();return}
+ if(k=='mvc'){alMv(b.getAttribute('data-c'));return}
  if(k=='mdelok'){alMulti('del');return}
  if(k=='mshare'){alMulti('share');return}
  if(k=='share'&&x){alShare(x);return}
@@ -4037,6 +4116,17 @@ function albumStart(cat){alBind();AL.sel=null;AL.map=0;AL.mapObj=null;AL.v=-1;AL
 /* 手機首頁「相簿」項目：點了直接開相簿，返回鍵回首頁 */
 NATIVE['相簿']=function(){VNEW='new';albumStart('');VNEW=0};
 
+/* 複製、搬到其他類別：搬移時行程試算表那一筆的類別跟著改；複製的另外記一筆 */
+function alMvBar(){var M=AL.mv,X=(AL.L||[]).filter(function(z){return M.ids.indexOf(z.id)>=0}),cur={};X.forEach(function(z){cur[z.cat]=1});var C=UP_CATS.filter(function(c){return M.op=='copy'||!(Object.keys(cur).length==1&&cur[c])});
+ return'<div class="clmode"><div>'+(M.op=='copy'?'複製':'搬移')+' '+X.length+' 張到哪個類別？</div><div class="alpk">'+C.map(function(c){return'<button data-al="mvc" data-c="'+esc(c)+'" style="background:'+UP_COL[c]+'">'+esc(c)+'</button>'}).join('')+'<button class="sec" data-al="mvx">取消</button></div></div>'}
+function alMv(cat){var M=AL.mv;if(!M||!cat)return;var X=(AL.L||[]).filter(function(z){return M.ids.indexOf(z.id)>=0&&!(M.op=='move'&&z.cat==cat)}),i=0,ok=0,bad=0,side=upSide();AL.mv=null;AL.busy=1;
+ var say=function(t){if(M.one)AL.vmsg=t;else AL.msg=t;alView()};if(!X.length){AL.busy=0;say('已經在「'+cat+'」了');return}
+ (function next(){if(i>=X.length){AL.busy=0;if(!M.one)AL.sel=null;say((M.op=='copy'?'已複製 ':'已搬移 ')+ok+' 張到「'+cat+'」'+(bad?'，'+bad+' 張沒有成功，請再試一次':''));if(M.op=='copy')alLoad2();return}
+  var x=X[i++];say((M.op=='copy'?'複製中 ':'搬移中 ')+i+'／'+X.length+'…');
+  gasCall({op:M.op=='copy'?'fcopy':'fmove',id:x.id,cat:cat}).then(function(r){if(M.op=='move'){x.cat=cat;ok++;return}var S=upStamp(new Date());return gasCall({op:'uprec',fileId:r.id,cat:cat,side:side,date:S.date,time:S.time,y:S.y,m:S.m,id:S.id+String(Math.floor(Math.random()*900)+100)}).then(function(){ok++})})
+  .then(next,function(e){if(e&&e.pw){AL.busy=0;AL.mv=M;alErr(e,function(){alMv(cat)});return}bad++;next()})})()}
+/* 複製後重新讀照片清單，不換掉正在看的畫面 */
+function alLoad2(){gasCall({op:'album'}).then(function(j){if(!alOn())return;var cur=AL.v>=0?AL.V[AL.v]:null;AL.L=j.photos||[];if(AL.v<0)alView();else if(cur){AL.V=alList();var n=AL.V.map(function(z){return z.id}).indexOf(cur.id);if(n>=0)AL.v=n}alThumbs()}).catch(function(){})}
 /* 多選：一次刪除或分享多張 */
 function alMulti(op){var I=Object.keys(AL.sel||{}),X=(AL.L||[]).filter(function(x){return I.indexOf(x.id)>=0});if(!X.length)return;AL.busy=1;AL.del=0;
  if(op=='del'){var i=0,bad=0;(function next(){if(i>=X.length){AL.busy=0;AL.sel=null;AL.msg=bad?bad+' 張沒有刪掉，請再試一次':'已刪除 '+X.length+' 張，丟進雲端垃圾桶';alView();return}var x=X[i++];AL.msg='刪除中 '+i+'／'+X.length+'…';alView();
