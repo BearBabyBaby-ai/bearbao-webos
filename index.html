@@ -640,7 +640,7 @@ html.m,html.m body{height:auto;min-height:100%}
 
 #q.pwh{-webkit-text-security:disc;text-security:disc}
 /* ===== 一般表格分色（分海、潮汐、日出日落、天氣、航班、收支、提醒、集章、油耗）：每類一色，第一格深底白字，其他格同色淺底黑字 ===== */
-#dv .tb:not(.it){--c:#455a64;--l:#e7edf0;width:auto;max-width:100%;min-width:320px;border-spacing:0 4px}
+#dv .tb:not(.it){--c:#455a64;--l:#e7edf0;width:100%;max-width:100%;min-width:320px;border-spacing:0 4px}
 #dv .tb.t-sea{--c:#00897b;--l:#dcf3ef}
 #dv .tb.t-tide tr.r-hi{--c:#d32f2f;--l:#fde3e1}
 #dv .tb.t-tide tr.r-lo{--c:#1565c0;--l:#e2edfa}
@@ -661,10 +661,10 @@ html.m,html.m body{height:auto;min-height:100%}
 #dv .tb.t-sh a{color:inherit;text-decoration:underline}
 #dv .tb.t-sh .bad{color:#c62828}#dv .tb.t-sh .chg{color:#8a5a00}
 /* 航班表欄寬固定，抵達與出發兩張表上下對齊 */
-#dv .tb.t-fl{table-layout:fixed;width:100%;max-width:660px}
+#dv .tb.t-fl{table-layout:fixed;width:100%;max-width:none}
 #dv .tb.t-fl.t-fa2,#dv .tb.t-fl.t-fd2{table-layout:auto;max-width:none}
 #dv .tb.t-fl.t-fa2 th,#dv .tb.t-fl.t-fd2 th{width:auto!important}
-#dv .tb.t-fl.t-fa2,#dv .tb.t-fl.t-fd2{font-size:13.5px;width:auto}
+#dv .tb.t-fl.t-fa2,#dv .tb.t-fl.t-fd2{font-size:13.5px;width:100%;min-width:max-content}
 #dv .tb.t-fl.t-fa2 th,#dv .tb.t-fl.t-fd2 th{line-height:1.25;vertical-align:bottom}
 #dv .tb.t-fl.t-fa2 td,#dv .tb.t-fl.t-fd2 td,#dv .tb.t-fl.t-fa2 th,#dv .tb.t-fl.t-fd2 th{white-space:nowrap!important;word-break:keep-all!important;padding:8px 7px}
 #dv .res .flsc{overflow-x:auto;max-width:100%}
@@ -720,6 +720,7 @@ html.m,html.m body{height:auto;min-height:100%}
 #dv .res .rdel:hover{background:#ffe3d1}
 #dv .res .rmod{height:30px;padding:0 14px;border-radius:15px;border:1px solid #2f9e44;background:#ebfbee;color:#2b8a3e;font-size:14px;cursor:pointer;font-family:inherit;white-space:nowrap;line-height:28px;margin-right:6px}#dv .res table td.cdel{white-space:nowrap!important;overflow-wrap:normal!important}#dv .res td.cdel .rmod,#dv .res td.cdel .rdel{display:inline-block;vertical-align:middle;float:none}#dv .res .itr .ith .rmod{margin-left:auto;height:28px;line-height:26px}#dv .res .itr .ith .rmod+.rdel{margin-left:0}
 #dv .res .rdel:disabled{opacity:.6;cursor:default}
+.tmbar label{display:flex;align-items:center;gap:10px;font-size:16px}.tmsel{font-size:16px;padding:5px 10px;border-radius:10px;border:1px solid #2f9e44;background:#fff;color:#1b2733;font-family:inherit}
 .hmtab .hmevs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px 6px}.m .hmtab .hmevs{grid-template-columns:repeat(2,minmax(0,1fr))}.hmtab .hmev{display:flex;border-radius:7px;overflow:hidden;white-space:nowrap;font-size:14px;line-height:22px}.hmtab .hmek{color:#fff;padding:2px 6px;flex:0 0 auto;text-align:center}.hmtab .hmet{color:#1b2733;padding:2px 6px;flex:1 1 auto;text-align:center}
 .hmtab .hmdi{display:flex;align-items:center;gap:10px;padding:3px 0;cursor:pointer}.hmtab .hmdi+.hmdi{border-top:1px solid rgba(0,0,0,.08)}.hmtab .hmtg{color:#fff;border-radius:8px;padding:1px 10px;font-size:14px;white-space:nowrap}.hmtab .hmdt{white-space:nowrap;color:#5c4a32}.hmtab .hmdi:hover .hmdn{text-decoration:underline}
 .shpick{position:fixed;z-index:9999;background:#fffaf2;border:1px solid #e2cba6;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.35);min-width:150px}.shpick .sht{font-size:13px;color:#5c4a32;padding:0 4px}.shpick button{height:36px;border-radius:18px;border:0;color:#fff;font-size:15px;cursor:pointer;font-family:inherit;white-space:nowrap}.shpick .shl{background:#06c755}.shpick .shf{background:#1877f2}.shpick .sho{background:#7c8ea3}
@@ -1558,7 +1559,18 @@ function tideTable(from,days){var R=tideRows(),out='',to=addDays(from,days-1),by
  ks.forEach(function(k){var L=by[k],sp=L.map(function(x){return x.sep}).filter(isHM).sort().join('<br>'),mg=L.map(function(x){return x.mer}).filter(isHM).sort().join('<br>'),sf=L.map(function(x){return x.safe}).filter(Boolean).join('\n'),r=L.filter(function(x){return x.rise})[0]||{};
   out+='<tr'+(k==now().key?' class="hl"':'')+'><td>'+dlab(k)+'</td><td class="c-sep">'+(sp||'—')+'</td><td class="c-mer">'+(mg||'—')+'</td><td class="c-safe">'+esc(sf||'—').replace(/\n/g,'<br>')+'</td><td class="c-sun">'+(r.rise||'')+(r.set?'／'+r.set:'')+'</td></tr>'});
  return out+'</table>'}
-function viewTide(from,days){from=from||now().key;days=days||7;show('分海',(days==1?'<h3>'+dlab(from)+'</h3>':'<h3>'+dayWord(from)+'起 '+days+' 天</h3>')+tideTable(from,days),'奎壁山')}
+/* 分海：沒指定天數時照熊寶系統，上方「選擇查詢月份」（這個月到資料最後一個月），預設這個月、從今天起列到月底；選別的月份列整個月。不設上限 */
+function tideLast(){var m='';tideRows().forEach(function(x){if(x.date>m)m=x.date});return m}
+function tideSpan(a,b){return Math.round((new Date(b.replace(/\//g,'-')+'T00:00:00')-new Date(a.replace(/\//g,'-')+'T00:00:00'))/864e5)+1}
+function tideMonth(ym){var t=now().key,last=tideLast(),cur=t.slice(0,7),M=[],y=+cur.slice(0,4),m=+cur.slice(5,7);
+ while(last&&(y+'/'+p2(m))<=last.slice(0,7)){M.push(y+'/'+p2(m));m++;if(m>12){m=1;y++}}
+ if(!ym||M.indexOf(ym)<0)ym=cur;var from=ym==cur?t:ym+'/01',end=new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate(),to=ym+'/'+p2(end);if(last&&to>last)to=last;
+ var sel='<div class="stk tmbar"><label>選擇查詢月份 <select class="tmsel">'+M.map(function(x){return'<option value="'+x+'"'+(x==ym?' selected':'')+'>'+x.slice(0,4)+'年'+x.slice(5)+'月</option>'}).join('')+'</select></label></div>';
+ return sel+(to>=from?tideTable(from,tideSpan(from,to)):'<div class="hint">這個月沒有分海資料</div>')}
+function viewTide(from,days){if(!days&&(!from||from==now().key)){show('分海',tideMonth(''),'奎壁山');tmBind();return}
+ from=from||now().key;if(!days){var last=tideLast();days=last>from?tideSpan(from,last):1}
+ show('分海',(days==1?'<h3>'+dlab(from)+'</h3>':'<h3>'+dayWord(from)+'起到 '+dlab(addDays(from,days-1))+'，共 '+days+' 天</h3>')+tideTable(from,days),'奎壁山')}
+function tmBind(){var s=document.querySelector('#dv .tmsel');if(!s)return;s.onchange=function(){var r=document.querySelector('#dv .res');if(!r)return;r.innerHTML=tideMonth(s.value);if(MOB)mFit($('dv'));try{var c=r.querySelector('.cpr');if(c)c.remove();cpRow()}catch(e){}$('dv').scrollTop=0;tmBind()}}
 /* 航班表照「澎湖機場即時航班」（抵達航班、出發航班工作表）欄位：表定、異動後、實際分開列，異動後有填才上色；顏色依航空公司加航線（城市）區分，第一格深底白字、整列同色淺底 */
 var FLC={'華信|臺北':'#6741d9','華信|臺中':'#ad1457','華信|高雄':'#c62828','華信|金門':'#4a148c','華信|臺南':'#880e4f','華信|嘉義':'#7b1fa2',
  '立榮|臺北':'#2b8a3e','立榮|臺中':'#00838f','立榮|嘉義':'#827717','立榮|臺南':'#5d4037','立榮|高雄':'#e65100','立榮|金門':'#37474f',
@@ -1846,7 +1858,7 @@ function ask(raw){var q=raw.trim();if(!q){$('vx').onclick();return}
  if(has(/日出|日落|日沒|太陽.{0,4}(?:下山|出來|升起)|天亮|天黑/)&&!has(/分海|摩西|潮/)){viewSun(P.key||now().key,P.key?P.days:1);return}
  if(has(/漲潮|退潮|滿潮|乾潮/)&&(has(/現在|目前|正在/)||has(/什麼時候|幾點|何時|時間/))&&P.days==1){tideAns(q,P.key||now().key);return}
  if(has(/奎壁/)&&has(/走|步道|通行|過去|露出|能去|可去/))q+=' 分海';
- if(has(/分海|合海|潮汐|退潮|漲潮|乾潮|滿潮|摩西|奎壁/)){var k=P.key||now().key;viewTide(k,P.key?P.days:7);return}
+ if(has(/分海|合海|潮汐|退潮|漲潮|乾潮|滿潮|摩西|奎壁/)){var k=P.key||now().key;viewTide(k,P.key?P.days:0);return}
  if(SHQ){viewShip(q,P);return}
  var fc=flightCode(q);if(fc){viewFlightNo(fc);return}
  var tr=q.replace(/\s/g,'').match(/^(\d{1,2})[:：](\d{2})(?:-|~|～|到|至)(\d{1,2})[:：](\d{2})$/);if(tr&&+tr[1]<24&&+tr[3]<24&&+tr[2]<60&&+tr[4]<60){viewFlightsAt(p2(+tr[1])+':'+tr[2],p2(+tr[3])+':'+tr[4]);return}
