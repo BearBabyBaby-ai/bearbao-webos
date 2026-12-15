@@ -1130,8 +1130,8 @@ html.m #ntfbox{right:10px;left:10px;bottom:auto;top:10px;width:auto}
 .canb:hover{background:#ffe08a}
 #dv .res .cps{background:#b3e5fc;color:#0d3a52}
 /* 管理清單的變更按鈕在窄畫面換行，不壓縮原本日期內容。 */
-.hmrem-action{grid-column:1/-1;justify-self:start;margin:2px 0 4px 8px;white-space:nowrap}
-@media(min-width:800px){.hmi:has(.hmrem-action){grid-template-columns:auto minmax(0,1fr) auto auto auto}.hmrem-action{grid-column:auto;justify-self:end;margin:2px 8px}}
+.hmrem-action{flex:none;align-self:center;margin:4px 8px;padding:4px 11px;border:1px solid transparent;border-radius:10px;background:var(--c);color:#fff;white-space:nowrap;font:inherit;font-size:13px;cursor:pointer}
+@media(max-width:799px){.hmi:has(.hmrem-action){flex-wrap:wrap}.hmi:has(.hmrem-action) .hmx{min-width:6em}}
 </style>
 </head>
 <body>
