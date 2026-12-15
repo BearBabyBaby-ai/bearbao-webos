@@ -1129,6 +1129,9 @@ html.m #ntfbox{right:10px;left:10px;bottom:auto;top:10px;width:auto}
 .canb{display:inline-block;margin:3px 6px 3px 0;padding:5px 12px;border-radius:14px;border:0;background:#fff3c4;color:#5a4300;font-size:15px;font-family:inherit;cursor:pointer}
 .canb:hover{background:#ffe08a}
 #dv .res .cps{background:#b3e5fc;color:#0d3a52}
+/* 管理清單的變更按鈕在窄畫面換行，不壓縮原本日期內容。 */
+.hmrem-action{grid-column:1/-1;justify-self:start;margin:2px 0 4px 8px;white-space:nowrap}
+@media(min-width:800px){.hmi:has(.hmrem-action){grid-template-columns:auto minmax(0,1fr) auto auto auto}.hmrem-action{grid-column:auto;justify-self:end;margin:2px 8px}}
 </style>
 </head>
 <body>
@@ -1366,13 +1369,40 @@ var RMC={'繳費':['💳','繳費','#854d0e','#f6ead9'],'證件':['🪪','證件
  '醫療':['🏥','醫療','#c92a2a','#fde0e0'],'預約':['📌','預約','#2f9e44','#e3f6e5'],'生日紀念':['🎂','生日','#9c36b5','#f3e3f7'],'機票搶票':['🎫','搶票','#e8590c','#ffe8d6'],'節日':['🎉','節日','#a77b00','#fff4cc'],'其他':['📎','其他','#495057','#e9ecef'],'一般':['🔔','一般','#364fc7','#e2e7fb']};
 function remNext(r,k){var ds=expandDates(r['提醒日期']);if(!ds.length)return'';if(ds.length>1){for(var i=0;i<ds.length;i++)if(ds[i]>=k)return ds[i];return ds[ds.length-1]}
  var d=ds[0],rp=clean(r['重複']);if(!rp||rp=='不重複')return d;for(var n=0;d<k&&n<600;n++)d=addMonthsKey(d,rp=='每月'?1:12);return d}
-function remList(k){var to=addDays(k,30),L=[];(D.rem||[]).forEach(function(r){var name=clean(r['標題']);if(!name||/已完成/.test(clean(r['狀態'])))return;var c=clean(r['類別'])||'一般';
-  if(IS_WEB&&(c=='生日紀念'||/生日/.test(name)))return;var d=remNext(r,k);if(!d||d<k||d>to)return;L.push({d:d,t:fmtTime(r['時間']),c:RMC[c]?c:(/生日/.test(name)?'生日紀念':'一般'),x:name})});
+function remList(k,manage){var to=addDays(k,30),L=[];(D.rem||[]).forEach(function(r){var name=clean(r['標題']);if(!name||/已完成/.test(clean(r['狀態'])))return;var c=clean(r['類別'])||'一般';
+  if(IS_WEB&&!manage&&(c=='生日紀念'||/生日/.test(name)))return;var d=remNext(r,k);if(!d||d<k||d>to)return;L.push({d:d,t:fmtTime(r['時間']),c:RMC[c]?c:(/生日/.test(name)?'生日紀念':'一般'),x:name,id:clean(r['ID']),rp:clean(r['重複'])})});
  return L.sort(function(a,b){return(a.d+(isHM(a.t)?a.t:'')).localeCompare(b.d+(isHM(b.t)?b.t:''))})}
 function remCd(k,d){var n=Math.round((Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8))-Date.UTC(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8)))/864e5);return n===0?'當天':n<0?(-n)+' 天前':n+' 天後'}
-function hmRem(k,omitDay){var L=remList(k),tk=k;if(omitDay){var today=BYDAY[k]||[];L=L.filter(function(x){return x.d!==k||!today.some(function(it){return it.date===x.d&&normT(it.title)===normT(x.x)&&(it.time||'')===(x.t||'')})})}if(!L.length)return'<span class="hmn">'+(BOOT>0?'讀取中…':'30 天內沒有提醒')+'</span>';
- return'<div class="hml">'+L.map(function(x){var c=RMC[x.c];return'<div class="hmi" style="--c:'+c[2]+';--l:'+c[3]+'"><span class="hmt">'+c[0]+' '+c[1]+'</span><span class="hmx">'+esc(x.x)+'</span><span class="hmd">'+x.d.slice(5)+'（'+W[wdOf(x.d)]+'）'+(isHM(x.t)&&x.t!='09:00'?' '+x.t:'')+'</span><span class="hmcd">'+remCd(tk,x.d)+'</span></div>'}).join('')+'</div>'}
+function hmRem(k,omitDay,manage){var L=remList(k,manage),tk=k;if(omitDay){var today=BYDAY[k]||[];L=L.filter(function(x){return x.d!==k||!today.some(function(it){return it.date===x.d&&normT(it.title)===normT(x.x)&&(it.time||'')===(x.t||'')})})}if(!L.length)return'<span class="hmn">'+(BOOT>0?'讀取中…':'30 天內沒有提醒')+'</span>';
+ return'<div class="hml">'+L.map(function(x){var c=RMC[x.c];return'<div class="hmi" style="--c:'+c[2]+';--l:'+c[3]+'"><span class="hmt">'+c[0]+' '+c[1]+'</span><span class="hmx">'+esc(x.x)+'</span><span class="hmd">'+x.d.slice(5)+'（'+W[wdOf(x.d)]+'）'+(isHM(x.t)&&x.t!='09:00'?' '+x.t:'')+'</span><span class="hmcd">'+remCd(tk,x.d)+'</span>'+(manage&&x.id?'<button type="button" class="itmod hmrem-action" data-rem-edit="'+esc(x.id)+'" data-rem-date="'+esc(x.d)+'">變更</button>':'')+'</div>'}).join('')+'</div>'}
 var HMF=0;
+/* 在既有提醒清單操作，沿用底部輸入框及原本的雲端提醒寫入。 */
+function hmManageRem(k){show('重要資訊提醒','<div class="itact"><button type="button" class="itmod" data-rem-add="'+esc(k)+'">＋ 新增提醒</button></div><h3>'+k.slice(5)+'–'+addDays(k,30).slice(5)+' 重要資訊提醒</h3>'+hmRem(k,false,true)+'<div class="hint" data-rem-hint="'+esc(k)+'" aria-live="polite"></div>','30 天')}
+function remInput(v){var q=$('q');q.value=v;q.focus();try{q.setSelectionRange(v.length,v.length)}catch(e){}}
+var REMEDIT=null;
+document.addEventListener('click',function(e){
+ var b=e.target.closest&&e.target.closest('#dv [data-rem-add],#dv [data-rem-edit]');if(!b)return;
+ var hint=$('dv').querySelector('[data-rem-hint]');
+ if(b.hasAttribute('data-rem-add')){REMEDIT=null;if(hint)hint.textContent='已帶入月曆選取的日期，接著輸入提醒名稱；也可以填時間。';remInput('新增提醒 '+b.getAttribute('data-rem-add')+' ');return}
+ var id=b.getAttribute('data-rem-edit'),rows=(D.rem||[]).filter(function(r){return clean(r['ID'])===id});
+ if(rows.length!==1){if(hint)hint.textContent='無法確認這筆提醒，請重新整理後再試。';return}
+ var r=rows[0],name=clean(r['標題']),d=b.getAttribute('data-rem-date'),rp=clean(r['重複']);
+ REMEDIT={hint:hint,x:{title:name,date:d,time:fmtTime(r['時間']),cat:/生日/.test(clean(r['類別'])+name)?'生日':'提醒',rp:rp,srcs:[{k:'rem',id:id,name:name}]}};
+ if(hint)hint.textContent='正在變更「'+name+'」。可接著輸入新日期、時間，或「標題改成 新名稱」。'+(/每年|每月/.test(rp)?'這是重複提醒，變更會套用到整筆。':'');
+ remInput('變更這筆 ');
+});
+function remAction(q){
+ var a=q.match(/^新增提醒(?:\s|$)(.*)$/s);
+ if(a){var p=parseDate(a[1]),t=p.rest.trim();
+  if(p.bad||p.days!==1||!p.key||!t||(!p.time&&/\b\d{1,2}[:：]\d/.test(t))){show('新增提醒','<div class="hint">請輸入有效的單一日期和提醒名稱，例如：新增提醒 12/27 09:00 拿包裹。</div>','');return true}
+  saveRem(p.key,p.time,t);return true}
+ a=q.match(/^變更這筆(?:\s|$)(.*)$/s);if(!a)return false;
+ var e=REMEDIT;if(!e||!e.hint||!$('dv').contains(e.hint)){show('變更提醒','<div class="hint">請先在重要資訊提醒清單選擇要變更的那一筆。</div>','');return true}
+ var title=a[1].match(/^(?:名稱|名字|標題)\s*(?:改成|改為|換成)\s*(.+)$/s),p=title?{key:null,time:''}:parseDate(a[1]);
+ if(!title&&(p.bad||p.days!==1||(!p.key&&!p.time)||p.rest.replace(/日期|時間|改成|改為|[、，,\s]/g,''))){e.hint.textContent='請輸入有效的新日期或時間（例如 12/28 10:00），或「標題改成 新名稱」。';return true}
+ if(p.key){var r=(D.rem||[]).filter(function(v){return clean(v['ID'])===e.x.srcs[0].id})[0];if(r&&expandDates(r['提醒日期']).length>1){e.hint.textContent='這筆有多個日期，不會用單一日期覆蓋。仍可變更標題或時間。';return true}}
+ REMEDIT=null;modAsk(p,title?'標題改成 '+title[1]:q,e.x);return true
+}
 function hmFin(k){if(!FIN){if(CONN.pw&&!HMF){HMF=1;finCall('bootstrap',{}).then(function(d){FIN=d;if(MODE=='day'&&document.querySelector('.hmtab'))showDayView()}).catch(function(){})}return'<span class="hmn">'+(CONN.pw?'讀取中…':'輸入連線密碼後顯示')+'</span>'}
  /* 預設顯示選的那一天（開啟時是今天）的收支；點進去才看整月或其他月份 */
  var L=ledIn(k,k)||[],si=0,so=0,dn=k==now().key?'今天':dlab(k).slice(5);L.forEach(function(l){var a=ledAmt(l);if(l['收支']==='收入')si+=a;else so+=a});
@@ -1394,7 +1424,7 @@ function homeTable(k){return'<table class="hmtab" data-mf="1"><tr><th>項目</th
  '</table><div class="hmhint">點要看的那一項</div>'}
 function homeBind(){var t=document.querySelector('.hmtab');if(!t)return;t.onclick=function(e){var di=e.target.closest('[data-di]');if(di){vDay();SEL=+di.getAttribute('data-di');MODE='day';showDay();return}var r=e.target.closest('[data-hm]');if(!r)return;hmGo(r.getAttribute('data-hm'))}}
 function hmGo(key){var k=selKey();
- if(key=='rem'){show('重要資訊提醒','<h3>'+k.slice(5)+'–'+addDays(k,30).slice(5)+' 重要資訊提醒</h3>'+hmRem(k),'30 天');return}
+ if(key=='rem'){vDay();hmManageRem(k);return}
  if(key=='fin'){for(var i=0;i<SYS.length;i++)if(SYS[i][0]=='收支'){openSys(i);return}return}
  if(key=='sea'){viewTide(k);return}
  if(key=='tide'){tidePick(k);return}
@@ -1487,7 +1517,7 @@ function modTarget(q){var refer=/這個|這筆|這則|這項|這一筆|此筆|�
   if(seen[key]!=null){var o=C[seen[key]];if((o.date<tk&&x.date>=tk)||(x.date>=tk&&x.date<o.date))C[seen[key]]=x;return}seen[key]=C.length;C.push(x)});
  var F=C.filter(function(x){return x.date>=tk});if(F.length&&F.length<C.length)C=F;
  return C.length==1?{one:C[0]}:C.length?{many:C,w:rest}:{none:1,w:rest}}
-function modAsk(P,q){var T=modTarget(q),nd=P.key&&!/今天|明天|後天/.test(q)&&!P.key0?P.key:P.key,nt=P.time||'';var nm=(q.match(/(?:名稱|名字|標題)\s*(?:改成|改為|換成|是)\s*[「『]?([^「」『』]+?)[」』]?\s*$/)||[])[1]||'';
+function modAsk(P,q,exact){var T=exact?{one:exact}:modTarget(q),nd=P.key&&!/今天|明天|後天/.test(q)&&!P.key0?P.key:P.key,nt=P.time||'';var nm=(q.match(/(?:名稱|名字|標題)\s*(?:改成|改為|換成|是)\s*[「『]?([^「」『』]+?)[」』]?\s*$/)||[])[1]||'';
  if(T.none){show('修改',NOCP+'<div class="hint">要改哪一筆？先在月曆或近期資訊點開那一筆再打「改成 12/08」，或連同名稱一起打，例如「把澎湖輪春節搶票日改到 12/08」。</div>','');return}
  if(T.many){show('修改',NOCP+'<h3>符合的有 '+T.many.length+' 筆，點要改的那一筆</h3>'+T.many.map(function(x){var nq='把「'+x.title+'」改成 '+(nd?nd.slice(5):'')+(nt?' '+nt:'');return'<div class="itr" data-q="'+esc(nq)+'"><b>'+esc(x.title)+'</b><span>'+dlab(x.date)+(isHM(x.time)?' '+x.time:'')+'</span></div>'}).join(''),'');return}
  var x=T.one,s=x.srcs[0];if(!nd&&!nt&&!nm){show('修改',NOCP+'<div class="hint">「'+esc(x.title)+'」要改成哪一天或幾點？例如「改成 12/08」「改成 10:00」。</div>','');CTXI={x:x,k:x.date,at:Date.now()};return}
@@ -1499,7 +1529,7 @@ function modAsk(P,q){var T=modTarget(q),nd=P.key&&!/今天|明天|後天/.test(q
    return gasCall({op:'rowupd',kind:s.k,name:s.name,date:s.raw,newDate:nd?(x.cat=='生日'?keepY(s.raw):nd):'',newTime:nt||'',newName:nm||''}).then(function(j){if(j.upd==null)throw new Error('雲端程式還沒更新，更新後才能修改');if(!j.upd)throw new Error('雲端已經沒有這筆，可能已經改過了')})};
   var S=x.srcs.slice(),si=0,pr=(function nx(){if(si>=S.length)return Promise.resolve();return one(S[si++]).then(nx)})();
   pr.then(function(){show('修改',NOCP+head+'<div class="hint">已修改</div>'+tb,'');$('q').value='';CTXI=null;refreshDated();if(typeof wgRefresh=='function')setTimeout(wgRefresh,4000)})
-  .catch(function(e){show('修改',NOCP+head+'<div class="hint">沒有修改：'+esc(errText(e,'修改失敗，請稍後再試'))+'</div>'+tb,'');if(!CONN.pw){PEND={pw:1,run:function(){modAsk(P,q)}};pwMode(true)}})})}
+  .catch(function(e){show('修改',NOCP+head+'<div class="hint">沒有修改：'+esc(errText(e,'修改失敗，請稍後再試'))+'</div>'+tb,'');if(!CONN.pw){PEND={pw:1,run:function(){modAsk(P,q,exact||x)}};pwMode(true)}})})}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-itmod]');if(!b||!CTXI)return;var q=$('q');q.value='把「'+CTXI.x.title+'」改成 ';q.focus();try{q.setSelectionRange(q.value.length,q.value.length)}catch(er){}});
 function showDayView(){if(typeof ttsLeave=='function')ttsLeave();var k=selKey(),L=BYDAY[k]||[],r=L[SEL];setHead('顯示區','');dateHead(k);$('vx').hidden=!VH.length;Array.prototype.forEach.call(document.querySelectorAll('.item.on'),function(e){e.classList.remove('on')});
  if(!r){$('dv').innerHTML='<div class="res">'+homeTable(k)+'</div>';homeBind();return}
@@ -1518,6 +1548,7 @@ function backHome(){if(isMo())RT.classList.remove('mo');goHome()}
 /* 返回：照開啟順序一層一層退（詳細資料 → 列表 → 選項 → …），退到最上層才回首頁 */
 var VH=[],VNEW=0,VRS=0;
 function vPush(title){var v=VNEW;VNEW=0;if(v=='new'){VH=[];return}if(v=='rep'||VRS)return;var dv=$('dv');if(MODE=='day'||!dv.childNodes.length)return;if(MODE=='q'&&title!=null&&$('vt').textContent==title)return;
+ var mr=dv.querySelector('[data-rem-hint]');if(mr){var mk=mr.getAttribute('data-rem-hint');vLevel({f:function(){hmManageRem(mk)}});return}
  var on=document.querySelector('.item.on');VH.push({n:Array.prototype.slice.call(dv.childNodes),c:dv.className,s:dv.scrollTop,t:$('vt').textContent,dk:$('vcontext').dataset.key,g:$('vtag').textContent,m:MODE,i:on?+on.getAttribute('data-i'):-1});if(VH.length>40)VH.shift();
  if(MOB&&isMo()){try{history.pushState({lv:VH.length},'')}catch(e){}}}
 /* 項目裡面的層級（收支換頁、地圖點資料、路線換條、地圖說明框、檔案總管換資料夾…）：記下怎麼退回去 */
@@ -2069,7 +2100,7 @@ function searchOthers(toks,reg,n,strict){var out=[],only=null;toks=toks.filter(f
   if(!A.length&&!strict){A=L.filter(function(o){return hitAny(o,toks)});t=4}
   if(g[0]=='film'){var seen={};A=A.filter(function(o){var k=clean(o['地點名稱'])+clean(o['作品名稱']);if(seen[k])return false;seen[k]=1;return true})}
   if(A.length)out.push([g,n?A.slice(0,n):A,t])});return out}
-function ask(raw,driveQuery){var q=raw.trim();if(!q){$('vx').onclick();return}
+function ask(raw,driveQuery){var q=raw.trim();if(!q){$('vx').onclick();return}if(remAction(q))return;
  var cloudTk=Array.isArray(driveQuery)?driveQuery:cloudKeywords(q);
  var P=parseDate(q),r=P.rest,has=function(re){return re.test(q)},reg=null,cty=null;
  QZONE=null;var ZQ=zoneIn(q);if(ZQ&&/景點|美食|吃|廟|宮|店|好玩|玩|逛|小吃|早餐|午餐|晚餐|宵夜|咖啡|全部|元宵|活動|乞龜/.test(q.replace(ZQ.t,''))){QZONE=ZQ.z;r=r.replace(ZQ.t,' ')}
@@ -2308,12 +2339,14 @@ function errText(e,d){return e&&e.message&&/[一-鿿]/.test(e.message)?e.message
 
 /* ---------- 輸入欄：新增重要資訊提醒（例：12/20 載媽咪去上課） ---------- */
 function remCat(t){return/生日|紀念/.test(t)?'生日紀念':/搶票|機票/.test(t)?'機票搶票':/繳費|繳|帳單|費$/.test(t)?'繳費':'一般'}
-function saveRem(k,tm,title){var rep=/每年/.test(title)?'每年':/每月|每個月/.test(title)?'每月':'不重複';title=title.replace(/每年|每個月|每月/g,' ').replace(/\s+/g,' ').trim();
+var REM_WRITE=0;
+function saveRem(k,tm,title){if(REM_WRITE)return;var rep=/每年/.test(title)?'每年':/每月|每個月/.test(title)?'每月':'不重複';title=title.replace(/每年|每個月|每月/g,' ').replace(/\s+/g,' ').trim();
+ if(!title){show('新增提醒','<div class="hint">還缺提醒名稱，未新增。</div>','');return}
  var it={'標題':title,'類別':remCat(title),'提醒日期':k,'時間':tm||'09:00','提前提醒天數':'1','重複':rep,'內容':'','備註':''};
  var line='<table class="tb t-rem"><tr><th>日期</th><th>時間</th><th>類別</th><th>內容</th><th>重複</th></tr><tr><td>'+dlab(k)+'</td><td>'+it['時間']+'</td><td>'+it['類別']+'</td><td class="w">'+esc(title)+'</td><td>'+rep+'</td></tr></table>';
- needPw('新增提醒','<h3>要新增的提醒</h3>'+line,function(){show('新增提醒','<h3>新增中…</h3>'+line,'');
+ needPw('新增提醒','<h3>要新增的提醒</h3>'+line,function(){if(REM_WRITE)return;REM_WRITE=1;show('新增提醒','<h3>新增中…</h3>'+line,'');
   finCall('saveReminder',{item:it}).then(function(){show('新增提醒','<h3>已新增</h3>'+line,'');$('q').value='';refreshDated();if(typeof wgRefresh=='function')setTimeout(wgRefresh,4000)})
-  .catch(function(e){show('新增提醒','<h3>沒有新增</h3>'+line+'<div class="hint">'+esc(errText(e,'新增失敗，請稍後再試'))+'</div>','');if(!CONN.pw){PEND={pw:1,run:function(){saveRem(k,tm,title)}};pwMode(true)}})})}
+  .catch(function(e){show('新增提醒','<h3>未確認新增</h3>'+line+'<div class="hint">'+esc(errText(e,'請先查詢是否已新增，避免重複寫入。'))+'</div>','');if(!CONN.pw){PEND={pw:1,run:function(){saveRem(k,tm,title+(rep==='不重複'?'':' '+rep))}};pwMode(true)}}).finally(function(){REM_WRITE=0})})}
 
 /* ---------- 查詢結果每筆右側「刪除」：點了就刪那一筆（天氣、潮汐、航班沒有；預設顯示區沒有） ---------- */
 var XD=[];function xdReg(o){XD.push(o);return XD.length-1}
