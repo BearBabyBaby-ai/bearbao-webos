@@ -1320,8 +1320,10 @@ function hmRem(k){var L=remList(k),tk=now().key;if(!L.length)return'<span class=
  return'<div class="hml">'+L.map(function(x){var c=RMC[x.c];return'<div class="hmi" style="--c:'+c[2]+';--l:'+c[3]+'"><span class="hmt">'+c[0]+' '+c[1]+'</span><span class="hmx">'+esc(x.x)+'</span><span class="hmd">'+x.d.slice(5)+'（'+W[wdOf(x.d)]+'）'+(isHM(x.t)&&x.t!='09:00'?' '+x.t:'')+'</span><span class="hmcd">'+remCd(tk,x.d)+'</span></div>'}).join('')+'</div>'}
 var HMF=0;
 function hmFin(k){if(!FIN){if(CONN.pw&&!HMF){HMF=1;finCall('bootstrap',{}).then(function(d){FIN=d;if(MODE=='day'&&document.querySelector('.hmtab'))showDayView()}).catch(function(){})}return'<span class="hmn">'+(CONN.pw?'讀取中…':'輸入連線密碼後顯示')+'</span>'}
- var m=k.slice(0,7),L=ledIn(m+'/01',m+'/31')||[],si=0,so=0;L.forEach(function(l){var a=ledAmt(l);if(l['收支']==='收入')si+=a;else so+=a});
- return'<span class="hmn">'+(+m.slice(5))+' 月　收入 '+si.toLocaleString()+' 元　支出 '+so.toLocaleString()+' 元</span>'}
+ /* 預設顯示選的那一天（開啟時是今天）的收支；點進去才看整月或其他月份 */
+ var L=ledIn(k,k)||[],si=0,so=0,dn=k==now().key?'今天':dlab(k).slice(5);L.forEach(function(l){var a=ledAmt(l);if(l['收支']==='收入')si+=a;else so+=a});
+ if(!L.length)return'<span class="hmn">'+dn+'　沒有收支紀錄</span>';
+ return'<span class="hmn">'+dn+'　收入 '+si.toLocaleString()+' 元　支出 '+so.toLocaleString()+' 元　共 '+L.length+' 筆</span>'}
 /* 奎壁山分海：緩慢分海、緩慢合海、滿潮、乾潮依時間排在一起，每種各自顏色 */
 var HMEV={'緩慢分海':['#e3fafc','#0b5560'],'緩慢合海':['#f0ebff','#4c2fa8'],'滿潮':['#ffe5e5','#a61b1b'],'乾潮':['#e3f0fd','#14528f']};
 function hmSea(k){var R=tideRows().filter(function(x){return x.date==k}),E=[],seen={},add=function(t,n){if(!isHM(t)||seen[n+t])return;seen[n+t]=1;E.push({t:t,n:n})};
@@ -2975,17 +2977,16 @@ function fbSend(F,text,tg,note){var N=window.BosNative,nm=SH_NM[tg];note=note||'
 /* ---------- 檔案共用動作：下載、分享（小視窗、雲端搜尋結果、雲端檔案、相簿、檔案總管同一套） ---------- */
 var FBP=null;
 function fbKey(X){return X.map(function(x){return x.loc?x.path:x.id}).join('|')}
-/* 讀檔案內容：分享用的圖片用 2400 像素（LINE、Facebook 本來就會縮，比原圖小很多、快很多），下載才用原檔。
+/* 讀檔案內容：分享、下載都用原檔原大小（只有超過雲端程式一次能傳的 30MB 才改大圖）。
    讀過的放在這次開著的記憶裡（最多 12 個），按分享時先在背景開始讀，選好 LINE／Facebook 時通常已經讀好 */
 var FBC={},FBK=[];
-function fbOne(x,raw){var k=(raw?'R:':'S:')+(x.loc?x.path:x.id);if(FBC[k])return FBC[k];
- var p=fbGet(x,raw).catch(function(e){delete FBC[k];throw e});FBC[k]=p;FBK.push(k);while(FBK.length>12){delete FBC[FBK.shift()]}return p}
-function fbGet(x,raw){if(x.loc){var k=fvKind(x);
+function fbOne(x){var k=x.loc?x.path:x.id;if(FBC[k])return FBC[k];
+ var p=fbGet(x).catch(function(e){delete FBC[k];throw e});FBC[k]=p;FBK.push(k);while(FBK.length>12){delete FBC[FBK.shift()]}return p}
+function fbGet(x){if(x.loc){var k=fvKind(x);
   if(k=='img'&&window.bosfs&&bosfs.img)return Promise.resolve(bosfs.img(x.path)).then(function(u){if(!u)throw new Error('讀不到「'+x.name+'」');var c=u.indexOf(',');return{d:u.slice(c+1),m:u.slice(5,u.indexOf(';')),name:x.name}});
   if(k=='txt'&&window.bosfs)return Promise.resolve(bosfs.read(x.path)).then(function(o){if(!o||o.text==null)throw new Error('讀不到「'+x.name+'」');return{d:btoa(unescape(encodeURIComponent(o.text))),m:'text/plain',name:x.name}});
   return Promise.reject(new Error('電腦上的「'+x.name+'」只能下載，不能分享'))}
  var small=function(){return gasCall({op:'img',id:x.id,s:2400}).then(function(j){return{d:j.d,m:j.m||'image/jpeg',name:String(x.name).replace(/\.[^.]+$/,'')+'.jpg'}})};
- if(!raw&&fvKind(x)=='img')return small().catch(function(e){if(e&&e.pw)throw e;return gasCall({op:'raw',id:x.id}).then(function(j){return{d:j.d,m:j.m||fvMime(x),name:x.name}})});
  return gasCall({op:'raw',id:x.id}).then(function(j){return{d:j.d,m:j.m||fvMime(x),name:x.name}},function(e){if(e&&e.big&&fvKind(x)=='img')return small();if(e&&e.big)throw new Error('「'+x.name+'」太大，請在雲端開啟');throw e})}
 /* 一次最多同時讀 4 個 */
 function fbAll(L,each){var R=new Array(L.length),i=0,done=0;return new Promise(function(ok){if(!L.length){ok(R);return}
@@ -3002,7 +3003,7 @@ function fbSave(o){var N=window.BosNative;if(N&&N.saveFile){var r='';try{r=N.sav
 function fbDl(X,say){var loc=X.filter(function(x){return x.loc&&!x.dir}),cl=X.filter(function(x){return!x.loc&&!x.dir}),dirs=X.length-loc.length-cl.length,ok=0,bad=[],i=0,all=loc.length+cl.length;
  var p=loc.length?(FX.dl&&window.bosfs?Promise.resolve(bosfs.copy(loc.map(function(x){return x.path}),FX.dl)).then(function(R){(R||[]).forEach(function(r){if(r&&r.error)bad.push(r.error);else ok++})}):Promise.resolve(loc.forEach(function(){bad.push('找不到下載資料夾')}))):Promise.resolve();
  function next(){if(i>=cl.length)return;var x=cl[i++];say('下載中 '+(ok+bad.length+1)+'／'+all+'…');
-  return fbOne(x,1).then(function(o){if(fbSave(o))ok++;else bad.push('「'+x.name+'」下載失敗')},function(e){if(e&&e.pw)throw e;bad.push(errText(e,'「'+x.name+'」下載失敗'))}).then(next)}
+  return fbOne(x).then(function(o){if(fbSave(o))ok++;else bad.push('「'+x.name+'」下載失敗')},function(e){if(e&&e.pw)throw e;bad.push(errText(e,'「'+x.name+'」下載失敗'))}).then(next)}
  return p.then(next).then(function(){var a=[];if(ok)a.push(window.BosNative&&!loc.length?'已存到手機的「下載」資料夾，共 '+ok+' 個':loc.length&&!cl.length?'已存到電腦的「下載」資料夾，共 '+ok+' 個':'已下載 '+ok+' 個');if(bad.length)a.push(bad.length+' 個沒下載（'+bad[0]+'）');if(dirs)a.push('資料夾不能下載，已略過');return a.join('；')||'沒有可以下載的檔案'})}
 /* 分享：手機 APP 用分享選單；瀏覽器能分享檔案就用裝置分享；不能分享的裝置提示改用下載 */
 function fbShareData(F,note,key){var N=window.BosNative;if(!F.length)return Promise.resolve(note||'沒有可以分享的檔案');
@@ -3014,7 +3015,7 @@ function fbShareData(F,note,key){var N=window.BosNative;if(!F.length)return Prom
 function fbShare(X,say){var tg=fbTake(),L=X.filter(function(x){return!x.dir}),key=fbKey(L),F=[],bad=[],i=0;
  if(tg=='other'&&FBP&&FBP.k==key){var F0=FBP.F;FBP=null;return fbShareData(F0,'',key)}
  var got=0;function next(){return fbAll(L,function(x){return fbOne(x).then(function(o){got++;if(L.length>1)say('準備分享 '+got+'／'+L.length+'…');return o})}).then(function(R){R.forEach(function(r,n){if(r&&r.err){if(r.err.pw)throw r.err;bad.push(errText(r.err,'「'+L[n].name+'」讀不到'))}else if(r)F.push(r)})})}
- if(L.some(function(x){return!FBC[(x.loc?'S:'+x.path:'S:'+x.id)]}))say('準備分享中…');
+ if(L.some(function(x){return!FBC[x.loc?x.path:x.id]}))say('準備分享中…');
  return next().then(function(){var n=[];if(bad.length)n.push(bad.length+' 個沒辦法分享（'+bad[0]+'）');if(L.length<X.length)n.push('資料夾不能分享，已略過');return tg=='other'?fbShareData(F,n.join('；'),key):fbSend(F,'',tg,n.join('；'))})}
 /* 雲端硬碟搜尋（2026 gemini、WebOS 資料夾）：電腦程式先搜電腦上同步的雲端硬碟資料夾，連線後一定同時搜雲端（Google 雲端硬碟本身的搜尋），
    兩邊合併；電腦上還沒同步到、或資料夾太大搜不完的檔案，由雲端補上。手機、網頁版搜雲端。 */
