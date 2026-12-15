@@ -720,6 +720,7 @@ html.m,html.m body{height:auto;min-height:100%}
 #dv .res .rdel:hover{background:#ffe3d1}
 #dv .res .rmod{height:30px;padding:0 14px;border-radius:15px;border:1px solid #2f9e44;background:#ebfbee;color:#2b8a3e;font-size:14px;cursor:pointer;font-family:inherit;white-space:nowrap;line-height:28px;margin-right:6px}#dv .res table td.cdel{white-space:nowrap!important;overflow-wrap:normal!important}#dv .res td.cdel .rmod,#dv .res td.cdel .rdel{display:inline-block;vertical-align:middle;float:none}#dv .res .itr .ith .rmod{margin-left:auto;height:28px;line-height:26px}#dv .res .itr .ith .rmod+.rdel{margin-left:0}
 #dv .res .rdel:disabled{opacity:.6;cursor:default}
+.shpick{position:fixed;z-index:9999;background:#fffaf2;border:1px solid #e2cba6;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.35);min-width:150px}.shpick .sht{font-size:13px;color:#5c4a32;padding:0 4px}.shpick button{height:36px;border-radius:18px;border:0;color:#fff;font-size:15px;cursor:pointer;font-family:inherit;white-space:nowrap}.shpick .shl{background:#06c755}.shpick .shf{background:#1877f2}.shpick .sho{background:#7c8ea3}
 #dv .gmxb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}#dv .gmxb[hidden]{display:none}#dv .gmxb .mxb{height:30px;padding:0 14px;border-radius:15px;border:1px solid #2f9e44;background:#ebfbee;color:#2b8a3e;font-size:14px;cursor:pointer;font-family:inherit;white-space:nowrap;line-height:28px}#dv .gmxb .mxb.mxd{border-color:#e8590c;background:#fff4ec;color:#d9480f}#dv .gmxb .mxb[disabled]{opacity:.45;cursor:default}#dv .gmxb .mxn,#dv .gmxb .mxm{font-size:14px;color:#e9ecef}#dv .gmxb .mxq{font-size:14px;color:#ffd8a8}.gvbtn.on{outline:2px solid #2f9e44}#dv .gfw .gf.sel{outline:3px solid #2f9e44;outline-offset:-3px}
 #dv .res .mxbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}#dv .res .mxb{height:30px;padding:0 14px;border-radius:15px;border:1px solid #2f9e44;background:#ebfbee;color:#2b8a3e;font-size:14px;cursor:pointer;font-family:inherit;white-space:nowrap;line-height:28px}#dv .res .mxb.mxd{border-color:#e8590c;background:#fff4ec;color:#d9480f}#dv .res .mxb[disabled]{opacity:.45;cursor:default}#dv .res .mxn,#dv .res .mxq,#dv .res .mxm{font-size:14px;color:#e9ecef}#dv .res .mxq{color:#ffd8a8}#dv .res .mxc{width:30px;text-align:center;padding-left:4px;padding-right:4px}#dv .res .itr .mxc{display:inline-block;width:26px;vertical-align:middle}#dv .res .mxk{display:inline-block;width:18px;height:18px;border:2px solid #868e96;border-radius:4px;background:#fff;vertical-align:middle}#dv .res .mxsel .mxk{background:#2f9e44;border-color:#2f9e44;box-shadow:inset 0 0 0 3px #fff}#dv .res.mxon tr,#dv .res.mxon .itr{cursor:pointer}#dv .res tr.mxsel td:not(.mxc){outline:2px solid #2f9e44;outline-offset:-2px}#dv .res .itr.mxsel{box-shadow:0 0 0 2px #2f9e44}
 #dv .res .itr .ith .rdel{margin-left:auto;height:28px;line-height:26px}
@@ -2130,8 +2131,9 @@ function mxDel(res){var S=mxSel(res).filter(mxCan);if(!S.length){mxSay('勾的�
   var p=xdRun(+b.getAttribute('data-xd'),b);if(!p||!p.then){MX.busy=0;mxBar();return}
   p.then(function(ok){if(ok==='pw'){MX.busy=0;PEND={pw:1,run:function(){mxDel(res)}};mxSay('先在下方輸入連線密碼');return}if(ok)done++;else bad++;next()})})()}
 function mxB64(d){var b=atob(d),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
-function mxShare(res){var txt='',d='';mxClone(res,function(c){txt=cpPub(c);d=cpCanvas(c).toDataURL('image/jpeg',0.92).split(',')[1]});
+function mxShare(res){var tg=fbTake(),txt='',d='';mxClone(res,function(c){txt=cpPub(c);d=cpCanvas(c).toDataURL('image/jpeg',0.92).split(',')[1]});
  var name=(cpTitle()||'熊寶WebOS').replace(/[\\\/:*?"<>|\s]+/g,'_')+'.jpg',N=window.BosNative;
+ if(tg!='other'){fbSend([{d:d,m:'image/jpeg',name:name}],txt,tg).then(function(t){mxSay(t)});return}
  if(N&&N.shareFiles){var r='';try{r=N.shareFiles(JSON.stringify([{d:d,m:'image/jpeg',name:name}]))}catch(e){r='fail'}
   cpText(txt);mxSay(r==='ok'?'已打開分享，發表用文字也已複製':'分享沒有打開，請再試一次');return}
  var f=null;try{f=new File([mxB64(d)],name,{type:'image/jpeg'})}catch(e){}
@@ -2935,6 +2937,32 @@ function fvAct(k){var F=FV;if(!F)return;var x=F.x;
    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(F.txt).then(ok,old);else old();return}
   if(!F.src){fvMsg('圖片還在載入，好了再複製');return}F.busy=1;
   var im=new Image();im.onload=function(){var cv=document.createElement('canvas');cv.width=im.naturalWidth;cv.height=im.naturalHeight;cv.getContext('2d').drawImage(im,0,0);cpImg(cv).then(function(r){fvMsg(r?'已複製圖片':'複製失敗，請再試一次')})};im.onerror=function(){fvMsg('複製失敗，請再試一次')};im.src=F.src;return}}
+/* 分享先選要分享到哪裡：LINE、Facebook、其他（手機的分享選單）。
+   手機 APP（1.5.8 起）直接打開 LINE／Facebook 並帶入圖片與文字；電腦、網頁先把圖片（或文字）複製起來再打開 LINE／Facebook 貼上 */
+var FBT=null,FBT_GO=0,SH_NM={line:'LINE',fb:'Facebook'};
+var SH_SEL='[data-fv="sh"],[data-cl="sh"],[data-cl="msh"],[data-gma="sh"],[data-fa="share"],[data-al="mshare"],[data-al="share"],[data-mx="share"]';
+function shClose(){var m=document.querySelector('.shpick');if(m)m.remove()}
+window.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;
+ var o=t.closest('[data-shto]');if(o){e.preventDefault();e.stopPropagation();var m=o.closest('.shpick'),b=m&&m._btn;shClose();if(!b||!document.body.contains(b))return;FBT=o.getAttribute('data-shto');FBT_GO=1;try{b.click()}finally{FBT_GO=0}return}
+ if(!t.closest('.shpick'))shClose();
+ var b=t.closest(SH_SEL);if(!b||FBT_GO||b.disabled)return;e.preventDefault();e.stopPropagation();
+ var m=document.createElement('div');m.className='shpick';m._btn=b;m.innerHTML='<div class="sht">分享到</div><button type="button" data-shto="line" class="shl">LINE</button><button type="button" data-shto="fb" class="shf">Facebook</button><button type="button" data-shto="other" class="sho">其他</button>';
+ document.body.appendChild(m);var r=b.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight,x=Math.min(Math.max(8,r.left),innerWidth-w-8),y=r.bottom+6;if(y+h>innerHeight-8)y=Math.max(8,r.top-h-6);m.style.left=x+'px';m.style.top=y+'px'},true);
+function fbTake(){var t=FBT;FBT=null;return t||'other'}
+function fbOpen(u){try{if(window.bosfs&&bosfs.web){bosfs.web(u);return}}catch(e){}try{window.open(u,'_blank','noopener')}catch(e){}}
+function fbCopyImg(o){return new Promise(function(ok){var im=new Image();im.onload=function(){var cv=document.createElement('canvas');cv.width=im.naturalWidth;cv.height=im.naturalHeight;cv.getContext('2d').drawImage(im,0,0);var to=setTimeout(function(){ok(false)},5000);cpImg(cv).then(function(r){clearTimeout(to);ok(r)},function(){clearTimeout(to);ok(false)})};im.onerror=function(){ok(false)};im.src='data:'+o.m+';base64,'+o.d})}
+/* 送到 LINE／Facebook：F 檔案（{d,m,name}）、text 文字 */
+function fbSend(F,text,tg,note){var N=window.BosNative,nm=SH_NM[tg];note=note||'';
+ if(N&&N.shareTo){var r='';try{r=N.shareTo(JSON.stringify(F),tg,text||'')}catch(e){r='fail'}return Promise.resolve(r==='ok'?note:r==='fail:noapp'?'這支手機沒有裝 '+nm:'分享沒有打開，請再試一次')}
+ if(N&&N.shareFiles&&F.length){var r2='';try{r2=N.shareFiles(JSON.stringify(F))}catch(e){r2='fail'}return Promise.resolve(r2==='ok'?'這版 APP 先打開分享選單，請選 '+nm+'；更新到 1.5.8 會直接打開 '+nm:'分享沒有打開，請再試一次')}
+ if(MOB&&navigator.share){var files=[];try{files=F.map(function(f){return new File([fvB64toBlob(f.d,f.m)],f.name,{type:f.m})})}catch(e){}var ok=false;try{ok=files.length&&navigator.canShare&&navigator.canShare({files:files})}catch(e){}
+  if(ok||!F.length&&text)return navigator.share(ok?{files:files,text:text||undefined}:{text:text}).then(function(){return note},function(e){return e&&e.name=='AbortError'?'':'請再按一次「分享」，在分享選單選 '+nm});}
+ if(!F.length&&tg=='line'&&text){fbOpen('https://line.me/R/share?text='+encodeURIComponent(text));return Promise.resolve('已打開 LINE 分享'+(note?'；'+note:''))}
+ var img=F.filter(function(f){return/^image\//.test(f.m)})[0],more=img&&F.filter(function(f){return/^image\//.test(f.m)}).length>1?'；電腦一次只能複製一張，已複製第一張，多張請用手機 APP':'';
+ var p=img?fbCopyImg(img):text?cpText(text):Promise.resolve(false);
+ return p.then(function(ok){if(tg=='fb')fbOpen('https://www.facebook.com/');
+  if(!ok)return F.length&&!img?'這種檔案要用手機 APP 才能分享到 '+nm+'，電腦可以先下載':'沒辦法複製，請用手機 APP 分享';
+  return(img?'圖片':'文字')+'已複製，'+(tg=='fb'?'已打開 Facebook，在發文框':'到 LINE 聊天室')+'貼上（Ctrl+V）就能分享'+more+(note?'；'+note:'')})}
 /* ---------- 檔案共用動作：下載、分享（小視窗、雲端搜尋結果、雲端檔案、相簿、檔案總管同一套） ---------- */
 var FBP=null;
 function fbKey(X){return X.map(function(x){return x.loc?x.path:x.id}).join('|')}
@@ -2958,10 +2986,10 @@ function fbShareData(F,note,key){var N=window.BosNative;if(!F.length)return Prom
  var ok=false;try{ok=files.length&&navigator.canShare&&navigator.canShare({files:files})}catch(e){}
  if(ok)return navigator.share({files:files}).then(function(){FBP=null;return note||''},function(e){if(e&&e.name=='AbortError')return'';if(e&&e.name=='NotAllowedError'){FBP={k:key,F:F};return'檔案準備好了，請再按一次「分享」'}return'這台裝置沒辦法分享'+(F.length>1?'多個檔案':'這個檔案')+'，可以用下載'});
  return Promise.resolve('這台裝置沒有分享選單，可以用下載')}
-function fbShare(X,say){var L=X.filter(function(x){return!x.dir}),key=fbKey(L),F=[],bad=[],i=0;
- if(FBP&&FBP.k==key){var F0=FBP.F;FBP=null;return fbShareData(F0,'',key)}
+function fbShare(X,say){var tg=fbTake(),L=X.filter(function(x){return!x.dir}),key=fbKey(L),F=[],bad=[],i=0;
+ if(tg=='other'&&FBP&&FBP.k==key){var F0=FBP.F;FBP=null;return fbShareData(F0,'',key)}
  function next(){if(i>=L.length)return Promise.resolve();var x=L[i++];say('準備分享 '+i+'／'+L.length+'…');return fbOne(x).then(function(o){F.push(o)},function(e){if(e&&e.pw)throw e;bad.push(errText(e,'「'+x.name+'」讀不到'))}).then(next)}
- return next().then(function(){var n=[];if(bad.length)n.push(bad.length+' 個沒辦法分享（'+bad[0]+'）');if(L.length<X.length)n.push('資料夾不能分享，已略過');return fbShareData(F,n.join('；'),key)})}
+ return next().then(function(){var n=[];if(bad.length)n.push(bad.length+' 個沒辦法分享（'+bad[0]+'）');if(L.length<X.length)n.push('資料夾不能分享，已略過');return tg=='other'?fbShareData(F,n.join('；'),key):fbSend(F,'',tg,n.join('；'))})}
 /* 雲端硬碟搜尋（2026 gemini、WebOS 資料夾）：電腦程式先搜電腦上同步的雲端硬碟資料夾，連線後一定同時搜雲端（Google 雲端硬碟本身的搜尋），
    兩邊合併；電腦上還沒同步到、或資料夾太大搜不完的檔案，由雲端補上。手機、網頁版搜雲端。 */
 function cloudFind(toks){var fs=hasFs(),loc=fs?driveFind(toks).catch(function(){return[]}):Promise.resolve([]),auth=false,
@@ -4045,8 +4073,9 @@ function alShareNow(){var S=AL.shr;if(!S)return;var file;try{file=new File([alB2
  if(file&&navigator.canShare&&navigator.share){var ok=false;try{ok=navigator.canShare({files:[file]})}catch(e){}
   if(ok){S.again=0;navigator.share({files:[file]}).then(function(){AL.vmsg='';alView()},function(e){if(e&&e.name=='AbortError'){AL.vmsg='';alView();return}if(e&&e.name=='NotAllowedError'){S.again=1;AL.vmsg='照片準備好了，請再按一次「分享這張」';alView();return}S.dl=1;AL.vmsg='這台裝置沒辦法直接分享，可以下載或複製圖片';alView()});return}}
  S.dl=!window.BosNative;AL.vmsg=window.BosNative?'這版 APP 還不能分享照片，更新到 1.3.2 就可以；現在可以先複製圖片':'這台裝置沒辦法直接分享，可以下載或複製圖片';alView()}
-function alShare(x){AL.busy=1;AL.vmsg='準備分享中…';AL.shr=null;alView();
- var got=function(j,small){AL.busy=0;var ext=/\.[^.]+$/.exec(x.name),nm=x.name;if(small&&!/jpe?g$/i.test(j.m||'')){}
+function alShare(x){var tg=fbTake();AL.busy=1;AL.vmsg='準備分享中…';AL.shr=null;alView();
+ var got=function(j,small){AL.busy=0;
+  if(tg!='other'){fbSend([{d:j.d,m:j.m||x.mime||'image/jpeg',name:small?x.name.replace(/\.[^.]+$/,'')+'.jpg':x.name}],'',tg,small?'原圖太大，分享的是大圖':'').then(function(t){AL.vmsg=t;alView()});return}var ext=/\.[^.]+$/.exec(x.name),nm=x.name;if(small&&!/jpe?g$/i.test(j.m||'')){}
   AL.shr={id:x.id,d:j.d,m:j.m||x.mime||'image/jpeg',name:small?nm.replace(/\.[^.]+$/,'')+'.jpg':nm,small:small,again:0,dl:0};
   var N=window.BosNative;if(N&&N.shareImage){var r='';try{r=N.shareImage(AL.shr.d,AL.shr.m,AL.shr.name)}catch(e){r='fail'}AL.vmsg=r==='ok'?(small?'原圖太大，分享的是大圖':''):'分享沒有打開，請再試一次';alView();return}
   AL.vmsg=small?'原圖太大，分享的是大圖':'';alShareNow()};
@@ -4128,12 +4157,13 @@ function alMv(cat){var M=AL.mv;if(!M||!cat)return;var X=(AL.L||[]).filter(functi
 /* 複製後重新讀照片清單，不換掉正在看的畫面 */
 function alLoad2(){gasCall({op:'album'}).then(function(j){if(!alOn())return;var cur=AL.v>=0?AL.V[AL.v]:null;AL.L=j.photos||[];if(AL.v<0)alView();else if(cur){AL.V=alList();var n=AL.V.map(function(z){return z.id}).indexOf(cur.id);if(n>=0)AL.v=n}alThumbs()}).catch(function(){})}
 /* 多選：一次刪除或分享多張 */
-function alMulti(op){var I=Object.keys(AL.sel||{}),X=(AL.L||[]).filter(function(x){return I.indexOf(x.id)>=0});if(!X.length)return;AL.busy=1;AL.del=0;
+function alMulti(op){var tg=op=='share'?fbTake():'';var I=Object.keys(AL.sel||{}),X=(AL.L||[]).filter(function(x){return I.indexOf(x.id)>=0});if(!X.length)return;AL.busy=1;AL.del=0;
  if(op=='del'){var i=0,bad=0;(function next(){if(i>=X.length){AL.busy=0;AL.sel=null;AL.msg=bad?bad+' 張沒有刪掉，請再試一次':'已刪除 '+X.length+' 張，丟進雲端垃圾桶';alView();return}var x=X[i++];AL.msg='刪除中 '+i+'／'+X.length+'…';alView();
    gasCall({op:'trash',id:x.id}).then(function(){AL.L=AL.L.filter(function(y){return y.id!=x.id});delete AL.th[x.id];delete AL.big[x.id];next()},function(e){if(e&&e.pw){AL.busy=0;alErr(e,function(){alMulti('del')});return}bad++;next()})})();return}
- var F=[],j=0;(function next(){if(j>=X.length){AL.busy=0;AL.msg='';alSendFiles(F);return}var x=X[j++];AL.msg='準備分享 '+j+'／'+X.length+'…';alView();
+ var F=[],j=0;(function next(){if(j>=X.length){AL.busy=0;AL.msg='';alSendFiles(F,tg);return}var x=X[j++];AL.msg='準備分享 '+j+'／'+X.length+'…';alView();
    gasCall({op:'img',id:x.id,s:2400}).then(function(r){F.push({d:r.d,m:r.m||'image/jpeg',name:x.name.replace(/\.[^.]+$/,'')+'.jpg'});next()},function(e){if(e&&e.pw){AL.busy=0;alErr(e,function(){alMulti('share')});return}next()})})()}
-function alSendFiles(F){if(!F.length){AL.msg='照片讀不到，請稍後再試';alView();return}var N=window.BosNative;
+function alSendFiles(F,tg){if(!F.length){AL.msg='照片讀不到，請稍後再試';alView();return}var N=window.BosNative;
+ if(tg&&tg!='other'){fbSend(F,'',tg).then(function(t){AL.msg=t;alView()});return}
  if(N&&N.shareFiles){var r='';try{r=N.shareFiles(JSON.stringify(F))}catch(e){r='fail'}AL.msg=r==='ok'?'':'分享沒有打開，請再試一次';alView();return}
  var files=[];try{files=F.map(function(f){return new File([alB2blob(f.d,f.m)],f.name,{type:f.m})})}catch(e){}
  var ok=false;try{ok=files.length&&navigator.canShare&&navigator.canShare({files:files})}catch(e){}

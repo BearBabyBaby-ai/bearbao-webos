@@ -315,6 +315,66 @@ public class MainActivity extends BridgeActivity {
             }
         }
 
+        /* 分享到 LINE／Facebook（target line、fb；其他值打開分享選單）：檔案（圖片或其他）加上文字；沒有檔案只分享文字 */
+        @JavascriptInterface
+        public String shareTo(String json, String target, String text) {
+            try {
+                org.json.JSONArray a = new org.json.JSONArray(json == null || json.isEmpty() ? "[]" : json);
+                File dir = new File(getCacheDir(), "share");
+                dir.mkdirs();
+                File[] old = dir.listFiles();
+                if (old != null) for (File f : old) f.delete();
+                ArrayList<Uri> us = new ArrayList<>();
+                ClipData cd = null;
+                boolean allImg = true;
+                for (int i = 0; i < a.length(); i++) {
+                    JSONObject o = a.getJSONObject(i);
+                    String d = o.optString("d", "");
+                    int c = d.indexOf(',');
+                    if (d.startsWith("data:") && c > 0) d = d.substring(c + 1);
+                    byte[] data = Base64.decode(d, Base64.DEFAULT);
+                    String m = o.optString("m", "");
+                    if (!m.startsWith("image/")) allImg = false;
+                    String n = o.optString("name", "").replaceAll("[\\\\/:*?\"<>|]", "_").trim();
+                    if (n.isEmpty()) n = "file" + (i + 1);
+                    File f = new File(dir, (i + 1) + "_" + n);
+                    FileOutputStream w = new FileOutputStream(f);
+                    w.write(data);
+                    w.close();
+                    Uri u = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".fileprovider", f);
+                    us.add(u);
+                    if (cd == null) cd = ClipData.newRawUri("", u); else cd.addItem(new ClipData.Item(u));
+                }
+                String t = text == null ? "" : text;
+                if (us.isEmpty() && t.isEmpty()) return "fail:empty";
+                Intent it;
+                if (us.size() > 1) {
+                    it = new Intent(Intent.ACTION_SEND_MULTIPLE);
+                    it.putParcelableArrayListExtra(Intent.EXTRA_STREAM, us);
+                } else {
+                    it = new Intent(Intent.ACTION_SEND);
+                    if (us.size() == 1) it.putExtra(Intent.EXTRA_STREAM, us.get(0));
+                }
+                it.setType(us.isEmpty() ? "text/plain" : (allImg ? "image/*" : "*/*"));
+                if (!t.isEmpty()) it.putExtra(Intent.EXTRA_TEXT, t);
+                if (cd != null) it.setClipData(cd);
+                it.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                String pkg = "line".equals(target) ? "jp.naver.line.android" : "fb".equals(target) ? "com.facebook.katana" : null;
+                if (pkg != null) {
+                    it.setPackage(pkg);
+                    it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    try { startActivity(it); } catch (android.content.ActivityNotFoundException e) { return "fail:noapp"; }
+                    return "ok";
+                }
+                Intent ch = Intent.createChooser(it, "分享");
+                ch.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                runOnUiThread(() -> startActivity(ch));
+                return "ok";
+            } catch (Exception e) {
+                return "fail:" + e.getMessage();
+            }
+        }
+
         @JavascriptInterface
         public String shareFiles(String json) {
             try {
