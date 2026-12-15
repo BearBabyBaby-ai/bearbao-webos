@@ -12,6 +12,7 @@ import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
 import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
 import android.util.Base64;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
@@ -175,35 +176,85 @@ public class MainActivity extends BridgeActivity {
         });
     }
 
-    private void doSpeak(final String text) {
-        if (tts != null && ttsOk) {
-            tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "webos");
-            return;
+    private String pendingSpeech = "";
+    private String pendingSpeechId = "";
+
+    private void speechComplete(String id) {
+        if (id == null || !id.matches("[0-9]+")) return;
+        runOnUiThread(() -> {
+            WebView w = getBridge() != null ? getBridge().getWebView() : null;
+            if (w != null) w.evaluateJavascript(
+                "window.__wbTtsEnded&&window.__wbTtsEnded(" + id + ")", null);
+        });
+    }
+
+    private void speakQueue(String text, String id) {
+        int limit = Math.min(3800, TextToSpeech.getMaxSpeechInputLength());
+        for (int pos = 0; pos < text.length();) {
+            int end = Math.min(text.length(), pos + limit);
+            if (end < text.length()) {
+                int split = -1;
+                for (int j = end - 1; j >= Math.max(pos + 1, end - 500); j--) {
+                    if ("。！？；\n".indexOf(text.charAt(j)) >= 0) { split = j + 1; break; }
+                }
+                if (split != -1) end = split;
+                else if (Character.isHighSurrogate(text.charAt(end - 1))) end--;
+            }
+            String tag = "wb:" + id + (end == text.length() ? ":end" : ":part:" + pos);
+            int result = tts.speak(text.substring(pos, end),
+                pos == 0 ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, null, tag);
+            if (result == TextToSpeech.ERROR) { tts.stop(); speechComplete(id); return; }
+            pos = end;
         }
+    }
+
+    private void doSpeak(String text, String id) {
+        if (text.isEmpty()) { speechComplete(id); return; }
+        if (tts != null && ttsOk) { speakQueue(text, id); return; }
+        pendingSpeech = text; pendingSpeechId = id;
         if (tts != null) return;
         tts = new TextToSpeech(getApplicationContext(), st -> {
-            if (st == TextToSpeech.SUCCESS) {
-                int r = tts.setLanguage(Locale.TAIWAN);
-                if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) tts.setLanguage(Locale.CHINESE);
-                ttsOk = true;
-                tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "webos");
-            } else {
+            if (st != TextToSpeech.SUCCESS) {
                 tts = null;
+                speechComplete(pendingSpeechId);
+                pendingSpeech = ""; pendingSpeechId = "";
+                return;
             }
+            int r = tts.setLanguage(Locale.TAIWAN);
+            if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED)
+                tts.setLanguage(Locale.CHINESE);
+            tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                @Override public void onStart(String id) { }
+                @Override public void onDone(String id) {
+                    if (id != null && id.startsWith("wb:") && id.endsWith(":end")) speechComplete(id.split(":")[1]);
+                }
+                @Override public void onError(String id) {
+                    if (id != null && id.startsWith("wb:") && id.split(":").length > 1) speechComplete(id.split(":")[1]);
+                }
+            });
+            ttsOk = true;
+            String next = pendingSpeech, nextId = pendingSpeechId;
+            pendingSpeech = ""; pendingSpeechId = "";
+            if (!next.isEmpty()) speakQueue(next, nextId);
         });
     }
 
     public class BosNative {
         @JavascriptInterface
-        public String speak(String text) {
-            final String t = text == null ? "" : text.length() > 3900 ? text.substring(0, 3900) : text;
-            runOnUiThread(() -> doSpeak(t));
+        public String speak(String text) { return speakLong(text, ""); }
+
+        @JavascriptInterface
+        public String speakLong(String text, String id) {
+            runOnUiThread(() -> doSpeak(text == null ? "" : text, id == null ? "" : id));
             return "ok";
         }
 
         @JavascriptInterface
         public String stopSpeak() {
-            runOnUiThread(() -> { if (tts != null) { try { tts.stop(); } catch (Exception e) { } } });
+            runOnUiThread(() -> {
+                pendingSpeech = ""; pendingSpeechId = "";
+                if (tts != null) { try { tts.stop(); } catch (Exception e) { } }
+            });
             return "ok";
         }
 
