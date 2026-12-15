@@ -670,7 +670,7 @@ html.m,html.m body{height:auto;min-height:100%}
 #dv .res .flsc{overflow-x:auto;max-width:100%}
 #dv .tb.t-fl .chg{color:#b34700}#dv .tb.t-fl .bad{color:#c62828}
 #dv .tb.t-fl th:nth-child(1){width:96px}#dv .tb.t-fl th:nth-child(2){width:72px}#dv .tb.t-fl th:nth-child(3){width:86px}#dv .tb.t-fl th:nth-child(4){width:72px}#dv .tb.t-fl th:nth-child(5){width:150px}#dv .tb.t-fl th:nth-child(6){width:86px}
-.m #dv .tb.t-fl{table-layout:auto;width:auto}
+.m #dv .tb.t-fl{table-layout:auto;width:100%}
 #dv .tb.t-led tr.r-in{--c:#2e7d32;--l:#e4f3e1}
 #dv .tb.t-led tr.r-out,#dv .tb.t-led{--c:#d9480f;--l:#ffe8d1}
 #dv .tb.t-rem{--c:#0c8599;--l:#dcf5f7}
@@ -720,7 +720,16 @@ html.m,html.m body{height:auto;min-height:100%}
 #dv .res .rdel:hover{background:#ffe3d1}
 #dv .res .rmod{height:30px;padding:0 14px;border-radius:15px;border:1px solid #2f9e44;background:#ebfbee;color:#2b8a3e;font-size:14px;cursor:pointer;font-family:inherit;white-space:nowrap;line-height:28px;margin-right:6px}#dv .res table td.cdel{white-space:nowrap!important;overflow-wrap:normal!important}#dv .res td.cdel .rmod,#dv .res td.cdel .rdel{display:inline-block;vertical-align:middle;float:none}#dv .res .itr .ith .rmod{margin-left:auto;height:28px;line-height:26px}#dv .res .itr .ith .rmod+.rdel{margin-left:0}
 #dv .res .rdel:disabled{opacity:.6;cursor:default}
-.tmbar label{display:flex;align-items:center;gap:10px;font-size:16px}.tmsel{font-size:16px;padding:5px 10px;border-radius:10px;border:1px solid #2f9e44;background:#fff;color:#1b2733;font-family:inherit}
+.tdgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}.tdgrid.tdone{grid-template-columns:1fr}.m .tdgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.m .tdgrid.tdone{grid-template-columns:1fr}.m .tdgrid:not(.tdone) .tdc{padding:7px 6px;gap:5px}.m .tdgrid:not(.tdone) .tdd{font-size:14px}.m .tdgrid:not(.tdone) .tdk{font-size:11px;padding:1px 4px}.m .tdgrid:not(.tdone) .tdv,.m .tdgrid:not(.tdone) .tdsun,.m .tdgrid:not(.tdone) .tdsf,.m .tdgrid:not(.tdone) .tdhh{font-size:12.5px}.m .tdgrid:not(.tdone) .tdev{grid-template-columns:auto 1fr;padding:4px}.m .tdgrid:not(.tdone) .tdr{gap:4px;padding:2px 5px 2px 3px}
+.tdc{background:#fffaf2;color:#1b2733;border-radius:12px;padding:10px 12px;border:2px solid transparent;cursor:pointer;display:flex;flex-direction:column;gap:7px}.tdc:hover{border-color:#e8590c}.tdc.tdon{border-color:#c92a2a}.tdpop .tdc{cursor:default}
+.tdh{display:flex;align-items:center;gap:8px}.tdd{font-size:17px}.tdt{background:#c92a2a;color:#fff;border-radius:8px;padding:0 8px;font-size:13px}
+.tdc .tdk{color:#fff;border-radius:6px;padding:1px 7px;font-size:13px;white-space:nowrap}.tdc .tdv{font-size:15px;white-space:nowrap}
+.tdsun,.tdsf{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:15px}.tdsf{background:#e6f4e8;border-radius:8px;padding:4px 6px}.tdsun{background:#fff0e6;border-radius:8px;padding:4px 6px}
+.tdev{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:4px 6px;align-items:center;background:#f3f0ff;border-radius:8px;padding:5px 6px}
+.tdtl{display:flex;flex-direction:column;gap:3px}.tdr{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;border-radius:8px;padding:3px 8px 3px 4px}.tdr-hi{background:#ffe3e3}.tdr-lo{background:#dbeafc}.tdhh{font-size:14px;white-space:nowrap}
+.tdbox{background:#fffaf2;color:#1b2733;height:auto;max-height:92vh}.tdbox .fvh{border-bottom:1px solid #e2cba6}.tdbox .fvx{background:#f1e4cf}.tdbody{overflow:auto;padding:12px 14px 16px}.tdbody h4{margin:14px 0 6px;font-weight:400;font-size:16px}.tdsvg{width:100%;height:auto;display:block;border-radius:10px;border:1px solid #eadfcd}
+.tdlg{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px;font-size:13px;color:#495057}.tdlg i{display:inline-block;width:14px;height:6px;border-radius:3px;margin-right:4px;vertical-align:middle}
+.flbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;font-size:16px}.flbar label{display:flex;align-items:center;gap:8px}.flsel{font-size:16px;padding:5px 10px;border-radius:10px;border:1px solid #2f9e44;background:#fff;color:#1b2733;font-family:inherit}.flbar .fln{color:#c5d3ea}.tmbar label{display:flex;align-items:center;gap:10px;font-size:16px}.tmsel{font-size:16px;padding:5px 10px;border-radius:10px;border:1px solid #2f9e44;background:#fff;color:#1b2733;font-family:inherit}
 .hmtab .hmevs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px 6px}.m .hmtab .hmevs{grid-template-columns:repeat(2,minmax(0,1fr))}.hmtab .hmev{display:flex;border-radius:7px;overflow:hidden;white-space:nowrap;font-size:14px;line-height:22px}.hmtab .hmek{color:#fff;padding:2px 6px;flex:0 0 auto;text-align:center}.hmtab .hmet{color:#1b2733;padding:2px 6px;flex:1 1 auto;text-align:center}
 .hmtab .hmdi{display:flex;align-items:center;gap:10px;padding:3px 0;cursor:pointer}.hmtab .hmdi+.hmdi{border-top:1px solid rgba(0,0,0,.08)}.hmtab .hmtg{color:#fff;border-radius:8px;padding:1px 10px;font-size:14px;white-space:nowrap}.hmtab .hmdt{white-space:nowrap;color:#5c4a32}.hmtab .hmdi:hover .hmdn{text-decoration:underline}
 .shpick{position:fixed;z-index:9999;background:#fffaf2;border:1px solid #e2cba6;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.35);min-width:150px}.shpick .sht{font-size:13px;color:#5c4a32;padding:0 4px}.shpick button{height:36px;border-radius:18px;border:0;color:#fff;font-size:15px;cursor:pointer;font-family:inherit;white-space:nowrap}.shpick .shl{background:#06c755}.shpick .shf{background:#1877f2}.shpick .sho{background:#7c8ea3}
@@ -1343,7 +1352,7 @@ function homeBind(){var t=document.querySelector('.hmtab');if(!t)return;t.onclic
 function hmGo(key){var k=selKey();
  if(key=='rem'){show('重要資訊提醒','<h3>'+k.slice(5)+'–'+addDays(k,30).slice(5)+' 重要資訊提醒</h3>'+hmRem(k),'30 天');return}
  if(key=='fin'){for(var i=0;i<SYS.length;i++)if(SYS[i][0]=='收支'){openSys(i);return}return}
- if(key=='sea'){var g=seaGrid(k);show('分海',g||'<div class="hint">沒有分海資料</div>','奎壁山');return}
+ if(key=='sea'){viewTide(k);return}
  if(key=='tide'){tidePick(k);return}
  if(key=='card'){var q=$('q');q.value='免稅卡 '+k.slice(5)+' ';q.focus();try{q.setSelectionRange(q.value.length,q.value.length)}catch(er){}dcLive();return}}
 /* 潮汐：先選區域（比照熊寶系統：奎壁山、馬公、西嶼、白沙、七美），再顯示那一區今天起三天 */
@@ -1559,6 +1568,45 @@ function tideTable(from,days){var R=tideRows(),out='',to=addDays(from,days-1),by
  ks.forEach(function(k){var L=by[k],sp=L.map(function(x){return x.sep}).filter(isHM).sort().join('<br>'),mg=L.map(function(x){return x.mer}).filter(isHM).sort().join('<br>'),sf=L.map(function(x){return x.safe}).filter(Boolean).join('\n'),r=L.filter(function(x){return x.rise})[0]||{};
   out+='<tr'+(k==now().key?' class="hl"':'')+'><td>'+dlab(k)+'</td><td class="c-sep">'+(sp||'—')+'</td><td class="c-mer">'+(mg||'—')+'</td><td class="c-safe">'+esc(sf||'—').replace(/\n/g,'<br>')+'</td><td class="c-sun">'+(r.rise||'')+(r.set?'／'+r.set:'')+'</td></tr>'});
  return out+'</table>'}
+/* 奎壁山分海資訊卡：一天一張，多欄排列；點一張跳出小視窗看當天潮汐與潮位趨勢圖 */
+var TDC={sep:['#0c8599','緩慢分海'],mer:['#6741d9','緩慢合海'],hi:['#c92a2a','滿潮'],lo:['#1864ab','乾潮'],safe:['#2b8a3e','安全通行'],sun:['#d9480f','日出日沒']};
+function tideDay(k){var L=tideRows().filter(function(x){return x.date==k}),E=[],T=[],seen={},r=L.filter(function(x){return x.rise||x.set})[0]||{},sf=[];
+ L.forEach(function(x){if(isHM(x.sep)&&!seen['s'+x.sep]){seen['s'+x.sep]=1;E.push({t:x.sep,k:'sep'})}if(isHM(x.mer)&&!seen['m'+x.mer]){seen['m'+x.mer]=1;E.push({t:x.mer,k:'mer'})}
+  if(/滿潮|乾潮/.test(x.st)&&isHM(x.time)&&!seen['t'+x.time]){seen['t'+x.time]=1;T.push({t:x.time,k:/滿潮/.test(x.st)?'hi':'lo',h:isFinite(parseFloat(x.h))?Math.round(parseFloat(x.h)):null})}
+  if(x.safe&&sf.indexOf(x.safe)<0)sf.push(x.safe)});
+ E.sort(function(a,b){return a.t.localeCompare(b.t)});T.sort(function(a,b){return a.t.localeCompare(b.t)});return{k:k,E:E,T:T,rise:r.rise||'',set:r.set||'',safe:sf}}
+function tideCard(k){var d=tideDay(k);if(!d.E.length&&!d.T.length&&!d.rise)return'';var td=k==now().key;
+ return'<div class="tdc'+(td?' tdon':'')+'" data-tdk="'+k+'"><div class="tdh"><span class="tdd">'+dlab(k)+'</span>'+(td?'<span class="tdt">今天</span>':'')+'</div>'+
+  (d.rise||d.set?'<div class="tdsun"><span class="tdk" style="background:'+TDC.sun[0]+'">日出</span>'+(d.rise||'—')+'<span class="tdk" style="background:'+TDC.sun[0]+'">日沒</span>'+(d.set||'—')+'</div>':'')+
+  (d.E.length?'<div class="tdev">'+d.E.map(function(e){return'<span class="tdk" style="background:'+TDC[e.k][0]+'">'+TDC[e.k][1]+'</span><span class="tdv">'+e.t+'</span>'}).join('')+'</div>':'')+
+  (d.T.length?'<div class="tdtl">'+d.T.map(function(e){return'<div class="tdr tdr-'+e.k+'"><span class="tdk" style="background:'+TDC[e.k][0]+'">'+TDC[e.k][1]+'</span><span class="tdv">'+e.t+'</span><span class="tdhh">'+(e.h!=null?e.h+' cm':'')+'</span></div>'}).join('')+'</div>':'')+
+  (d.safe.length?'<div class="tdsf"><span class="tdk" style="background:'+TDC.safe[0]+'">安全通行</span>'+esc(d.safe.join('、'))+'</div>':'')+'</div>'}
+function tideCards(from,days){var to=addDays(from,days-1),K={};tideRows().forEach(function(x){if(x.date>=from&&x.date<=to)K[x.date]=1});var ks=Object.keys(K).sort();
+ if(!ks.length)return'<div class="hint">這段日期沒有分海資料</div>';return'<div class="tdgrid">'+ks.map(tideCard).join('')+'</div>'}
+/* 潮位趨勢：滿乾潮之間用平滑曲線接起來（含前一天最後、後一天第一個），標出分海、合海與現在時間 */
+function tideChart(k){var A=[];tideRows().forEach(function(x){if(/滿潮|乾潮/.test(x.st)&&isHM(x.time)&&isFinite(parseFloat(x.h)))A.push({d:x.date,t:x.time,h:parseFloat(x.h),hi:/滿潮/.test(x.st)})});
+ var base=new Date(k.replace(/\//g,'-')+'T00:00:00').getTime(),P=A.map(function(a){return{m:(new Date(a.d.replace(/\//g,'-')+'T'+a.t+':00').getTime()-base)/6e4,h:a.h,hi:a.hi,t:a.t}}).filter(function(a){return a.m>-1440&&a.m<2880}).sort(function(a,b){return a.m-b.m});
+ var dp=[],seen={};P.forEach(function(a){if(!seen[a.m]){seen[a.m]=1;dp.push(a)}});P=dp;if(P.length<2)return'<div class="hint">這一天沒有潮高資料，畫不出趨勢圖</div>';
+ var W=640,H=260,L=46,R=26,Tp=18,B=30,mn=Infinity,mx=-Infinity;P.forEach(function(a){if(a.m>=-180&&a.m<=1620){mn=Math.min(mn,a.h);mx=Math.max(mx,a.h)}});if(!isFinite(mn)){mn=-150;mx=150}var pad=(mx-mn)*.15||20;mn-=pad;mx+=pad;
+ var X=function(m){return L+(W-L-R)*m/1440},Y=function(h){return Tp+(H-Tp-B)*(mx-h)/(mx-mn)};
+ var hAt=function(m){for(var i=0;i<P.length-1;i++){var a=P[i],b=P[i+1];if(m>=a.m&&m<=b.m){var f=(m-a.m)/(b.m-a.m);return a.h+(b.h-a.h)*(1-Math.cos(Math.PI*f))/2}}return null};
+ var pts=[];for(var m=0;m<=1440;m+=10){var h=hAt(m);if(h!=null)pts.push(X(m).toFixed(1)+','+Y(h).toFixed(1))}
+ var d=tideDay(k),g='';
+ var sm=function(t){var q=t.split(':');return+q[0]*60+ +q[1]};
+ if(d.rise)g+='<rect x="'+X(0)+'" y="'+Tp+'" width="'+(X(sm(d.rise))-X(0))+'" height="'+(H-Tp-B)+'" fill="#e9ecef"/>';
+ if(d.set)g+='<rect x="'+X(sm(d.set))+'" y="'+Tp+'" width="'+(X(1440)-X(sm(d.set)))+'" height="'+(H-Tp-B)+'" fill="#e9ecef"/>';
+ for(var hr=0;hr<=24;hr+=3)g+='<line x1="'+X(hr*60)+'" y1="'+Tp+'" x2="'+X(hr*60)+'" y2="'+(H-B)+'" stroke="#dee2e6"/><text x="'+X(hr*60)+'" y="'+(H-10)+'" text-anchor="middle" font-size="12" fill="#495057">'+p2(hr)+':00</text>';
+ var st=Math.ceil(mn/50)*50;for(var v=st;v<=mx;v+=50)g+='<line x1="'+L+'" y1="'+Y(v)+'" x2="'+(W-R)+'" y2="'+Y(v)+'" stroke="'+(v==0?'#adb5bd':'#f1f3f5')+'"/><text x="'+(L-6)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="11" fill="#495057">'+v+'</text>';
+ d.E.forEach(function(e){var x=X(sm(e.t));g+='<line x1="'+x+'" y1="'+Tp+'" x2="'+x+'" y2="'+(H-B)+'" stroke="'+TDC[e.k][0]+'" stroke-width="2" stroke-dasharray="5 4"/><text x="'+x+'" y="'+(Tp-5)+'" text-anchor="middle" font-size="11" fill="'+TDC[e.k][0]+'">'+(e.k=='sep'?'分海 ':'合海 ')+e.t+'</text>'});
+ g+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="#1971c2" stroke-width="3"/>';
+ P.forEach(function(a){if(a.m<0||a.m>1440)return;var x=X(a.m),y=Y(a.h),c=a.hi?TDC.hi[0]:TDC.lo[0];g+='<circle cx="'+x+'" cy="'+y+'" r="5" fill="'+c+'"/><text x="'+x+'" y="'+(a.hi?y-9:y+17)+'" text-anchor="middle" font-size="12" fill="'+c+'">'+a.t+' '+Math.round(a.h)+'cm</text>'});
+ if(k==now().key){var nm=sm(now().hm),nh=hAt(nm);g+='<line x1="'+X(nm)+'" y1="'+Tp+'" x2="'+X(nm)+'" y2="'+(H-B)+'" stroke="#e8590c" stroke-width="2"/>'+(nh!=null?'<circle cx="'+X(nm)+'" cy="'+Y(nh)+'" r="6" fill="#e8590c" stroke="#fff" stroke-width="2"/><text x="'+(X(nm)+8)+'" y="'+(Y(nh)-8)+'" font-size="12" fill="#e8590c">現在 '+Math.round(nh)+'cm</text>':'')}
+ return'<svg class="tdsvg" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet"><rect x="0" y="0" width="'+W+'" height="'+H+'" fill="#fffdf8"/>'+g+'<text x="4" y="'+(Tp+4)+'" font-size="11" fill="#868e96">cm</text></svg><div class="tdlg"><span><i style="background:#1971c2"></i>潮位</span><span><i style="background:'+TDC.sep[0]+'"></i>緩慢分海</span><span><i style="background:'+TDC.mer[0]+'"></i>緩慢合海</span><span><i style="background:#e9ecef;border:1px solid #ced4da"></i>日落後到日出前</span>'+(k==now().key?'<span><i style="background:#e8590c"></i>現在</span>':'')+'</div>'}
+function tidePop(k){tdClose(true);var m=document.createElement('div');m.className='fvpop tdpop';
+ m.innerHTML='<div class="fvbox tdbox"><div class="fvh"><b>奎壁山分海　'+dlab(k)+'</b><span class="fvsp"></span><button class="fvx" data-tdx="1">✕</button></div><div class="tdbody"><div class="tdgrid tdone">'+tideCard(k)+'</div><h4>潮位趨勢</h4>'+tideChart(k)+'</div></div>';
+ document.body.appendChild(m);m.onclick=function(e){if(e.target.closest('[data-tdx]'))tdClose()};vLevel({td:1,f:function(){tdClose(true)}})}
+function tdClose(keep){var m=document.querySelector('.tdpop');if(m)m.remove();if(!keep)vDrop(function(o){return o.td})}
+document.addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('#dv .tdc[data-tdk]');if(!c||c.closest('.tdpop'))return;tidePop(c.getAttribute('data-tdk'))});
 /* 分海：沒指定天數時照熊寶系統，上方「選擇查詢月份」（這個月到資料最後一個月），預設這個月、從今天起列到月底；選別的月份列整個月。不設上限 */
 function tideLast(){var m='';tideRows().forEach(function(x){if(x.date>m)m=x.date});return m}
 function tideSpan(a,b){return Math.round((new Date(b.replace(/\//g,'-')+'T00:00:00')-new Date(a.replace(/\//g,'-')+'T00:00:00'))/864e5)+1}
@@ -1566,10 +1614,10 @@ function tideMonth(ym){var t=now().key,last=tideLast(),cur=t.slice(0,7),M=[],y=+
  while(last&&(y+'/'+p2(m))<=last.slice(0,7)){M.push(y+'/'+p2(m));m++;if(m>12){m=1;y++}}
  if(!ym||M.indexOf(ym)<0)ym=cur;var from=ym==cur?t:ym+'/01',end=new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate(),to=ym+'/'+p2(end);if(last&&to>last)to=last;
  var sel='<div class="stk tmbar"><label>選擇查詢月份 <select class="tmsel">'+M.map(function(x){return'<option value="'+x+'"'+(x==ym?' selected':'')+'>'+x.slice(0,4)+'年'+x.slice(5)+'月</option>'}).join('')+'</select></label></div>';
- return sel+(to>=from?tideTable(from,tideSpan(from,to)):'<div class="hint">這個月沒有分海資料</div>')}
+ return sel+(to>=from?tideCards(from,tideSpan(from,to)):'<div class="hint">這個月沒有分海資料</div>')}
 function viewTide(from,days){if(!days&&(!from||from==now().key)){show('分海',tideMonth(''),'奎壁山');tmBind();return}
  from=from||now().key;if(!days){var last=tideLast();days=last>from?tideSpan(from,last):1}
- show('分海',(days==1?'<h3>'+dlab(from)+'</h3>':'<h3>'+dayWord(from)+'起到 '+dlab(addDays(from,days-1))+'，共 '+days+' 天</h3>')+tideTable(from,days),'奎壁山')}
+ show('分海',(days==1?'<h3>'+dlab(from)+'</h3>':'<h3>'+dayWord(from)+'起到 '+dlab(addDays(from,days-1))+'，共 '+days+' 天</h3>')+tideCards(from,days),'奎壁山')}
 function tmBind(){var s=document.querySelector('#dv .tmsel');if(!s)return;s.onchange=function(){var r=document.querySelector('#dv .res');if(!r)return;r.innerHTML=tideMonth(s.value);if(MOB)mFit($('dv'));try{var c=r.querySelector('.cpr');if(c)c.remove();cpRow()}catch(e){}$('dv').scrollTop=0;tmBind()}}
 /* 航班表照「澎湖機場即時航班」（抵達航班、出發航班工作表）欄位：表定、異動後、實際分開列，異動後有填才上色；顏色依航空公司加航線（城市）區分，第一格深底白字、整列同色淺底 */
 var FLC={'華信|臺北':'#6741d9','華信|臺中':'#ad1457','華信|高雄':'#c62828','華信|金門':'#4a148c','華信|臺南':'#880e4f','華信|嘉義':'#7b1fa2',
@@ -1589,7 +1637,15 @@ function flTable(L,dir){if(!L.length)return'<div class="hint">沒有資料</div>
  return h+'</table>'}
 var FPER=null;
 function viewFlights(c,dir){var F=flights(),per=FPER,f=function(L){return L.filter(function(x){var v=x.chg||x.act||x.sch;return(!c||x.city.indexOf(c)>=0)&&(!per||isHM(v)&&v>=per[0]&&v<=per[1])})},h='';FPER=null;
- if(dir!='起飛')h+='<h3>抵達澎湖</h3>'+flTable(f(F.A),'抵達');if(dir=='起飛')h+='<h3>從澎湖出發</h3>'+flTable(f(F.P),'起飛');show('航班',h,'今日'+(c?'・'+c:''))}
+ if(dir!='起飛'){FLF={c:c||'',p:per?per[0]+'-'+per[1]:'',L:f(F.A),all:F.A};h+='<h3>抵達澎湖</h3>'+flfBar()+'<div class="flbody">'+flfBody()+'</div>'}if(dir=='起飛')h+='<h3>從澎湖出發</h3>'+flTable(f(F.P),'起飛');show('航班',h,'今日'+(c?'・'+c:''))}
+/* 抵達澎湖篩選：起飛地點、時段（依表定到達） */
+var FLF=null,FLP=[['','全部時段'],['06:00-11:59','06:00-11:59'],['12:00-16:59','12:00-16:59'],['17:00-22:00','17:00-22:00']];
+function flfBar(){var C=[];FLF.all.forEach(function(x){if(x.city&&C.indexOf(x.city)<0)C.push(x.city)});
+ return'<div class="stk flbar"><label>起飛地點 <select class="flsel" data-flf="c"><option value="">全部</option>'+C.map(function(c){return'<option'+(c==FLF.c?' selected':'')+'>'+esc(c)+'</option>'}).join('')+'</select></label>'+
+  '<label>時段 <select class="flsel" data-flf="p">'+FLP.map(function(o){return'<option value="'+o[0]+'"'+(o[0]==FLF.p?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label><span class="fln"></span></div>'}
+function flfList(){return FLF.all.filter(function(x){if(FLF.c&&x.city.indexOf(FLF.c)<0)return false;if(!FLF.p)return true;var a=FLF.p.split('-'),v=x.sch||x.chg||x.act;return isHM(v)&&v>=a[0]&&v<=a[1]})}
+function flfBody(){var L=flfList();setTimeout(function(){var n=document.querySelector('#dv .fln');if(n)n.textContent='共 '+L.length+' 班'},0);return flTable(L,'抵達')}
+document.addEventListener('change',function(e){var t=e.target;if(!t.matches||!t.matches('#dv .flsel')||!FLF)return;FLF[t.getAttribute('data-flf')]=t.value;var b=document.querySelector('#dv .flbody');if(!b)return;b.innerHTML=flfBody();try{mxBar()}catch(er){}if(MOB)mFit($('dv'))});
 function viewWx(day,days){if(!WX){show('天氣','<div class="hint">天氣資料暫時無法讀取</div>');return}
  if(day&&days>1){var to=addDays(day,days-1),DL=WX.d.filter(function(x){return x.date>=day&&x.date<=to});
   if(!DL.length){show('天氣','<div class="hint">這段日期沒有天氣預報（只有未來 7 天）</div>','湖西');return}
