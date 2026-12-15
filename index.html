@@ -1789,7 +1789,7 @@ function pickQ(list,tk,tk0,reg,n){if(reg&&tk0&&tk0.join()!=tk.join()){var R0=pic
 function tierHint(t,toks){return t==3?'<div class="hint">找不到「'+esc(toks.join(' '))+'」，以下是讀音相近的：</div>':t==4?'<div class="hint">找不到「'+esc(toks.join(' '))+'」，以下是部分相符的：</div>':''}
 /* 問名稱時順便問的事（電話、地址、怎麼去…）不當成名稱的一部分 */
 var ATTR=/取景地點|取景地|取景|拍攝地點|拍攝場景|拍攝地|在哪拍|哪裡拍|在哪裡拍|拍的地方|電話號碼|電話|號碼|聯絡方式|地址|位置|定位|在哪(?:裡|邊)?|哪裡|哪邊|在那裡|怎麼(?:去|走|到|過去)|如何(?:去|前往|到)|前往|導航|路線|地圖|營業時間|營業|開店|幾點開|開到幾點|開門|關門|公休|休息|有開|資訊|資料|介紹一下|簡介|主祀|拜什麼|拜誰|拜的神|神明|歷史|史蹟|由來|傳說|故事|典故|特色|元宵活動|活動日期|活動時間|官網|網址|臉書|好不好|評價|值得|門票|收費|多遠|遠不遠|附近|周邊|旁邊/g;
-var GENW=/^(?:廟|廟宇|宮廟|寺廟|宮|寺|殿|景點|美食|小吃|店|店家|地方|東西|資訊|資料|地點|那間|這間|那家|這家|那個|這個|一家|一間)$/;
+var GENW=/^(?:分布|分佈|分佈圖|分布圖|列表|清單|一覽|總覽|整理|彙整|有哪些|哪些|廟|廟宇|宮廟|寺廟|宮|寺|殿|景點|美食|小吃|店|店家|地方|東西|資訊|資料|地點|那間|這間|那家|這家|那個|這個|一家|一間)$/;
 function ntoks(r){var t=tokens(String(r).replace(ATTR,' ')).filter(function(w){return!GENW.test(w)});return t.length?t:tokens(r).filter(function(w){return!GENW.test(w)})}
 function mapLink(o){var u=clean(o['短網址'])||clean(o['完整網址']);return/^https?:\/\//.test(u)?' <a href="'+esc(u)+'" target="_blank" rel="noopener">地圖</a>':''}
 function foodCards(L){return L.map(function(o){return'<div class="card"><div class="t">'+esc(o['名稱'])+'</div><div class="m"><span class="tg">'+esc(o['區域(鄉市)'])+'</span><span class="tg">'+esc(o['類別']||o['主類別'])+'</span>'+esc([o['代表餐食／服務'],o['推薦菜色／行程']].filter(Boolean).join('・'))+'<br>'+esc([o['營業時間'],o['電話'],o['地址']].filter(Boolean).join('　'))+mapLink(o)+'</div></div>'}).join('')}
@@ -1936,7 +1936,8 @@ function searchOthers(toks,reg,n,strict){var out=[],only=null;toks=toks.filter(f
   if(A.length)out.push([g,n?A.slice(0,n):A,t])});return out}
 function ask(raw){var q=raw.trim();if(!q){$('vx').onclick();return}
  var P=parseDate(q),r=P.rest,has=function(re){return re.test(q)},reg=null,cty=null;
- var r0=r;REG.forEach(function(x){if(!reg&&q.indexOf(x)>=0){reg=x;r=r.replace(new RegExp(x+'(?:市區|市|鄉)?'),' ')}});CITY.forEach(function(x){if(!cty&&q.indexOf(x[0])>=0){cty=x[1];r=r.replace(x[0],' ')}});
+ QZONE=null;var ZQ=zoneIn(q);if(ZQ&&/景點|美食|吃|廟|宮|店|好玩|玩|逛|小吃|早餐|午餐|晚餐|宵夜|咖啡|全部/.test(q.replace(ZQ.t,''))){QZONE=ZQ.z;r=r.replace(ZQ.t,' ')}
+ var r0=r,qR=QZONE?q.replace(ZQ.t,' '):q;REG.forEach(function(x){if(!reg&&qR.indexOf(x)>=0){reg=x;r=r.replace(new RegExp(x+'(?:市區|市|鄉)?'),' ')}});CITY.forEach(function(x){if(!cty&&q.indexOf(x[0])>=0){cty=x[1];r=r.replace(x[0],' ')}});
  r=r.replace(/(?:^|\s)(?:市區|市內|鄉內|市|鄉)(?=\s|$)/g,' ');
  if(wantUpdate(q)){doUpdate();return}
  var DCq=dcParse(q,true);if(DCq){var DCf=dcParse(q,false);if(DCf){dcShow(DCf);return}var lack=[!DCq.date&&'離境日期',!DCq.flight&&'航班',!DCq.time&&'離境時間'].filter(Boolean);DCL.on=0;show('免稅卡','<div class="hint">免稅卡還缺：'+lack.join('、')+'。例如：免稅卡 11/16 高雄 AE361 10:00</div>','免稅卡');return}
@@ -3423,7 +3424,7 @@ function lanKind(s){return s.tk&&LF.T[s.tk]?'t':s.sk&&LF.S[s.sk]?'s':s.sk&&LF.G[
    判斷：完整名稱只列那一筆、名稱加屬性只回屬性、一般詞列最多的那種、地點加種類取交集、元宵電影主題列表、找不到地點才查活動
    呈現：多筆表格（區域合併上色）、單筆資料框附原表照片、深色格白字淺色格黑字、不用藍字粗體粉紅 */
 var AREA_BG=[['#e2edfa','#c3d8f2'],['#e4f3e1','#c9e6c3'],['#fdeedd','#f6d6b2'],['#f1e4f5','#dfc6e8'],['#dff3f2','#b9e2df'],['#fff3c4','#f5df8f'],['#fde4e4','#f5c4c4'],['#ececec','#d6d6d6']];
-var R_ORD=['馬公市','湖西鄉','白沙鄉','西嶼鄉','望安鄉','七美鄉'],ISL=['姑婆','員貝','吉貝','鳥嶼','目斗'],PICK_MIN=20;
+var R_ORD=['馬公市','湖西鄉','白沙鄉','西嶼鄉','望安鄉','七美鄉'],ISL=['姑婆','員貝','吉貝','鳥嶼','目斗','大倉','險礁'],PICK_MIN=20;
 var TY={'美食':{k:'food',c:'#c2410c',l:'#fff1e6',u:'家'},'景點':{k:'spot',c:'#0369a1',l:'#e0f2fe',u:'個'},'廟宇':{k:'temple',c:'#7e22ce',l:'#f3e8ff',u:'間'},'其他店家':{k:'shop',c:'#15803d',l:'#dcfce7',u:'家'}};
 var TYO=['美食','景點','廟宇','其他店家'];
 var CATC={'生日':['#e5534b','#ffe3e0'],'搶票':['#c99a00','#fff6cc'],'節日':['#5c940d','#e9f7d4'],'活動':['#6741d9','#ece4ff'],'提醒':['#0c8599','#dcf5f7'],'公告':['#d9480f','#ffe8d1'],'元宵':['#8f5b00','#fbefd5']};
@@ -3444,6 +3445,15 @@ function islandSkip(q){return/白沙|北環/.test(q)&&!ISL.some(function(t){retu
 /* ---- 區域分組 ---- */
 function regOf(o){var r=clean(o['區域(鄉市)']);for(var i=0;i<R_ORD.length;i++)if(r.indexOf(R_ORD[i].slice(0,2))>=0)return R_ORD[i];return r}
 function areaOf(o){var r=regOf(o),v=clean(o['區域(村里)']);return v?r+'-'+v:r}
+/* 查詢區域（使用者指定的九區）：馬公市（市區、郊區）、澎南南環島、湖西東環島、北環島（白沙）、北環島（西嶼）、白沙離島、馬公離島、望安、七美 */
+var ZONES=['馬公市（市區、郊區）','澎南南環島','湖西東環島','北環島（白沙）','北環島（西嶼）','白沙離島','馬公離島','望安','七美'],PN_V=['烏崁','興仁','鐵線','鎖港','五德','伍德','山水','井垵','嵵裡','風櫃'],QZONE=null;
+function zoneOf(o){var r=regOf(o),v=clean(o['區域(村里)']),a=v+' '+clean(o['地址'])+' '+nameOf(o);
+ if(r=='七美鄉')return'七美';if(r=='望安鄉')return'望安';if(r=='西嶼鄉')return'北環島（西嶼）';if(r=='湖西鄉')return'湖西東環島';
+ if(r=='白沙鄉')return onIsland(o)?'白沙離島':'北環島（白沙）';
+ if(r=='馬公市'){var t=v||a;if(/桶盤|虎井/.test(t))return'馬公離島';if(PN_V.some(function(w){return t.indexOf(w)>=0}))return'澎南南環島';return'馬公市（市區、郊區）'}return''}
+/* 查詢字裡有寫九區的名稱（或常見講法）就只查那一區 */
+var ZONE_RE=[['馬公市（市區、郊區）',/馬公市（市區、郊區）|馬公市\(市區、郊區\)|馬公(?:的)?市區|馬公(?:的)?郊區/],['澎南南環島',/澎南南環島|澎南|南環島?/],['湖西東環島',/湖西東環島|東環島?/],['北環島（白沙）',/北環島（白沙）|北環島\(白沙\)|北環(?:島)?的?白沙/],['北環島（西嶼）',/北環島（西嶼）|北環島\(西嶼\)|北環(?:島)?的?西嶼/],['白沙離島',/白沙離島/],['馬公離島',/馬公離島/]];
+function zoneIn(q){for(var i=0;i<ZONE_RE.length;i++){var m=q.match(ZONE_RE[i][1]);if(m)return{z:ZONE_RE[i][0],t:m[0]}}return null}
 function byArea(L){return L.slice().sort(function(a,b){var ra=R_ORD.indexOf(regOf(a)),rb=R_ORD.indexOf(regOf(b));if(ra<0)ra=9;if(rb<0)rb=9;return ra-rb||areaOf(a).localeCompare(areaOf(b))||nameOf(a).localeCompare(nameOf(b))})}
 var VILS=null;function vilSet(){if(VILS)return VILS;VILS={};['spot','temple','shop','gov'].forEach(function(k){(D[k]||[]).forEach(function(o){var v=clean(o['區域(村里)']);if(v){VILS[v]=1;var b=v.replace(/[里村]$/,'');if(b.length>=2)VILS[b]=1}})});return VILS}
 function isVilTok(w){return!!vilSet()[w]}
@@ -3482,11 +3492,11 @@ function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(M
 function pickTable(head,rows){return'<table class="pk" data-mf="1"><tr><th>'+head[0]+'</th><th>'+head[1]+'</th></tr>'+rows.map(function(r,i){var c=AREA_BG[i%AREA_BG.length];return'<tr data-q="'+esc(r[2])+'"><td style="background:'+c[1]+'">'+esc(r[0])+'</td><td style="background:'+c[0]+'">'+esc(r[1])+'</td></tr>'}).join('')+'</table>'}
 /* ---- 判斷：地點查詢（美食、景點、廟宇、其他店家）----
    回傳 {html,title,tag,n} 或 null（沒有地點） */
-function placeSearch(o){var q=o.q,all=/全部/.test(q),tk=(o.tk||[]).filter(function(w){return w!='全部'}),tk0=(o.tk0||tk).filter(function(w){return w!='全部'}),reg=o.reg,isl=islandSkip(q);
+function placeSearch(o){var q=o.q,all=/全部/.test(q),tk=(o.tk||[]).filter(function(w){return w!='全部'}),tk0=(o.tk0||tk).filter(function(w){return w!='全部'}),reg=o.reg,isl=!QZONE&&islandSkip(q);
  var vil=tk.some(isVilTok),G=[];
  var giftQ=/伴手禮|名產|特產|水果|黑糖糕|鹹餅/.test(o.q||'');
- (o.force?[o.force]:TYO).forEach(function(ty){var L=(D[TY[ty].k]||[]).filter(function(x){return nameOf(x)&&(ty!='美食'||giftQ||foodOk(x))&&(!isl||!onIsland(x))&&(!reg||String(x['區域(鄉市)']||'').indexOf(reg)>=0)});
-  if(!tk.length){if((reg||o.force)&&L.length)G.push({ty:ty,L:L,t:0});return}
+ (o.force?[o.force]:TYO).forEach(function(ty){var L=(D[TY[ty].k]||[]).filter(function(x){return nameOf(x)&&(ty!='美食'||giftQ||foodOk(x))&&(!isl||!onIsland(x))&&(!reg||String(x['區域(鄉市)']||'').indexOf(reg)>=0)&&(!QZONE||zoneOf(x)==QZONE)});
+  if(!tk.length){if((reg||o.force||QZONE)&&L.length)G.push({ty:ty,L:L,t:0});return}
   var R=pickQ(L,tk,tk0,reg,99999),dw0=ty=='廟宇'?tk.filter(isDeiWord):[];
   /* 神明別名（媽祖＝天上聖母、土地公＝福德正神…）：主祀對到也算 */
   if(dw0.length){var rest=tk.filter(function(w){return dw0.indexOf(w)<0}),DL=L.filter(function(x){return dw0.every(function(w){return deiHit(x['主祀'],w)})&&allIn(shortText(x),rest)});
@@ -3500,8 +3510,8 @@ function placeSearch(o){var q=o.q,all=/全部/.test(q),tk=(o.tk||[]).filter(func
  if(G.length>1&&!o.force&&!reg&&!vil){var mx=Math.max.apply(null,G.map(function(g){return g.L.length}));G=G.filter(function(g){return g.L.length==mx})}
  var total=G.reduce(function(n,g){return n+g.L.length},0),qq=q.replace(/全部/g,' ').replace(/\s+/g,' ').trim();
  if(!all&&G.length>1&&total>PICK_MIN)return{title:qq,tag:'共 '+total+' 筆',n:total,html:'<div class="hint">共 '+total+' 筆，點要查詢的類別：</div>'+pickTable(['查詢類別','筆數'],G.map(function(g){return[g.ty,g.L.length,qq+' '+g.ty]}).concat([['全部',total,'全部 '+qq]]))};
- if(!all&&!reg&&!/北環|南環|東環|澎南|市區|吉貝/.test(q)&&total>PICK_MIN){var U=[];G.forEach(function(g){U=U.concat(g.L)});
-  var rows=[];['馬公市','湖西鄉','白沙鄉','吉貝','西嶼鄉','望安鄉','七美鄉'].forEach(function(lb){var n=U.filter(function(x){return lb=='吉貝'?String(x['區域(鄉市)']).indexOf('白沙')>=0&&(String(x['區域(村里)']||'')+String(x['地址']||'')+nameOf(x)).indexOf('吉貝')>=0:lb=='白沙鄉'?regOf(x)=='白沙鄉'&&!onIsland(x):regOf(x)==lb}).length;if(n)rows.push([lb,n,lb+' '+qq])});
+ if(!all&&!QZONE&&total>PICK_MIN){var U=[];G.forEach(function(g){U=U.concat(g.L)});
+  var qz=qq.replace(new RegExp(REG.join('|')+'(?:市區|市|鄉)?','g'),' ').replace(/\s+/g,' ').trim(),rows=[];ZONES.forEach(function(lb){var n=U.filter(function(x){return zoneOf(x)==lb}).length;if(n)rows.push([lb,n,lb+' '+qz])});
   if(rows.length>=2)return{title:qq,tag:'共 '+total+' 筆',n:total,html:'<div class="hint">共 '+total+' 筆，點要查詢的區域：</div>'+pickTable(['查詢區域','筆數'],rows.concat([['全部',total,'全部 '+qq]]))}}
  /* 查神明：廟宇表格 */
  var dw=tk.filter(isDeiWord);
@@ -4565,14 +4575,14 @@ function phAuto(f){return exifGps(f).then(function(g){if(!g)return'';return phNe
 
 /* ---- 拍照登錄：打「登錄景點 名稱」→ 拍照或選照片 → 用照片位置（沒有就用現在位置）→ 存進拍照存檔 ---- */
 var REG_C=[['馬公市',23.5667,119.5833],['湖西鄉',23.5833,119.66],['白沙鄉',23.666,119.586],['西嶼鄉',23.602,119.5078],['望安鄉',23.3697,119.5039],['七美鄉',23.2017,119.429]];
-function regOf(lat,lng){var b=null,bd=1e9;REG_C.forEach(function(r){var d=phDist(lat,lng,r[1],r[2]);if(d<bd){bd=d;b=r[0]}});return bd<60000?b:''}
+function regLL(lat,lng){var b=null,bd=1e9;REG_C.forEach(function(r){var d=phDist(lat,lng,r[1],r[2]);if(d<bd){bd=d;b=r[0]}});return bd<60000?b:''}
 var PA={cat:'',name:'',note:'',f:null,th:'',lat:null,lng:null,src:'',msg:'',busy:0,done:0};
 function paWant(v){return/^\s*(?:拍照)?(?:登錄|登記|新增|記錄)(景點|美食|廟宇)(?:\s+|：|:)?(.*)$/.exec(String(v||''))}
 function paInput(){var i=document.getElementById('paf');if(!i){i=document.createElement('input');i.type='file';i.id='paf';i.accept='image/*';i.setAttribute('capture','environment');i.style.display='none';document.body.appendChild(i);
  i.onchange=function(){var f=i.files&&i.files[0];i.value='';if(f)paPhoto(f)}}return i}
 function paHtml(){var h='<div class="nocp"></div>',c={'景點':'#3fbf74','美食':'#f08c2e','廟宇':'#e0b324'}[PA.cat]||'#7c8ea3';
  h+='<table class="tb t-pa"><tr><th>類別</th><td><span class="tgx" style="background:'+c+'">'+esc(PA.cat)+'</span></td></tr><tr><th>名稱</th><td class="w">'+esc(PA.name||'（還沒打名稱）')+'</td></tr>'+(PA.note?'<tr><th>說明</th><td class="w">'+esc(PA.note)+'</td></tr>':'')+
-  '<tr><th>照片</th><td>'+(PA.th?'<img class="pathumb" src="'+PA.th+'" alt="">':'還沒有照片')+'</td></tr><tr><th>位置</th><td>'+(PA.lat!=null?esc(regOf(PA.lat,PA.lng)||'澎湖以外')+'　'+PA.lat.toFixed(6)+', '+PA.lng.toFixed(6)+'（'+PA.src+'）':'還沒有位置')+'</td></tr></table>';
+  '<tr><th>照片</th><td>'+(PA.th?'<img class="pathumb" src="'+PA.th+'" alt="">':'還沒有照片')+'</td></tr><tr><th>位置</th><td>'+(PA.lat!=null?esc(regLL(PA.lat,PA.lng)||'澎湖以外')+'　'+PA.lat.toFixed(6)+', '+PA.lng.toFixed(6)+'（'+PA.src+'）':'還沒有位置')+'</td></tr></table>';
  if(PA.msg)h+='<div class="hint">'+esc(PA.msg)+'</div>';
  if(PA.done||PA.busy)return h;
  h+='<div class="acts"><button class="'+(PA.f?'sec':'pri')+'" data-pa="pick">'+(PA.f?'換照片':'拍照或選照片')+'</button><button class="sec" data-pa="here">用現在位置</button>'+(PA.f&&PA.lat!=null&&PA.name?'<button class="pri" data-pa="save">登錄</button>':'')+'</div>';return h}
@@ -4584,7 +4594,7 @@ function paPhoto(f){PA.f=f;PA.msg='讀取照片中…';paView();invScale(f,480).
 function paHere(){if(!navigator.geolocation){PA.msg='這台裝置不能定位';paView();return}PA.msg='定位中…';paView();
  navigator.geolocation.getCurrentPosition(function(p){PA.lat=p.coords.latitude;PA.lng=p.coords.longitude;PA.src='現在位置';PA.msg='';paView()},function(){PA.msg='定位失敗，請打開定位權限再按「用現在位置」';paView()},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}
 function paSave(){if(!CONN.pw){PA.msg='請在下方輸入框輸入連線密碼後按送出，就會登錄';paView();PEND={pw:1,run:function(){PA.msg='';paSave()}};pwMode(true);return}
- PA.busy=1;PA.msg='登錄中…';paView();invScale(PA.f,2400).then(function(r){return gasCall({op:'photoadd',cat:PA.cat,name:PA.name,note:PA.note,lat:PA.lat,lng:PA.lng,reg:regOf(PA.lat,PA.lng),data:r.b64,mime:'image/jpeg'})})
+ PA.busy=1;PA.msg='登錄中…';paView();invScale(PA.f,2400).then(function(r){return gasCall({op:'photoadd',cat:PA.cat,name:PA.name,note:PA.note,lat:PA.lat,lng:PA.lng,reg:regLL(PA.lat,PA.lng),data:r.b64,mime:'image/jpeg'})})
  .then(function(){PA.busy=0;PA.done=1;PA.msg='已登錄到「'+PA.cat+'」';paView();return phNear(PA.lat,PA.lng,300).then(function(n){if(n&&phStamp(n.x,'拍照到訪')){PA.msg+='，編年史也蓋了「'+n.x.name+'」的章';paView()}}).catch(function(){})},
   function(e){PA.busy=0;if(e&&e.pw){PA.msg='連線密碼不對，請在下方輸入框重新輸入後按送出';paView();PEND={pw:1,run:function(){PA.msg='';paSave()}};pwMode(true);return}PA.msg=errText(e,'登錄失敗，請稍後再試');paView()})}
 document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-pa]');if(!b||PA.busy)return;e.stopPropagation();var k=b.getAttribute('data-pa');
@@ -4606,7 +4616,7 @@ document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&
 window.__bosView=function(v){if(BOOT>0)return'wait';try{VNEW='new';
  if(v=='calendar'||v=='home'){goHome()}else if(v=='split'){ask('今天分海')}else if(v=='wx'){ask('這幾天天氣如何')}else if(v=='flight'){ask('有沒有延誤')}else goHome();VNEW=0}catch(e){VNEW=0}return'ok'};
 /* 小工具風浪卡的「自動地區」：用手機定位找最近的鄉市 */
-(function(){var N=window.BosNative;if(!N||!N.widgetArea||!navigator.geolocation)return;setTimeout(function(){try{navigator.geolocation.getCurrentPosition(function(p){var r=regOf(p.coords.latitude,p.coords.longitude);if(r)try{N.widgetArea(r)}catch(e){}},function(){},{timeout:20000,maximumAge:1800000})}catch(e){}},8000)})();
+(function(){var N=window.BosNative;if(!N||!N.widgetArea||!navigator.geolocation)return;setTimeout(function(){try{navigator.geolocation.getCurrentPosition(function(p){var r=regLL(p.coords.latitude,p.coords.longitude);if(r)try{N.widgetArea(r)}catch(e){}},function(){},{timeout:20000,maximumAge:1800000})}catch(e){}},8000)})();
 function wgRefresh(){try{if(window.BosNative&&window.BosNative.widgetRefresh)window.BosNative.widgetRefresh()}catch(e){}}
 
 /* ---- 輸入框指令分派 ---- */
