@@ -1590,7 +1590,7 @@ function tideTable(from,days){var R=tideRows(),out='',to=addDays(from,days-1),by
   out+='<tr'+(k==now().key?' class="hl"':'')+'><td>'+dlab(k)+'</td><td class="c-sep">'+(sp||'—')+'</td><td class="c-mer">'+(mg||'—')+'</td><td class="c-safe">'+esc(sf||'—').replace(/\n/g,'<br>')+'</td><td class="c-sun">'+(r.rise||'')+(r.set?'／'+r.set:'')+'</td></tr>'});
  return out+'</table>'}
 /* 奎壁山分海資訊卡：一天一張，多欄排列；點一張跳出小視窗看當天潮汐與潮位趨勢圖 */
-var TDC={sep:['#0c8599','緩慢分海','#d3f4f7'],mer:['#6741d9','緩慢合海','#ece4ff'],hi:['#c92a2a','滿潮','#fde0e0'],lo:['#1864ab','乾潮','#dcebfb'],safe:['#2b8a3e','安全通行','#e3f6e5'],sun:['#d9480f','日出日沒','#fff0e6'],rise:['#d97706','日出','#fff4cc'],set:['#7c3aed','日沒','#f1e8ff'],pool:['#a16207','池西岩瀑建議觀賞','#fff7cc']};
+var TDC={sep:['#0c8599','緩慢分海','#d3f4f7'],mer:['#6741d9','緩慢合海','#ece4ff'],hi:['#c92a2a','滿潮','#fde0e0'],lo:['#1864ab','乾潮','#dcebfb'],safe:['#2b8a3e','安全通行','#e3f6e5'],sun:['#d9480f','日出日沒','#fff0e6'],rise:['#d97706','日出','#fff4cc'],set:['#475569','日沒','#e2e8f0'],pool:['#a16207','池西岩瀑建議觀賞','#fff7cc']};
 function tideDay(k){var L=tideRows().filter(function(x){return x.date==k}),E=[],T=[],seen={},r=L.filter(function(x){return x.rise||x.set})[0]||{},sf=[];
  L.forEach(function(x){if(isHM(x.sep)&&!seen['s'+x.sep]){seen['s'+x.sep]=1;E.push({t:x.sep,k:'sep'})}if(isHM(x.mer)&&!seen['m'+x.mer]){seen['m'+x.mer]=1;E.push({t:x.mer,k:'mer'})}
   if(/滿潮|乾潮/.test(x.st)&&isHM(x.time)&&!seen['t'+x.time]){seen['t'+x.time]=1;T.push({t:x.time,k:/滿潮/.test(x.st)?'hi':'lo',h:isFinite(parseFloat(x.h))?Math.round(parseFloat(x.h)):null})}
@@ -2265,7 +2265,7 @@ var MX={on:0,res:null,msg:'',busy:0};
 /* 可勾的列：有「刪除」的清單（表格或手機卡片）裡每一筆資料列；節日這類不能刪的也能勾來分享 */
 /* 可勾的列：查詢結果裡每一筆資料（表格每一列、手機卡片、分海資訊卡）；有「刪除」的才能刪，其他的能勾來複製、轉圖片、下載、分享、朗讀 */
 var MXC='table,.itl,.agl,.tdgrid',MXR='.itr,.agr,.tdc';
-function mxOk(t){return!t.closest('.mxtmp,.gdz,.fvpop,.stk,.cpr,.mxbar')&&!t.matches('table.pk,table.hmtab,table.hmpick,table.kt,table.tdit')}
+function mxOk(t){return!t.closest('.mxtmp,.gdz,.fvpop,.stk,.cpr,.mxbar')&&!t.matches('table.pk,table.hmtab,table.hmpick,table.kt,table.tdit,table.t-help')}
 function mxRows(res){var R=[];Array.prototype.forEach.call(res.querySelectorAll(MXC),function(t){if(!mxOk(t))return;
   Array.prototype.forEach.call(t.tagName=='TABLE'?t.querySelectorAll('tr'):t.querySelectorAll(MXR),function(r){if(r.closest(MXC)!==t)return;if(r.tagName=='TR'&&(!r.querySelector('td')||r.classList.contains('mg')))return;R.push(r)})});return R}
 function mxCan(r){return!!r.querySelector('.rdel')}
@@ -2423,7 +2423,7 @@ function saveLedger(L){var pre='<table class="tb t-led"><tr><th>日期</th><th>�
   .catch(function(e){show('記帳','<h3>沒有記進去</h3>'+pre+'<div class="hint">'+esc(errText(e,'記帳失敗，請稍後再試'))+'</div>','');if(!CONN.pw){PEND={pw:1,run:function(){saveLedger(L)}};pwMode(true)}})})}
 
 /* ---------- 輸入欄：查收支（今天支出、這個月花了多少、上個月收入、11月餐費、最近7天支出）與財務各頁（發票、兌獎、油價、油耗、餘額） ---------- */
-var LEDQ=/支出|收入|收支|花了|花掉|花費|花多少|花在|花錢|開銷|開支|消費|記帳|帳目|帳本|進帳|賺了|賺多少|入帳/;
+var LEDQ=/支出|收入|收支|花了|花掉|花費|花多少|花在|花錢|開銷|開支|消費|記帳|帳目|帳本|進帳|賺了|賺多少|入帳|費用|餐費|伙食費|生活費|油錢|用了多少|用掉多少|花銷|查帳|平均(?:每天|每日|一天)?(?:花|用|支出|收入)|日均|月均/;
 function finAsk(q,P){var t=now();
  if(LEDQ.test(q)){var from,days,mk=q.match(/上(?:個)?月|(這|本)(?:個)?月|(?:(\d{4})\s*年\s*)?(?<![\d\/個每])(\d{1,2}|十[一二]?|[一二三四五六七八九])\s*月\s*份?(?![\d\/日號])/),wk=q.match(/上(?:週|周|星期|禮拜)|(?:這|本)(?:週|周|星期|禮拜)/);
   if(mk){var y=t.y,mo;if(/^上/.test(mk[0])){mo=t.m-1;if(mo<1){mo=12;y--}}else if(mk[1])mo=t.m;else{mo=nOf(mk[3]);if(mk[2])y=+mk[2];else if(mo>t.m)y--}
@@ -2431,9 +2431,10 @@ function finAsk(q,P){var t=now();
   if(!from&&wk){var mon=addDays(t.key,-((t.wd+6)%7));from=/^上/.test(wk[0])?addDays(mon,-7):mon;days=7}
   if(!from&&P.key){from=P.key;days=P.days;if(days>1&&from==t.key&&!/未來|接下來|之後/.test(q))from=addDays(t.key,-(days-1));if(from>addDays(t.key,31))from=(+from.slice(0,4)-1)+from.slice(4)}
   if(!from){from=t.key.slice(0,8)+'01';days=new Date(t.y,t.m,0).getDate()}
-  var typ=/收入|進帳|賺|入帳/.test(q)&&!/支出|花|開銷|開支|消費/.test(q)?'收入':/支出|花|開銷|開支|消費/.test(q)&&!/收入|進帳|賺|入帳/.test(q)?'支出':'';
-  var rr=P.rest.replace(mk?mk[0]:'@@',' ').replace(wk?wk[0]:'@@',' ').replace(/支出|收入|收支|花了|花掉|花費|花多少|花在|花錢|開銷|開支|消費|記帳|帳目|帳本|進帳|賺了|賺多少|賺|入帳|多少錢|多少|總共|一共|合計|加起來|明細|清單|紀錄|記錄|幾筆|筆數|那天|當天|平均|日均|月均|每天|每日|一天|每月|大概|大約|約|的|了|是|錢|共/g,' ');
-  var tk=tokens(rr).filter(function(w){return!/^[上這本今昨前明]$/.test(w)});
+  var typ=/收入|進帳|賺|入帳/.test(q)&&!/支出|花|開銷|開支|消費|費|油錢|用了|用掉/.test(q)?'收入':/支出|花|開銷|開支|消費|費|油錢|用了|用掉/.test(q)&&!/收入|進帳|賺|入帳/.test(q)?'支出':'';
+  var rr=P.rest.replace(mk?mk[0]:'@@',' ').replace(wk?wk[0]:'@@',' ').replace(/支出|收入|收支|花了|花掉|花費|花多少|花在|花錢|開銷|開支|消費|記帳|帳目|帳本|進帳|賺了|賺多少|賺|入帳|多少錢|多少|總共|一共|合計|加起來|明細|清單|紀錄|記錄|幾筆|筆數|那天|當天|費用|花銷|查帳|用了多少|用掉多少|用掉|用了|與|和|跟|以及|及|還有|加上|平均|日均|月均|每天|每日|一天|每月|大概|大約|約|的|了|是|錢|共/g,' ');
+  rr=rr.replace(/餐費|伙食費|伙食|吃飯/g,' 餐飲 ').replace(/油錢|油費/g,' 加油 ').replace(/生活費/g,' ');
+  var tk=tokens(rr).filter(function(w){return!/^[上這本今昨前明個月份]$/.test(w)});
   var avg=/平均|日均|月均|每天|每日/.test(q);
   return function(){ledQuery(from,days,typ,tk,avg)}}
  var tab=/油價|汽油|柴油|92|95|98/.test(q)&&/油/.test(q)?'oil':/油耗|里程|公里數|加油紀錄|加油記錄/.test(q)?'fuel':/發票|兌獎|對獎|中獎|開獎/.test(q)&&!/提醒/.test(q)?(/開獎|兌獎|對獎/.test(q)?'ov':'inv'):/餘額|存款|還剩多少錢|剩多少錢|現金還有|有多少錢|戶頭/.test(q)?'ov':'';
@@ -3687,7 +3688,7 @@ function cpParts(res){var P=[];Array.prototype.forEach.call(res.children,functio
  if(e.tagName=='TABLE'){P.push({k:'t',t:cpTable(e)});return}
  var ts=e.querySelectorAll('table');if(ts.length&&!e.classList.contains('card')){var pre=e.cloneNode(true);Array.prototype.forEach.call(pre.querySelectorAll('table'),function(x){x.remove()});var s=cpTxt(pre);if(s)P.push({k:'x',s:s});Array.prototype.forEach.call(ts,function(x){P.push({k:'t',t:cpTable(x)})});return}
  var s2=cpTxt(e);if(!s2)return;P.push({k:/^H\d$/.test(e.tagName)?'h':(e.classList.contains('card')||e.classList.contains('dv')?'c':'x'),s:s2,el:e})});return P}
-function cpTitle(){var t=($('vt').textContent||'').trim(),g=($('vtag').textContent||'').trim();return t+(g&&g!=t?' '+g:'')}
+var CP_TT='';function cpTitle(){if(CP_TT)return CP_TT;var t=($('vt').textContent||'').trim(),g=($('vtag').textContent||'').trim();return t+(g&&g!=t?' '+g:'')}
 /* 發表用文字：標題、空一行，表格每一列一段（第一欄一行，其他欄「欄名：內容」），各段之間分隔線 */
 function cpPubG(res){var P=cpParts(res),out=[],cur=[];var flush=function(){if(cur.length){out.push(cur.join('\n'));cur=[]}};
  P.forEach(function(p){if(p.k=='h'){flush();cur.push(p.s);return}
@@ -3709,14 +3710,14 @@ function cpTint(el,first,isHead){var cs=getComputedStyle(el),bg=cpRgb(cs.backgro
  if(bg&&bg.a>0.9){if(cpLum(bg)>0.55)return[cs.backgroundColor,fg&&cpLum(fg)<0.6?cs.color:CP_INK];if(fg&&cpLum(fg)>0.75)return[cs.backgroundColor,cs.color]}
  return[first?CP_LABEL:'#ffffff',CP_INK]}
 function cpCanvasG(res){var S=2,FONT='"Microsoft JhengHei","微軟正黑體","PingFang TC","Noto Sans TC",sans-serif',M=16*S,LH=22*S,PX=12*S,PY=7*S,MAXW=560*S,MAXC=220*S;
- var cv=document.createElement('canvas'),x=cv.getContext('2d');var f=function(b,sz){return(b?'bold ':'')+(sz||15)*S+'px '+FONT};
+ var cv=document.createElement('canvas'),x=cv.getContext('2d');var f=function(b,sz){return(sz||15)*S+'px '+FONT};
  var wrap=function(s,w,font){x.font=font;var o=[];String(s||'').split('\n').forEach(function(l){var c='';for(var i=0;i<l.length;i++){var ch=l[i];if(c&&x.measureText(c+ch).width>w){o.push(c);c=''}c+=ch}o.push(c)});return o};
  var P=cpParts(res),title=cpTitle(),blocks=[],W=0;
  x.font=f(true,19);W=Math.max(240*S,x.measureText(title).width);
  P.forEach(function(p){if(p.k!='t'){var ls=wrap(p.s.replace(/\t/g,'  '),MAXW,f(p.k=='h',p.k=='h'?17:15));x.font=f(p.k=='h',p.k=='h'?17:15);var w=Math.max.apply(null,ls.map(function(l){return x.measureText(l).width}))+(p.k=='c'?PX*2:0);W=Math.max(W,Math.min(w,MAXW+PX*2));blocks.push({k:p.k,ls:ls,el:p.el});return}
   var t=p.t,n=Math.max(t.head.length,Math.max.apply(null,t.rows.map(function(r){return r.c?r.c.length:0}).concat([0])));if(!n)return;
   var off=t.head.length>n?t.head.length-n:0,head=t.head.slice(off),ws=[];
-  for(var c=0;c<n;c++){var mw=0;x.font=f(true);if(head[c])head[c].split('\n').forEach(function(l){mw=Math.max(mw,x.measureText(l).width)});x.font=f(false);t.rows.forEach(function(r){if(r.c&&r.c[c])r.c[c].split('\n').forEach(function(l){mw=Math.max(mw,x.measureText(l).width)})});ws.push(Math.min(mw,MAXC)+PX*2)}
+  for(var c=0;c<n;c++){var mw=0;x.font=f(true);if(head[c])head[c].split('\n').forEach(function(l){mw=Math.max(mw,x.measureText(l).width)});x.font=f(false);t.rows.forEach(function(r){if(r.c&&r.c[c])r.c[c].split('\n').forEach(function(l){mw=Math.max(mw,x.measureText(l).width)})});var tcx=t.rows.some(function(r){return r.c&&/^\d{1,2}:\d{2}\s+-?\d+\s*cm/m.test(r.c[c]||'')});ws.push(Math.min(mw,MAXC)+PX*2+(tcx?16*S:0))}
   var tw=ws.reduce(function(a,b){return a+b},0);blocks.push({k:'t',t:t,ws:ws,head:head,n:n});W=Math.max(W,tw)});
  /* 量高度 */
  var H=M+34*S;blocks.forEach(function(b){if(b.k!='t'){b.h=b.ls.length*LH+(b.k=='c'?PY*2+6*S:4*S)+(b.k=='h'?6*S:0);H+=b.h+6*S;return}
@@ -3725,7 +3726,7 @@ function cpCanvasG(res){var S=2,FONT='"Microsoft JhengHei","微軟正黑體","Pi
   b.h=b.hh+b.rh.reduce(function(a,v){return a+v},0);H+=b.h+10*S});
  cv.width=Math.ceil(W+M*2);cv.height=Math.ceil(H+M);x.fillStyle=CP_BG;x.fillRect(0,0,cv.width,cv.height);x.textBaseline='middle';
  x.fillStyle=CP_INK;x.font=f(true,19);x.textAlign='left';x.fillText(title,M,M+15*S);var y=M+34*S;
- var cell=function(ls,X,Y,w,h,bg,fg,bold,left){x.fillStyle=bg;x.fillRect(X,Y,w,h);x.strokeStyle=CP_LINE;x.lineWidth=S;x.strokeRect(X+S/2,Y+S/2,w-S,h-S);x.fillStyle=fg;x.font=f(bold);ls.forEach(function(l,i){var ty=Y+h/2+(i-(ls.length-1)/2)*LH;if(left){x.textAlign='left';x.fillText(l,X+PX,ty)}else{x.textAlign='center';x.fillText(l,X+w/2,ty)}})};
+ var cell=function(ls,X,Y,w,h,bg,fg,bold,left){x.fillStyle=bg;x.fillRect(X,Y,w,h);x.strokeStyle=CP_LINE;x.lineWidth=S;x.strokeRect(X+S/2,Y+S/2,w-S,h-S);x.fillStyle=fg;x.font=f(bold);var tc=ls.length&&ls.every(function(l){return/^\d{1,2}:\d{2}\s+-?\d+\s*cm$/.test(l)});ls.forEach(function(l,i){var ty=Y+h/2+(i-(ls.length-1)/2)*LH;if(tc){var m=l.match(/^(\S+)\s+(.+)$/);x.textAlign='left';x.fillText(m[1],X+PX,ty);x.textAlign='right';x.fillText(m[2],X+w-PX,ty);return}if(left){x.textAlign='left';x.fillText(l,X+PX,ty)}else{x.textAlign='center';x.fillText(l,X+w/2,ty)}})};
  blocks.forEach(function(b){if(b.k!='t'){if(b.k=='c'){var bg=b.el?cpTint(b.el,false,false):['#ffffff',CP_INK];x.fillStyle=bg[0];x.fillRect(M,y,W,b.h);x.strokeStyle=CP_LINE;x.lineWidth=S;x.strokeRect(M+S/2,y+S/2,W-S,b.h-S);x.fillStyle=bg[1];x.font=f(false);x.textAlign='left';b.ls.forEach(function(l,i){x.fillText(l,M+PX,y+PY+3*S+LH/2+i*LH)})}
    else{x.fillStyle=CP_INK;x.font=f(b.k=='h',b.k=='h'?17:15);x.textAlign='left';b.ls.forEach(function(l,i){x.fillText(l,M,y+LH/2+i*LH+(b.k=='h'?3*S:0))})}y+=b.h+6*S;return}
   var X=M;if(b.head.length){b.head.forEach(function(v,i){cell(b.hl[i],X,y,b.ws[i],b.hh,CP_HEAD,CP_INK,true);X+=b.ws[i]});y+=b.hh}
@@ -3745,7 +3746,8 @@ function cpUse(res,kind){if(res.classList.contains('mxtmp'))return cpRun(res,kin
  $('dv').appendChild(c);try{return cpRun(c,kind)}finally{c.remove()}}
 function cpRun(c,kind){Array.prototype.forEach.call(c.querySelectorAll(CP_JUNK),function(e){if(e!==c)e.remove()});
  if(kind=='pub')return wbPub(c,false);if(kind=='say')return wbPub(c,true);
- cpTidyForImg(c);return cpCanvasG(c)}
+ var C=c.querySelectorAll('.tdc[data-tdk]');if(C.length){var r0=C[0].getAttribute('data-tdr')||'',k0=C[0].getAttribute('data-tdk'),k1=C[C.length-1].getAttribute('data-tdk');CP_TT=(r0?r0+' 潮汐':'奎壁山分海')+'　'+(k0==k1?dlab(k0):dlab(k0)+'～'+dlab(k1))}
+ try{cpTidyForImg(c);return cpCanvasG(c)}finally{CP_TT=''}}
 function cpPub(res){return cpUse(res,'pub')}
 function cpCanvas(res){return cpUse(res,'img')}
 function cpSay(res){return ttsNorm(cpUse(res,'say'))}
@@ -3781,7 +3783,7 @@ function wbPub(c,say){var title=cpTitle();
  return cpPubG(c)}
 /* 轉圖片前：分海資訊卡改成一張表格；手機的分組卡片改成和電腦一樣的區域合併表格 */
 function cpTidyForImg(c){Array.prototype.forEach.call(c.querySelectorAll('.tdgrid'),function(g){var C=g.querySelectorAll('.tdc[data-tdk]');if(!C.length){g.remove();return}var reg=C[0].getAttribute('data-tdr')||'',D=[];Array.prototype.forEach.call(C,function(e){var d=tdModel(e.getAttribute('data-tdk'),reg);if(d)D.push(d)});
-  var cell=function(k,v){return'<td style="background:'+TDC[k][2]+';color:#1b2733">'+(v||'—')+'</td>'},j=function(d,k){return d.E.filter(function(e){return e.k==k}).map(function(e){return e.t}).join('\n')},h=function(d,k){return d.T.filter(function(e){return e.k==k}).map(function(e){return e.t+(e.h!=null?'  '+e.h+' cm':'')}).join('\n')};
+  var cell=function(k,v){return'<td style="background:'+TDC[k][2]+';color:#1b2733">'+(v||'—')+'</td>'},j=function(d,k){return d.E.filter(function(e){return e.k==k}).map(function(e){return e.t}).join('\n')},h=function(d,k){return d.T.filter(function(e){return e.k==k}).map(function(e){return e.t+(e.h!=null?'　　'+e.h+' cm':'')}).join('\n')};
   var hd='<tr><th>日期</th>'+(reg?'':'<th>緩慢分海</th><th>緩慢合海</th>')+'<th>滿潮</th><th>乾潮</th>'+(reg?'':'<th>安全通行</th>')+(reg=='西嶼'?'<th>池西岩瀑建議觀賞</th>':'')+'<th>日出</th><th>日沒</th></tr>';
   var t=document.createElement('table');t.innerHTML=hd+D.map(function(d){return'<tr><td style="background:#d9480f;color:#fff">'+dlab(d.k)+'</td>'+(reg?'':cell('sep',j(d,'sep'))+cell('mer',j(d,'mer')))+cell('hi',h(d,'hi'))+cell('lo',h(d,'lo'))+(reg?'':cell('safe',d.safe.join('\n')))+(reg=='西嶼'?cell('pool',tdPoolWins(d).join('\n')):'')+cell('rise',d.rise)+cell('set',d.set)+'</tr>'}).join('').replace(/\n/g,'<br>');g.parentNode.replaceChild(t,g)});
  Array.prototype.forEach.call(c.querySelectorAll('.agl'),function(a){var by={},ord=[];Array.prototype.forEach.call(a.querySelectorAll('[data-ri]'),function(r){var x=RW[+r.getAttribute('data-ri')];if(!x)return;if(!by[x[0]]){by[x[0]]=[];ord.push(x[0])}by[x[0]].push(x[1])});
