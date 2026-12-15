@@ -1,7 +1,7 @@
 {
   "name": "bearbao-webos",
   "productName": "熊寶WebOS",
-  "version": "1.5.10",
+  "version": "1.5.11",
   "description": "熊寶 WebOS",
   "author": "BearBabyBaby-ai",
   "main": "main.js",

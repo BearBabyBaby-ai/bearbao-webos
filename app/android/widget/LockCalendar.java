@@ -271,15 +271,16 @@ final class LockCalendar {
             lun.setTextAlign(Paint.Align.CENTER);
             cv.drawText(Lunar.label(dayNo), cx, y + 57 * s, lun);
             JSONArray mk = marks == null ? null : marks.optJSONArray(WidgetData.dateKey(dayNo));
-            JSONObject m0 = mk == null ? null : mk.optJSONObject(0);
-            if (m0 != null) {
-                String tag = m0.optString("t");
-                TextPaint tp = text(20 * s, Color.WHITE, true);
+            for (int j = 0; mk != null && j < Math.min(2, mk.length()); j++) {
+                JSONObject mark = mk.optJSONObject(j);
+                if (mark == null || mark.optString("t").isEmpty()) continue;
+                String tag = mark.optString("t");
+                TextPaint tp = text(17 * s, Color.WHITE, true);
                 tp.setTextAlign(Paint.Align.CENTER);
-                float tw = Math.min(tp.measureText(tag) + 12 * s, cellW - 6 * s);
-                float ty = y + 66 * s;
-                cv.drawRoundRect(new RectF(cx - tw / 2f, ty, cx + tw / 2f, ty + 27 * s), 7 * s, 7 * s, fill(col(m0.optString("c"), Color.GRAY)));
-                cv.drawText(TextUtils.ellipsize(tag, tp, tw - 8 * s, TextUtils.TruncateAt.END).toString(), cx, ty + 21 * s, tp);
+                float tw = Math.min(tp.measureText(tag) + 10 * s, cellW - 6 * s);
+                float ty = y + (64 + j * 22) * s;
+                cv.drawRoundRect(new RectF(cx - tw / 2f, ty, cx + tw / 2f, ty + 20 * s), 6 * s, 6 * s, fill(col(mark.optString("c"), Color.GRAY)));
+                cv.drawText(TextUtils.ellipsize(tag, tp, tw - 6 * s, TextUtils.TruncateAt.END).toString(), cx, ty + 16 * s, tp);
             }
         }
 
@@ -304,6 +305,8 @@ final class LockCalendar {
             for (int i = 0; i < list.length() && listLines.size() < 4; i++) {
                 JSONObject it = list.optJSONObject(i);
                 if (it == null || it.optString("d").compareTo(todayKey) < 0) continue;
+                String titleText = it.optString("n");
+                if (titleText.contains("測試用") || titleText.contains("勿當真") || titleText.startsWith("🎉 ") || "節日".equals(it.optString("k"))) continue;
                 String d = it.optString("d");
                 String md = d.length() >= 10 ? d.substring(5, 7) + "/" + d.substring(8, 10) : d;
                 String tm = it.optString("tm");

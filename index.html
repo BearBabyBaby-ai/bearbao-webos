@@ -2328,7 +2328,7 @@ function xdLedId(l){var id=clean(l['ID']||(l.__o&&l.__o['ID']));if(id)return Pro
  return finCall('bootstrap',{}).then(function(d){FIN=d;var m=(d.ledger||[]).filter(function(x){return key(x)==kk}).pop();if(!m||!clean(m['ID']))throw new Error('雲端找不到這筆');return clean(m['ID'])})}
 function xdDone(b,ok,msg){var row=b.closest('tr')||b.closest('.itr');b.disabled=false;
  if(ok){if(row)row.classList.add('gone');var t=document.createElement('span');t.className='rdok';t.textContent='已刪除';b.parentNode.replaceChild(t,b);return}
- b.textContent='再刪一次';var m=b.parentNode.querySelector('.rdm');if(!m){m=document.createElement('span');m.className='rdm';b.parentNode.appendChild(m)}m.textContent=msg}
+ b.textContent=/缺少試算表授權|結果未確認/.test(msg||'')?'未刪除':'再刪一次';if(b.textContent==='未刪除')b.disabled=true;var m=b.parentNode.querySelector('.rdm');if(!m){m=document.createElement('span');m.className='rdm';b.parentNode.appendChild(m)}m.textContent=msg}
 function xdRun(i,b){var o=XD[i];if(!o||b.disabled)return;
  if(!CONN.pw){PEND={pw:1,run:function(){xdRun(i,b)}};pwMode(true);b.textContent='先輸入連線密碼';return}
  b.disabled=true;b.textContent='刪除中…';var pr;
@@ -2337,7 +2337,7 @@ function xdRun(i,b){var o=XD[i];if(!o||b.disabled)return;
   /* 同一筆（每年、每月重複或跨多天）在畫面上的其他列一起標已刪除 */
   Array.prototype.forEach.call(document.querySelectorAll('#dv .rdel'),function(e){var y=XD[+e.getAttribute('data-xd')];if(e!==b&&y&&y.t=='it'&&y.x.srcs.some(function(s){return S.indexOf(s)>=0}))xdDone(e,1)});
   refreshDated();if(typeof wgRefresh=='function')setTimeout(wgRefresh,4000)})}
- return pr.then(function(){xdDone(b,1);return true},function(e){if(e&&e.pw||!CONN.pw){b.disabled=false;PEND={pw:1,run:function(){xdRun(i,b)}};pwMode(true);b.textContent='先輸入連線密碼';return 'pw'}xdDone(b,0,errText(e,'刪除失敗，請稍後再試'));return false})}
+ return pr.then(function(){xdDone(b,1);return true},function(e){if(e&&e.pw||!CONN.pw){b.disabled=false;PEND={pw:1,run:function(){xdRun(i,b)}};pwMode(true);b.textContent='先輸入連線密碼';return 'pw'}var why=errText(e,'刪除失敗，請稍後再試');if(/SpreadsheetApp\.openById|googleapis\.com\/auth\/spreads|試算表授權/.test(why))why='雲端程式缺少試算表授權，請由部署者補授權後再操作。';else if(e&&e.unconfirmed)why='刪除結果未確認，請先重新整理查詢，不要直接重送。';xdDone(b,0,why);return false})}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.rdel');if(!b)return;e.preventDefault();e.stopPropagation();xdRun(+b.getAttribute('data-xd'),b)});
 
 /* ---------- 多筆挑選：清單裡有兩筆以上可刪的資料，就有「多選」，勾好幾筆一次刪除、複製、轉圖片、分享 ---------- */
