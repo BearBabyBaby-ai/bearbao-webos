@@ -1500,8 +1500,19 @@ function tick(){var t=now();$('ck').textContent=t.hm;$('cd').textContent=dlab(t.
  if(t.key!=T0.key){T0=t;renderUpcoming();cal()}}
 setInterval(tick,1000);tick();
 function dayWord(k){var t=now();if(k==t.key)return'今天';if(k==addDays(t.key,1))return'明天';if(k==addDays(t.key,2))return'後天';return k.slice(5)+'（'+W[wdOf(k)]+'）'}
-function tideRows(){return(D.tide||[]).slice(1).map(function(r){return{date:normDate(r[0]),time:fmtTime(r[1]),h:r[2],st:clean(r[5]),rise:fmtTime(r[6]),set:fmtTime(r[7]),sep:fmtTime(r[8]),mer:fmtTime(r[9]),safe:clean(r[10])}}).filter(function(x){return x.date})}
-function renderTideChip(){var t=now(),cur=t.key+' '+t.hm,L=[];tideRows().forEach(function(x){if(!isHM(x.sep))return;var d=isHM(x.time)&&x.sep<x.time?addDays(x.date,1):x.date;if(d+' '+x.sep>=cur)L.push({d:d,t:x.sep})});
+/* 奎壁山分海：照熊寶系統，緩慢分海／合海由同一天相鄰兩次潮汐用潮高曲線推算（門檻用原表第二列 L 欄），不用原表的分合海欄，
+   所以不會出現跨到隔天、前一天的時間；滿潮／乾潮依潮高正負判斷 */
+var TRC=null;
+function tideRows(){if(TRC&&TRC.src===D.tide)return TRC.rows;var T=D.tide||[],thr=parseFloat((T[1]||[])[11]);if(!(thr>0))thr=3.75;
+ var R=T.slice(1).map(function(r){var h=parseFloat(r[2]),st=clean(r[5]);if(isFinite(h)&&isHM(fmtTime(r[1])))st=h>0?'滿潮':'乾潮';return{date:normDate(r[0]),time:fmtTime(r[1]),h:r[2],st:st,rise:fmtTime(r[6]),set:fmtTime(r[7]),sep:'',mer:'',safe:clean(r[10])}}).filter(function(x){return x.date});
+ var by={};R.forEach(function(x){(by[x.date]=by[x.date]||[]).push(x)});
+ var tm=function(t){var a=String(t).split(':');return+a[0]*60+ +a[1]},mt=function(m){m=Math.max(0,Math.min(1439,Math.round(m)));return p2(Math.floor(m/60))+':'+p2(m%60)};
+ var calc=function(t1,h1,t2,h2,tg){if(t1>=t2)return null;var amp=Math.abs(h2-h1)/2,mid=(h1+h2)/2;if(!amp||tg<Math.min(h1,h2)||tg>Math.max(h1,h2))return null;var r=h1<=h2?(mid-tg)/amp:(tg-mid)/amp;r=Math.max(-1,Math.min(1,r));return t1+((t2-t1)/Math.PI)*Math.acos(r)};
+ Object.keys(by).forEach(function(d){var L=by[d],P=L.filter(function(x){return isHM(x.time)&&isFinite(parseFloat(x.h))}).map(function(x){return{m:tm(x.time),h:parseFloat(x.h)}}).sort(function(a,b){return a.m-b.m}),S=[],M=[];
+  for(var i=0;i<P.length-1;i++){var a=P[i],b=P[i+1],up=a.h<=b.h,t=calc(a.m,a.h,b.m,b.h,up?-thr:thr);if(t!==null)(up?M:S).push(mt(t))}
+  L.forEach(function(x,j){x.sep=S[j]||'';x.mer=M[j]||''})});
+ TRC={src:D.tide,rows:R};return R}
+function renderTideChip(){var t=now(),cur=t.key+' '+t.hm,L=[];tideRows().forEach(function(x){if(!isHM(x.sep))return;var d=x.date;if(d+' '+x.sep>=cur)L.push({d:d,t:x.sep})});
  L.sort(function(a,b){return(a.d+a.t).localeCompare(b.d+b.t)});var nx=L[0];
  if(!nx){$('qTv').textContent='無資料';$('qTs').textContent='';return}
  $('qTv').textContent=nx.t;$('qTs').textContent=dayWord(nx.d)+'・奎壁山緩慢分海'}
@@ -4305,7 +4316,7 @@ function ntfTour(t){return/出團|帶團/.test(t||'')}
 function ntfPlan(it){if(it.cat=='搶票')return[[864e5,'前一天'],[54e5,'前 1.5 小時']];var P=[[0,'']];
  if(it.cat=='生日')P.unshift([864e5,'前一天']);else if(it.pre)P.unshift([it.pre*864e5,it.pre==1?'前一天':'前 '+it.pre+' 天']);
  if(ntfTour(it.title)&&!P.some(function(p){return p[0]==864e5}))P.unshift([864e5,'前一天']);return P}
-function ntfSplit(t0,t1){var L=[];try{tideRows().forEach(function(x){if(!isHM(x.sep))return;var d=isHM(x.time)&&x.sep<x.time?addDays(x.date,1):x.date,a=d.split('/'),hm=x.sep.split(':'),ts=Date.UTC(+a[0],+a[1]-1,+a[2],+hm[0]-8,+hm[1]);
+function ntfSplit(t0,t1){var L=[];try{tideRows().forEach(function(x){if(!isHM(x.sep))return;var d=x.date,a=d.split('/'),hm=x.sep.split(':'),ts=Date.UTC(+a[0],+a[1]-1,+a[2],+hm[0]-8,+hm[1]);
   if(ts<=t0-60000||ts>t1)return;L.push({id:ntfId('分海|'+d+' '+x.sep),ts:ts,date:d,time:x.sep,cat:'分海',pre:'',title:'奎壁山分海'})})}catch(e){}
  var seen={};return L.filter(function(n){if(seen[n.id])return false;seen[n.id]=1;return true})}
 function ntfMonth(t0,t1){var L=[],d=new Date(t0+8*36e5),y=d.getUTCFullYear(),m=d.getUTCMonth();for(var i=0;i<13;i++){var mm=m+i+1,yy=y+Math.floor(mm/12);mm=mm%12;var ts=Date.UTC(yy,mm,1,0,0);if(ts<=t0||ts>t1)continue;
