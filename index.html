@@ -4349,6 +4349,7 @@ function clRight(x,op){
  for(var i=0;i<a.length;i++){var k=a[i],v=typeof c[k]=='boolean'?c[k]:x[k];if(typeof v=='boolean'){seen=true;if(v)return true}}
  if(seen)return false;
  if(op=='share'||op=='download')return !x.dir;
+ if(x.capKnown===false&&CL.d&&CL.d.scope&&!CL.d.readOnly)return !x.readOnly;
  return CL.rootKind!='gemini'&&!x.readOnly;
 }
 function clDest(){var d=CL.d;return d&&!d.readOnly&&clRight(d,'add')}
@@ -4370,7 +4371,7 @@ function clFileCtl(v,n,allowed,id){return '<button type="button" class="sec" dat
 function clHtml(){var d=CL.d,rd=CL.rootKind=='gemini',h='<div class="nocp"></div><div class="stk">'+fmTabs('cloud')+
   '<div class="fmsrc" role="group" aria-label="雲端資料夾"><button type="button" data-cl="root-webos" aria-pressed="'+(!rd)+'">WebOS</button><button type="button" data-cl="root-gemini" aria-pressed="'+rd+'">2026 gemini</button></div>';
  if(d){h+='<div class="clpath">'+d.path.map(function(p,i){return(i?'<span class="clsep">›</span>':'')+(i<d.path.length-1?'<button class="clpb" data-cl="go" data-id="'+esc(p.id)+'">'+esc(p.name)+'</button>':'<span class="clpc">'+esc(p.name)+'</span>')}).join('')+'</div>'}
- if(d)h+=clListBar();
+ if(d)h+=clListBar();if(d&&d.complete===false)h+=clFileCtl('retrydir','重試載入',!CL.busy);
  if(CL.mode){var M=CL.mode;h+='<div class="clmode"><div>'+(M.op=='move'?'搬移':'複製')+(M.ids?esc(M.name):'「'+esc(M.name)+'」')+'：進到要放的資料夾再按下面的按鈕</div><div class="acts"><button class="pri" data-cl="here"'+(CL.busy||!clDest()?' disabled':'')+'>'+(M.op=='move'?'搬到這裡':'複製到這裡')+'</button><button class="sec" data-cl="mcancel">取消</button></div></div>'}
  else if(d&&CL.sel){var L0=clSelItems(),n=L0.length,all=function(k){return n&&L0.every(function(x){return clMut(x,k)})},file=function(k){return L0.some(function(x){return !x.dir&&clRight(x,k)})};
   h+='<div class="clmode clmulti"><div>已選 '+n+' 項</div>'+(CL.del=='*'?'<div class="clacts cldel"><span>選的 '+n+' 項丟進雲端垃圾桶，30 天內可以救回</span>'+clFileCtl('mdelok','確定刪除',all('trash')&&!CL.busy)+clFileCtl('dcancel','取消',!CL.busy)+'</div>':
@@ -4404,7 +4405,7 @@ function clGo(id,push){if(!CONN.pw){clNeedPw(function(){clGo(id,push)});return}
  gasCall({op:'ls',scope:rd?'gemini':'webos',id:id||''}).then(function(j){if(my!=CL.seq||!clOn())return;
   if((rd||j.scope)&&(j.scope!==(rd?'gemini':'webos')||!Array.isArray(j.path)||!j.path.length||j.path[0].id!==j.root))throw new Error('雲端資料夾回應與所選來源不符');
   if(prev&&prev!=j.id)CL.sel=null;
-  if(push&&prev&&prev!=j.id)vLevel({clnav:1,f:function(){clGo(prev,false)}});CL.d=j;CL.cur=j.id;CL.msg=CL.after||'';CL.after='';clView();if(clDest()&&CL.q){var Q=CL.q;CL.q=null;clUpload(Q)}}).catch(function(e){if(my!=CL.seq||!clOn())return;
+  if(push&&prev&&prev!=j.id)vLevel({clnav:1,f:function(){clGo(prev,false)}});CL.d=j;CL.cur=j.id;CL.msg=[CL.after||'',j.complete===false?j.message||'資料夾還沒完整載入，請重試。':''].filter(Boolean).join('；');CL.after='';clView();if(clDest()&&CL.q){var Q=CL.q;CL.q=null;clUpload(Q)}}).catch(function(e){if(my!=CL.seq||!clOn())return;
   if(rd&&!(e&&e.pw)){CL.d=null;CL.otherFallback=true;CL.msg=errText(e,'雲端端點目前不支援瀏覽這個資料夾');clView();return}
   clErr(e,function(){clGo(id,push)})})}
 function clOn(){return MODE=='q'&&$('vt').textContent=='雲端檔案'&&!!document.querySelector('#dv .res.clres')}
@@ -4427,6 +4428,7 @@ function clClick(k,id){if(CL.busy&&k!='mcancel')return;var x=id?clFind(id):null;
   if(PEND&&PEND.pw){PEND=null;pwMode(false)}
   CL.seq++;CL.rootKind=side;CL.d=null;CL.q=null;CL.cur='';CL.sel=null;CL.open='';CL.edit='';CL.del='';CL.otherFallback=false;vDrop(function(e){return e.clnav});clGo('',false);return
  }
+ if(k=='retrydir'){clReload();return}
  if(k=='thumb'){CL.thumb=CL.thumb===false;clView();return}
  if(k=='pick'&&!CL.sel)return;var required={ren:'rename',renok:'rename',del:'trash',delok:'trash',move:'move',copy:'copy'}[k];if(required&&!clMut(x,required)){CL.msg='Google Drive 不允許對此項目執行這個操作';clView();return}
  if(/^(upl|new|newok|here)$/.test(k)&&!clDest()){CL.msg='Google Drive 不允許寫入這個資料夾';clView();return}
