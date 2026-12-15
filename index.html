@@ -720,6 +720,7 @@ html.m,html.m body{height:auto;min-height:100%}
 #dv .res .rdel:hover{background:#ffe3d1}
 #dv .res .rmod{height:30px;padding:0 14px;border-radius:15px;border:1px solid #2f9e44;background:#ebfbee;color:#2b8a3e;font-size:14px;cursor:pointer;font-family:inherit;white-space:nowrap;line-height:28px;margin-right:6px}#dv .res table td.cdel{white-space:nowrap!important;overflow-wrap:normal!important}#dv .res td.cdel .rmod,#dv .res td.cdel .rdel{display:inline-block;vertical-align:middle;float:none}#dv .res .itr .ith .rmod{margin-left:auto;height:28px;line-height:26px}#dv .res .itr .ith .rmod+.rdel{margin-left:0}
 #dv .res .rdel:disabled{opacity:.6;cursor:default}
+.hmtab .hmdi{display:flex;align-items:center;gap:10px;padding:3px 0;cursor:pointer}.hmtab .hmdi+.hmdi{border-top:1px solid rgba(0,0,0,.08)}.hmtab .hmtg{color:#fff;border-radius:8px;padding:1px 10px;font-size:14px;white-space:nowrap}.hmtab .hmdt{white-space:nowrap;color:#5c4a32}.hmtab .hmdi:hover .hmdn{text-decoration:underline}
 .shpick{position:fixed;z-index:9999;background:#fffaf2;border:1px solid #e2cba6;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.35);min-width:150px}.shpick .sht{font-size:13px;color:#5c4a32;padding:0 4px}.shpick button{height:36px;border-radius:18px;border:0;color:#fff;font-size:15px;cursor:pointer;font-family:inherit;white-space:nowrap}.shpick .shl{background:#06c755}.shpick .shf{background:#1877f2}.shpick .sho{background:#7c8ea3}
 #dv .gfhd,#dv .res .stk,#dv .res>.mxbar{position:sticky;top:0;z-index:6;background:#111d38;margin-left:-6px;margin-right:-6px;padding:8px 6px 2px;box-shadow:0 6px 10px -6px rgba(0,0,0,.6)}#dv .gfhd .gvb{flex-wrap:wrap;margin:0 0 8px}#dv .res>.mxbar{padding-bottom:8px}.gf.gv-s .gm b,.gf.gv-ls .gm b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;word-break:break-all!important}.gf.gv-xl .gm b,.gf.gv-l .gm b,.gf.gv-m .gm b{display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important}
 #dv .gmxb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}#dv .gmxb[hidden]{display:none}#dv .gmxb .mxb{height:30px;padding:0 14px;border-radius:15px;border:1px solid #2f9e44;background:#ebfbee;color:#2b8a3e;font-size:14px;cursor:pointer;font-family:inherit;white-space:nowrap;line-height:28px}#dv .gmxb .mxb.mxd{border-color:#e8590c;background:#fff4ec;color:#d9480f}#dv .gmxb .mxb[disabled]{opacity:.45;cursor:default}#dv .gmxb .mxn,#dv .gmxb .mxm{font-size:14px;color:#e9ecef}#dv .gmxb .mxq{font-size:14px;color:#ffd8a8}.gvbtn.on{outline:2px solid #2f9e44}#dv .gfw .gf.sel{outline:3px solid #2f9e44;outline-offset:-3px}
@@ -1270,7 +1271,7 @@ function renderUpcoming(){var t=now(),end=addDays(t.key,30),seen={},h='';
   SY=+d[0];SM=+d[1]-1;SD=+d[2];Y=SY;M=SM;var L=BYDAY[e.getAttribute('data-d')]||[];SEL=0;L.forEach(function(x,i){if(x.title==e.getAttribute('data-t'))SEL=i});MODE='day';cal();if(MOB){$('vt').textContent=dlab(selKey());mOpen()}}})}
 
 /* ---------- 日曆＋右下當日 ---------- */
-var T0=now(),Y=T0.y,M=T0.m-1,SY=T0.y,SM=T0.m-1,SD=T0.d,SEL=0,MODE='day';
+var T0=now(),Y=T0.y,M=T0.m-1,SY=T0.y,SM=T0.m-1,SD=T0.d,SEL=-1,MODE='day';
 function selKey(){return SY+'/'+p2(SM+1)+'/'+p2(SD)}
 /* 月曆：節慶、特殊日期、生日直接在格子寫名稱（字小一號、太長截斷，滑鼠移上看全名）；網頁版不列生日 */
 function calLab(k){var L=(BYDAY[k]||[]).filter(function(x){return(x.cat=='生日'&&!IS_WEB)||x.cat=='節日'||x.cat=='搶票'||(x.sp&&x.cat!='生日')});if(!L.length)return null;
@@ -1283,7 +1284,7 @@ function cal(){var t=now();$('cm').textContent=Y+' 年 '+(M+1)+' 月';
   if(d<1){d=pd+d;m=M-1;e.className='o'}else if(d>dn){d=d-dn;m=M+1;e.className='o'}
   var dt=new Date(y,m,d);y=dt.getFullYear();m=dt.getMonth();var k=y+'/'+p2(m+1)+'/'+p2(d),cl=calLab(k);e.innerHTML='<span class="cn">'+d+'</span>'+(cl?'<span class="cl '+cl.c+'">'+esc(cl.s)+'</span>':'');if(cl){e.title=cl.t;e.className+=' lb'}
   if(k==t.key)e.className+=' td';if(y==SY&&m==SM&&d==SD)e.className+=' sl';if(BYDAY[k])e.className+=' dot';
-  (function(y,m,d){e.onclick=function(){if(!(MODE=='day'&&y==SY&&m==SM&&d==SD))vDay();SY=y;SM=m;SD=d;SEL=0;Y=y;M=m;MODE='day';cal()}})(y,m,d);g.appendChild(e)}
+  (function(y,m,d){e.onclick=function(){if(!(MODE=='day'&&y==SY&&m==SM&&d==SD))vDay();SY=y;SM=m;SD=d;SEL=-1;Y=y;M=m;MODE='day';cal()}})(y,m,d);g.appendChild(e)}
  $('cs').textContent='已選 '+dlab(selKey());showDay()}
 $('cp').onclick=function(){M--;if(M<0){M=11;Y--}cal()};
 $('cn').onclick=function(){M++;if(M>11){M=0;Y++}cal()};
@@ -1302,7 +1303,7 @@ function factView(k,c){if(c=='分海')return viewTide(k,1);if(c=='日出')return
 /* ================= 顯示區預設：第一層大類別（使用者指定 2026/12/14）=================
    重要資訊提醒（今天起 30 天內全列，每種資訊各自顏色，生日加小蛋糕）、收支（本月）、分海（點了顯示分海表）、
    潮汐（點了先選區域再顯示）、日出日落（直接顯示）、免稅卡（照熊寶工作中：輸入航班、離境時間產生免稅卡） */
-var HMC={rem:['#0c8599','#dcf5f7'],fin:['#c92a2a','#fde0e0'],sea:['#2f9e44','#e3f6e5'],tide:['#1971c2','#dcebfb'],sun:['#a77b00','#fff4cc'],card:['#6741d9','#ece4ff']};
+var HMC={day:['#d9480f','#fff0e6'],rem:['#0c8599','#dcf5f7'],fin:['#c92a2a','#fde0e0'],sea:['#2f9e44','#e3f6e5'],tide:['#1971c2','#dcebfb'],sun:['#a77b00','#fff4cc'],card:['#6741d9','#ece4ff']};
 function hmRow(key,name,body,click){var c=HMC[key];return'<tr'+(click?' data-hm="'+key+'"':'')+' class="hmr'+(click?' hmc':'')+'"><td class="hmk" style="background:'+c[0]+'">'+name+'</td><td class="hmv" style="background:'+c[1]+'">'+body+'</td></tr>'}
 /* 重要資訊提醒：照熊寶系統（讀重要資訊提醒，排除已完成；多天取最近一天、每年／每月往後推；今天起 30 天內全列，照日期時間排；
    每個類別各自圖示與顏色（生日 🎂、搶票 🎫…），第一格深色白字、其餘同色淺底；右邊倒數：今天、明天、後天、N 天後） */
@@ -1327,10 +1328,12 @@ function hmTide(k){var L=tideRows().filter(function(x){return x.date==k&&/乾潮
  if(!L.length)return'<span class="hmn">沒有資料</span>';var hi=L.filter(function(x){return/滿潮/.test(x.st)}).map(function(x){return x.time}),lo=L.filter(function(x){return/乾潮/.test(x.st)}).map(function(x){return x.time});
  return'<span class="hmn">奎壁山　滿潮 '+(hi.join('、')||'—')+'　乾潮 '+(lo.join('、')||'—')+'</span>'}
 function hmSun(k){var r=tideRows().filter(function(x){return x.date==k&&(x.rise||x.set)})[0];if(!r)return'<span class="hmn">沒有資料</span>';return'<span class="hmn">日出 '+(r.rise||'—')+'　日沒 '+(r.set||'—')+'</span>'}
-function homeTable(k){return'<table class="hmtab" data-mf="1"><tr><th>項目</th><th>內容</th></tr>'+
+/* 選的那一天有提醒、節日、活動、搶票、生日等，第一列「當天」列出來，點一筆看詳細資料；其他大類別照常列 */
+function hmDay(k){var L=BYDAY[k]||[];if(!L.length)return'';return hmRow('day','當天',L.map(function(r,i){var c=CATC[r.cat]||CATC['提醒'];return'<div class="hmdi" data-di="'+i+'"><span class="hmtg" style="background:'+c[0]+'">'+esc(r.cat)+'</span><span class="hmdt">'+(isHM(r.time)?r.time:'整天')+'</span><span class="hmdn">'+esc(r.title)+'</span></div>'}).join(''),0)}
+function homeTable(k){return'<table class="hmtab" data-mf="1"><tr><th>項目</th><th>內容</th></tr>'+hmDay(k)+
  hmRow('rem','重要資訊提醒',hmRem(k),1)+hmRow('fin','收支',hmFin(k),1)+hmRow('sea','分海',hmSea(k),1)+hmRow('tide','潮汐',hmTide(k),1)+hmRow('sun','日出日落',hmSun(k),0)+hmRow('card','免稅卡','<span class="hmn">輸入航班、離境時間產生免稅卡</span>',1)+
  '</table><div class="hmhint">點要看的那一項</div>'}
-function homeBind(){var t=document.querySelector('.hmtab');if(!t)return;t.onclick=function(e){var r=e.target.closest('[data-hm]');if(!r)return;hmGo(r.getAttribute('data-hm'))}}
+function homeBind(){var t=document.querySelector('.hmtab');if(!t)return;t.onclick=function(e){var di=e.target.closest('[data-di]');if(di){vDay();SEL=+di.getAttribute('data-di');MODE='day';showDay();return}var r=e.target.closest('[data-hm]');if(!r)return;hmGo(r.getAttribute('data-hm'))}}
 function hmGo(key){var k=selKey();
  if(key=='rem'){show('重要資訊提醒','<h3>'+k.slice(5)+'–'+addDays(k,30).slice(5)+' 重要資訊提醒</h3>'+hmRem(k),'30 天');return}
  if(key=='fin'){for(var i=0;i<SYS.length;i++)if(SYS[i][0]=='收支'){openSys(i);return}return}
@@ -1433,7 +1436,7 @@ function modAsk(P,q){var T=modTarget(q),nd=P.key&&!/今天|明天|後天/.test(q
   pr.then(function(){show('修改',NOCP+head+'<div class="hint">已修改</div>'+tb,'');$('q').value='';CTXI=null;refreshDated();if(typeof wgRefresh=='function')setTimeout(wgRefresh,4000)})
   .catch(function(e){show('修改',NOCP+head+'<div class="hint">沒有修改：'+esc(errText(e,'修改失敗，請稍後再試'))+'</div>'+tb,'');if(!CONN.pw){PEND={pw:1,run:function(){modAsk(P,q)}};pwMode(true)}})})}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-itmod]');if(!b||!CTXI)return;var q=$('q');q.value='把「'+CTXI.x.title+'」改成 ';q.focus();try{q.setSelectionRange(q.value.length,q.value.length)}catch(er){}});
-function showDayView(){var k=selKey(),L=BYDAY[k]||[],r=L[SEL];setHead('顯示區','');$('vx').hidden=!VH.length;Array.prototype.forEach.call(document.querySelectorAll('.item.on'),function(e){e.classList.remove('on')});
+function showDayView(){var k=selKey(),L=BYDAY[k]||[],r=L[SEL];setHead('顯示區　'+dlab(k),'');$('vx').hidden=!VH.length;Array.prototype.forEach.call(document.querySelectorAll('.item.on'),function(e){e.classList.remove('on')});
  if(!r){$('dv').innerHTML='<div class="res">'+homeTable(k)+'</div>';homeBind();return}
  var tm=isHM(r.time)?r.time:(r.time||'整天'),DT=r.det.filter(function(d,i){var v=String(d[1]).replace(/^[^：:]{1,6}[：:]\s*/,'');return!r.det.some(function(e,j){return j!==i&&(String(e[1])===v&&j<i||String(e[1])===v&&d[1]!==v)})}),lines=DT.map(function(d){return'<div><b>'+esc(d[0])+'</b><span>'+esc(d[1])+'</span></div>'}).join('');
  if(r.url)lines+='<div><b>導航</b><span><a href="'+esc(r.url)+'" target="_blank" rel="noopener">開啟地圖</a></span></div>';
