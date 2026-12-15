@@ -2997,13 +2997,15 @@ function fbPre(b){var X=[];try{var a=b.getAttribute('data-fv'),c=b.getAttribute(
  if(a&&FV)X=[FV.x];else if(c=='sh')X=[clFind(b.getAttribute('data-id'))];else if(c=='msh')X=Object.keys(CL.sel||{}).map(clFind);else if(g)X=gmxSel();
  else if(al=='share')X=[AL.V[AL.v]];else if(al=='mshare')X=(AL.L||[]).filter(function(z){return AL.sel&&AL.sel[z.id]});else if(fa)X=selList().map(function(x){return{loc:1,path:x.path,name:x.name,dir:x.dir}})}catch(e){}
  X=X.filter(function(x){return x&&!x.dir});FBMAX=Math.max(12,X.length);fbAll(X,function(x){return fbOne(x)})}
+/* 傳輸出問題一律標「傳輸異常」；檔案太大、電腦上不能分享的照原說明 */
+function fbErr(e,n){var m=e&&e.message||'';return/太大|不能分享|只能下載/.test(m)?m:'「'+n+'」傳輸異常'}
 function fbSave(o){var N=window.BosNative;if(N&&N.saveFile){var r='';try{r=N.saveFile(o.d,o.m,o.name)}catch(e){r='fail'}return r==='ok'}
  try{var u=URL.createObjectURL(fvB64toBlob(o.d,o.m)),a=document.createElement('a');a.href=u;a.download=o.name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},60000);return true}catch(e){return false}}
 /* 下載：電腦上的檔案複製到「下載」資料夾；雲端的檔案手機存到「下載」、電腦與網頁用瀏覽器下載；資料夾略過 */
 function fbDl(X,say){var loc=X.filter(function(x){return x.loc&&!x.dir}),cl=X.filter(function(x){return!x.loc&&!x.dir}),dirs=X.length-loc.length-cl.length,ok=0,bad=[],i=0,all=loc.length+cl.length;
  var p=loc.length?(FX.dl&&window.bosfs?Promise.resolve(bosfs.copy(loc.map(function(x){return x.path}),FX.dl)).then(function(R){(R||[]).forEach(function(r){if(r&&r.error)bad.push(r.error);else ok++})}):Promise.resolve(loc.forEach(function(){bad.push('找不到下載資料夾')}))):Promise.resolve();
  function next(){if(i>=cl.length)return;var x=cl[i++];say('下載中 '+(ok+bad.length+1)+'／'+all+'…');
-  return fbOne(x).then(function(o){if(fbSave(o))ok++;else bad.push('「'+x.name+'」下載失敗')},function(e){if(e&&e.pw)throw e;bad.push(errText(e,'「'+x.name+'」下載失敗'))}).then(next)}
+  return fbOne(x).then(function(o){if(fbSave(o))ok++;else bad.push('「'+x.name+'」下載失敗')},function(e){if(e&&e.pw)throw e;bad.push(fbErr(e,x.name))}).then(next)}
  return p.then(next).then(function(){var a=[];if(ok)a.push(window.BosNative&&!loc.length?'已存到手機的「下載」資料夾，共 '+ok+' 個':loc.length&&!cl.length?'已存到電腦的「下載」資料夾，共 '+ok+' 個':'已下載 '+ok+' 個');if(bad.length)a.push(bad.length+' 個沒下載（'+bad[0]+'）');if(dirs)a.push('資料夾不能下載，已略過');return a.join('；')||'沒有可以下載的檔案'})}
 /* 分享：手機 APP 用分享選單；瀏覽器能分享檔案就用裝置分享；不能分享的裝置提示改用下載 */
 function fbShareData(F,note,key){var N=window.BosNative;if(!F.length)return Promise.resolve(note||'沒有可以分享的檔案');
@@ -3014,7 +3016,7 @@ function fbShareData(F,note,key){var N=window.BosNative;if(!F.length)return Prom
  return Promise.resolve('這台裝置沒有分享選單，可以用下載')}
 function fbShare(X,say){var tg=fbTake(),L=X.filter(function(x){return!x.dir}),_m=(FBMAX=Math.max(FBMAX,L.length)),key=fbKey(L),F=[],bad=[],i=0;
  if(tg=='other'&&FBP&&FBP.k==key){var F0=FBP.F;FBP=null;return fbShareData(F0,'',key)}
- var got=0;function next(){return fbAll(L,function(x){return fbOne(x).then(function(o){got++;if(L.length>1)say('準備分享 '+got+'／'+L.length+'…');return o})}).then(function(R){R.forEach(function(r,n){if(r&&r.err){if(r.err.pw)throw r.err;bad.push(errText(r.err,'「'+L[n].name+'」讀不到'))}else if(r)F.push(r)})})}
+ var got=0;function next(){return fbAll(L,function(x){return fbOne(x).then(function(o){got++;if(L.length>1)say('準備分享 '+got+'／'+L.length+'…');return o})}).then(function(R){R.forEach(function(r,n){if(r&&r.err){if(r.err.pw)throw r.err;bad.push(fbErr(r.err,L[n].name))}else if(r)F.push(r)})})}
  if(L.some(function(x){return!FBC[x.loc?x.path:x.id]}))say('準備分享中…');
  return next().then(function(){var n=[];if(bad.length)n.push(bad.length+' 個沒辦法分享（'+bad[0]+'）');if(L.length<X.length)n.push('資料夾不能分享，已略過');return tg=='other'?fbShareData(F,n.join('；'),key):fbSend(F,'',tg,n.join('；'))})}
 /* 雲端硬碟搜尋（2026 gemini、WebOS 資料夾）：電腦程式先搜電腦上同步的雲端硬碟資料夾，連線後一定同時搜雲端（Google 雲端硬碟本身的搜尋），
