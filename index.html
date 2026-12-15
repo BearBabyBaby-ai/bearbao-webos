@@ -634,6 +634,19 @@ html.m,html.m body{height:auto;min-height:100%}
 .wpop .pp1 .pic:nth-child(n+2){display:none}
 /* 返回按鈕固定在標題列右邊（沒有標籤時也一樣） */
 .ph #vtag:empty+#vx{margin-left:auto}
+/* Recent panel: color the full row, not just the date and the left line. */
+#ul .ri.ev{--ri-bg:#154b4e;--ri-ink:#b0fff0;background:var(--ri-bg);box-shadow:inset 4px 0 0 var(--ri-ink)}
+#ul .ri.ev:hover{background:color-mix(in srgb,var(--ri-bg),white 12%)}
+#ul .ri.ev .rd{color:var(--ri-ink)}
+#ul .ri.ev .rt{color:#fff}
+#ul .ri.ev.c-bd{--ri-bg:#633948;--ri-ink:#ffd0dd}
+#ul .ri.ev.c-tk{--ri-bg:#594311;--ri-ink:#ffe69a}
+#ul .ri.ev.c-hd{--ri-bg:#315229;--ri-ink:#ddffb4}
+#ul .ri.ev.c-ac{--ri-bg:#433369;--ri-ink:#e8dcff}
+#ul .ri.ev.c-nt{--ri-bg:#633c23;--ri-ink:#ffd6a7}
+#ul .ri.ev.c-memorial{--ri-bg:#254866;--ri-ink:#c7eaff}
+#ul .ri.ev.c-christmas{--ri-bg:#6a293b;--ri-ink:#ffd5dc}
+#ul .ri.ev.c-newyear{--ri-bg:#3d3d73;--ri-ink:#e1deff}
 /* 近期活動：日期和名稱同樣大小 */
 .ri .rd,.ri.ev .rd{font-size:16px}
 .ri .rt,.ri.ev .rt{font-size:16px}
@@ -1296,9 +1309,17 @@ function buildItems(){var L=[],t=now();
 /* ---------- 左上：近期活動・重要資訊（今天起 30 天，同名只列下一次；生日加 🎂） ---------- */
 /* 網路版（瀏覽器開 GitHub 網頁）近期活動不列生日；電腦程式、APP 照常 */
 var IS_WEB=/^https?:$/.test(location.protocol)&&!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&!window.bosfs&&!window.Capacitor;
+function upcomingTone(it){
+ var cc={'生日':'c-bd','搶票':'c-tk','節日':'c-hd','活動':'c-ac','公告':'c-nt'}[it.cat]||'c-rm',n=normT(it.title);
+ if(it.cat==='節日'){
+  if(/^元旦(?:節|放假)?$/.test(n))return cc+' c-newyear';
+  if(/聖誕|耶誕/.test(n))return cc+' c-christmas';
+  if(/紀念日/.test(n))return cc+' c-memorial';
+ }return cc
+}
 function renderUpcoming(){var t=now(),end=addDays(t.key,30),seen={},h='';
  ITEMS.forEach(function(it){if(it.date<t.key||it.date>end)return;if(IS_WEB&&it.cat=='生日')return;var g=it.cat+normT(it.title);if(seen[g])return;seen[g]=1;
-  var cc={'生日':'c-bd','搶票':'c-tk','節日':'c-hd','活動':'c-ac','公告':'c-nt'}[it.cat]||'c-rm';
+  var cc=upcomingTone(it);
   h+='<div class="ri ev '+cc+'" data-d="'+it.date+'" data-t="'+esc(it.title)+'"><div class="rd">'+it.date+(it.sp&&isHM(it.time)?' '+it.time:'')+'</div><div class="rt">'+(it.cat=='生日'?'🎂 ':'')+esc(it.title)+'</div></div>'});
  $('ul').innerHTML=h||'<div class="none">30 天內沒有資訊</div>';
  Array.prototype.forEach.call($('ul').querySelectorAll('.ri'),function(e){e.onclick=function(){var d=e.getAttribute('data-d').split('/');vDay();
