@@ -623,12 +623,13 @@ html.m,html.m body{height:auto;min-height:100%}
 #dv .res table.food-results th{text-align:center}
 #dv .res table.food-results td.ar,#dv .res .food-groups .agh{color:#fff}
 #dv .res table.food-results td.ar{white-space:normal;overflow-wrap:normal}
-/* 同一筆店家的所有欄位同底色；相鄰店家換色，區域合併格保留。 */
-#dv .res table.food-results tr[data-ri],#dv .res .food-groups .agr{--food-row:#dcefe6;color:#172821}
-#dv .res table.food-results tr[data-ri]:nth-child(3n),#dv .res .food-groups .agr:nth-child(3n){--food-row:#f8e8c9}
-#dv .res table.food-results tr[data-ri]:nth-child(3n+1),#dv .res .food-groups .agr:nth-child(3n+1){--food-row:#eae0f3}
-#dv .res table.food-results td[data-food-col]{background:var(--food-row);color:#172821}
-#dv .res .food-groups .agr{background:var(--food-row)!important}
+/* 多筆資料依實際鄉市／村里分組，同組所有內容同底色。 */
+#dv .res table.area-results td.ar,#dv .res .agl .agh{color:#fff}
+#dv .res table.area-results td.ar{white-space:normal;overflow-wrap:normal}
+#dv .res .home-lan-section .rs2{background:var(--village-bg);color:#202822;border-radius:8px;margin-bottom:4px;text-align:center}
+#dv .res .home-lan-section .rs2 i{background:var(--village-ink);color:#fff}
+#dv .res .home-lan-section .rs2 small{color:#26332c}
+#dv .res .home-lan-section .home-lan-stop{text-align:center}
 #dv .res .food-number{white-space:nowrap;overflow-wrap:normal;word-break:normal}
 #dv .res .food-groups .nm{padding:3px 8px 0;font-weight:400}
 #dv .res .food-groups .sm{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
@@ -637,8 +638,20 @@ html.m,html.m body{height:auto;min-height:100%}
 #dv .home-pick-btn{display:block;width:100%;background:none;border:0;padding:2px;color:inherit;font:inherit;cursor:pointer}
 #dv .home-pick-btn:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:4px}
 #dv .home-lan-stop{background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left;text-decoration:underline;cursor:pointer;overflow-wrap:anywhere}
-#dv .home-lan-detail{background:#f4efeb;border-radius:12px;padding:12px;color:#272320}
+#dv .home-lan-detail{background:var(--village-bg);border-radius:12px;padding:12px;color:#272320}
+#dv .home-lan-detail .lpop{background:var(--village-bg);color:#272320}
+#dv .home-lan-detail .lfs>div>span{background:var(--village-ink);color:#fff;border-radius:5px;padding:4px;align-self:center}
+#dv .home-lan-detail .lfs>div>div{align-self:center}
 #dv .home-lan-detail .lpop{max-width:none;width:100%}
+/* 表格欄位內的排列容器也要置中，不能只靠儲存格的 text-align。 */
+#dv .hmtab .hmdi,#dv .hmtab .hmi,#dv .hmtab .hmv .itact{justify-content:center;flex-wrap:wrap;text-align:center}
+#dv .hmtab .hmi>span{justify-content:center;text-align:center}
+#dv .hmtab .hmi .hmx{flex:0 1 auto;overflow-wrap:anywhere}
+#dv .hmtab .hmi .hmcd{margin-left:0}
+#dv .home-pick-btn{text-align:center}
+.m #dv .res .agl .ag{text-align:center}
+.m #dv .res .agr .sm,.m #dv .res .itl .ith,.m #dv table.mt.mr tr{justify-content:center;text-align:center}
+#dv .home-lan-detail .lfs{text-align:center}
 /* 手機：每區一組、每筆一列 */
 #dv .res .agl{margin:4px 0 10px}
 #dv .res .ag{margin:0 0 10px}
@@ -1501,8 +1514,14 @@ function hmGo(key){var k=selKey();
  if(key=='festival'||key=='food'||key=='spot'||key=='temple'){vDay();homeMore(key);return}
  if(key=='card'){var q=$('q');DCL.prefill='免稅卡 '+k.slice(5);q.value=DCL.prefill+' ';q.focus();try{q.setSelectionRange(q.value.length,q.value.length)}catch(er){}dcLive();return}}
 var HOME_MORE={festival:'元宵相關',food:'美食小吃',spot:'景點',temple:'廟宇'};
+function homePickPalette(choice,i){
+ var fall=FOOD_AREA.concat(['#654835','#32485d']),deep=choice[2]||'';
+ if(!/^#[0-9a-f]{6}$/i.test(deep))deep=fall[i%fall.length];
+ var light='rgb('+[1,3,5].map(function(at){return Math.round(255*.85+parseInt(deep.slice(at,at+2),16)*.15)}).join(',')+')';
+ return [deep,light]
+}
 function homePick(title,key,heading,choices,choose){
- show(title,'<h3>'+esc(heading)+'</h3><table class="hmtab home-pick" data-mf="1"><tbody>'+choices.map(function(x,i){return'<tr class="hmr"><td class="hmk" style="background:'+HMC[key][0]+'"><button type="button" class="home-pick-btn" data-hp="'+i+'">'+esc(x[0])+'</button></td><td class="hmv" style="background:'+HMC[key][1]+'"><span class="hmn">'+esc(x[1])+'</span></td></tr>'}).join('')+'</tbody></table>','');
+ show(title,'<span class="nocp" hidden></span><h3>'+esc(heading)+'</h3><table class="hmtab home-pick" data-mf="1"><tbody>'+choices.map(function(x,i){var c=homePickPalette(x,i);return'<tr class="hmr"><td class="hmk" style="background:'+c[0]+'"><button type="button" class="home-pick-btn" data-hp="'+i+'">'+esc(x[0])+'</button></td><td class="hmv" style="background:'+c[1]+'"><span class="hmn">'+esc(x[1])+'</span></td></tr>'}).join('')+'</tbody></table>','');
  var t=$('dv').querySelector('.home-pick');if(t)t.onclick=function(e){var r=e.target.closest('tr');if(!r)return;var b=r.querySelector('[data-hp]');if(b){var i=+b.getAttribute('data-hp'),x=choices[i];if(x)choose(x[0],i)}}
 }
 function homeMore(key){
@@ -1517,17 +1536,17 @@ function homeLanRoutes(){
   if(!target||!$('dv').contains(target))return;
   var valid=(Array.isArray(routes)?routes:[]).filter(function(r){return r&&r.name&&Array.isArray(r.secs)});
   if(!valid.length){target.textContent='目前沒有路線資料。';return}
-  homePick(title,'festival','選擇元宵路線',valid.map(function(r){return [r.name,r.theme||'查看沿線資訊']}),function(name,i){if(valid[i])homeLanRoute(valid[i],day)})
+  homePick(title,'festival','選擇元宵路線',valid.map(function(r){return [r.name,r.theme||'查看沿線資訊',LLINE[r.key]||r.color]}),function(name,i){if(valid[i])homeLanRoute(valid[i],day)})
  }).catch(function(){if(target&&$('dv').contains(target))target.textContent='暫時讀不到元宵路線或廟宇資料，請返回後再試。'})
 }
 function homeLanRoute(route,day){
  var refs=[],color=LLINE[route.key]||HMC.festival[0];
  var html=(route.theme?'<h3>'+esc(route.theme)+'</h3>':'')+route.secs.map(function(sec){
-  return '<div class="rsec" style="--c:'+color+'"><div class="rst">'+esc(sec.title||'沿線站點')+'</div>'+(sec.stops||[]).map(function(stop){
-   var v=lanStop(stop),t=v.t,num=esc(stop.n==null?'':stop.n),name=esc(stop.name||''),sub=esc(v.area||''),detail='';
+  return '<div class="rsec home-lan-section" style="--c:'+color+'"><div class="rst">'+esc(sec.title||'沿線站點')+'</div>'+(sec.stops||[]).map(function(stop){
+   var v=lanStop(stop),t=v.t,c=villagePaint(v.o?areaOf(v.o):v.area),num=esc(stop.n==null?'':stop.n),name=esc(stop.name||''),sub=esc(v.area||''),detail='';
    if(t){var i=refs.push(v)-1;detail='<button type="button" class="home-lan-stop" data-home-temple="'+i+'">'+name+'</button>'+(t.theme?'<small>'+esc(t.theme)+'</small>':'')}
    else detail='<b>'+name+'</b>';
-   return '<div class="rs2'+(t?' kt':'')+'" style="--k:'+color+'"><i>'+num+'</i><div>'+detail+(sub?'<small>'+sub+'</small>':'')+'</div></div>'
+   return '<div class="rs2'+(t?' kt':'')+'" style="--k:'+color+';--village-bg:'+c[0]+';--village-ink:'+c[1]+'"><i>'+num+'</i><div>'+detail+(sub?'<small>'+sub+'</small>':'')+'</div></div>'
   }).join('')+'</div>'
  }).join('');
  show(route.name,html||'<div class="hint">這條路線目前沒有站點資料。</div>','');
@@ -1535,7 +1554,7 @@ function homeLanRoute(route,day){
   var b=e.target.closest&&e.target.closest('[data-home-temple]');if(!b||!area.contains(b))return;
   var v=refs[+b.getAttribute('data-home-temple')];if(!v||!v.t)return;
   var stop=v.s,t=v.t,copy=Object.assign({},v,{hot:!!(day&&(t.actDays||t.days||[]).indexOf(day)>=0)});
-  show(stop.name,'<div class="home-lan-detail">'+lanPop(copy,day)+'</div>','廟宇資訊')
+  var c=villagePaint(areaOf(t.o||{})||v.area);show(stop.name,'<div class="home-lan-detail" style="--village-bg:'+c[0]+';--village-ink:'+c[1]+'">'+lanPop(copy,day)+'</div>','廟宇資訊')
  })
 }
 function homeFreshRows(k){return load(k).then(objs).then(function(r){D[k]=r;return r})}
@@ -1559,8 +1578,7 @@ function homeAreaResult(key,title,zone){
 }
 /* 潮汐：先選區域（比照熊寶系統：奎壁山、馬公、西嶼、白沙、七美），再顯示那一區今天起三天 */
 var TPL=['奎壁山','馬公','西嶼','白沙','七美'],TFC=null,TFR=['馬公','湖西','白沙','西嶼','望安','七美'];
-function tidePick(k){show('潮汐','<h3>選區域</h3><table class="hmtab hmpick" data-mf="1">'+TPL.map(function(p){return'<tr class="hmr hmc" data-tp="'+p+'"><td class="hmk" style="background:'+HMC.tide[0]+'">'+p+'</td><td class="hmv" style="background:'+HMC.tide[1]+'"><span class="hmn">'+(p=='奎壁山'?'含緩慢分海、合海':'潮汐預報')+'</span></td></tr>'}).join('')+'</table>','');
- var t=document.querySelector('.hmpick');if(t)t.onclick=function(e){var r=e.target.closest('[data-tp]');if(r)tideShow(r.getAttribute('data-tp'),k)}}
+function tidePick(k){homePick('潮汐','tide','選擇區域',TPL.map(function(name){return [name,name==='奎壁山'?'含緩慢分海、合海':'潮汐預報']}),function(name){tideShow(name,k)})}
 var TFM={};
 /* 30 天潮汐預報：一區一段，每天滿乾潮（含潮高）；分海、合海只屬於奎壁山（分海資料），其他區不列；只有月日，年份照今天推 */
 function tfKey(mm,dd){var t=now().key,y=+t.slice(0,4),cm=+t.slice(5,7);if(mm<cm-6)y++;else if(mm>cm+6)y--;return y+'/'+p2(mm)+'/'+p2(dd)}
@@ -3369,9 +3387,12 @@ function fvErr(e,fallback){var m=String(e&&e.message||'');return /UrlFetchApp\.f
 function fvKind(x){if(x.dir)return'';var n=String(x.name||'');if(/\.(jpe?g|png|gif|webp|bmp|heic)$/i.test(n)||/^image\//.test(x.mime||''))return'img';if(/\.txt$/i.test(n)||x.mime=='text/plain')return'txt';return''}
 function fvB64toBlob(d,m){var s=atob(d),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new Blob([u],{type:m})}
 function fvMime(x){var e=(String(x.name).match(/\.([^.]+)$/)||['',''])[1].toLowerCase();return x.mime&&x.mime.indexOf('/')>0?x.mime:e=='txt'?'text/plain':'image/'+(e=='jpg'?'jpeg':e||'png')}
-function fvOpen(x,after){fvClose(true);FV={after:after||null,x:x,k:fvKind(x),src:x.loc?'':(GTH[x.id]||''),full:0,txt:null,z:1,px:0,py:0,msg:'讀取中…',del:0,busy:0};vLevel({fv:1,f:function(){fvClose(true)}});fvDraw();fvLoad()}
+function fvOpen(x,after){fvClose(true);FV={after:after||null,x:x,k:fvKind(x),src:x.photoPreview||(x.loc?'':(GTH[x.id]||'')),full:0,txt:null,z:1,px:0,py:0,msg:'讀取中…',del:0,busy:0};vLevel({fv:1,f:function(){fvClose(true)}});fvDraw();fvLoad()}
 function fvClose(keep){var m=document.querySelector('.fvpop');if(m)m.remove();if(FV&&!keep)vDrop(function(o){return o.fv});FV=null}
 function fvLoad(){var F=FV,x=F.x,done=function(){if(FV===F){fvDraw()}};
+ if(x.sourcePhoto){var u='https://drive.google.com/thumbnail?id='+encodeURIComponent(x.id)+'&sz=w1600';
+  cloudBound(new Promise(function(ok,no){var im=new Image();im.referrerPolicy='no-referrer';im.onload=ok;im.onerror=no;im.src=u}),6000).then(function(){if(FV!==F)return;F.src=u;F.full=1;F.msg='';done()}).catch(function(){if(FV!==F)return;F.msg=F.src?'目前顯示縮圖':'這張圖暫時無法預覽。';done()});return}
+
  if(F.k=='txt'){(x.loc?Promise.resolve(bosfs.read(x.path)).then(function(o){if(!o||o.text==null)throw new Error('這個檔案打不開');return o.text}):gasCall({op:'ftext',id:x.id}).then(function(j){return j.text||''}))
    .then(function(s){F.txt=s;F.msg=''}).catch(function(e){F.msg=fvErr(e,'這個檔案打不開，請稍後再試')}).then(done);return}
  if(x.loc){(window.bosfs&&bosfs.img?Promise.resolve(bosfs.img(x.path)).then(function(u){return u||bosfs.thumb(x.path,400)}):Promise.resolve(bosfs.thumb(x.path,400))).then(function(u){if(!u)throw new Error('這張圖讀不到');F.src=u;F.full=2;F.msg=''}).catch(function(e){F.msg=fvErr(e,'這張圖讀不到，請稍後再試')}).then(done);return}
@@ -3836,7 +3857,14 @@ function cv(v){v=clean(v);return v&&v!='—'?v:''}
 function imgOf(o){return cv(o['圖資來源'])||cv(o['景點圖資'])||cv(o['廟宇圖資'])}
 function driveId(u){var m=String(u||'').match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i)||String(u||'').match(/drive\.google\.com\/[^\s]*[?&]id=([a-zA-Z0-9_-]+)/i);return m?m[1]:''}
 function picIds(o){var ids=[];String(imgOf(o)).split(/[\s,，、]+/).forEach(function(u){var id=driveId(u);if(id&&ids.indexOf(id)<0)ids.push(id)});return ids}
-function picHtml(o){var ids=picIds(o);if(!ids.length)return'';return'<div class="pics">'+ids.map(function(id){return'<a class="pic" href="https://drive.google.com/thumbnail?id='+id+'&amp;sz=w1600" target="_blank" rel="noopener"><img src="https://lh3.googleusercontent.com/d/'+id+'=w900" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.style.display=\'none\'"></a>'}).join('')+'</div>'}
+function picHtml(o){var ids=picIds(o);if(!ids.length)return'';return'<div class="pics">'+ids.map(function(id){return'<a class="pic" data-place-photo="'+esc(id)+'" data-place-title="'+esc(nameOf(o)||'圖資')+'" href="https://drive.google.com/thumbnail?id='+id+'&amp;sz=w1600" target="_blank" rel="noopener"><img src="https://lh3.googleusercontent.com/d/'+id+'=w900" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.style.display=\'none\'"></a>'}).join('')+'</div>'}
+document.addEventListener('click',function(e){
+ var a=e.target.closest&&e.target.closest('a[data-place-photo]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+ var id=a.getAttribute('data-place-photo');if(!/^[A-Za-z0-9_-]+$/.test(id||''))return;
+ e.preventDefault();e.stopPropagation();var im=a.querySelector('img');
+ var q=im&&im.complete&&im.naturalWidth?'https://lh3.googleusercontent.com/d/'+encodeURIComponent(id)+'=w900':'';
+ fvOpen({id:id,name:a.getAttribute('data-place-title')||'圖資',mime:'image/jpeg',sourcePhoto:true,photoPreview:q,readOnly:true,canDownload:false})
+},true);
 /* ---- 限制 ---- */
 function foodOk(o){return String(o['主類別']||'').split(/[／\/、,，\s]+/).filter(Boolean).some(function(x){return x!='水果'&&x!='伴手禮'})}
 function onIsland(o){return String(o['區域(鄉市)']||'').indexOf('白沙')>=0&&ISL.some(function(t){return(String(o['區域(村里)']||'')+' '+String(o['地址']||'')+' '+nameOf(o)).indexOf(t)>=0})}
@@ -3875,17 +3903,25 @@ function detRows(ty,o){var f=[['區域',areaOf(o)]];
  else if(ty=='電影取景')f=f.concat([['地點',o['地點名稱']],['作品',[cv(o['作品名稱']),cv(o['年份']),cv(o['類型'])].filter(Boolean).join('　')],['劇中場景',o['劇中場景']],['路線段落',o['段落']]]);
  else f=f.concat([['名稱',nameOf(o)],['類別',o['類別']||o['次類別']||o['主類別']],['營業時間',o['營業時間']||o['服務時間']],['電話',o['電話']],['地址',o['地址']]]);
  return f.filter(function(x){return cv(x[1])})}
-function detailHtml(ty,o){var c=TY[ty]||(ty=='電影取景'?{c:'#4a148c',l:'#efe3f8'}:{c:'#1565c0',l:'#e3eefb'});
+function detailHtml(ty,o){var c=TY[ty]||(ty=='電影取景'?{c:'#4a148c',l:'#efe3f8'}:{c:'#1565c0',l:'#e3eefb'}),g=areaOf(o);if(g&&TY[ty]){var vp=villagePaint(g);c={c:vp[1],l:vp[0]}}
  return'<div class="card dc"><div class="t" hidden>'+esc(nameOf(o))+'</div>'+picHtml(o)+'<table class="kt" data-mf="1">'+detRows(ty,o).map(function(x){return'<tr><td style="background:'+c.c+';color:#fff">'+esc(x[0])+'</td><td style="background:'+c.l+';color:#1b2733">'+esc(cv(x[1]))+'</td></tr>'}).join('')+'</table>'+linkChips(o)+'</div>'}
 function showDetail(ty,o){show(nameOf(o)||ty,detailHtml(ty,o),ty+'・'+areaOf(o))}
 var FOOD_AREA=['#344f5a','#3c603f','#745027','#603d68','#255c58','#725a18','#713e39','#50545a'];
 var FOOD_COL=['area','shop','dish','hours','tel','address'];
 function foodPhone(value){return String(value).split(/(\(?\d{2,4}\)?[ \u00a0‐‑–－-]?\d{3,4}[ \u00a0‐‑–－-]?\d{3,4})/).map(function(v,i){return i%2?'<span class="food-number">'+esc(v)+'</span>':esc(v)}).join('')}
 /* 多筆表格：左邊區域同區合併一格（深色），整列同區淺色；手機改成每區一組 */
+function villagePaint(area){
+ /* 固定依鄉市與村里的名稱取色，不受查詢順序、手機或桌面影響。 */
+ var key=String(area||'').replace(/[／/－-]/g,'-').replace(/\s+/g,'');
+ if(!key)return ['#eef0f2','#4e5862'];
+ var hash=2166136261;for(var j=0;j<key.length;j++)hash=Math.imul(hash^key.charCodeAt(j),16777619);hash=hash>>>0;
+ var tones=[145,30,195,245,175,48,212,262],h=tones[hash%tones.length]+((hash>>>12)%15)-7,light=84+((hash>>>4)%10),sat=35+((hash>>>24)%18);
+ return ['hsl('+h+','+sat+'%,'+light+'%)','hsl('+h+',38%,26%)']
+}
 function areaTable(ty,L,head,row){var food=ty==='美食',g=[],last=null;L.forEach(function(o){var a=areaOf(o);if(a!==last){g.push({a:a,L:[]});last=a}g[g.length-1].L.push(o)});
- if(MOB){return'<div class="agl'+(food?' food-groups':'')+'">'+g.map(function(x,gi){var c=AREA_BG[gi%AREA_BG.length];return'<div class="ag"><div class="agh" style="background:'+(food?FOOD_AREA[gi%FOOD_AREA.length]:c[1])+'">'+esc(x.a)+'</div>'+x.L.map(function(o){var r=row(o);return'<div class="agr" data-ri="'+rwi(ty,o)+'" style="background:'+c[0]+'"><div class="nm">'+esc(r[0])+'</div>'+(r.length>1?'<div class="sm">'+r.slice(1).map(function(v,k){return v?'<span'+(food?' data-food-col="'+FOOD_COL[k+2]+'"':'')+'><i>'+esc(head[k+2])+'</i>'+(food&&FOOD_COL[k+2]==='tel'?foodPhone(v):esc(v))+'</span>':''}).join('')+'</div>':'')+'</div>'}).join('')+'</div>'}).join('')+'</div>'}
- var h='<table class="at'+(food?' food-results':'')+'" data-mf="1"><tr>'+head.map(function(x,i){return'<th'+(food?' data-food-col="'+FOOD_COL[i]+'"':'')+'>'+esc(x)+'</th>'}).join('')+'</tr>';
- g.forEach(function(x,gi){var c=AREA_BG[gi%AREA_BG.length];x.L.forEach(function(o,k){var r=row(o);h+='<tr data-ri="'+rwi(ty,o)+'">'+(k?'':'<td class="ar" rowspan="'+x.L.length+'" style="background:'+(food?FOOD_AREA[gi%FOOD_AREA.length]:c[1])+'">'+esc(x.a)+'</td>')+r.map(function(v,j){var id=FOOD_COL[j+1];return'<td'+(j?'':' class="nm"')+(food?' data-food-col="'+id+'"':' style="background:'+c[0]+'"')+'>'+(food&&id==='tel'?foodPhone(v||'—'):esc(v||'—'))+'</td>'}).join('')+'</tr>'})});return h+'</table>'}
+ if(MOB){return'<div class="agl'+(food?' food-groups':'')+'">'+g.map(function(x){var c=villagePaint(x.a);return'<div class="ag"><div class="agh" style="background:'+c[1]+'">'+esc(x.a)+'</div>'+x.L.map(function(o){var r=row(o);return'<div class="agr" data-ri="'+rwi(ty,o)+'" style="background:'+c[0]+'"><div class="nm">'+esc(r[0])+'</div>'+(r.length>1?'<div class="sm">'+r.slice(1).map(function(v,k){return v?'<span'+(food?' data-food-col="'+FOOD_COL[k+2]+'"':'')+'><i>'+esc(head[k+2])+'</i>'+(food&&FOOD_COL[k+2]==='tel'?foodPhone(v):esc(v))+'</span>':''}).join('')+'</div>':'')+'</div>'}).join('')+'</div>'}).join('')+'</div>'}
+ var h='<table class="at area-results'+(food?' food-results':'')+'" data-mf="1"><tr>'+head.map(function(x,i){return'<th'+(food?' data-food-col="'+FOOD_COL[i]+'"':'')+'>'+esc(x)+'</th>'}).join('')+'</tr>';
+ g.forEach(function(x){var c=villagePaint(x.a);x.L.forEach(function(o,k){var r=row(o);h+='<tr data-ri="'+rwi(ty,o)+'">'+(k?'':'<td class="ar" rowspan="'+x.L.length+'" style="background:'+c[1]+'">'+esc(x.a)+'</td>')+r.map(function(v,j){var id=FOOD_COL[j+1];return'<td'+(j?'':' class="nm"')+(food?' data-food-col="'+id+'"':'')+' style="background:'+c[0]+'"'+'>'+(food&&id==='tel'?foodPhone(v||'—'):esc(v||'—'))+'</td>'}).join('')+'</tr>'})});return h+'</table>'}
 var SPEC={'美食':{h:['區域','店名','推薦菜色','營業時間','電話','地址'],r:function(o){return[cv(o['名稱']),cv(o['推薦菜色／行程'])||cv(o['代表餐食／服務']),cv(o['營業時間']),cv(o['電話']),cv(o['地址'])]}},
  '景點':{h:['區域','景點名稱','類別'],r:function(o){return[cv(o['景點名稱']),cv(o['次類別'])||cv(o['主類別'])]}},
  '廟宇':{h:['區域','廟宇名稱','主祀','地址','電話'],r:function(o){return[cv(o['廟宇名稱']),cv(o['主祀']),cv(o['地址']),cv(o['電話'])]}},
