@@ -160,7 +160,7 @@ td{padding:11px 14px;white-space:nowrap;font-weight:400}
 .ph .x{margin-left:8px;height:30px;padding:0 16px;border-radius:15px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;font-size:15px;font-weight:400;cursor:pointer;white-space:nowrap;font-family:inherit}
 .ph .x:hover{background:rgba(255,255,255,.2)}
 #vtag:empty{display:none}
-.vcontext{display:inline-flex;align-items:center;gap:.42em;min-width:0;flex-wrap:wrap;font-size:clamp(12px,1.4vw,20px);letter-spacing:0}.vcontext[hidden]{display:none}.vcontext .vc-date{color:#a9daff}.vcontext .vc-lunar{color:#c4edb1}.vcontext .vc-rise{color:#ffb774}.vcontext .vc-set{color:#adbad5}.vcontext .vc-sep{color:#8799b1;font-weight:400}
+.vcontext{display:inline-flex;align-items:center;gap:.42em;min-width:0;flex-wrap:wrap;font-size:clamp(12px,1.4vw,20px);letter-spacing:0}.vcontext[hidden]{display:none}.vcontext{background:#243952;color:#fff;padding:.12em .42em;border-radius:.35em}.vcontext :is(.vc-date,.vc-lunar,.vc-rise,.vc-set,.vc-sep){color:inherit;white-space:nowrap}.vcontext .vc-sep{color:#8799b1;font-weight:400}
 #dv{position:absolute;left:0;right:0;top:46px;bottom:0;overflow-y:auto}
 #dv::-webkit-scrollbar{width:7px}#dv::-webkit-scrollbar-thumb{background:rgba(96,170,250,.45);border-radius:4px}#dv{scrollbar-width:thin;scrollbar-color:rgba(96,170,250,.45) transparent}
 #dv iframe{position:absolute;inset:0 10px 10px 10px;width:calc(100% - 20px);height:calc(100% - 10px);border:0;border-radius:12px;background:#fff}
@@ -232,7 +232,7 @@ td{padding:11px 14px;white-space:nowrap;font-weight:400}
 .fvbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 12px;border-top:1px solid rgba(255,255,255,.12)}.fvsp{flex:1}.fvz{min-width:52px;text-align:center;font-size:14px;opacity:.8}
 .fvb{padding:6px 16px;border-radius:15px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:inherit;font-size:15px;cursor:pointer;white-space:nowrap}.fvr{background:#e0565b;border-color:#e0565b;color:#fff}.fvq{flex:1 1 100%;font-size:14px}
 .m .fvpop{padding:0}.m .fvbox{height:100%;border-radius:0}.m .fvb{padding:6px 12px}
-.tb td.c-sep{background:#e3fafc!important;color:#0b5560!important}.tb td.c-mer{background:#f0ebff!important;color:#4c2fa8!important}.tb td.c-safe{background:#e6f7ea!important;color:#1f6b30!important}.tb td.c-sun{background:#fff1e3!important;color:#9a3d08!important}.tb td.c-hi{background:#ffe5e5!important;color:#a61b1b!important}.tb td.c-lo{background:#e3f0fd!important;color:#14528f!important}
+
 .tb th.c-sep{color:#66d9e8!important}.tb th.c-mer{color:#b197fc!important}.tb th.c-safe{color:#8ce99a!important}.tb th.c-sun{color:#ffc078!important}.tb th.c-hi{color:#ffa8a8!important}.tb th.c-lo{color:#74c0fc!important}
 .itact{display:flex;gap:10px;align-items:center;margin:12px 0 4px}.itact .itmod{padding:6px 18px;border-radius:15px;border:1px solid rgba(255,255,255,.3);background:#2f9e44;color:#fff;font-size:15px;cursor:pointer}.itact .rdel{padding:6px 18px;font-size:15px}.t-mod td:first-child{white-space:nowrap}
 .hmtab{width:100%;border-collapse:separate;border-spacing:0 4px;font-size:16px}.hmtab th{text-align:left;font-weight:400;font-size:14px;color:#c9d6df;padding:4px 12px}
@@ -600,7 +600,7 @@ html.m,html.m body{height:auto;min-height:100%}
 #dv .res table.ft2 tr.sg td{font-size:15px;padding:7px 10px}
 #dv .res table.ft2 .ar2{font-size:13px;color:#4a5763;margin-top:2px}
 #dv .res table.kt td:first-child{white-space:nowrap;width:1%;font-size:15px}
-#dv .res table.it td{background:#e3eefb}
+#dv .res table.it td{background:#223e61;color:#fff}
 #dv .res table.it td.d{background:#1565c0;color:#fff;white-space:nowrap}
 #dv .res h3.th{display:inline-block;color:#fff;padding:4px 14px;border-radius:16px;font-size:16px;margin:16px 0 6px}
 #dv .res .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px}
@@ -610,7 +610,7 @@ html.m,html.m body{height:auto;min-height:100%}
 #dv .res .pics{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
 #dv .res .pic{flex:1 1 260px;max-width:520px;display:block;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.08)}
 #dv .res .pic img{display:block;width:100%;max-height:360px;object-fit:cover}
-/* 試算表美食清單：區域照樣合併，欄位按用途分色，電話不拆行。 */
+/* 試算表美食清單：同村里整組同色，電話不拆行。 */
 #dv .res table.food-results{table-layout:fixed;--food-select:0px}
 #dv .res.mxon table.food-results{--food-select:30px}
 #dv .res table.food-results th[data-food-col="area"]{width:calc((100% - var(--food-select)) * .08)}
@@ -626,9 +626,9 @@ html.m,html.m body{height:auto;min-height:100%}
 /* 多筆資料依實際鄉市／村里分組，同組所有內容同底色。 */
 #dv .res table.area-results td.ar,#dv .res .agl .agh{color:#fff}
 #dv .res table.area-results td.ar{white-space:normal;overflow-wrap:normal}
-#dv .res .home-lan-section .rs2{background:var(--village-bg);color:#202822;border-radius:8px;margin-bottom:4px;text-align:center}
+#dv .res .home-lan-section .rs2{background:var(--village-bg);color:#fff;border-radius:8px;margin-bottom:4px;text-align:center}
 #dv .res .home-lan-section .rs2 i{background:var(--village-ink);color:#fff}
-#dv .res .home-lan-section .rs2 small{color:#26332c}
+#dv .res .home-lan-section .rs2 small{color:#fff}
 #dv .res .home-lan-section .home-lan-stop{text-align:center}
 #dv .res .food-number{white-space:nowrap;overflow-wrap:normal;word-break:normal}
 #dv .res .food-groups .nm{padding:3px 8px 0;font-weight:400}
@@ -638,8 +638,8 @@ html.m,html.m body{height:auto;min-height:100%}
 #dv .home-pick-btn{display:block;width:100%;background:none;border:0;padding:2px;color:inherit;font:inherit;cursor:pointer}
 #dv .home-pick-btn:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:4px}
 #dv .home-lan-stop{background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left;text-decoration:underline;cursor:pointer;overflow-wrap:anywhere}
-#dv .home-lan-detail{background:var(--village-bg);border-radius:12px;padding:12px;color:#272320}
-#dv .home-lan-detail .lpop{background:var(--village-bg);color:#272320}
+#dv .home-lan-detail{background:var(--village-bg);border-radius:12px;padding:12px;color:#fff}
+#dv .home-lan-detail .lpop{background:var(--village-bg);color:#fff}
 #dv .home-lan-detail .lfs>div>span{background:var(--village-ink);color:#fff;border-radius:5px;padding:4px;align-self:center}
 #dv .home-lan-detail .lfs>div>div{align-self:center}
 #dv .home-lan-detail .lpop{max-width:none;width:100%}
@@ -664,11 +664,11 @@ html.m,html.m body{height:auto;min-height:100%}
 #dv .res .agr .sm{font-size:13.5px;line-height:1.5;margin-top:3px;display:flex;flex-wrap:wrap;gap:2px 12px}
 #dv .res .agr .sm i{font-style:normal;color:#4a5763;margin-right:4px}
 #dv .res .itl{margin:4px 0 10px}
-#dv .res .itr{background:#e3eefb;color:#1b2733;border-radius:12px;padding:8px 12px;margin:0 0 6px;cursor:pointer}
+#dv .res .itr{background:#223e61;color:#fff;border-radius:12px;padding:8px 12px;margin:0 0 6px;cursor:pointer}
 #dv .res .itr .ith{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:3px}
 #dv .res .itr .d{background:#1565c0;color:#fff;border-radius:10px;padding:2px 10px;font-size:13.5px}
 #dv .res .itr .c{color:#fff;border-radius:10px;padding:2px 10px;font-size:13px}
-#dv .res .itr .sm{font-size:13.5px;color:#4a5763}
+#dv .res .itr .sm{font-size:13.5px;color:#fff}
 .m #dv .res table.kt td{font-size:14.5px;padding:7px 8px}
 .m #dv .res table.ft2 td{font-size:14px;padding:7px 6px}
 .m #dv .res table.ft2 th,.m #dv .res table.pk th{font-size:12px;padding:2px 6px}
@@ -712,24 +712,24 @@ html.m,html.m body{height:auto;min-height:100%}
 
 #q.pwh{-webkit-text-security:disc;text-security:disc}
 /* ===== 一般表格分色（分海、潮汐、日出日落、天氣、航班、收支、提醒、集章、油耗）：每類一色，第一格深底白字，其他格同色淺底黑字 ===== */
-#dv .tb:not(.it){--c:#455a64;--l:#e7edf0;width:100%;max-width:100%;min-width:320px;border-spacing:0 4px}
-#dv .tb.t-sea{--c:#00897b;--l:#dcf3ef}
-#dv .tb.t-tide tr.r-hi{--c:#d32f2f;--l:#fde3e1}
-#dv .tb.t-tide tr.r-lo{--c:#1565c0;--l:#e2edfa}
-#dv .tb.t-sun{--c:#e8590c;--l:#ffe8d6}
-#dv .tb.t-wx{--c:#a87b00;--l:#fff4c7}
-#dv .tb.t-fl{--c:#6741d9;--l:#ece4ff}
-#dv .tb.t-fl tr.a-ae{--c:#6741d9;--l:#ece4ff}#dv .tb.t-fl tr.a-ur{--c:#2b8a3e;--l:#e3f4e6}#dv .tb.t-fl tr.a-da{--c:#d9480f;--l:#ffe8d6}#dv .tb.t-fl tr.a-ot{--c:#455a64;--l:#e7edf0}
-#dv .tb.t-sh{--c:#455a64;--l:#e7edf0}
-#dv .tb.t-sh tr.s-tnc,#dv .tb.t-sh tr.s-tnc-in{--c:#283593;--l:#e8eaf6}
-#dv .tb.t-sh tr.s-tnc-out{--c:#c62828;--l:#fdecea}
-#dv .tb.t-sh tr.s-hia{--c:#00695c;--l:#e0f2f1}
-#dv .tb.t-sh tr.s-hia-b{--c:#ef6c00;--l:#fff0e0}
-#dv .tb.t-sh tr.s-hy,#dv .tb.t-sh tr.s-hy-in{--c:#6d4c41;--l:#efebe9}
-#dv .tb.t-sh tr.s-hy-out{--c:#2e7d32;--l:#e8f5e9}
-#dv .tb.t-sh tr.s-ot-in{--c:#455a64;--l:#e7edf0}#dv .tb.t-sh tr.s-ot-out{--c:#8e24aa;--l:#f3e5f5}
-#dv .tb.t-sh tr.s-fl{--c:#bf360c;--l:#fbe9e7}
-#dv .tb.t-sh tr.s-mt{--c:#6a1b9a;--l:#f3e5f5}
+#dv .tb:not(.it){--c:#455a64;--l:#374850;width:100%;max-width:100%;min-width:320px;border-spacing:0 4px}
+#dv .tb.t-sea{--c:#00695e;--l:#00544b}
+#dv .tb.t-tide tr.r-hi{--c:#ae2626;--l:#8b1e1e}
+#dv .tb.t-tide tr.r-lo{--c:#135eb4;--l:#0f4b90}
+#dv .tb.t-sun{--c:#9d3b06;--l:#7d2f04}
+#dv .tb.t-wx{--c:#795800;--l:#604600}
+#dv .tb.t-fl{--c:#603dcb;--l:#4c30a2}
+#dv .tb.t-fl tr.a-ae{--c:#603dcb;--l:#4c30a2}#dv .tb.t-fl tr.a-ur{--c:#1f6a2f;--l:#185425}#dv .tb.t-fl tr.a-da{--c:#a7360b;--l:#852b08}#dv .tb.t-fl tr.a-ot{--c:#455a64;--l:#374850}
+#dv .tb.t-sh{--c:#455a64;--l:#374850}
+#dv .tb.t-sh tr.s-tnc,#dv .tb.t-sh tr.s-tnc-in{--c:#283593;--l:#202a75}
+#dv .tb.t-sh tr.s-tnc-out{--c:#ae2222;--l:#8b1b1b}
+#dv .tb.t-sh tr.s-hia{--c:#00695c;--l:#005449}
+#dv .tb.t-sh tr.s-hia-b{--c:#984300;--l:#793500}
+#dv .tb.t-sh tr.s-hy,#dv .tb.t-sh tr.s-hy-in{--c:#6d4c41;--l:#573c34}
+#dv .tb.t-sh tr.s-hy-out{--c:#256629;--l:#1d5120}
+#dv .tb.t-sh tr.s-ot-in{--c:#455a64;--l:#374850}#dv .tb.t-sh tr.s-ot-out{--c:#8e24aa;--l:#711c88}
+#dv .tb.t-sh tr.s-fl{--c:#a82f0a;--l:#862508}
+#dv .tb.t-sh tr.s-mt{--c:#6a1b9a;--l:#54157b}
 #dv .tb.t-sh a{color:inherit;text-decoration:underline}
 #dv .tb.t-sh .bad{color:#c62828}#dv .tb.t-sh .chg{color:#8a5a00}
 /* 航班表欄寬固定，抵達與出發兩張表上下對齊 */
@@ -743,13 +743,13 @@ html.m,html.m body{height:auto;min-height:100%}
 #dv .tb.t-fl .chg{color:#b34700}#dv .tb.t-fl .bad{color:#c62828}
 #dv .tb.t-fl th:nth-child(1){width:96px}#dv .tb.t-fl th:nth-child(2){width:72px}#dv .tb.t-fl th:nth-child(3){width:86px}#dv .tb.t-fl th:nth-child(4){width:72px}#dv .tb.t-fl th:nth-child(5){width:150px}#dv .tb.t-fl th:nth-child(6){width:86px}
 .m #dv .tb.t-fl{table-layout:auto;width:100%}
-#dv .tb.t-led tr.r-in{--c:#2e7d32;--l:#e4f3e1}
-#dv .tb.t-led tr.r-out,#dv .tb.t-led{--c:#d9480f;--l:#ffe8d1}
-#dv .tb.t-rem{--c:#0c8599;--l:#dcf5f7}
-#dv .tb.t-stamp{--c:#8f5b00;--l:#fbefd5}
-#dv .tb.t-fuel{--c:#5f3dc4;--l:#ebe5fb}
-#dv .tb.t-help{--c:#2b8a3e;--l:#e6f4e8;width:100%}
-#dv .tb:not(.it) td{background:var(--l);color:#1b2733}
+#dv .tb.t-led tr.r-in{--c:#256629;--l:#1d5120}
+#dv .tb.t-led tr.r-out,#dv .tb.t-led{--c:#a7360b;--l:#852b08}
+#dv .tb.t-rem{--c:#086675;--l:#06515d}
+#dv .tb.t-stamp{--c:#7d4f00;--l:#643f00}
+#dv .tb.t-fuel{--c:#5f3dc4;--l:#4c309c}
+#dv .tb.t-help{--c:#1f6a2f;--l:#185425;width:100%}
+#dv .tb:not(.it) td{background:var(--l);color:#fff}
 #dv .tb:not(.it) td:first-child:not(:only-child){background:var(--c);color:#fff}
 #dv .tb:not(.it) tr.hl td:not(:first-child){box-shadow:inset 0 2px 0 var(--c),inset 0 -2px 0 var(--c)}
 #dv .tb:not(.it) tr.hl td:last-child{box-shadow:inset 0 2px 0 var(--c),inset 0 -2px 0 var(--c),inset -2px 0 0 var(--c)}
@@ -762,7 +762,7 @@ html.m,html.m body{height:auto;min-height:100%}
 .m #dv table.mt.mr.tb:not(.it) tr.hl td{box-shadow:none}
 /* 同一天多筆：日期合併一格、每天一色 */
 #dv .tb.dm td.dd{vertical-align:middle;border-radius:10px 0 0 10px}
-#dv .tb.dm td:first-child:not(.dd){background:var(--l);color:#1b2733;border-radius:0}
+#dv .tb.dm td:first-child:not(.dd){background:var(--l);color:#fff;border-radius:0}
 /* 元宵路線、電影取景：下載路線圖、下載發表用文字 */
 .rbtns{display:flex;gap:6px;margin:0 0 6px}
 .rbtns button{flex:1;border:0;border-radius:10px;padding:8px 4px;font:inherit;font-size:13px;cursor:pointer;color:#3d2a00;background:#ffd43b}
@@ -809,7 +809,7 @@ html.m,html.m body{height:auto;min-height:100%}
 .tph{flex-wrap:wrap;gap:8px 10px;align-items:center}.tpss{display:inline-flex;gap:8px;white-space:nowrap;flex:none}.m .tph{gap:6px}.m .tph .tpl{font-size:16px}.m .tph .tpd{font-size:15px}.m .tph .tpc{font-size:14px;padding:3px 8px 3px 3px;gap:5px}.m .tph .tpc i{font-size:12px;padding:2px 6px}.m .tdbox{height:auto}.tph .tpl{font-size:26px;color:#1b2733}.tph .tpd{font-size:24px;color:#1b2733}.tph .tpss .tpc{font-size:22px}.tph .tpss .tpc i{font-size:18px}.m .tph{flex-wrap:nowrap}.m .tph .tpl{font-size:15px}.m .tph .tpd{font-size:13px;white-space:nowrap}.m .tph .tpss .tpc{font-size:13px;padding:2px 6px 2px 2px;gap:4px}.m .tph .tpss .tpc i{font-size:11px;padding:2px 5px}.m .tph .tpss{gap:4px}.tpm{margin:4px 0 14px}.tpm{margin:12px 0 18px}.tpm .hmevs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 16px;width:100%}.tpm .hmev{display:flex;width:100%;box-sizing:border-box;font-size:clamp(18px,1.8vw,28px);line-height:1;white-space:nowrap;border-radius:12px;overflow:hidden;min-height:clamp(60px,9vh,96px)}.tpm .hmek{color:#fff;padding:0 16px;flex:0 0 auto;display:flex;align-items:center;justify-content:center}.tpm .hmet{color:#1b2733;padding:0 12px;flex:1 1 auto;display:flex;align-items:center;justify-content:center}.m .tpm{min-height:0}.m .tpm .hmevs{gap:8px}.m .tpm .hmev{font-size:17px;min-height:48px}.m .tpm .hmek{padding:0 8px}.m .tpm .hmev{font-size:14px}.m .tpm .hmevs{grid-template-columns:repeat(2,minmax(0,1fr))}.tps{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.tps .tpc{white-space:normal;text-align:center;line-height:1.35}.tpm .tpc{flex-direction:column;justify-content:center;gap:10px;padding:16px 10px;font-size:24px;border-radius:14px}.tpm .tpc i{font-size:18px;padding:4px 14px}.tpc{display:inline-flex;align-items:center;gap:8px;border-radius:10px;padding:5px 12px 5px 5px;font-size:18px;color:#1b2733;white-space:nowrap}.tpc i{font-style:normal;color:#fff;border-radius:7px;padding:3px 9px;font-size:16px}.m .tpm{min-height:0}.m .tps{grid-template-columns:repeat(2,minmax(0,1fr))}.m .tpm .tpc{font-size:18px;padding:10px 6px}.m .tpc{font-size:15px}.m .tpc i{font-size:13px}
 .tdlg{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px;font-size:13px;color:#495057}.tdlg i{display:inline-block;width:14px;height:6px;border-radius:3px;margin-right:4px;vertical-align:middle}
 .wxbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;font-size:16px}.wxbar label{display:flex;align-items:center;gap:8px}.wxsel{font-size:16px;padding:5px 10px;border-radius:10px;border:1px solid #2f9e44;background:#fff;color:#1b2733;font-family:inherit}
-#dv .tb.t-wxh,#dv .tb.t-wxd{font-size:13px}#dv .tb.t-wxd td{color:#1b2733;white-space:nowrap!important;line-height:1.35;padding:6px 8px}#dv .tb.t-wxd td.w1{background:#a77b00;color:#fff}#dv .tb.t-wxd td.w5{background:#e3f6e5}#dv .tb.t-wxd td.w6{background:#ebe3ff}#dv .tb.t-wxd tr[data-wxd]{cursor:pointer}#dv .tb.t-wxd th{font-size:13px}#dv .tb.t-wxh td{color:#1b2733;white-space:nowrap;line-height:1.3;padding:6px 8px}#dv .tb.t-wxh th{white-space:normal;font-size:12px}#dv .tb.t-wxh td.w1,#dv .tb.t-wxh td.w3,#dv .tb.t-wxh td.w4,#dv .tb.t-wxh td.w5,#dv .tb.t-wxh td.w6{white-space:nowrap!important}.m #dv .tb.t-wxh td{padding:5px 4px}#dv .tb.t-wxh td.w1{background:#a77b00;color:#fff}#dv .tb.t-wxh td.w2{background:#fff4cc}#dv .tb.t-wxh td.w3{background:#ffe0e0}#dv .tb.t-wxh td.w4{background:#ffe8d1}#dv .tb.t-wxh td.w5{background:#d3f4f7}#dv .tb.t-wxh td.w6{background:#dbeafc}#dv .tb.t-wxh td.w7{background:#e3f6e5}#dv .tb.t-wxh td.w8{background:#ebe3ff}#dv .tb.t-wxh td.w9{background:#e0f2fe}
+#dv .tb.t-wxh,#dv .tb.t-wxd{font-size:13px}#dv .tb.t-wxd td{color:#fff;white-space:nowrap!important;line-height:1.35;padding:6px 8px}#dv .tb.t-wxd tr[data-wxd]{cursor:pointer}#dv .tb.t-wxd th{font-size:13px}#dv .tb.t-wxh td{color:#fff;white-space:nowrap;line-height:1.3;padding:6px 8px}#dv .tb.t-wxh th{white-space:normal;font-size:12px}#dv .tb.t-wxh td.w1,#dv .tb.t-wxh td.w3,#dv .tb.t-wxh td.w4,#dv .tb.t-wxh td.w5,#dv .tb.t-wxh td.w6{white-space:nowrap!important}.m #dv .tb.t-wxh td{padding:5px 4px}
 .flbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;font-size:16px}.flbar label{display:flex;align-items:center;gap:8px}.flsel{font-size:16px;padding:5px 10px;border-radius:10px;border:1px solid #2f9e44;background:#fff;color:#1b2733;font-family:inherit}.flbar .fln{color:#c5d3ea}.tmbar label{display:flex;align-items:center;gap:10px;font-size:16px}.tmsel{font-size:16px;padding:5px 10px;border-radius:10px;border:1px solid #2f9e44;background:#fff;color:#1b2733;font-family:inherit}
 .hmtab .hmevs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px 6px}.m .hmtab .hmevs{grid-template-columns:repeat(2,minmax(0,1fr))}.hmtab .hmev{display:flex;border-radius:7px;overflow:hidden;white-space:nowrap;font-size:14px;line-height:22px}.hmtab .hmek{color:#fff;padding:2px 6px;flex:0 0 auto;text-align:center}.hmtab .hmet{color:#1b2733;padding:2px 6px;flex:1 1 auto;text-align:center}
 .hmtab .hmdi{display:flex;align-items:center;gap:10px;padding:3px 0;cursor:pointer}.hmtab .hmdi+.hmdi{border-top:1px solid rgba(0,0,0,.08)}.hmtab .hmtg{color:#fff;border-radius:8px;padding:1px 10px;font-size:14px;white-space:nowrap}.hmtab .hmdt{white-space:nowrap;color:#5c4a32}.hmtab .hmdi:hover .hmdn{text-decoration:underline}
@@ -878,12 +878,12 @@ html.m #dv .sea-g .sp em{padding:8px 6px 8px 0;font-size:13px}
 #dv table.wg-wx .w-tmp td{background:#fff3c4}
 #dv table.wg-wx .wi{font-size:22px;line-height:1.2}
 #dv table.wg-sea .gi{color:#fff}
-#dv table.wg-sea .g-sep .gi{background:#0c8599}#dv table.wg-sea .g-sep td:not(.gi){background:#e3fafc}
-#dv table.wg-sea .g-mer .gi{background:#7048e8}#dv table.wg-sea .g-mer td:not(.gi){background:#f3f0ff}
-#dv table.wg-sea .g-hi .gi{background:#e03131}#dv table.wg-sea .g-hi td:not(.gi){background:#ffe8e8}
-#dv table.wg-sea .g-lo .gi{background:#1c7ed6}#dv table.wg-sea .g-lo td:not(.gi){background:#e7f5ff}
-#dv table.wg-sea .g-safe .gi{background:#2f9e44}#dv table.wg-sea .g-safe td:not(.gi){background:#ebfbee}
-#dv table.wg-sea .g-sun .gi{background:#e8590c}#dv table.wg-sea .g-sun td:not(.gi){background:#fff4e6}
+
+
+
+
+
+
 #dv .wgn{font-size:13px;color:#7a6a50;margin:7px 2px 0}
 html.m #dv .wgc{padding:11px 8px 10px;border-radius:14px}
 html.m #dv .wgt{font-size:17px}
@@ -1177,6 +1177,63 @@ html.m #ntfbox{right:10px;left:10px;bottom:auto;top:10px;width:auto}
 /* 管理清單的變更按鈕在窄畫面換行，不壓縮原本日期內容。 */
 .hmrem-action{flex:none;align-self:center;margin:4px 8px;padding:4px 11px;border:1px solid transparent;border-radius:10px;background:var(--c);color:#fff;white-space:nowrap;font:inherit;font-size:13px;cursor:pointer}
 @media(max-width:799px){.hmi:has(.hmrem-action){flex-wrap:wrap}.hmi:has(.hmrem-action) .hmx{min-width:6em}}
+
+/* 首頁、元宵路線、分類結果與潮汐卡片：不用淡色底。 */
+#dv .hmtab td.hmv,#dv .hmi .hmx,#dv .hmi .hmd,#dv .hmi .hmcd,#dv .hmtab .hmdt,.hmev .hmet,#dv .tpm .hmet{color:#fff}
+#dv .hmtab .hmdi+.hmdi{border-top-color:rgba(255,255,255,.24)}
+#dv .res table.area-results td,#dv .res .agl .agr,#dv .res .agl .agr .sm i{color:#fff}
+#dv .res .home-lan-section .rs2,#dv .res .home-lan-section .rs2 b,#dv .res .home-lan-section .rs2 small,#dv .res .home-lan-section .home-lan-stop{color:#fff}
+#dv .res .home-lan-section .rst{display:table;padding:4px 9px;background:var(--c);color:#fff;filter:none;border-radius:6px}
+#dv .res .home-lan-section .rs2 i{box-shadow:inset 0 0 0 1px rgba(255,255,255,.68)}
+#dv .home-lan-detail,#dv .home-lan-detail .lpop,#dv .home-lan-detail .lpop a{color:#fff}
+#dv .home-lan-detail .lpop a{text-decoration:underline}
+#dv .home-lan-detail .lfs>div{border-bottom-color:rgba(255,255,255,.22)}
+#dv .home-lan-stop:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.tdc,.tdbox,.tdbox .fvx{background:#23354b;color:#fff}
+.tdbox .fvh{border-bottom-color:#526784}
+.tdev{background:#392765;color:#fff}
+.tdsf{background:#165333;color:#fff}
+.tdsun{background:#713513;color:#fff}
+.tdpw.tdsf{background:#655015;color:#fff}
+.tdr-hi{background:#732932;color:#fff}
+.tdr-lo{background:#1b4877;color:#fff}
+.tdit th{background:#344965;color:#fff;text-align:center}
+.tdit td,.tpc,.tdbox .tpl,.tdbox .tpd,.tdbox .tpm .hmet{color:#fff}
+
+#dv .tb:not(.it) .bad,#dv .tb:not(.it) .chg{display:inline-block;padding:0 .32em;border-radius:4px;color:#fff}
+#dv .tb:not(.it) .bad{background:#8e201e}
+#dv .tb:not(.it) .chg{background:#755015}
+.m #dv table.mt.mr.tb:not(.it) td:not(:first-child):before{color:inherit}
+#dv .res :is(.rmod,.mxb:not(.mxd),.itact .itmod){background:#205638;color:#fff}
+#dv .res :is(.rdel,.mxb.mxd){background:#783417;color:#fff}
+#dv .res .rdel:hover{background:#68301a}
+
+/* 配色只依列，不依欄：同一資料列從第一欄到最後一欄同底色。 */
+#dv .hmtab .hmdi{border-radius:6px}
+#dv .hmi .hmt,.tdbox .tpc i,.tpc i{background:transparent!important}
+#dv .res .home-lan-section .rs2 i,#dv .home-lan-detail .lfs>div>span{background:transparent}
+#dv .res table.it tr[data-ii] td,#dv .res table.it tr[data-q] td{background:var(--row-bg,#223e61);color:#fff}
+#dv .tb:not(.it) td:first-child:not(:only-child),#dv .tb.dm td.dd{background:var(--l);color:#fff}
+.m #dv table.mt.mr.tb:not(.it) td:first-child:not(:only-child){background:transparent!important;color:#fff}
+#dv .tb:is(.t-wxh,.t-wxd) tr>td[class]{background:var(--l,#293d58);color:#fff}
+#dv .tb:is(.t-wxh,.t-wxd) tr:nth-child(even){--l:#2a4261}
+#dv .tb:is(.t-wxh,.t-wxd) tr.wx-wet>td[class],#dv table.wg tr.wx-wet td{background:#a61b29;color:#fff}
+#dv .wgc{background:#213247;color:#fff}
+#dv .wgt,#dv .wgn{color:#fff}
+#dv table.wg :is(th,td){border-color:#51647d;color:#fff}
+#dv table.wg th{background:#293f59}
+#dv table.wg tr td,#dv table.wg tr td.gi{background:var(--row-bg,#293f59);color:#fff}
+#dv table.wg-sea tr td:not(.gi),#dv table.wg-sea tr td.gi{background:var(--row-bg,#293f59)}
+#dv table.wg-wx tr td.gi,#dv table.wg-wx tr.w-tmp td{background:var(--row-bg,#293f59)}
+#dv table.wg :is(.g-sep,.w-sky){--row-bg:#19545b}
+#dv table.wg :is(.g-mer,.w-feel){--row-bg:#48336f}
+#dv table.wg :is(.g-hi,.w-wave){--row-bg:#722b37}
+#dv table.wg :is(.g-lo,.w-rain){--row-bg:#214a76}
+#dv table.wg :is(.g-safe,.w-go){--row-bg:#235834}
+#dv table.wg :is(.g-sun,.w-tmp){--row-bg:#763b1b}
+
+#dv .tb:is(.t-wxh,.t-wxd) tr.wx-wet{--l:#a61b29}
+.tdc .tdk{background:transparent!important}
 </style>
 </head>
 <body>
@@ -1406,8 +1463,8 @@ function factView(k,c){if(c=='分海')return viewTide(k,1);if(c=='日出')return
 /* ================= 顯示區預設：第一層大類別（使用者指定 2026/12/14）=================
    重要資訊提醒（今天起 30 天內全列，每種資訊各自顏色，生日加小蛋糕）、收支（本月）、分海（點了顯示分海表）、
    潮汐（點了先選區域再顯示）、日出日落（直接顯示）、免稅卡（照熊寶工作中：輸入航班、離境時間產生免稅卡） */
-var HMC={day:['#d9480f','#fff0e6'],rem:['#0c8599','#dcf5f7'],fin:['#c92a2a','#fde0e0'],sea:['#2f9e44','#e3f6e5'],tide:['#1971c2','#dcebfb'],sun:['#a77b00','#fff4cc'],card:['#6741d9','#ece4ff'],festival:['#a14732','#f8e3d8'],food:['#886015','#faedc9'],spot:['#23634c','#e1f1e6'],temple:['#654473','#ede3f3']};
-function hmRow(key,name,body,click){var c=HMC[key];return'<tr'+(click?' data-hm="'+key+'"':'')+' class="hmr'+(click?' hmc':'')+'"><td class="hmk" style="background:'+c[0]+'">'+esc(name)+'</td><td class="hmv" style="background:'+c[1]+'">'+body+'</td></tr>'}
+var HMC={day:['#d9480f'],rem:['#0c8599'],fin:['#c92a2a'],sea:['#2f9e44'],tide:['#1971c2'],sun:['#a77b00'],card:['#6741d9'],festival:['#a14732'],food:['#886015'],spot:['#23634c'],temple:['#654473']};
+function hmRow(key,name,body,click){var c=deepDataPair(HMC[key][0]);return'<tr'+(click?' data-hm="'+key+'"':'')+' class="hmr'+(click?' hmc':'')+'"><td class="hmk" style="background:'+c[0]+'">'+esc(name)+'</td><td class="hmv" style="background:'+c[1]+'">'+body+'</td></tr>'}
 /* 重要資訊提醒：照熊寶系統（讀重要資訊提醒，排除已完成；多天取最近一天、每年／每月往後推；今天起 30 天內全列，照日期時間排；
    每個類別各自圖示與顏色（生日 🎂、搶票 🎫…），第一格深色白字、其餘同色淺底；右邊倒數：今天、明天、後天、N 天後） */
 var RMC={'繳費':['💳','繳費','#854d0e','#f6ead9'],'證件':['🪪','證件','#6741d9','#ece4ff'],'保險':['🛡️','保險','#0c8599','#dcf5f7'],'車輛保養':['🔧','保養','#1971c2','#dcebfb'],'稅務':['🧾','稅務','#5c940d','#eaf6d7'],
@@ -1419,7 +1476,7 @@ function remList(k,manage){var to=addDays(k,30),L=[];(D.rem||[]).forEach(functio
  return L.sort(function(a,b){return(a.d+(isHM(a.t)?a.t:'')).localeCompare(b.d+(isHM(b.t)?b.t:''))})}
 function remCd(k,d){var n=Math.round((Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8))-Date.UTC(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8)))/864e5);return n===0?'當天':n<0?(-n)+' 天前':n+' 天後'}
 function hmRem(k,omitDay,manage){var L=remList(k,manage),tk=k;if(omitDay){var today=BYDAY[k]||[];L=L.filter(function(x){return x.d!==k||!today.some(function(it){return it.date===x.d&&normT(it.title)===normT(x.x)&&(it.time||'')===(x.t||'')})})}if(!L.length)return'<span class="hmn">'+(BOOT>0?'讀取中…':'30 天內沒有提醒')+'</span>';
- return'<div class="hml">'+L.map(function(x){var c=RMC[x.c];return'<div class="hmi" style="--c:'+c[2]+';--l:'+c[3]+'"><span class="hmt">'+c[0]+' '+c[1]+'</span><span class="hmx">'+esc(x.x)+'</span><span class="hmd">'+x.d.slice(5)+'（'+W[wdOf(x.d)]+'）'+(isHM(x.t)&&x.t!='09:00'?' '+x.t:'')+'</span><span class="hmcd">'+remCd(tk,x.d)+'</span>'+(manage&&x.id?'<button type="button" class="itmod hmrem-action" data-rem-edit="'+esc(x.id)+'" data-rem-date="'+esc(x.d)+'">變更</button>':'')+'</div>'}).join('')+'</div>'}
+ return'<div class="hml">'+L.map(function(x){var c=RMC[x.c],tone=deepDataPair(c[2]);return'<div class="hmi" style="--c:'+tone[0]+';--l:'+tone[1]+'"><span class="hmt">'+c[0]+' '+c[1]+'</span><span class="hmx">'+esc(x.x)+'</span><span class="hmd">'+x.d.slice(5)+'（'+W[wdOf(x.d)]+'）'+(isHM(x.t)&&x.t!='09:00'?' '+x.t:'')+'</span><span class="hmcd">'+remCd(tk,x.d)+'</span>'+(manage&&x.id?'<button type="button" class="itmod hmrem-action" data-rem-edit="'+esc(x.id)+'" data-rem-date="'+esc(x.d)+'">變更</button>':'')+'</div>'}).join('')+'</div>'}
 var HMF=0;
 /* 在既有提醒清單操作，沿用底部輸入框及原本的雲端提醒寫入。 */
 function hmManageRem(k){show('重要資訊提醒','<div class="itact"><button type="button" class="itmod" data-rem-add="'+esc(k)+'">＋ 新增提醒</button></div><h3>'+k.slice(5)+'–'+addDays(k,30).slice(5)+' 重要資訊提醒</h3>'+hmRem(k,false,true)+'<div class="hint" data-rem-hint="'+esc(k)+'" aria-live="polite"></div>','30 天')}
@@ -1454,16 +1511,16 @@ function hmFin(k){if(!FIN){if(CONN.pw&&!HMF){HMF=1;finCall('bootstrap',{}).then(
  if(!L.length)return'<span class="hmn">當日沒收支紀錄</span>';
  return'<span class="hmn">'+dn+'　收入 '+si.toLocaleString()+' 元　支出 '+so.toLocaleString()+' 元　共 '+L.length+' 筆</span>'}
 /* 奎壁山分海：緩慢分海、緩慢合海、滿潮、乾潮依時間排在一起，每種各自顏色 */
-var HMEV={'緩慢分海':['#0c8599','#d3f4f7'],'緩慢合海':['#6741d9','#ebe3ff'],'滿潮':['#c92a2a','#ffe0e0'],'乾潮':['#1864ab','#dbeafc']};
+var HMEV={'緩慢分海':['#0c8599'],'緩慢合海':['#6741d9'],'滿潮':['#c92a2a'],'乾潮':['#1864ab']};
 function hmSea(k){var R=tideRows().filter(function(x){return x.date==k}),E=[],seen={},add=function(t,n){if(!isHM(t)||seen[n+t])return;seen[n+t]=1;E.push({t:t,n:n})};
  R.forEach(function(x){add(x.sep,'緩慢分海');add(x.mer,'緩慢合海');if(/滿潮/.test(x.st))add(x.time,'滿潮');else if(/乾潮/.test(x.st))add(x.time,'乾潮')});
  if(!E.length)return'<span class="hmn">沒有資料</span>';E.sort(function(a,b){return a.t.localeCompare(b.t)});
- return'<span class="hmevs">'+E.map(function(e){var c=HMEV[e.n];return'<span class="hmev"><span class="hmek" style="background:'+c[0]+'">'+e.n+'</span><span class="hmet" style="background:'+c[1]+'">'+e.t+'</span></span>'}).join('')+'</span>'}
+ return'<span class="hmevs">'+E.map(function(e){var c=deepDataPair(HMEV[e.n][0]);return'<span class="hmev"><span class="hmek" style="background:'+c[0]+'">'+e.n+'</span><span class="hmet" style="background:'+c[1]+'">'+e.t+'</span></span>'}).join('')+'</span>'}
 /* 潮汐：分海那一列已經是奎壁山，這裡只列可以看的區域，點進去選區域再顯示 */
 function hmTide(k){return'<span class="hmn">'+TPL.join('、')+'　點進去選區域</span>'}
 function hmSun(k){var r=tideRows().filter(function(x){return x.date==k&&(x.rise||x.set)})[0];if(!r)return'<span class="hmn">沒有資料</span>';return'<span class="hmn">日出 '+(r.rise||'—')+'　日沒 '+(r.set||'—')+'</span>'}
 /* 選的那一天有提醒、節日、活動、搶票、生日等，第一列「當天」列出來，點一筆看詳細資料；其他大類別照常列 */
-function hmDay(k,name){var L=BYDAY[k]||[];if(!L.length)return'';return hmRow('day',name,L.map(function(r,i){var c=CATC[r.cat]||CATC['提醒'],lb=r.cat;if(r.row){var c0=clean(r.row['類別'])||'一般',rc=RMC[c0]||RMC[/生日/.test(r.title)?'生日紀念':'一般'];c=[rc[2]];lb=rc[0]+' '+rc[1]}return'<div class="hmdi" data-di="'+i+'"><span class="hmtg" style="background:'+c[0]+'">'+esc(lb)+'</span><span class="hmdt">'+(isHM(r.time)?r.time:'整天')+'</span><span class="hmdn">'+esc(r.title)+'</span></div>'}).join(''),0)}
+function hmDay(k,name){var L=BYDAY[k]||[];if(!L.length)return'';return hmRow('day',name,L.map(function(r,i){var c=CATC[r.cat]||CATC['提醒'],lb=r.cat;if(r.row){var c0=clean(r.row['類別'])||'一般',rc=RMC[c0]||RMC[/生日/.test(r.title)?'生日紀念':'一般'];c=[rc[2]];lb=rc[0]+' '+rc[1]}return'<div class="hmdi" data-di="'+i+'" style="background:'+deepDataColor(c[0])+'"><span class="hmtg">'+esc(lb)+'</span><span class="hmdt">'+(isHM(r.time)?r.time:'整天')+'</span><span class="hmdn">'+esc(r.title)+'</span></div>'}).join(''),0)}
 /* 首頁項目名稱、順序及顯示開關，由既有工作表決定；這裡只登記各入口原有的行為。 */
 var HOME_ROWS={
  day:function(k,n){return hmDay(k,n)},
@@ -1517,11 +1574,22 @@ function hmGo(key){var k=selKey();
  if(key=='festival'||key=='food'||key=='spot'||key=='temple'){vDay();homeMore(key);return}
  if(key=='card'){var q=$('q');DCL.prefill='免稅卡 '+k.slice(5);q.value=DCL.prefill+' ';q.focus();try{q.setSelectionRange(q.value.length,q.value.length)}catch(er){}dcLive();return}}
 var HOME_MORE={festival:'元宵相關',food:'美食小吃',spot:'景點',temple:'廟宇'};
+/* 實色底與白字保有至少 6:1 對比。 */
+function deepDataColor(hex){
+ if(!/^#[0-9a-f]{6}$/i.test(hex||''))return '#344253';
+ var rgb=[1,3,5].map(function(i){return parseInt(hex.slice(i,i+2),16)}),L=function(a){
+  return a.map(function(x){var s=x/255;return s<=.04045?s/12.92:Math.pow((s+.055)/1.055,2.4)})
+   .reduce(function(n,x,i){return n+x*[.2126,.7152,.0722][i]},0)
+ };
+ while(L(rgb)>.115)rgb=rgb.map(function(x){return Math.floor(x*.94)});
+ return '#'+rgb.map(function(x){return x.toString(16).padStart(2,'0')}).join('')
+}
+function deepDataPair(hex){var c=deepDataColor(hex);
+ return [c,c]
+}
 function homePickPalette(choice,i){
- var fall=FOOD_AREA.concat(['#654835','#32485d']),deep=choice[2]||'';
- if(!/^#[0-9a-f]{6}$/i.test(deep))deep=fall[i%fall.length];
- var light='rgb('+[1,3,5].map(function(at){return Math.round(255*.85+parseInt(deep.slice(at,at+2),16)*.15)}).join(',')+')';
- return [deep,light]
+ var fall=FOOD_AREA.concat(['#654835','#32485d']);
+ return deepDataPair(/^#[0-9a-f]{6}$/i.test(choice[2]||'')?choice[2]:fall[i%fall.length])
 }
 function homePick(title,key,heading,choices,choose){
  show(title,'<span class="nocp" hidden></span><h3>'+esc(heading)+'</h3><table class="hmtab home-pick" data-mf="1"><tbody>'+choices.map(function(x,i){var c=homePickPalette(x,i);return'<tr class="hmr"><td class="hmk" style="background:'+c[0]+'"><button type="button" class="home-pick-btn" data-hp="'+i+'">'+esc(x[0])+'</button></td><td class="hmv" style="background:'+c[1]+'"><span class="hmn">'+esc(x[1])+'</span></td></tr>'}).join('')+'</tbody></table>','');
@@ -1543,10 +1611,10 @@ function homeLanRoutes(){
  }).catch(function(){if(target&&$('dv').contains(target))target.textContent='暫時讀不到元宵路線或廟宇資料，請返回後再試。'})
 }
 function homeLanRoute(route,day){
- var refs=[],color=LLINE[route.key]||HMC.festival[0];
+ var refs=[],color=deepDataColor(LLINE[route.key]||HMC.festival[0]);
  var html=(route.theme?'<h3>'+esc(route.theme)+'</h3>':'')+route.secs.map(function(sec){
   return '<div class="rsec home-lan-section" style="--c:'+color+'"><div class="rst">'+esc(sec.title||'沿線站點')+'</div>'+(sec.stops||[]).map(function(stop){
-   var v=lanStop(stop),t=v.t,c=villagePaint(v.o?areaOf(v.o):v.area),num=esc(stop.n==null?'':stop.n),name=esc(stop.name||''),sub=esc(v.area||''),detail='';
+   var v=lanStop(stop),t=v.t,c=villagePaint((v.o&&areaOf(v.o))||v.area),num=esc(stop.n==null?'':stop.n),name=esc(stop.name||''),sub=esc(v.area||''),detail='';
    if(t){var i=refs.push(v)-1;detail='<button type="button" class="home-lan-stop" data-home-temple="'+i+'">'+name+'</button>'+(t.theme?'<small>'+esc(t.theme)+'</small>':'')}
    else detail='<b>'+name+'</b>';
    return '<div class="rs2'+(t?' kt':'')+'" style="--k:'+color+';--village-bg:'+c[0]+';--village-ink:'+c[1]+'"><i>'+num+'</i><div>'+detail+(sub?'<small>'+sub+'</small>':'')+'</div></div>'
@@ -1813,7 +1881,7 @@ function tideTable(from,days){var R=tideRows(),out='',to=addDays(from,days-1),by
   out+='<tr'+(k==now().key?' class="hl"':'')+'><td>'+dlab(k)+'</td><td class="c-sep">'+(sp||'—')+'</td><td class="c-mer">'+(mg||'—')+'</td><td class="c-safe">'+esc(sf||'—').replace(/\n/g,'<br>')+'</td><td class="c-sun">'+(r.rise||'')+(r.set?'／'+r.set:'')+'</td></tr>'});
  return out+'</table>'}
 /* 奎壁山分海資訊卡：一天一張，多欄排列；點一張跳出小視窗看當天潮汐與潮位趨勢圖 */
-var TDC={sep:['#0c8599','緩慢分海','#d3f4f7'],mer:['#6741d9','緩慢合海','#ece4ff'],hi:['#c92a2a','滿潮','#fde0e0'],lo:['#1864ab','乾潮','#dcebfb'],safe:['#2b8a3e','安全通行','#e3f6e5'],sun:['#d9480f','日出日沒','#fff0e6'],rise:['#d97706','日出','#fff4cc'],set:['#475569','日沒','#e2e8f0'],pool:['#a16207','池西岩瀑建議觀賞','#fff7cc']};
+var TDC={sep:['#0c8599','緩慢分海'],mer:['#6741d9','緩慢合海'],hi:['#c92a2a','滿潮'],lo:['#1864ab','乾潮'],safe:['#2b8a3e','安全通行'],sun:['#d9480f','日出日沒'],rise:['#d97706','日出'],set:['#475569','日沒'],pool:['#a16207','池西岩瀑建議觀賞']};Object.keys(TDC).forEach(function(k){var row=TDC[k],c=deepDataPair(row[0]);row[0]=c[0];row[2]=c[1]});
 function tideDay(k){var L=tideRows().filter(function(x){return x.date==k}),E=[],T=[],seen={},r=L.filter(function(x){return x.rise||x.set})[0]||{},sf=[];
  L.forEach(function(x){if(isHM(x.sep)&&!seen['s'+x.sep]){seen['s'+x.sep]=1;E.push({t:x.sep,k:'sep'})}if(isHM(x.mer)&&!seen['m'+x.mer]){seen['m'+x.mer]=1;E.push({t:x.mer,k:'mer'})}
   if(/滿潮|乾潮/.test(x.st)&&isHM(x.time)&&!seen['t'+x.time]){seen['t'+x.time]=1;T.push({t:x.time,k:/滿潮/.test(x.st)?'hi':'lo',h:isFinite(parseFloat(x.h))?Math.round(parseFloat(x.h)):null})}
@@ -1883,7 +1951,7 @@ function tdInfo(d){var R=[],tm=function(k){return d.E.filter(function(e){return 
 /* 小視窗（使用者指定排列）：最上面 地點、日期、日出、日落；中間 潮時狀態（分海、合海、滿潮、乾潮依時間排）與安全通行（西嶼：池西岩瀑建議觀賞）；最下面 潮位趨勢圖 */
 /* 中間：和首頁顯示區「奎壁山分海」那一列同一種呈現（左深色白字、右淺色，依時間排，電腦四欄、手機兩欄），再加安全通行（西嶼：池西岩瀑建議觀賞） */
 function tdEvs(d){var E=d.E.map(function(e){return{t:e.t,n:e.k=='sep'?'緩慢分海':'緩慢合海'}}).concat(d.T.map(function(e){return{t:e.t,n:e.k=='hi'?'滿潮':'乾潮'}})).sort(function(a,b){return a.t.localeCompare(b.t)});
- var ch=function(n,t,c){return'<span class="hmev"><span class="hmek" style="background:'+c[0]+'">'+n+'</span><span class="hmet" style="background:'+c[1]+'">'+t+'</span></span>'};
+ var ch=function(n,t,c){return'<span class="hmev" style="background:'+deepDataColor(c[0])+'"><span class="hmek">'+n+'</span><span class="hmet">'+t+'</span></span>'};
  var h=E.map(function(e){return ch(e.n,e.t,HMEV[e.n])}).join('');
  if(d.reg=='西嶼')tdPoolWins(d).forEach(function(w){h+=ch('池西岩瀑',w,[TDC.pool[0],TDC.pool[2]])});else d.safe.forEach(function(w){h+=ch('安全通行',esc(w),[TDC.safe[0],TDC.safe[2]])});
  return h?'<span class="hmevs">'+h+'</span>':'<span class="hmn">沒有資料</span>'}
@@ -1968,13 +2036,13 @@ function wxBar(lv1){var t=now(),D=[];for(var i=0;i<7;i++)D.push(addDays(t.key,i)
 /* 顏色照熊寶系統：溫度、體感溫度 -5～45 度每 5 度一色（最低到最高漸變），降雨機率每 10% 一種藍 */
 var WX_RAIN=['#eef6ff','#dcecff','#cae2ff','#b6d6ff','#a0c8fd','#89b9f9','#71a7f1','#5a94e6','#4381d8','#2e6cc8','#1d55a8'],WX_TEMP=[[-1e9,'#3f259e'],[-5,'#5a3fc4'],[0,'#7458da'],[5,'#9078e8'],[10,'#ad9cf5'],[15,'#cfc4fb'],[20,'#fdf3c4'],[25,'#fdd89a'],[30,'#fcb871'],[35,'#f8924f'],[40,'#ec5a48'],[45,'#c21f1f']];
 function wxTc(t){var c=WX_TEMP[0][1];WX_TEMP.forEach(function(x){if(t>=x[0])c=x[1]});return c}
-function wxTst(lo,hi){if(lo==null)return'';if(hi==null)hi=lo;var a=wxTc(lo),z=wxTc(hi),dk=function(t){return t<5||t>=40};return' style="background-color:'+a+';'+(a!=z?'background-image:linear-gradient(90deg,'+a+','+z+');':'')+'color:'+(dk(lo)&&dk(hi)?'#fff':'#1b2733')+'"'}
-function wxPst(n,mark){if(mark&&wxNum(n)>=50)return' style="background:#a61b29;color:#fff"';n=parseInt(n,10);if(isNaN(n))return'';var k=Math.max(0,Math.min(10,Math.floor(n/10)));return' style="background:'+WX_RAIN[k]+';color:'+(k>=7?'#fff':'#1b2733')+'"'}
+
+
 function wxNum(v){var m=String(v==null?'':v).match(/-?\d+(?:\.\d+)?/);return m?parseFloat(m[0]):null}
 function wxCls(h){return h.replace(/<tr([^>]*)>([\s\S]*?)<\/tr>/g,function(a,at,b){var i=0;return'<tr'+at+'>'+b.replace(/<td(?=[\s>])/g,function(){i++;return'<td class="w'+i+'"'})+'</tr>'})}
 function wxTable(R){if(!R.length)return'<div class="hint">這一天沒有逐時預報</div>';
  return wxCls('<table class="tb t-wxh"><tr><th>時間</th><th>天氣</th><th>溫度</th><th>體感溫度</th><th>相對溼度</th><th>降雨機率</th><th>風級・風向・風速</th><th>流速・流向</th><th>浪高・浪向</th></tr>'+R.map(function(r){
-  return'<tr><td>'+r.t+'</td><td>'+esc(r.wx)+'</td><td'+wxTst(r.temp)+'>'+(r.temp!=null?r.temp+'°C':'—')+'</td><td'+wxTst(r.at)+'>'+(r.at!=null?r.at+'°C':'—')+'</td><td>'+(r.rh||'—')+'</td><td'+wxPst(r.pop,true)+'>'+(r.pop==null||r.pop===''?'—':typeof r.pop==='number'?r.pop+'%':r.pop)+'</td><td>'+(r.bf?r.bf+' 級 ':'')+esc(r.wd||'')+(r.ws?'<br>'+r.ws+' m/s':'')+'</td><td>'+(r.cs!==''&&r.cs!=null?r.cs+' m/s<br>':'')+esc(r.cd||'')+(r.cs===''&&!r.cd?'—':'')+'</td><td>'+(r.wh?r.wh+' 公尺<br>':'')+esc(r.wr||'')+(!r.wh&&!r.wr?'—':'')+'</td></tr>'}).join('')+'</table>')}
+  return'<tr'+(wxRainPct(r)>=50?' class="wx-wet"':'')+'><td>'+r.t+'</td><td>'+esc(r.wx)+'</td><td>'+(r.temp!=null?r.temp+'°C':'—')+'</td><td>'+(r.at!=null?r.at+'°C':'—')+'</td><td>'+(r.rh||'—')+'</td><td>'+(r.pop==null||r.pop===''?'—':typeof r.pop==='number'?r.pop+'%':r.pop)+'</td><td>'+(r.bf?r.bf+' 級 ':'')+esc(r.wd||'')+(r.ws?'<br>'+r.ws+' m/s':'')+'</td><td>'+(r.cs!==''&&r.cs!=null?r.cs+' m/s<br>':'')+esc(r.cd||'')+(r.cs===''&&!r.cd?'—':'')+'</td><td>'+(r.wh?r.wh+' 公尺<br>':'')+esc(r.wr||'')+(!r.wh&&!r.wr?'—':'')+'</td></tr>'}).join('')+'</table>')}
 /* 第一層：今天起 7 天，每天溫度、體感溫度、降雨機率、風級、風速的最高與最低；點一天進第二層（那天每小時） */
 function wxDays(n,from,to){if(n)WXP.t=n;WXP.lv=1;WXP.r=from?[from,to]:null;var t=now().key,e=addDays(t,6);if(from&&(to<t||from>e)){show('天氣','<div class="hint">'+dlab(from)+'～'+dlab(to)+'沒有天氣預報（只有今天起 7 天）</div>','');return}
  show(from?'天氣　'+dlab(from)+'～'+dlab(to):'天氣',wxBar(1)+'<div class="wxbody"><div class="hint">讀取中…</div></div>','');wxFill()}
@@ -1984,7 +2052,7 @@ function wxSum(O,C,n){var t=now(),out=[];for(var i=0;i<7;i++){var d=addDays(t.ke
   var mm=function(f){var v=R.map(f).filter(function(x){return x!=null&&!isNaN(x)});return v.length?[Math.min.apply(null,v),Math.max.apply(null,v)]:null};
   out.push({d:d,t:mm(function(r){return r.temp}),a:mm(function(r){return r.at}),p:mm(function(r){return wxNum(r.pop)}),b:mm(function(r){return wxNum(r.bf)}),w:mm(function(r){return wxNum(r.ws)})})}return out}
 function wxDayTable(S){if(!S.length)return'<div class="hint">沒有天氣預報</div>';var hl=function(x){return x?'最高 '+x[1]+'<br>最低 '+x[0]:'—'};
- return wxCls('<table class="tb t-wxd"><tr><th>日期</th><th>溫度<br>（°C）</th><th>體感溫度<br>（°C）</th><th>降雨機率<br>（%）</th><th>風級<br>（級）</th><th>風速<br>（m/s）</th></tr>'+S.map(function(x){return'<tr data-wxd="'+x.d+'"><td>'+dlab(x.d)+'</td><td'+(x.t?wxTst(x.t[0],x.t[1]):'')+'>'+hl(x.t)+'</td><td'+(x.a?wxTst(x.a[0],x.a[1]):'')+'>'+hl(x.a)+'</td><td'+(x.p?wxPst(x.p[1]):'')+'>'+hl(x.p)+'</td><td>'+hl(x.b)+'</td><td>'+hl(x.w&&[x.w[0].toFixed(1),x.w[1].toFixed(1)])+'</td></tr>'}).join('')+'</table>')}
+ return wxCls('<table class="tb t-wxd"><tr><th>日期</th><th>溫度<br>（°C）</th><th>體感溫度<br>（°C）</th><th>降雨機率<br>（%）</th><th>風級<br>（級）</th><th>風速<br>（m/s）</th></tr>'+S.map(function(x){return'<tr data-wxd="'+x.d+'"'+(x.p&&x.p[1]>=50?' class="wx-wet"':'')+'><td>'+dlab(x.d)+'</td><td>'+hl(x.t)+'</td><td>'+hl(x.a)+'</td><td>'+hl(x.p)+'</td><td>'+hl(x.b)+'</td><td>'+hl(x.w&&[x.w[0].toFixed(1),x.w[1].toFixed(1)])+'</td></tr>'}).join('')+'</table>')}
 document.addEventListener('click',function(e){var r=e.target.closest&&e.target.closest('#dv tr[data-wxd]');if(!r||$('dv').querySelector('.res.mxon'))return;wxPage(r.getAttribute('data-wxd'))});
 function wxRainAsked(q){return /下雨|降雨|會不會有雨|有沒有雨|會有雨|帶傘|帶雨傘|要撐傘|帶雨衣/.test(q)&&!/(?:下雨|降雨).*(?:檔案|文件|圖片|圖資)/.test(q)}
 function wxRainWindow(q,P){
@@ -2161,7 +2229,7 @@ function seaCards(from,days){var h='';for(var i=0;i<days;i++)h+=seaCard(addDays(
 /* 預設顯示區：天氣、奎壁山分海都照熊寶系統的呈現：左邊項目、每天一欄（日期＋星期） */
 function wxEmo(t){t=String(t||'');return/雷/.test(t)?'⛈️':/雪/.test(t)?'🌨️':/霧/.test(t)?'🌫️':/雨/.test(t)?(/晴|陣/.test(t)?'🌦️':'🌧️'):/^晴$/.test(t)?'☀️':/^晴/.test(t)?'🌤️':/陰/.test(t)?'☁️':'⛅'}
 function wgHead(K){return'<tr><th class="gi">項目</th>'+K.map(function(k){return'<th>'+k.slice(5)+'<br>（'+W[wdOf(k)]+'）</th>'}).join('')+'</tr>'}
-function wgRow(lb,cells,cls,st){return'<tr class="'+(cls||'')+'"><td class="gi"'+(st?' style="'+st+'"':'')+'>'+lb+'</td>'+cells.map(function(c){return'<td'+(c.st?' style="'+c.st+'"':'')+'>'+(c.h==null?'—':c.h)+'</td>'}).join('')+'</tr>'}
+function wgRow(lb,cells,cls){return'<tr class="'+(cls||'')+'"><td class="gi">'+lb+'</td>'+cells.map(function(c){return'<td>'+(c.h==null?'—':c.h)+'</td>'}).join('')+'</tr>'}
 function feelCol(v){var S=[[10,[150,130,240]],[16,[178,160,246]],[20,[214,204,255]],[24,[255,243,196]],[28,[255,222,160]],[32,[255,196,150]]],i;if(v<=S[0][0])return'rgb('+S[0][1]+')';for(i=1;i<S.length;i++)if(v<=S[i][0]){var a=S[i-1],b=S[i],r=(v-a[0])/(b[0]-a[0]);return'rgb('+[0,1,2].map(function(j){return Math.round(a[1][j]+(b[1][j]-a[1][j])*r)}).join(',')+')'}return'rgb('+S[S.length-1][1]+')'}
 function rainCol(v){v=Math.max(0,Math.min(100,+v||0));var l=97-v*0.22;return'hsl(212,90%,'+l+'%)'}
 function wvCls(h){return h<0.5?'平穩':h<1.25?'小浪':h<2.5?'中浪':h<4?'大浪':'巨浪'}
@@ -2171,7 +2239,8 @@ function wxGrid(from){if(!WX||!WX.d)return'';var tk=now().key,st=from>tk?from:tk
  var h='<div class="wgc"><div class="wgt">馬公市 '+K[0].slice(5)+(K.length>1?'–'+K[K.length-1].slice(5):'')+' 天氣</div><table class="wg wg-wx" data-mf="1">'+wgHead(K);
  h+=wgRow('天氣',c(function(x){return{h:'<span class="wi">'+wxEmo(x.wx)+'</span><br>'+esc(x.wx)}}),'w-sky');
  h+=wgRow('氣溫',c(function(x){return{h:x.lo==null?null:(x.lo===x.hi?x.hi+'°C':x.lo+' ～ '+x.hi+'°C')}}),'w-tmp');
- h+=wgRow('降雨機率',c(function(x){var r=x.date==tk?rainInfo(x.date):null,v=r?r.max:x.rain;return{h:v==null?null:v+'%',st:v==null?'':'background:'+rainCol(v)}}),'w-rain');
+ var rain=DL.map(function(x){var r=x.date==tk?rainInfo(x.date):null;return r?r.max:x.rain});
+ h+=wgRow('降雨機率',rain.map(function(v){return{h:v==null?null:v+'%'}}),'w-rain'+(rain.some(function(v){return wxNum(v)>=50})?' wx-wet':''));
  h+=wgRow('體感溫度',c(function(x){return x.alo==null||x.ahi==null?{h:null}:{h:x.alo===x.ahi?x.ahi+'°C':x.alo+' ～ '+x.ahi+'°C',st:'background:linear-gradient(90deg,'+feelCol(x.alo)+','+feelCol(x.ahi)+')'}}),'w-feel');
  h+=wgRow('風力',c(function(x){return{h:x.wd+' '+x.bf+' 級'+(x.gust!=null?'<br>陣風 '+x.gust+' 級':'')}}),'w-wind');
  h+=wgRow('浪高',c(function(x){var v=x.wave;return{h:v==null||isNaN(v)?'尚無資訊':Number(v).toFixed(1)+' 公尺<br>'+wvCls(Number(v))}}),'w-wave');
@@ -2401,7 +2470,7 @@ function festAsk(q,r){var n=[],w=[],s=String(r||q);FESTQ.forEach(function(f){var
  var rest=s;w.forEach(function(x){rest=rest.split(x).join(' ')});rest=rest.replace(/(?:19|20)\d\d\s*年?|節日|節慶|放假|連假|假期|節|日期|日子|時間|哪一天|哪天|幾號|幾月幾號|是什麼時候|什麼時候|何時|今年|明年|後年|下一個|下個|下次|這次|國曆|農曆|陽曆|是|在|的|啥|什麼|嗎|呢|[？?！!。，,\s]/g,'');
  n.forEach(function(x){var c=x.replace(/（.*$/,'');if(w.indexOf(c)<0)w.push(c)});if(n.indexOf('春節（正月初一）')>=0&&w.indexOf('春節')<0)w.push('春節');
  return rest?null:{n:n,w:w}}
-function festRowsHtml(L){if(!L.length)return'<div class="hint">沒有資訊</div>';var cc=CATC['節日'];
+function festRowsHtml(L){if(!L.length)return'<div class="hint">沒有資訊</div>';var cc=deepDataPair(CATC['節日'][0]);
  return'<table class="tb t-fest"><tr><th>國曆</th><th>農曆</th><th>節日</th></tr>'+L.map(function(x){var lu=(x.det.filter(function(d){return d[0]=='農曆'})[0]||[])[1]||'';
   return'<tr data-ii="'+ITX(x)+'"><td class="d" style="background:'+cc[0]+';color:#fff">'+esc(dlab(x.date))+'</td><td style="background:'+cc[1]+'">'+esc(lu||'—')+'</td><td class="nm" style="background:'+cc[1]+'">'+esc(x.title)+'</td></tr>'}).join('')+'</table>'}
 function festOrNext(from,days){var to=addDays(from,days-1),L=ITEMS.filter(function(x){return x.cat=='節日'&&x.date>=from&&x.date<=to});if(L.length)return festRowsHtml(L);
@@ -3079,7 +3148,7 @@ function lanList(el){var r=LF.cur,c=LLINE[r.key]||r.color,hot=0,has={};
 function lanPop(v,day){var s=v.s,t=v.t,K=LKIND[v.kind],f=[],tags=[];
  if(t){f=templeInfoRows(t.o||{});}
  else[['鄉市／村里',v.area],['地址',v.addr],['簡易說明',v.desc]].forEach(function(x){if(x[1])f.push(x)});
- return'<div class="wpop lpop"><div class="lph"><b>'+s.n+'　'+esc(s.name)+'</b></div><div class="ltags">'+(K[0]?'<span class="lkd" style="background:'+K[1]+'">'+K[0]+'</span>':'')+tags.map(function(x){return'<span class="lgt">'+esc(x)+'</span>'}).join('')+'</div>'+(v.o?picHtml(v.o).replace('class="pics"','class="pics pp1"'):'')+
+ return'<div class="wpop lpop"><div class="lph"><b>'+s.n+'　'+esc(s.name)+'</b></div><div class="ltags">'+(K[0]?'<span class="lkd" style="background:'+deepDataColor(K[1])+'">'+K[0]+'</span>':'')+tags.map(function(x){return'<span class="lgt">'+esc(x)+'</span>'}).join('')+'</div>'+(v.o?picHtml(v.o).replace('class="pics"','class="pics pp1"'):'')+
   (v.hot?'<div class="wk" style="color:#e8590c">這天有元宵活動</div>':'')+'<div class="lfs">'+f.map(function(x){return'<div><span>'+x[0]+'</span><div>'+(x[1].h||esc(x[1]))+'</div></div>'}).join('')+'</div>'+
   '<div class="llk">'+(t&&t.fb&&/^https?:\/\//.test(t.fb)?'<a href="'+esc(t.fb)+'" target="_blank" rel="noopener">FB</a>':'')+(v.lat!=null?'<a href="'+navUrl(v.lat,v.lng)+'" target="_blank" rel="noopener">導航前往</a>':'')+'</div></div>'}
 function lanPin(n,v){var K=LKIND[v.kind],s=v.hot?30:24;return L.divIcon({className:'wpin lpin k'+v.kind+(v.hot?' hot':''),html:'<span style="background:'+K[1]+';width:'+s+'px;height:'+s+'px;">'+esc(n)+'</span>',iconSize:[s,s],iconAnchor:[s/2,s/2]})}
@@ -3919,20 +3988,20 @@ function detRows(ty,o){var f=[['區域',areaOf(o)]];
  else if(ty=='電影取景')f=f.concat([['地點',o['地點名稱']],['作品',[cv(o['作品名稱']),cv(o['年份']),cv(o['類型'])].filter(Boolean).join('　')],['劇中場景',o['劇中場景']],['路線段落',o['段落']]]);
  else f=f.concat([['名稱',nameOf(o)],['類別',o['類別']||o['次類別']||o['主類別']],['營業時間',o['營業時間']||o['服務時間']],['電話',o['電話']],['地址',o['地址']]]);
  return f.filter(function(x){return cv(x[1])})}
-function detailHtml(ty,o){var c=TY[ty]||(ty=='電影取景'?{c:'#4a148c',l:'#efe3f8'}:{c:'#1565c0',l:'#e3eefb'}),g=areaOf(o);if(g&&TY[ty]){var vp=villagePaint(g);c={c:vp[1],l:vp[0]}}
- return'<div class="card dc"><div class="t" hidden>'+esc(nameOf(o))+'</div>'+picHtml(o)+'<table class="kt'+(ty==='廟宇'?' temple-info':'')+'" data-mf="1">'+detRows(ty,o).map(function(x){return'<tr><td style="background:'+c.c+';color:#fff">'+esc(x[0])+'</td><td style="background:'+c.l+';color:#1b2733">'+esc(cv(x[1]))+'</td></tr>'}).join('')+'</table>'+linkChips(o)+'</div>'}
+function detailHtml(ty,o){var t=TY[ty],g=areaOf(o),c=g&&t?villagePaint(g):deepDataPair(t?t.c:ty==='電影取景'?'#4a148c':'#1565c0')
+ return'<div class="card dc"><div class="t" hidden>'+esc(nameOf(o))+'</div>'+picHtml(o)+'<table class="kt'+(ty==='廟宇'?' temple-info':'')+'" data-mf="1">'+detRows(ty,o).map(function(x){return'<tr><td style="background:'+c[0]+';color:#fff">'+esc(x[0])+'</td><td style="background:'+c[1]+';color:#fff">'+esc(cv(x[1]))+'</td></tr>'}).join('')+'</table>'+linkChips(o)+'</div>'}
 function showDetail(ty,o){show(nameOf(o)||ty,detailHtml(ty,o),ty+'・'+areaOf(o))}
 var FOOD_AREA=['#344f5a','#3c603f','#745027','#603d68','#255c58','#725a18','#713e39','#50545a'];
 var FOOD_COL=['area','shop','dish','hours','tel','address'];
 function foodPhone(value){return String(value).split(/(\(?\d{2,4}\)?[ \u00a0‐‑–－-]?\d{3,4}[ \u00a0‐‑–－-]?\d{3,4})/).map(function(v,i){return i%2?'<span class="food-number">'+esc(v)+'</span>':esc(v)}).join('')}
-/* 多筆表格：左邊區域同區合併一格（深色），整列同區淺色；手機改成每區一組 */
+/* 區域合併格、整列與手機卡片依村里同色。 */
 function villagePaint(area){
  /* 固定依鄉市與村里的名稱取色，不受查詢順序、手機或桌面影響。 */
  var key=String(area||'').replace(/[／/－-]/g,'-').replace(/\s+/g,'');
- if(!key)return ['#eef0f2','#4e5862'];
+ if(!key)return ['#344253','#344253'];
  var hash=2166136261;for(var j=0;j<key.length;j++)hash=Math.imul(hash^key.charCodeAt(j),16777619);hash=hash>>>0;
- var tones=[145,30,195,245,175,48,212,262],h=tones[hash%tones.length]+((hash>>>12)%15)-7,light=84+((hash>>>4)%10),sat=35+((hash>>>24)%18);
- return ['hsl('+h+','+sat+'%,'+light+'%)','hsl('+h+',38%,26%)']
+ var tones=[145,30,195,245,175,48,212,262],h=tones[hash%tones.length]+((hash>>>12)%15)-7,light=22+((hash>>>4)%5),sat=49+((hash>>>24)%24),c='hsl('+h+','+sat+'%,'+light+'%)';
+ return [c,c]
 }
 function areaTable(ty,L,head,row){var food=ty==='美食',g=[],last=null;L.forEach(function(o){var a=areaOf(o);if(a!==last){g.push({a:a,L:[]});last=a}g[g.length-1].L.push(o)});
  if(MOB){return'<div class="agl'+(food?' food-groups':'')+'">'+g.map(function(x){var c=villagePaint(x.a);return'<div class="ag"><div class="agh" style="background:'+c[1]+'">'+esc(x.a)+'</div>'+x.L.map(function(o){var r=row(o);return'<div class="agr" data-ri="'+rwi(ty,o)+'" style="background:'+c[0]+'"><div class="nm">'+esc(r[0])+'</div>'+(r.length>1?'<div class="sm">'+r.slice(1).map(function(v,k){return v?'<span'+(food?' data-food-col="'+FOOD_COL[k+2]+'"':'')+'><i>'+esc(head[k+2])+'</i>'+(food&&FOOD_COL[k+2]==='tel'?foodPhone(v):esc(v))+'</span>':''}).join('')+'</div>':'')+'</div>'}).join('')+'</div>'}).join('')+'</div>'}
@@ -3977,8 +4046,8 @@ function placeSearch(o){var q=o.q,all=/全部/.test(q),tk=(o.tk||[]).filter(func
  if(G.length==1&&G[0].ty=='廟宇'&&(/主祀|主神/.test(q)||(dw.length&&G[0].L.some(function(x){return dw.every(function(w){return deiHit(x['主祀'],w)})})))){var TL=byArea(G[0].L);
   return{title:qq,tag:TL.length+' 間',n:TL.length,html:templeListTable(TL)}}
  if(total==1){var g1=G[0],x1=g1.L[0],AT=attrOf(q,g1.ty);
-  if(AT){var c=TY[g1.ty],rs=detRows(g1.ty,x1).filter(function(r){return AT.f.indexOf(r[0])>=0});
-   return{title:nameOf(x1),tag:g1.ty+'・'+areaOf(x1),n:1,html:'<div class="card dc"><div class="t" hidden>'+esc(nameOf(x1))+'</div><table class="kt" data-mf="1">'+(rs.length?rs.map(function(r){return'<tr><td style="background:'+c.c+';color:#fff">'+esc(r[0])+'</td><td style="background:'+c.l+';color:#1b2733">'+esc(cv(r[1]))+'</td></tr>'}).join(''):'<tr><td style="background:'+c.c+';color:#fff">'+esc(AT.f[0])+'</td><td style="background:'+c.l+';color:#1b2733">沒有這項資料</td></tr>')+'</table>'+(AT.map?linkChips(x1):'')+'<div class="chips"><span class="chip" data-ri="'+rwi(g1.ty,x1)+'">看完整資料</span></div></div>'}}
+  if(AT){var c=areaOf(x1)?villagePaint(areaOf(x1)):deepDataPair(TY[g1.ty].c),rs=detRows(g1.ty,x1).filter(function(r){return AT.f.indexOf(r[0])>=0});
+   return{title:nameOf(x1),tag:g1.ty+'・'+areaOf(x1),n:1,html:'<div class="card dc"><div class="t" hidden>'+esc(nameOf(x1))+'</div><table class="kt" data-mf="1">'+(rs.length?rs.map(function(r){return'<tr><td style="background:'+c[0]+';color:#fff">'+esc(r[0])+'</td><td style="background:'+c[0]+';color:#fff">'+esc(cv(r[1]))+'</td></tr>'}).join(''):'<tr><td style="background:'+c[0]+';color:#fff">'+esc(AT.f[0])+'</td><td style="background:'+c[0]+';color:#fff">沒有這項資料</td></tr>')+'</table>'+(AT.map?linkChips(x1):'')+'<div class="chips"><span class="chip" data-ri="'+rwi(g1.ty,x1)+'">看完整資料</span></div></div>'}}
   return{title:nameOf(x1),tag:g1.ty+'・'+areaOf(x1),n:1,one:[g1.ty,x1],html:tierHint(g1.t,tk)+detailHtml(g1.ty,x1)}}
  var h='';G.forEach(function(g){var L=g.L,more='';
   if(g.ty=='美食'&&L.length>7&&!all){L=shuffle(L).slice(0,7);more='<div class="hint">共 '+g.L.length+' 家，隨機列出 7 家　<span class="chip" data-q="'+esc('全部 '+qq)+'">列出全部</span><span class="chip" data-q="'+esc(qq)+'">換一批</span></div>'}
@@ -3993,11 +4062,11 @@ function itemRows(L,nod){if(!L.length)return'<div class="hint">沒有資訊</div
  L.forEach(function(x){var c0=(x.det.filter(function(d){return d[0]=='類別'})[0]||[])[1]||'';if(/元宵/.test(c0)&&x.cat=='活動'){var k=x.date;if(lan[k]){lan[k].n++;return}lan[k]={n:1,x:x};out.push({lan:lan[k]});return}out.push({x:x})});
  var R=out.map(function(r){var x=r.lan?r.lan.x:r.x,many=r.lan&&r.lan.n>1,cat=r.lan?'元宵':x.cat,pl=(x.det.filter(function(d){return d[0]=='地點'})[0]||[])[1]||'',tm=isHM(x.time)?x.time:(x.time||'');
   return{at:many?'data-q="元宵"':'data-ii="'+ITX(x)+'"',dt:dlab(x.date)+(tm?' '+tm:''),nm:many?'元宵活動　參加廟宇 '+r.lan.n+' 間':x.title,cat:cat,cc:CATC[cat]||CATC['提醒'],pl:many?'各廟宇':pl,xd:!nod&&!many&&x.srcs&&x.srcs.length?xdReg({t:'it',x:x}):-1}});
- if(MOB)return'<div class="itl">'+R.map(function(r){return'<div class="itr" '+r.at+'><div class="ith"><span class="d">'+esc(r.dt)+'</span><span class="c" style="background:'+r.cc[0]+'">'+esc(r.cat)+'</span>'+(r.xd>=0?xdBtn(r.xd):'')+'</div><div class="nm">'+esc(r.nm)+'</div>'+(r.pl?'<div class="sm">'+esc(r.pl)+'</div>':'')+'</div>'}).join('')+'</div>';
- return'<table class="tb it" data-mf="1"><tr><th>日期時間</th><th>名稱</th><th>類別</th><th>地點</th>'+(XDC(R)?'<th class="cdel"></th>':'')+'</tr>'+R.map(function(r){return'<tr '+r.at+'><td class="d">'+esc(r.dt)+'</td><td class="nm">'+esc(r.nm)+'</td><td style="background:'+r.cc[1]+'">'+esc(r.cat)+'</td><td>'+esc(r.pl||'—')+'</td>'+(XDC(R)?'<td class="cdel">'+(r.xd>=0?xdBtn(r.xd):'')+'</td>':'')+'</tr>'}).join('')+'</table>'}
+ if(MOB)return'<div class="itl">'+R.map(function(r){return'<div class="itr" '+r.at+' style="background:'+deepDataColor(r.cc[0])+'"><div class="ith"><span class="d">'+esc(r.dt)+'</span><span class="c">'+esc(r.cat)+'</span>'+(r.xd>=0?xdBtn(r.xd):'')+'</div><div class="nm">'+esc(r.nm)+'</div>'+(r.pl?'<div class="sm">'+esc(r.pl)+'</div>':'')+'</div>'}).join('')+'</div>';
+ return'<table class="tb it" data-mf="1"><tr><th>日期時間</th><th>名稱</th><th>類別</th><th>地點</th>'+(XDC(R)?'<th class="cdel"></th>':'')+'</tr>'+R.map(function(r){return'<tr '+r.at+' style="--row-bg:'+deepDataColor(r.cc[0])+'"><td class="d">'+esc(r.dt)+'</td><td class="nm">'+esc(r.nm)+'</td><td>'+esc(r.cat)+'</td><td>'+esc(r.pl||'—')+'</td>'+(XDC(R)?'<td class="cdel">'+(r.xd>=0?xdBtn(r.xd):'')+'</td>':'')+'</tr>'}).join('')+'</table>'}
 var IX=[];function ITX(x){IX.push(x);return IX.length-1}
-function itemDetail(x){var cc=CATC[x.cat]||CATC['提醒'],f=[['日期',dlab(x.date)],['時間',isHM(x.time)?x.time:(x.time||'整天')],['類別',x.cat]].concat(x.det);
- show(x.title,'<div class="card dc"><div class="t" hidden>'+esc(x.title)+'</div><table class="kt" data-mf="1">'+f.filter(function(r){return cv(r[1])}).map(function(r){return'<tr><td style="background:'+cc[0]+';color:#fff">'+esc(r[0])+'</td><td style="background:'+cc[1]+';color:#1b2733">'+esc(r[1])+'</td></tr>'}).join('')+'</table></div>',x.cat)}
+function itemDetail(x){var cc=deepDataPair((CATC[x.cat]||CATC['提醒'])[0]),f=[['日期',dlab(x.date)],['時間',isHM(x.time)?x.time:(x.time||'整天')],['類別',x.cat]].concat(x.det);
+ show(x.title,'<div class="card dc"><div class="t" hidden>'+esc(x.title)+'</div><table class="kt" data-mf="1">'+f.filter(function(r){return cv(r[1])}).map(function(r){return'<tr><td style="background:'+cc[0]+';color:#fff">'+esc(r[0])+'</td><td style="background:'+cc[1]+';color:#fff">'+esc(r[1])+'</td></tr>'}).join('')+'</table></div>',x.cat)}
 /* 找不到地點時查活動：之後的、依日期、全部列出 */
 function actSearch(tk){var itx=itxS;return ITEMS.filter(function(x){return x.date>=now().key&&allIn(itx(x),tk)})}
 /* ---- 元宵：之後還沒結束的廟宇元宵活動，區域分組表格；點廟名看完整元宵資訊和照片 ---- */
@@ -4044,15 +4113,15 @@ var DAY_C=[['#a87b00','#fff4c7'],['#00897b','#dcf3ef'],['#6741d9','#ece4ff'],['#
 var SEM_RE=/\b(r-(hi|lo|in|out)|a-(ae|ur|da|ot)|s-(?:tnc|hia|hy|fl|mt|ot)(?:-(?:in|out|b))?)\b/,SEM_C={'r-hi':['#d32f2f','#fde3e1'],'r-lo':['#1565c0','#e2edfa'],'r-in':['#2e7d32','#e4f3e1'],'r-out':['#d9480f','#ffe8d1'],'a-ae':['#6741d9','#ece4ff'],'a-ur':['#2b8a3e','#e3f4e6'],'a-da':['#d9480f','#ffe8d6'],'a-ot':['#455a64','#e7edf0'],'s-tnc':['#283593','#e8eaf6'],'s-tnc-in':['#283593','#e8eaf6'],'s-tnc-out':['#c62828','#fdecea'],'s-hia':['#00695c','#e0f2f1'],'s-hia-b':['#ef6c00','#fff0e0'],'s-hy':['#6d4c41','#efebe9'],'s-hy-in':['#6d4c41','#efebe9'],'s-hy-out':['#2e7d32','#e8f5e9'],'s-fl':['#bf360c','#fbe9e7'],'s-mt':['#6a1b9a','#f3e5f5'],'s-ot':['#455a64','#e7edf0'],'s-ot-in':['#455a64','#e7edf0'],'s-ot-out':['#8e24aa','#f3e5f5']};
 function dayTint(root){Array.prototype.forEach.call(root.querySelectorAll('table.tb:not(.it):not([data-dt])'),function(t){t.setAttribute('data-dt','1');
  var TR=Array.prototype.slice.call(t.rows),h=TR[0];
- if(t.querySelector('tr.mg')){var gi=-1,gc=null;TR.forEach(function(r){if(r.classList.contains('mg')){gi++;gc=DAY_C[gi%DAY_C.length];var nx=r.nextElementSibling,sc=nx&&SEM_C[(nx.className.match(SEM_RE)||[])[0]];if(sc)gc=sc;var c=r.cells[0];c.style.setProperty('background',gc[0],'important');c.style.setProperty('color','#fff','important');c.style.setProperty('border-radius','10px','important');c.style.setProperty('padding','5px 12px','important');return}
-  if(gc&&r.cells.length&&r.cells[0].tagName=='TD'&&!SEM_RE.test(r.className)&&!r.style.getPropertyValue('--c')){r.style.setProperty('--c',gc[0]);r.style.setProperty('--l',gc[1])}});return}
+ if(t.querySelector('tr.mg')){var gi=-1,gc=null;TR.forEach(function(r){if(r.classList.contains('mg')){gi++;gc=DAY_C[gi%DAY_C.length];var nx=r.nextElementSibling,sc=nx&&SEM_C[(nx.className.match(SEM_RE)||[])[0]];if(sc)gc=sc;var c=r.cells[0];c.style.setProperty('background',deepDataColor(gc[0]),'important');c.style.setProperty('color','#fff','important');c.style.setProperty('border-radius','10px','important');c.style.setProperty('padding','5px 12px','important');return}
+  if(gc&&r.cells.length&&r.cells[0].tagName=='TD'&&!SEM_RE.test(r.className)&&!r.style.getPropertyValue('--c')){var tone=deepDataColor(gc[0]);r.style.setProperty('--c',tone);r.style.setProperty('--l',tone)}});return}
  if(!h||!h.cells.length||!/日期$/.test(h.cells[0].textContent.trim()))return;
  var R=TR.filter(function(r){return r.cells.length>1&&r.cells[0].tagName=='TD'}),cnt={},ord=[];R.forEach(function(r){var k=r.cells[0].textContent.trim();if(!cnt[k]){cnt[k]=0;ord.push(k)}cnt[k]++});
  if(ord.length<2)return;
- var sem=function(r){return SEM_RE.test(r.className)||!!r.style.getPropertyValue('--c')},merge=!MOB&&!document.documentElement.classList.contains('m');if(merge)t.classList.add('dm');
+ var sem=function(r){return SEM_RE.test(r.className)||r.classList.contains('wx-wet')||!!r.style.getPropertyValue('--c')},merge=!MOB&&!R.some(sem)&&!document.documentElement.classList.contains('m');if(merge)t.classList.add('dm');
  var first={};R.forEach(function(r){var k=r.cells[0].textContent.trim(),c=DAY_C[ord.indexOf(k)%DAY_C.length],d=r.cells[0];
-  if(sem(r)){d.style.background=c[0];d.style.color='#fff'}else{r.style.setProperty('--c',c[0]);r.style.setProperty('--l',c[1])}
-  d.classList.add('dd');if(merge){if(first[k]){d.parentNode.removeChild(d);first[k].rowSpan++}else{first[k]=d;d.style.background=c[0];d.style.color='#fff';r.classList.add('gs')}}})
+  if(!sem(r)){var tone=deepDataColor(c[0]);r.style.setProperty('--c',tone);r.style.setProperty('--l',tone)}
+  d.classList.add('dd');if(merge){if(first[k]){d.parentNode.removeChild(d);first[k].rowSpan++}else{first[k]=d;d.style.background=deepDataColor(c[0]);d.style.color='#fff';r.classList.add('gs')}}})
  if(merge)R.forEach(function(r,i){var n=R[i+1];if(!n||n.classList.contains('gs'))r.classList.add('ge')})})}
 (function(){var dv=$('dv');if(!dv||!window.MutationObserver)return;new MutationObserver(function(){try{dayTint(dv)}catch(e){}}).observe(dv,{childList:true,subtree:true})})();
 /* ---- 查詢結果下方：「一鍵複製內容轉圖片」「輸出發表用文字」兩個按鈕（照熊寶工作中：點表格、點資料框都不複製；只有選單、輸入密碼的不加） ---- */
@@ -4234,9 +4303,9 @@ function wbPub(c,say){var title=cpTitle();
  return cpPubG(c)}
 /* 轉圖片前：分海資訊卡改成一張表格；手機的分組卡片改成和電腦一樣的區域合併表格 */
 function cpTidyForImg(c){Array.prototype.forEach.call(c.querySelectorAll('.tdgrid'),function(g){var C=g.querySelectorAll('.tdc[data-tdk]');if(!C.length){g.remove();return}var reg=C[0].getAttribute('data-tdr')||'',D=[];Array.prototype.forEach.call(C,function(e){var d=tdModel(e.getAttribute('data-tdk'),reg);if(d)D.push(d)});
-  var cell=function(k,v){return'<td style="background:'+TDC[k][2]+';color:#1b2733">'+(v||'—')+'</td>'},j=function(d,k){return d.E.filter(function(e){return e.k==k}).map(function(e){return e.t}).join('\n')},h=function(d,k){return d.T.filter(function(e){return e.k==k}).map(function(e){return e.t+(e.h!=null?'　　'+e.h+' cm':'')}).join('\n')};
+  var cell=function(k,v){return'<td>'+(v||'—')+'</td>'},j=function(d,k){return d.E.filter(function(e){return e.k==k}).map(function(e){return e.t}).join('\n')},h=function(d,k){return d.T.filter(function(e){return e.k==k}).map(function(e){return e.t+(e.h!=null?'　　'+e.h+' cm':'')}).join('\n')};
   var hd='<tr><th>日期</th>'+(reg?'':'<th>緩慢分海</th><th>緩慢合海</th>')+'<th>滿潮</th><th>乾潮</th>'+(reg?'':'<th>安全通行</th>')+(reg=='西嶼'?'<th>池西岩瀑建議觀賞</th>':'')+'<th>日出</th><th>日沒</th></tr>';
-  var t=document.createElement('table');t.innerHTML=hd+D.map(function(d){return'<tr><td style="background:#d9480f;color:#fff">'+dlab(d.k)+'</td>'+(reg?'':cell('sep',j(d,'sep'))+cell('mer',j(d,'mer')))+cell('hi',h(d,'hi'))+cell('lo',h(d,'lo'))+(reg?'':cell('safe',d.safe.join('\n')))+(reg=='西嶼'?cell('pool',tdPoolWins(d).join('\n')):'')+cell('rise',d.rise)+cell('set',d.set)+'</tr>'}).join('').replace(/\n/g,'<br>');g.parentNode.replaceChild(t,g)});
+  var t=document.createElement('table');t.innerHTML=hd+D.map(function(d,i){return'<tr style="background:'+(i%2?'#243952':'#344d6e')+';color:#fff"><td>'+dlab(d.k)+'</td>'+(reg?'':cell('sep',j(d,'sep'))+cell('mer',j(d,'mer')))+cell('hi',h(d,'hi'))+cell('lo',h(d,'lo'))+(reg?'':cell('safe',d.safe.join('\n')))+(reg=='西嶼'?cell('pool',tdPoolWins(d).join('\n')):'')+cell('rise',d.rise)+cell('set',d.set)+'</tr>'}).join('').replace(/\n/g,'<br>');g.parentNode.replaceChild(t,g)});
  Array.prototype.forEach.call(c.querySelectorAll('.agl'),function(a){var by={},ord=[];Array.prototype.forEach.call(a.querySelectorAll('[data-ri]'),function(r){var x=RW[+r.getAttribute('data-ri')];if(!x)return;if(!by[x[0]]){by[x[0]]=[];ord.push(x[0])}by[x[0]].push(x[1])});
   var m0=MOB,h='';MOB=false;try{ord.forEach(function(ty){h+=areaTable(ty,by[ty],SPEC[ty].h,SPEC[ty].r)})}finally{MOB=m0}var w=document.createElement('div');w.innerHTML=h;while(w.firstChild)a.parentNode.insertBefore(w.firstChild,a);a.remove()})}
 function cpFlash(b,s,t0){b.textContent=s;clearTimeout(b._t);b._t=setTimeout(function(){b.textContent=t0},2500)}
