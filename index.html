@@ -227,7 +227,7 @@ td{padding:11px 14px;white-space:nowrap;font-weight:400}
 .fvx{flex:none;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:inherit;font-size:16px;cursor:pointer}
 .fvc{position:relative;flex:1;min-height:0;display:flex}.fvimg{flex:1;overflow:hidden;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab;background:rgba(0,0,0,.25)}
 .fvimg{position:relative}.fvimg img{position:absolute;left:50%;top:50%;max-width:none;max-height:none;user-select:none;-webkit-user-drag:none;image-rendering:auto}
-.fvtxt{flex:1;margin:0;padding:14px 16px;overflow:auto;white-space:pre-wrap;word-break:break-all;font-size:15px;line-height:1.6;font-family:inherit;background:rgba(0,0,0,.18)}
+.fvpdf{flex:1;width:100%;height:100%;border:0}.fvtxt{flex:1;margin:0;padding:14px 16px;overflow:auto;white-space:pre-wrap;word-break:break-all;font-size:15px;line-height:1.6;font-family:inherit;background:rgba(0,0,0,.18)}
 .fvmsg{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);padding:6px 16px;border-radius:14px;background:rgba(0,0,0,.65);font-size:14px;white-space:nowrap}
 .fvbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 12px;border-top:1px solid rgba(255,255,255,.12)}.fvsp{flex:1}.fvz{min-width:52px;text-align:center;font-size:14px;opacity:.8}
 .fvb{padding:6px 16px;border-radius:15px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:inherit;font-size:15px;cursor:pointer;white-space:nowrap}.fvr{background:#e0565b;border-color:#e0565b;color:#fff}.fvq{flex:1 1 100%;font-size:14px}
@@ -3442,9 +3442,11 @@ var GVS=[['xl','超大圖示'],['l','大圖示'],['m','中圖示'],['s','小圖�
 function gsName(){for(var i=0;i<GSS.length;i++)if(GSS[i][0]==GS0.k)return GSS[i][1]+(GS0.d>0?' ↑':' ↓');return''}
 function gvName(v){for(var i=0;i<GVS.length;i++)if(GVS[i][0]==v)return GVS[i][1];return''}
 function gfExt(x){return x.gx||fmExt(x)}
+function driveThumb(id,w){return /^[\w-]+$/.test(id||'')?'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w'+w:''}
+function previewImage(url,ms){if(!url)return Promise.reject(new Error('沒有縮圖'));return cloudBound(new Promise(function(ok,no){var im=new Image();im.referrerPolicy='no-referrer';im.onload=function(){if(im.naturalWidth)ok();else no()};im.onerror=no;im.src=url}),ms)}
 function gthKey(x){return x.loc?'L:'+x.path:(x.id||'')}
 function gthOk(x){if(x.dir)return false;if(x.loc)return hasFs()&&!!bosfs.thumb;return!!(x.id&&(/^image\/|pdf|google-apps\.(document|presentation|spreadsheet)/.test(x.mime||'')||/\.(jpe?g|png|gif|webp|heic|pdf)$/i.test(x.name||'')))}
-function gthBox(x,c,e){var k=gthKey(x),ok=gthOk(x)&&!GTN[k];return'<span class="gth"'+(ok&&!GTH[k]?' data-th="'+esc(k)+'"':'')+' style="--c:'+c+'">'+(GTH[k]?'<img src="'+GTH[k]+'" alt="">':'<i>'+esc(e)+'</i>')+'</span>'}
+function gthBox(x,c,e){var k=gthKey(x),ok=gthOk(x)&&!GTN[k];return'<span class="gth"'+(ok&&!GTH[k]?' data-th="'+esc(k)+'"':'')+' style="--c:'+c+'">'+(GTH[k]?'<img src="'+esc(GTH[k])+'" alt="">':'<i>'+esc(gthOk(x)?(ok?'載入縮圖…':'無縮圖'):e)+'</i>')+'</span>'}
 function gfItem(x,i,fx){var e=gfExt(x),c=FMC[e]||'#5a7d99',fd=String(x.folder||'').split(/[\\\/]/),fn=fd[fd.length-1]||'',tm=fmTime(x.mtime),tg='<span class="tgx" style="background:'+c+'">'+esc(e)+'</span>',nm='<b>'+esc(x.name)+'</b>',a='<div class="gf gv-'+GV+(fx&&FX.sel[i]?' sel':'')+(!fx&&GMX&&GMX.sel[i]?' sel':'')+'" '+(fx?'data-fi':'data-gf')+'="'+i+'" title="'+esc(x.path)+'">';
  if(GV=='xl'||GV=='l'||GV=='m')return a+gthBox(x,c,e)+'<div class="gm">'+nm+'</div></div>';
  if(GV=='s')return a+gthBox(x,c,e)+'<div class="gm">'+nm+'</div></div>';
@@ -3512,18 +3514,23 @@ document.addEventListener('click',function(e){var t=e.target;if(!t.closest)retur
 /* 電腦上的檔案小圖一次只做 2 張（大圖、A0 PDF 同時做太多會讓電腦程式記憶體爆掉而關閉） */
 var GTQ=[],GTL=0;
 function gthLocNext(){while(GTL<2&&GTQ.length){(function(k){var on=Array.prototype.some.call(document.querySelectorAll('.gth[data-th]'),function(s){return s.getAttribute('data-th')==k});if(!on){delete GTH['~'+k];return}GTL++;Promise.resolve(bosfs.thumb(k.slice(2),240)).then(function(u){if(u)GTH[k]=u;else GTN[k]=1}).catch(function(){GTN[k]=1}).then(function(){GTL--;gthPut();gthLocNext()})})(GTQ.shift())}}
-function gthPut(){Array.prototype.forEach.call(document.querySelectorAll('.gth[data-th]'),function(s){var k=s.getAttribute('data-th');if(GTH[k]){s.innerHTML='<img src="'+GTH[k]+'" alt="">';s.removeAttribute('data-th')}else if(GTN[k])s.removeAttribute('data-th')})}
+function gthPut(){Array.prototype.forEach.call(document.querySelectorAll('.gth[data-th]'),function(s){var k=s.getAttribute('data-th');if(GTH[k]){s.innerHTML='<img src="'+esc(GTH[k])+'" alt="">';s.removeAttribute('data-th')}else if(GTN[k]){s.innerHTML='<i>無縮圖</i>';s.removeAttribute('data-th')}})}
 function gthLoad(){var need=[],seen={};Array.prototype.forEach.call(document.querySelectorAll('.gth[data-th]'),function(s){var k=s.getAttribute('data-th');if(!GTH[k]&&!GTN[k]&&!seen[k]){seen[k]=1;need.push(k)}});gthPut();
  var loc=need.filter(function(k){return k.indexOf('L:')==0&&!GTH['~'+k]}),cl=need.filter(function(k){return k.indexOf('L:')!=0&&!GTH['~'+k]});
  loc.forEach(function(k){GTH['~'+k]=1;GTQ.push(k)});gthLocNext();
  if(!CONN.pw)return;
  while(GTR<3&&cl.length){(function(ids){GTR++;ids.forEach(function(k){GTH['~'+k]=1});
-  gasCall({op:'thumbs',ids:ids}).then(function(j){var T=j.t||{};ids.forEach(function(k){var x=T[k];if(x)GTH[k]='data:'+x.m+';base64,'+x.d;else GTN[k]=1})}).catch(function(){ids.forEach(function(k){GTN[k]=1})}).then(function(){GTR--;gthPut();gthLoad()})})(cl.splice(0,6))}}
+  gasCall({op:'thumbs',ids:ids},22000).catch(function(){return{t:{}}}).then(function(j){
+   var T=j.t||{};return Promise.all(ids.map(function(k){var x=T[k],show=function(u){return previewImage(u,5000).then(function(){GTH[k]=u})};
+    var first=x&&/^image\/[a-z0-9.+-]+$/i.test(x.m||'')&&typeof x.d==='string'&&x.d?show('data:'+x.m+';base64,'+x.d):Promise.reject();
+    return first.catch(function(){return show(driveThumb(k,400))}).catch(function(){GTN[k]=1})
+   }))
+  }).then(function(){ids.forEach(function(k){delete GTH['~'+k]});GTR--;gthPut();gthLoad()})})(cl.splice(0,6))}}
 /* 雲端硬碟檔案的小視窗：圖片（放大縮小、拖曳）、TXT；下載、複製、刪除。返回鍵先關小視窗 */
 var FV=null;
 function fvCloudLink(x){var u=String(x&&x.url||'');return /^https:\/\/(?:drive|docs)\.google\.com(?:\/|$)/i.test(u)?u:''}
 function fvErr(e,fallback){var m=String(e&&e.message||'');return /UrlFetchApp\.fetch|script\.external_request/.test(m)?'目前雲端預覽缺少授權，可在 Google 雲端硬碟開啟原檔。':errText(e,fallback)}
-function fvKind(x){if(x.dir)return'';var n=String(x.name||'');if(/\.(jpe?g|png|gif|webp|bmp|heic)$/i.test(n)||/^image\//.test(x.mime||''))return'img';if(/\.txt$/i.test(n)||x.mime=='text/plain')return'txt';return''}
+function fvKind(x){if(x.dir)return'';var n=String(x.name||'');if(/\.(jpe?g|png|gif|webp|bmp|heic)$/i.test(n)||/^image\//.test(x.mime||''))return'img';if(/\.txt$/i.test(n)||x.mime=='text/plain')return'txt';if(!x.loc&&(/\.pdf$/i.test(n)||x.mime==='application/pdf')&&/^[\w-]+$/.test(x.id||''))return'pdf';return''}
 function fvB64toBlob(d,m){var s=atob(d),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new Blob([u],{type:m})}
 function fvMime(x){var e=(String(x.name).match(/\.([^.]+)$/)||['',''])[1].toLowerCase();return x.mime&&x.mime.indexOf('/')>0?x.mime:e=='txt'?'text/plain':'image/'+(e=='jpg'?'jpeg':e||'png')}
 function fvOpen(x,after){fvClose(true);FV={after:after||null,x:x,k:fvKind(x),src:x.photoPreview||(x.loc?'':(GTH[x.id]||'')),full:0,txt:null,z:1,px:0,py:0,msg:'讀取中…',del:0,busy:0};vLevel({fv:1,f:function(){fvClose(true)}});fvDraw();fvLoad()}
@@ -3532,28 +3539,32 @@ function fvLoad(){var F=FV,x=F.x,done=function(){if(FV===F){fvDraw()}};
  if(x.sourcePhoto){var u='https://drive.google.com/thumbnail?id='+encodeURIComponent(x.id)+'&sz=w1600';
   cloudBound(new Promise(function(ok,no){var im=new Image();im.referrerPolicy='no-referrer';im.onload=ok;im.onerror=no;im.src=u}),6000).then(function(){if(FV!==F)return;F.src=u;F.full=1;F.msg='';done()}).catch(function(){if(FV!==F)return;F.msg=F.src?'目前顯示縮圖':'這張圖暫時無法預覽。';done()});return}
 
+ if(F.k==='pdf'){F.doc='https://drive.google.com/file/d/'+encodeURIComponent(x.id)+'/preview';F.msg='';done();return}
  if(F.k=='txt'){(x.loc?Promise.resolve(bosfs.read(x.path)).then(function(o){if(!o||o.text==null)throw new Error('這個檔案打不開');return o.text}):gasCall({op:'ftext',id:x.id}).then(function(j){return j.text||''}))
    .then(function(s){F.txt=s;F.msg=''}).catch(function(e){F.msg=fvErr(e,'這個檔案打不開，請稍後再試')}).then(done);return}
  if(x.loc){(window.bosfs&&bosfs.img?Promise.resolve(bosfs.img(x.path)).then(function(u){return u||bosfs.thumb(x.path,400)}):Promise.resolve(bosfs.thumb(x.path,400))).then(function(u){if(!u)throw new Error('這張圖讀不到');F.src=u;F.full=2;F.msg=''}).catch(function(e){F.msg=fvErr(e,'這張圖讀不到，請稍後再試')}).then(done);return}
- var low=F.src,rank=low?1:0,alive=function(){return FV===F},oversize=Number(x.size)>15*1024*1024;
+ var low=F.src,rank=low?1:0,alive=function(){return FV===F},oversize=Number(x.size)>30*1024*1024;
  function data(j){if(!j||!/^image\/[a-z0-9.+-]+$/i.test(j.m||'')||typeof j.d!=='string'||!j.d)throw new Error('沒有可顯示的預覽圖');return 'data:'+j.m+';base64,'+j.d}
- function use(j,level){var u=data(j);return cloudBound(new Promise(function(ok,no){var im=new Image();im.onload=ok;im.onerror=no;im.src=u}),3500).then(function(){if(!alive()||level<=rank)return;rank=level;F.src=u;F.full=level===3?2:1;F.msg=level===3?'':'預覽圖';done()})}
+ function use(j,level){return useUrl(data(j),level)}
+ function useUrl(u,level){return previewImage(u,level===3?17000:5500).then(function(){if(!alive()||level<=rank)return;rank=level;F.src=u;F.full=level===3?2:1;F.msg=level===3?'':'預覽圖';done()})}
  var quick=low?Promise.resolve():gasCall({op:'thumbs',ids:[x.id]},8000).then(function(j){return use(j.t&&j.t[x.id],1)}).catch(function(){});
- var sized=gasCall({op:'img',id:x.id,s:1600,previewOnly:1},10000).then(function(j){return use(j,j.original===true?3:2)}).catch(function(){});
+ var sized=gasCall({op:'img',id:x.id,s:1600,previewOnly:1},17000).then(function(j){return use(j,j.original===true?3:2)}).catch(function(){return useUrl(driveThumb(x.id,1600),2)}).catch(function(){});
  Promise.all([quick,sized]).then(function(){if(!alive()||rank===3)return;
-  if(rank){F.msg='目前顯示預覽圖';done();return}
-  if(oversize||x.canDownload===false){F.msg='未能載入預覽圖，可在 Google 雲端硬碟開啟原檔。';done();return}
-  return gasCall({op:'raw',id:x.id},6500).then(function(j){return use({d:j.d,m:j.m||fvMime(x)},3)}).catch(function(){if(!alive())return;F.msg='未能載入預覽圖，可在 Google 雲端硬碟開啟原檔。';done()})
+  if(rank>=2){F.msg='目前顯示預覽圖';done();return}
+  if(oversize||x.canDownload===false){F.msg=rank?'目前顯示縮圖':'未能載入預覽圖，可在 Google 雲端硬碟開啟原檔。';done();return}
+  return gasCall({op:'raw',id:x.id},45000).then(function(j){return use({d:j.d,m:j.m||fvMime(x)},3)}).catch(function(){if(!alive())return;F.msg=rank?'目前顯示縮圖':'未能載入預覽圖，可重試或在 Google 雲端硬碟開啟原檔。';done()})
  })}
 function fvDraw(){var F=FV;if(!F)return;var m=document.querySelector('.fvpop');if(!m){m=document.createElement('div');m.className='fvpop';document.body.appendChild(m);fvBind(m)}
  var x=F.x,e=gfExt(x),c=FMC[e]||'#5a7d99',body;
  if(F.k=='img'){var cloud=fvCloudLink(x);body='<div class="fvimg">'+(F.src?'<img src="'+F.src+'" alt="" draggable="false">':'<div class="hint" role="status">'+esc(F.msg||'沒有可顯示的預覽圖。')+(cloud?'<p><a href="'+esc(cloud)+'" target="_blank" rel="noopener">在 Google 雲端硬碟開啟</a></p>':'')+'</div>')+'</div>';}
+ else if(F.k==='pdf')body=F.doc?'<iframe class="fvpdf" title="PDF 預覽" src="'+esc(F.doc)+'" referrerpolicy="no-referrer" allowfullscreen></iframe>':'<div class="hint" role="status">讀取中…</div>';
  else body='<pre class="fvtxt">'+(F.txt!=null?esc(F.txt):'')+'</pre>';
  var bar=F.del?'<span class="fvq">確定刪除「'+esc(x.name)+'」？'+(x.loc?'會放進資源回收筒':'會放進雲端硬碟的垃圾桶')+'</span><button data-fv="delok" class="fvb fvr">確定刪除</button><button data-fv="delno" class="fvb">取消</button>'
   :(F.k=='img'?'<button data-fv="zo" class="fvb">－</button><span class="fvz">'+Math.round(F.z*100)+'%</span><button data-fv="zi" class="fvb">＋</button><button data-fv="fit" class="fvb">符合視窗</button><span class="fvsp"></span>':'<span class="fvsp"></span>')+
-  (F.k==='img'&&F.src&&F.full!==2&&fvCloudLink(x)?'<a class="fvb" href="'+esc(fvCloudLink(x))+'" target="_blank" rel="noopener">開啟原檔</a>':'')+
+  (F.k==='img'&&!F.src&&F.msg.indexOf('未能')===0?'<button data-fv="retry" class="fvb">重試預覽</button>':'')+
+  ((F.k==='pdf'||F.k==='img'&&F.full!==2)&&fvCloudLink(x)?'<a class="fvb" href="'+esc(fvCloudLink(x))+'" target="_blank" rel="noopener">開啟原檔</a>':'')+
   (x.canDownload===false?'':'<button data-fv="sh" class="fvb">分享</button><button data-fv="dl" class="fvb">下載</button><button data-fv="cp" class="fvb">複製</button>')+(x.readOnly?'':'<button data-fv="del" class="fvb fvr">刪除</button>');
- m.innerHTML='<div class="fvbox"><div class="fvh"><span class="tgx" style="background:'+c+'">'+esc(e)+'</span><b>'+esc(x.name)+'</b><button data-fv="x" class="fvx">✕</button></div><div class="fvc">'+body+(F.msg?'<div class="fvmsg">'+esc(F.msg)+'</div>':'')+'</div><div class="fvbar">'+bar+'</div></div>';var im=m.querySelector('.fvimg img');if(im){if(im.complete&&im.naturalWidth)fvFit(im);else im.onload=function(){fvFit(im)}}}
+ m.innerHTML='<div class="fvbox"><div class="fvh"><span class="tgx" style="background:'+c+'">'+esc(e)+'</span><b>'+esc(x.name)+'</b><button data-fv="x" class="fvx">✕</button></div><div class="fvc">'+body+(F.msg&&(F.k!=='img'||F.src)?'<div class="fvmsg">'+esc(F.msg)+'</div>':'')+'</div><div class="fvbar">'+bar+'</div></div>';var im=m.querySelector('.fvimg img');if(im){if(im.complete&&im.naturalWidth)fvFit(im);else im.onload=function(){fvFit(im)}}}
 function fvZoom(f,cx,cy){var F=FV;if(!F||!F.src)return;var z=Math.max(.1,Math.min(40,F.z*f));if(cx!=null){F.px=cx-(cx-F.px)*z/F.z;F.py=cy-(cy-F.py)*z/F.z}else{F.px*=z/F.z;F.py*=z/F.z}F.z=z;fvApply()}
 function fvFit(i){if(!FV||!i)return;var b=i.parentNode,W=b.clientWidth,H=b.clientHeight,w=i.naturalWidth||1,h=i.naturalHeight||1,s=Math.min(FV.full==2||FV.x.loc?1:9,W/w,H/h);if(!FV.nw||FV.nw!=w){var keep=FV.nw?FV.fw*FV.z/(w*s):FV.z;FV.nw=w;FV.fw=w*s;FV.fh=h*s;FV.z=keep}else{FV.fw=w*s;FV.fh=h*s}fvApply()}
 function fvApply(){var i=document.querySelector('.fvimg img');if(i&&FV.fw){i.style.width=(FV.fw*FV.z)+'px';i.style.height=(FV.fh*FV.z)+'px';i.style.transform='translate(-50%,-50%) translate('+FV.px+'px,'+FV.py+'px)'}var s=document.querySelector('.fvz');if(s)s.textContent=Math.round(FV.z*100)+'%'}
@@ -3572,7 +3583,7 @@ function fvBytes(){var F=FV,x=F.x;
  return gasCall({op:'raw',id:x.id}).then(function(j){return{d:j.d,m:j.m}}).catch(function(e){if(e&&e.big)throw new Error('原檔太大，請在 Google 雲端硬碟開啟並下載原檔。');throw e})}
 function fvAct(k){var F=FV;if(!F)return;var x=F.x;if((k=='del'||k=='delok')&&x.readOnly||/^(dl|sh|cp)$/.test(k)&&x.canDownload===false)return;
  if(k=='x'){fvClose();return}
- if(k=='zi'){fvZoom(1.25);return}if(k=='zo'){fvZoom(1/1.25);return}if(k=='fit'){F.z=1;F.px=F.py=0;fvApply();return}
+ if(k=='zi'){fvZoom(1.25);return}if(k=='zo'){fvZoom(1/1.25);return}if(k==='retry'&&F.k==='img'&&!F.src){F.msg='讀取中…';fvDraw();fvLoad();return}if(k=='fit'){F.z=1;F.px=F.py=0;fvApply();return}
  if(k=='del'){F.del=1;fvDraw();return}if(k=='delno'){F.del=0;fvDraw();return}
  if(F.busy)return;
  if(k=='delok'){F.busy=1;F.del=0;F.msg='刪除中…';fvDraw();(x.loc?Promise.resolve(window.bosfs&&bosfs.trash?bosfs.trash(x.path):Promise.reject(new Error('請先更新電腦程式才能在這裡刪除'))):gasCall({op:'ftrash',id:x.id}))
@@ -4209,10 +4220,15 @@ function bizNamed(g,tk,tk0){
 /* ---- 判斷：地點查詢（美食、景點、廟宇、其他店家）----
    回傳 {html,title,tag,n} 或 null（沒有地點） */
 function placeSearch(o){var q=o.q,all=/全部/.test(q),tk=(o.tk||[]).filter(function(w){return w!='全部'}),tk0=(o.tk0||tk).filter(function(w){return w!='全部'}),reg=o.reg,isl=!QZONE&&islandSkip(q);
- var vil=tk.some(isVilTok),G=[];
+ var vk=tk.length===1&&/^[\u3400-\u9fff]{2,8}$/.test(tk[0])?tk[0].replace(/[村里]$/,''):'';
+ function atVillage(x,ty){var a=resultArea(ty,x),r=regOf(x);return r&&a.indexOf(r+'-')===0&&a.slice(r.length+1).replace(/[村里]$/,'')===vk}
+ var byVillage=!!(vk&&(isVilTok(tk[0])||TYO.some(function(ty){return (D[TY[ty].k]||[]).some(function(x){return atVillage(x,ty)})})));
+ if(byVillage)all=true;
+ var vil=byVillage||tk.some(isVilTok),G=[];
  var giftQ=/伴手禮|名產|特產|水果|黑糖糕|鹹餅/.test(o.q||'');
  (o.force?[o.force]:TYO).forEach(function(ty){var L=(D[TY[ty].k]||[]).filter(function(x){return nameOf(x)&&(ty!='美食'||giftQ||foodOk(x))&&(!isl||!onIsland(x))&&(!reg||String(x['區域(鄉市)']||'').indexOf(reg)>=0)&&(!QZONE||zoneOf(x)==QZONE)});
   if(!tk.length){if((reg||o.force||QZONE)&&L.length)G.push({ty:ty,L:L,t:0});return}
+  if(byVillage){var vl=L.filter(function(x){return atVillage(x,ty)});if(vl.length)G.push({ty:ty,L:vl,t:2});return}
   var R=pickQ(L,tk,tk0,reg,99999),dw0=ty=='廟宇'?tk.filter(isDeiWord):[];
   /* 神明別名（媽祖＝天上聖母、土地公＝福德正神…）：主祀對到也算 */
   if(dw0.length){var rest=tk.filter(function(w){return dw0.indexOf(w)<0}),DL=L.filter(function(x){return dw0.every(function(w){return deiHit(x['主祀'],w)})&&allIn(shortText(x),rest)});
@@ -4239,7 +4255,7 @@ function placeSearch(o){var q=o.q,all=/全部/.test(q),tk=(o.tk||[]).filter(func
   if(rows.length>=2)return{title:qq,tag:'共 '+total+' 筆',n:total,html:'<div class="hint">共 '+total+' 筆，點要查詢的區域：</div>'+pickTable(['查詢區域','筆數'],rows.concat([['全部',total,'全部 '+qq]]))}}
  /* 查神明：廟宇表格 */
  var dw=tk.filter(isDeiWord);
- if(G.length==1&&G[0].ty=='廟宇'&&(/主祀|主神/.test(q)||(dw.length&&G[0].L.some(function(x){return dw.every(function(w){return deiHit(x['主祀'],w)})})))){var TL=byArea(G[0].L);
+ if(G.length==1&&G[0].ty=='廟宇'&&(/主祀|主神/.test(q)||(dw.length&&!byVillage&&G[0].L.some(function(x){return dw.every(function(w){return deiHit(x['主祀'],w)})})))){var TL=byArea(G[0].L);
   return{title:qq,tag:TL.length+' 間',n:TL.length,html:templeListTable(TL)}}
  if(total==1){var g1=G[0],x1=g1.L[0],AT=attrOf(q,g1.ty);
   if(AT){var c=areaOf(x1)?villagePaint(areaOf(x1)):deepDataPair(TY[g1.ty].c),rs=detRows(g1.ty,x1).filter(function(r){return AT.f.indexOf(r[0])>=0});
