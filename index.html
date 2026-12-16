@@ -2390,8 +2390,52 @@ function searchOthers(toks,reg,n,strict){var out=[],only=null;toks=toks.filter(f
   if(g[0]=='film'){var seen={};A=A.filter(function(o){var k=clean(o['地點名稱'])+clean(o['作品名稱']);if(seen[k])return false;seen[k]=1;return true})}
   if(A.length)out.push([g,n?A.slice(0,n):A,t])});return out}
 /* 地點清單與共用篩選條件分開比對。僅接受原資料能辨認的鄉市／村里，不拆單一店家名稱。 */
+function listPhrase(rest){
+ var text=tokens(String(rest||'')).join(' ').trim(),end=/(?:\s*都\s*)?\s*(?:分布圖|分佈圖|分布|分佈|清單|列表|一覽|總覽|彙整)\s*$/;
+ return {topic:text.replace(end,'').trim(),list:end.test(text)}
+}
+function categoryRows(label){
+ var parts=function(v){return String(v||'').split(/[／/、，,；;｜|]+/).map(function(t){return nrm(t).toLowerCase()}).filter(Boolean)};
+ if(TY[label]||Object.keys(HOME_MORE).some(function(k){return HOME_MORE[k]===label}))return [];
+ var focus=nrm(label).toLowerCase(),types=TYO.map(function(ty){return {ty:ty,k:TY[ty].k,c:TY[ty].c}}).concat({ty:'公務單位',k:'gov',c:GOV_RESULT_COLOR}),groups=[],labelIsName=false;
+ if(focus.length<2)return [];
+ types.forEach(function(g){
+  var rows=(D[g.k]||[]).filter(function(o){
+   var name=nameOf(o);if(nrm(name).toLowerCase()===focus)labelIsName=true;
+   return name&&['類別','主類別','次類別'].some(function(k){return parts(o[k]).indexOf(focus)>=0})
+  });if(rows.length)groups.push({ty:g.ty,k:g.k,c:g.c,rows:rows})
+ });
+ return labelIsName?[]:groups
+}
+function catalogQuery(q,P){
+ var raw=String(P.rest||q).trim(),all=/(?:^|\s)全部/.test(raw),z=zoneIn(raw),city=null;
+ raw=raw.replace(/^全部\s*/,'');
+ var phrase=listPhrase(raw);if(!phrase.topic)return null;
+ var text=phrase.topic,topic=text,groups=[];
+ if(z)text=listPhrase(raw.replace(z.t,' ')).topic;
+ else REG.some(function(r){var m=text.match(new RegExp('^'+r+'(?:市|鄉)?\\s*'));if(!m)return false;city=r;text=text.slice(m[0].length).trim();return true});
+ if(text)groups=categoryRows(text);
+ if(!groups.length&&!z&&!city&&/^澎湖(?:縣)?/.test(text)){
+  var bare=text.replace(/^澎湖(?:縣)?\s*/,'');if(!categoryRows(text).length){var near=categoryRows(bare);if(near.length&&!(D.gov||[]).concat(D.shop||[],D.spot||[],D.food||[],D.temple||[]).some(function(o){return nrm(nameOf(o))===nrm(text)})){text=bare;groups=near}}
+ }
+ if(!groups.length||!text||(!phrase.list&&!z&&!city&&nrm(raw)===nrm(topic)))return null;
+ var zone=z&&z.z,body='',merged=[];
+ groups.forEach(function(g){
+  g.rows=g.rows.filter(function(o){return (!city||regOf(o).slice(0,2)===city)&&(!zone||zoneOf(o)===zone)});
+  if(g.ty==='美食'||g.k==='shop'&&(P.key||P.time)){var op={key:P.key||selKey(),days:P.key?P.days:1,time:P.time,meal:bizMeal(text)};g.rows=g.rows.map(function(o){return bizShopFor(o,op)}).filter(Boolean)}
+  merged=merged.concat(g.rows)
+ });
+ var n=merged.length,title=text+'分布',tag=(zone||'')+(n?' 共 '+n+' 筆':'');if(!n)return{title:title,tag:tag,html:'<div class="hint">這個區域沒有符合的資料。</div>'};
+ if(!zone&&!city&&!all){var zlist=ZONES.map(function(k){return[k,merged.filter(function(o){return zoneOf(o)===k}).length,k+' '+text+'分布']}).filter(function(a){return a[1]>0});
+  if(zlist.length>=2)return{title:title,tag:'共 '+n+' 筆',html:'<div class="hint">共 '+n+' 筆，點要查詢的區域：</div>'+pickTable(['查詢區域','筆數'],zlist.concat([['全部',n,'全部 '+text+'分布']]))}
+ }
+ groups.forEach(function(g){if(!g.rows.length)return;
+  var L=byArea(g.rows,g.ty),def=SPEC[g.ty];body+=resultCategory(g.ty,L.length+' 筆',g.c)+(g.k==='gov'?govResultTable(L):g.ty==='廟宇'?templeListTable(L,g.c):areaTable(g.ty,L,def.h,def.r,g.c))
+ });
+ return{title:title,tag:tag,html:body}
+}
 function multiPlacePlan(rest){
- var pieces=tokens(String(rest||'').replace(/以及|[和與跟及、，,／/]/g,' ').replace(/\s*分別\s*/g,' '));if(pieces.length<2)return null;
+ var src=String(rest||'').replace(/以及|[和與跟及、，,／/]/g,' ').replace(/\s*分別\s*/g,' '),pieces=listPhrase(src).topic.split(/\s+/).filter(Boolean);if(pieces.length<2)return null;
  var groups=TYO.map(function(ty){return {ty:ty,k:TY[ty].k,c:TY[ty].c,u:TY[ty].u}}).concat({ty:'公務單位',k:'gov',c:GOV_RESULT_COLOR,u:'筆'}),city=Object.create(null),vils=Object.create(null),seen=Object.create(null);
  function noSuffix(t){return t.replace(/[村里]$/,'')}
  REG.forEach(function(n){city[n]=n;city[n+(n==='馬公'?'市':'鄉')]=n});
@@ -2468,6 +2512,7 @@ function ask(raw,driveQuery){var q=raw.trim();if(!q){$('vx').onclick();return}if
  if(SHQ){viewShip(q,P);return}
  var multiPlace=multiPlaceQuery(P.rest,P);
  if(multiPlace){show('查詢結果',multiPlace.html,multiPlace.tag);driveTail(cloudTk);return}
+ var catalog=catalogQuery(q,P);if(catalog){show(catalog.title,catalog.html,catalog.tag);driveTail(cloudTk);return}
  var fc=flightCode(q);if(fc){viewFlightNo(fc);return}
  var tr=q.replace(/\s/g,'').match(/^(\d{1,2})[:：](\d{2})(?:-|~|～|到|至)(\d{1,2})[:：](\d{2})$/);if(tr&&+tr[1]<24&&+tr[3]<24&&+tr[2]<60&&+tr[4]<60){viewFlightsAt(p2(+tr[1])+':'+tr[2],p2(+tr[3])+':'+tr[4]);return}
  var tm1=q.replace(/\s/g,'').match(/^(\d{1,2})[:：](\d{2})$/);if(tm1&&+tm1[1]<24&&+tm1[2]<60){var c0=+tm1[1]*60+(+tm1[2]),f0=Math.max(0,c0-30),t0=Math.min(1439,c0+30);viewFlightsAt(p2(Math.floor(f0/60))+':'+p2(f0%60),p2(Math.floor(t0/60))+':'+p2(t0%60));return}
