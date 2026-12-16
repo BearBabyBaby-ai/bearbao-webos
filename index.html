@@ -2539,6 +2539,8 @@ function multiPlaceQuery(rest,P){
 }
 var ZONE_FOOD=/吃|美食|餐|早餐|午餐|晚餐|宵夜|小吃|咖啡|飲料|冰|火鍋|海鮮|麵|飯|甜點|餐廳/;
 function ask(raw,driveQuery){var q=raw.trim();if(!q){$('vx').onclick();return}if(remAction(q))return;
+ /* 「雲端 景點分布」這類：雲端只是說也要找雲端檔案，查的是後面的字（試算表與雲端硬碟一起查） */
+ if(!Array.isArray(driveQuery)){var CQ=q.match(/^(?:在|到)?\s*(?:google\s*)?(?:雲端硬碟|雲端)(?:裡面|裡|內|上面|的)?\s*(.+)$/i);if(CQ&&CQ[1].trim()&&!/^(?:檔案|資料夾|硬碟|相簿|照片|相片|圖片|上傳|空間|文件)/.test(CQ[1])&&!fileAsk(q))q=CQ[1].trim()}
  var cloudTk=Array.isArray(driveQuery)?driveQuery:cloudKeywords(q);
  var P=parseDate(q),r=P.rest,has=function(re){return re.test(q)},reg=null,cty=null;
  QZONE=null;var ZQ=zoneIn(P.rest);if(ZQ&&(ZQ.common||ZONE_FOOD.test(r.replace(ZQ.t,''))||/景點|廟|宮|店|好玩|玩|逛|全部|元宵|活動|乞龜/.test(r.replace(ZQ.t,'')))){QZONE=ZQ.z;r=r.replace(ZQ.t,' ')}
@@ -2598,9 +2600,9 @@ function ask(raw,driveQuery){var q=raw.trim();if(!q){$('vx').onclick();return}if
   if(!(cat||P.key)&&tk4.length&&!itemsIn(from,days+365,tk4,null).length){}else{
   show(cat||'近期資訊',(days==1?'<h3>'+dlab(from)+'</h3>':'<h3>'+dayWord(from)+'起 '+days+' 天</h3>')+(cat=='節日'?festOrNext(from,days):itemsOrNext(from,days,tk4,cat,cat=='搶票'&&has(/機票|機位|飛/)?/澎湖輪|船/:null)),'');return}}
  /* 其他查詢：先找地點（美食、景點、廟宇、其他店家），找不到才查之後的活動，再找其他資料與雲端檔案 */
- var oth=/其他店家/.test(q)?'其他店家':null,tk5=ntoks(r.replace(/其他店家/g,' ')).filter(function(w){return w!='全部'});if(!tk5.length&&!reg&&!QZONE){if(cloudTk.length)withDrive(cloudTk,'',q);else showHelp();return}
+ var oth=/其他店家/.test(q)?'其他店家':null,tk5=ntoks(r.replace(/(?:其他)?店家/g,' ')).filter(function(w){return w!='全部'});if(!oth&&!tk5.length&&/店家/.test(r))oth='其他店家';if(!tk5.length&&!reg&&!QZONE&&!oth){if(cloudTk.length)withDrive(cloudTk,'',q);else showHelp();return}
  var PR=placeSearch({q:q,tk:tk5,tk0:ntoks(r0.replace(/其他店家/g,' ')),reg:reg,force:oth,biz:{key:P.key||selKey(),days:P.key?P.days:1,time:P.time,meal:bizMeal(q)}});if(PR){showPlace(PR);driveTail(cloudTk);return}
- if(!tk5.length){show(reg,'<div class="hint">'+reg+'目前沒有資料</div>','');driveTail(cloudTk);return}
+ if(!tk5.length){show(reg||oth,'<div class="hint">'+(reg||'')+'目前沒有'+(oth||'')+'資料</div>','');driveTail(cloudTk);return}
  var h='',A=actSearch(tk5);if(A.length)h+='<h3>之後的活動・提醒</h3>'+itemRows(A);
  var OT=searchOthers(tk5,reg,0),best=OT.reduce(function(m,x){return Math.min(m,x[2])},9);
  OT.forEach(function(x){if(x[2]<=3)h+=secHead(x)+otherResultBody(x)});
