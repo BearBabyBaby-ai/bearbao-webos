@@ -652,6 +652,9 @@ html.m,html.m body{height:auto;min-height:100%}
 .m #dv .res .agl .ag{text-align:center}
 .m #dv .res .agr .sm,.m #dv .res .itl .ith,.m #dv table.mt.mr tr{justify-content:center;text-align:center}
 #dv .home-lan-detail .lfs{text-align:center}
+#dv .res table.temple-info td:last-child{white-space:pre-wrap;overflow-wrap:anywhere}
+#dv .home-lan-detail .lfs>div>span{flex-basis:100px}
+@media(max-width:600px){#dv .home-lan-detail .lfs>div{display:grid;grid-template-columns:1fr;gap:4px}}
 /* 手機：每區一組、每筆一列 */
 #dv .res .agl{margin:4px 0 10px}
 #dv .res .ag{margin:0 0 10px}
@@ -3074,8 +3077,7 @@ function lanList(el){var r=LF.cur,c=LLINE[r.key]||r.color,hot=0,has={};
  var key='<div class="lkey">'+['t','s','g'].filter(function(x){return has[x]}).map(function(x){return'<span class="k'+x+'"><i style="background:'+LKIND[x][1]+'"></i>'+LKIND[x][0]+'</span>'}).join('')+'</div>';
  var sc=el.querySelector('.rlist').scrollTop;el.querySelector('.rlist').innerHTML='<div class="rhd" style="--c:'+c+'"><b class="tipx">'+esc(r.name)+'</b><span class="tipx">'+esc(r.theme||'')+'</span><span>'+(lanIsFest(LF.day)?'元宵節 ':'')+dlab(LF.day)+'・'+lanAll(r).length+' 站・'+(hot?hot+' 間活動廟宇':'這天沒有廟宇活動')+'</span></div>'+key+rtBtns('lan')+h;el.querySelector('.rlist').scrollTop=sc}
 function lanPop(v,day){var s=v.s,t=v.t,K=LKIND[v.kind],f=[],tags=[];
- if(t){[['鄉市',t.town],['村里',t.vil],['主祀',t.deity],['電話',t.tel],['地址',t.addr],['活動主題',t.theme],['活動特色',t.feature],['元宵日期',t.actDays&&t.actDays.length&&t.actDays[t.actDays.length-1]>=now().key?lanDayText(t.actDays):''],['活動內容',lanActs(t).length?{h:'<span class="lacts">'+lanActHtml(t,'',day)+'</span>'}:''],['廟宇史蹟',t.history]].forEach(function(x){if(x[1])f.push(x)});
-}
+ if(t){f=templeInfoRows(t.o||{});}
  else[['鄉市／村里',v.area],['地址',v.addr],['簡易說明',v.desc]].forEach(function(x){if(x[1])f.push(x)});
  return'<div class="wpop lpop"><div class="lph"><b>'+s.n+'　'+esc(s.name)+'</b></div><div class="ltags">'+(K[0]?'<span class="lkd" style="background:'+K[1]+'">'+K[0]+'</span>':'')+tags.map(function(x){return'<span class="lgt">'+esc(x)+'</span>'}).join('')+'</div>'+(v.o?picHtml(v.o).replace('class="pics"','class="pics pp1"'):'')+
   (v.hot?'<div class="wk" style="color:#e8590c">這天有元宵活動</div>':'')+'<div class="lfs">'+f.map(function(x){return'<div><span>'+x[0]+'</span><div>'+(x[1].h||esc(x[1]))+'</div></div>'}).join('')+'</div>'+
@@ -3894,17 +3896,31 @@ var RW=[];function rwi(ty,o){RW.push([ty,o]);return RW.length-1}
 function linkChips(o){var h='',u=cv(o['短網址'])||cv(o['完整網址']);if(/^https?:\/\//.test(u))h+='<a class="chip" href="'+esc(u)+'" target="_blank" rel="noopener">開啟地圖</a>';var fb=cv(o['FB']);if(/^https?:\/\//.test(fb))h+='<a class="chip" href="'+esc(fb)+'" target="_blank" rel="noopener">FB 粉專</a>';return h?'<div class="chips">'+h+'</div>':''}
 function lanOn(o){var d=expandDates(o['元宵活動日期範圍(YYYY/MM/DD-YYYY/MM/DD)']);return d.length&&d[d.length-1]>=now().key}
 function govOn(o){var d=expandDates(o['政府活動日期範圍']);return d.length&&d[d.length-1]>=now().key}
+function templeEventDate(o){
+ // 只用廟宇自己登載的元宵日期；政府參與名單不當成廟宇自辦活動。
+ return lanOn(o)?cv(o['元宵活動日期範圍(YYYY/MM/DD-YYYY/MM/DD)']):''
+}
+function templeEventContent(o){
+ var body=String(o['元宵活動內容']||'').replace(/<br\s*\/?>/gi,'\n').trim();
+ var note=cv(o['元宵活動注意事項']||o['注意事項']),m=body.match(/(?:^|\n|[。；;]\s*)(?:【注意事項】\s*[:：]?|注意事項\s*[:：])\s*([\s\S]*)$/);
+ if(m){if(!note)note=m[1].trim();body=body.slice(0,m.index).trim()+(/^[。；;]/.test(m[0])?m[0][0]:'')}
+ return [body,note]
+}
+function templeInfoRows(o){
+ var date=templeEventDate(o),raw=function(x){return cv(x)||'未提供'};
+ var r=[['區域',raw(areaOf(o))],['廟名',raw(o['廟宇名稱'])],['主祀',raw(o['主祀'])],['地址',raw(o['地址'])],['電話',raw(o['電話'])],['元宵活動日期',date||'—']];
+ if(date){var pair=templeEventContent(o);r.push(['活動主題',raw(o['元宵主題'])],['活動時間',raw(o['元宵活動時間'])],['活動內容',pair[0]||'未提供'],['注意事項',pair[1]||'未提供'])}
+ r.push(['參加政府單位活動',raw(o['參加政府單位活動(澎管處、文化局)'])],['廟宇史蹟',raw(o['廟宇史蹟'])],['傳說',raw(o['傳說'])]);return r
+}
 function detRows(ty,o){var f=[['區域',areaOf(o)]];
  if(ty=='美食')f=f.concat([['店名',o['名稱']],['類別',o['類別']||o['主類別']],['代表餐食',o['代表餐食／服務']],['推薦菜色',o['推薦菜色／行程']],['營業時間',o['營業時間']],['電話',o['電話']],['地址',o['地址']]]);
  else if(ty=='景點')f=f.concat([['景點名稱',o['景點名稱']],['類別',[cv(o['主類別']),cv(o['次類別'])].filter(Boolean).join('・')],['地址',o['地址']],['簡易說明',o['簡易說明']],['傳說',o['傳說']]]);
- else if(ty=='廟宇'){f=f.concat([['廟名',o['廟宇名稱']],['主祀',o['主祀']],['地址',o['地址']],['電話',o['電話']],['廟宇史蹟',o['廟宇史蹟']],['傳說',o['傳說']]]);
-  if(lanOn(o))f=f.concat([['元宵主題',o['元宵主題']],['元宵特色',o['元宵特色']],['元宵活動日期',o['元宵活動日期範圍(YYYY/MM/DD-YYYY/MM/DD)']],['元宵活動時間',fmtTime(o['元宵活動時間'])||o['元宵活動時間']],['元宵活動內容',o['元宵活動內容']],['參加政府單位活動',o['參加政府單位活動(澎管處、文化局)']]]);
-  if(govOn(o))f=f.concat([['政府活動',o['政府活動名稱']],['政府活動日期',o['政府活動日期範圍']],['政府活動時間',o['政府活動時間']],['政府活動內容',o['政府活動內容']]])}
+ else if(ty=='廟宇')return templeInfoRows(o);
  else if(ty=='電影取景')f=f.concat([['地點',o['地點名稱']],['作品',[cv(o['作品名稱']),cv(o['年份']),cv(o['類型'])].filter(Boolean).join('　')],['劇中場景',o['劇中場景']],['路線段落',o['段落']]]);
  else f=f.concat([['名稱',nameOf(o)],['類別',o['類別']||o['次類別']||o['主類別']],['營業時間',o['營業時間']||o['服務時間']],['電話',o['電話']],['地址',o['地址']]]);
  return f.filter(function(x){return cv(x[1])})}
 function detailHtml(ty,o){var c=TY[ty]||(ty=='電影取景'?{c:'#4a148c',l:'#efe3f8'}:{c:'#1565c0',l:'#e3eefb'}),g=areaOf(o);if(g&&TY[ty]){var vp=villagePaint(g);c={c:vp[1],l:vp[0]}}
- return'<div class="card dc"><div class="t" hidden>'+esc(nameOf(o))+'</div>'+picHtml(o)+'<table class="kt" data-mf="1">'+detRows(ty,o).map(function(x){return'<tr><td style="background:'+c.c+';color:#fff">'+esc(x[0])+'</td><td style="background:'+c.l+';color:#1b2733">'+esc(cv(x[1]))+'</td></tr>'}).join('')+'</table>'+linkChips(o)+'</div>'}
+ return'<div class="card dc"><div class="t" hidden>'+esc(nameOf(o))+'</div>'+picHtml(o)+'<table class="kt'+(ty==='廟宇'?' temple-info':'')+'" data-mf="1">'+detRows(ty,o).map(function(x){return'<tr><td style="background:'+c.c+';color:#fff">'+esc(x[0])+'</td><td style="background:'+c.l+';color:#1b2733">'+esc(cv(x[1]))+'</td></tr>'}).join('')+'</table>'+linkChips(o)+'</div>'}
 function showDetail(ty,o){show(nameOf(o)||ty,detailHtml(ty,o),ty+'・'+areaOf(o))}
 var FOOD_AREA=['#344f5a','#3c603f','#745027','#603d68','#255c58','#725a18','#713e39','#50545a'];
 var FOOD_COL=['area','shop','dish','hours','tel','address'];
@@ -3926,6 +3942,11 @@ var SPEC={'美食':{h:['區域','店名','推薦菜色','營業時間','電話',
  '景點':{h:['區域','景點名稱','類別'],r:function(o){return[cv(o['景點名稱']),cv(o['次類別'])||cv(o['主類別'])]}},
  '廟宇':{h:['區域','廟宇名稱','主祀','地址','電話'],r:function(o){return[cv(o['廟宇名稱']),cv(o['主祀']),cv(o['地址']),cv(o['電話'])]}},
  '其他店家':{h:['區域','名稱','營業時間','地址','電話'],r:function(o){return[nameOf(o),cv(o['營業時間']),cv(o['地址']),cv(o['電話'])]}}};
+function templeListTable(list){
+ var def=SPEC['廟宇'];
+ if(!list.some(templeEventDate))return areaTable('廟宇',list,def.h,def.r);
+ return areaTable('廟宇',list,def.h.concat('元宵活動日期'),function(o){return def.r(o).concat(templeEventDate(o))})
+}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 function pickTable(head,rows){return'<table class="pk" data-mf="1"><tr><th>'+head[0]+'</th><th>'+head[1]+'</th></tr>'+rows.map(function(r,i){var c=AREA_BG[i%AREA_BG.length];return'<tr data-q="'+esc(r[2])+'"><td style="background:'+c[1]+'">'+esc(r[0])+'</td><td style="background:'+c[0]+'">'+esc(r[1])+'</td></tr>'}).join('')+'</table>'}
 /* ---- 判斷：地點查詢（美食、景點、廟宇、其他店家）----
@@ -3954,14 +3975,14 @@ function placeSearch(o){var q=o.q,all=/全部/.test(q),tk=(o.tk||[]).filter(func
  /* 查神明：廟宇表格 */
  var dw=tk.filter(isDeiWord);
  if(G.length==1&&G[0].ty=='廟宇'&&(/主祀|主神/.test(q)||(dw.length&&G[0].L.some(function(x){return dw.every(function(w){return deiHit(x['主祀'],w)})})))){var TL=byArea(G[0].L);
-  return{title:qq,tag:TL.length+' 間',n:TL.length,html:areaTable('廟宇',TL,SPEC['廟宇'].h,SPEC['廟宇'].r)}}
+  return{title:qq,tag:TL.length+' 間',n:TL.length,html:templeListTable(TL)}}
  if(total==1){var g1=G[0],x1=g1.L[0],AT=attrOf(q,g1.ty);
   if(AT){var c=TY[g1.ty],rs=detRows(g1.ty,x1).filter(function(r){return AT.f.indexOf(r[0])>=0});
    return{title:nameOf(x1),tag:g1.ty+'・'+areaOf(x1),n:1,html:'<div class="card dc"><div class="t" hidden>'+esc(nameOf(x1))+'</div><table class="kt" data-mf="1">'+(rs.length?rs.map(function(r){return'<tr><td style="background:'+c.c+';color:#fff">'+esc(r[0])+'</td><td style="background:'+c.l+';color:#1b2733">'+esc(cv(r[1]))+'</td></tr>'}).join(''):'<tr><td style="background:'+c.c+';color:#fff">'+esc(AT.f[0])+'</td><td style="background:'+c.l+';color:#1b2733">沒有這項資料</td></tr>')+'</table>'+(AT.map?linkChips(x1):'')+'<div class="chips"><span class="chip" data-ri="'+rwi(g1.ty,x1)+'">看完整資料</span></div></div>'}}
   return{title:nameOf(x1),tag:g1.ty+'・'+areaOf(x1),n:1,one:[g1.ty,x1],html:tierHint(g1.t,tk)+detailHtml(g1.ty,x1)}}
  var h='';G.forEach(function(g){var L=g.L,more='';
   if(g.ty=='美食'&&L.length>7&&!all){L=shuffle(L).slice(0,7);more='<div class="hint">共 '+g.L.length+' 家，隨機列出 7 家　<span class="chip" data-q="'+esc('全部 '+qq)+'">列出全部</span><span class="chip" data-q="'+esc(qq)+'">換一批</span></div>'}
-  L=byArea(L);if(G.length>1)h+='<h3 class="th" style="background:'+TY[g.ty].c+'">'+g.ty+(g.ty=='美食'?'':' '+L.length+' '+TY[g.ty].u)+'</h3>';h+=more+areaTable(g.ty,L,SPEC[g.ty].h,SPEC[g.ty].r)});
+  L=byArea(L);if(G.length>1)h+='<h3 class="th" style="background:'+TY[g.ty].c+'">'+g.ty+(g.ty=='美食'?'':' '+L.length+' '+TY[g.ty].u)+'</h3>';h+=more+(g.ty==='廟宇'?templeListTable(L):areaTable(g.ty,L,SPEC[g.ty].h,SPEC[g.ty].r))});
  return{title:qq,tag:G.length==1&&G[0].ty!='美食'?G[0].L.length+' '+TY[G[0].ty].u:'',n:total,html:tierHint(Math.max.apply(null,G.map(function(g){return g.t})),tk)+h}}
 /* 名稱加屬性（電話、地址、營業時間、主祀…）：只回那一項 */
 function attrOf(q,ty){var A=[[/電話|號碼|聯絡/,['電話']],[/地址|位置|定位|在哪|哪裡|哪邊|怎麼(?:去|走|到)|如何(?:去|前往|到)|前往|導航|地圖/,['區域','地址'],1],[/營業|幾點開|開到幾點|開門|關門|公休|休息|有開/,['營業時間']],[/主祀|拜什麼|拜啥|供奉|主神/,['主祀']],[/傳說/,['傳說']],[/史蹟|歷史|由來/,['廟宇史蹟']],[/推薦菜|招牌|必點|菜色/,['推薦菜色','代表餐食']],[/劇中|場景/,['劇中場景']]],f=[],m=0;
