@@ -817,6 +817,7 @@ html.m,html.m body{height:auto;min-height:100%}
 #dv .gfhd,#dv .res .stk,#dv .res>.mxbar{position:sticky;top:0;z-index:6;background:#111d38;margin-left:-6px;margin-right:-6px;padding:8px 6px 2px;box-shadow:0 6px 10px -6px rgba(0,0,0,.6)}#dv .gfhd .gvb{flex-wrap:wrap;margin:0 0 8px}#dv .res>.mxbar{padding-bottom:8px}.gf.gv-s .gm b,.gf.gv-ls .gm b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;word-break:break-all!important}.gf.gv-xl .gm b,.gf.gv-l .gm b,.gf.gv-m .gm b{display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important}
 #dv .gmxb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}#dv .gmxb[hidden]{display:none}#dv .gmxb .mxb{height:30px;padding:0 14px;border-radius:15px;border:1px solid #2f9e44;background:#ebfbee;color:#2b8a3e;font-size:14px;cursor:pointer;font-family:inherit;white-space:nowrap;line-height:28px}#dv .gmxb .mxb.mxd{border-color:#e8590c;background:#fff4ec;color:#d9480f}#dv .gmxb .mxb[disabled]{opacity:.45;cursor:default}#dv .gmxb .mxn,#dv .gmxb .mxm{font-size:14px;color:#e9ecef}#dv .gmxb .mxq{font-size:14px;color:#ffd8a8}.gvbtn.on{outline:2px solid #2f9e44}#dv .gfw .gf.sel{outline:3px solid #2f9e44;outline-offset:-3px}
 #dv .res .mxbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}#dv .res .mxb{height:30px;padding:0 14px;border-radius:15px;border:1px solid #2f9e44;background:#ebfbee;color:#2b8a3e;font-size:14px;cursor:pointer;font-family:inherit;white-space:nowrap;line-height:28px}#dv .res .mxb.mxd{border-color:#e8590c;background:#fff4ec;color:#d9480f}#dv .res .mxb[disabled]{opacity:.45;cursor:default}
+#dv .res .mp-region-name{padding:6px 12px;border-radius:8px;color:#fff;margin:12px 0 3px}
 #dv .res .mx-area-jumps{display:flex;flex-basis:100%;gap:6px;flex-wrap:wrap;align-items:center}
 #dv .res .mx-area-jumps button{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;min-height:30px;background:#243954;color:#fff;border:1px solid #52657c;border-radius:14px;font:inherit;font-size:13px;cursor:pointer}
 #dv .res .mxcat-check:not([hidden]){display:inline-flex;gap:4px;align-items:center;margin-inline-start:10px;font-size:13px;color:#fff;cursor:pointer}
@@ -2376,7 +2377,7 @@ function genCards(g,L){return L.map(function(o){var nm=clean(o[g[2]])||clean(o['
 /* 分類標題；電影取景旁放「看路線」（同一部作品只放一個） */
 var GOV_RESULT_COLOR='#57534e';
 function resultCategory(type,n,c){return '<h3 class="th" style="background:'+c+'">'+esc(type)+(n?' '+esc(n):'')+'</h3>'}
-function govResultTable(L){var d=SPEC['公務單位'];return areaTable('公務單位',byArea(L,'公務單位'),d.h,d.r,GOV_RESULT_COLOR)}
+function govResultTable(L,theme,stripe){var d=SPEC['公務單位'];return areaTable('公務單位',byArea(L,'公務單位'),d.h,d.r,theme||GOV_RESULT_COLOR,stripe)}
 function otherResultBody(x){return x[0][0]==='gov'?govResultTable(x[1]):genCards(x[0],x[1])}
 function secHead(x){if(x[0][0]==='gov')return resultCategory(x[0][1],x[1].length+' 筆',GOV_RESULT_COLOR);var h='<h3>'+x[0][1];if(x[0][0]=='film'){var W=[];x[1].forEach(function(o){var w=clean(o['作品名稱']);if(w&&W.indexOf(w)<0)W.push(w)});h+=W.map(function(w){return rtChip('film',w,W.length>1?'看「'+w+'」路線':'看路線')}).join('')}return h+'</h3>'}
 /* 打資料種類（港口、碼頭、交通船、公務單位、名產…）：只列那一種，可再加地區或名稱 */
@@ -2436,22 +2437,34 @@ function catalogAreaMatch(query){
  var best=matches.reduce(function(n,x){return Math.max(n,x.rank)},0),top=matches.filter(function(x){return x.rank===best});
  return top.length===1?top[0]:null
 }
+var REGION_TONES=['#176451','#963f1f','#374f91','#7a3b83','#76531c','#1c5971','#8a3456','#48611e','#684637','#52607d','#6c401f','#5f4785'];
+function regionPalette(areas){
+ function key(x){return x.c?'c:'+x.c:x.v?'v:'+x.v:'n:'+x.name}
+ var ord=areas.map(key).sort();
+ return function(a,type){
+  var i=Math.max(0,ord.indexOf(key(a))),base=REGION_TONES[i%REGION_TONES.length],level={'美食':1,'景點':.89,'廟宇':.81,'其他店家':.93,'公務單位':.85},mul=(level[type]||1)*(i<REGION_TONES.length?1:.80);
+  return '#'+base.slice(1).match(/../g).map(function(v){return Math.round(parseInt(v,16)*mul).toString(16).padStart(2,'0')}).join('')
+ }
+}
+function compoundAreaSection(area,tone,body){
+ return '<section class="multi-place-result" data-place-area="'+esc(area.name)+'"><h3 class="mp-region-name" style="background:'+tone+'">'+esc(area.name)+'</h3>'+body+'</section>'
+}
 function catalogGroupBlock(ty,n,color,body,bulk){
  var title=resultCategory(ty,n,color);
  if(!bulk)return title+body;
  return '<div data-mx-category>'+title.replace('</h3>','<label class="mxcat-check" hidden><input type="checkbox" data-mx-kind aria-label="勾選本區'+esc(ty)+'全部資料"><span>整組</span></label></h3>')+body+'</div>'
 }
 function catalogCards(groups,bulk){return groups.map(function(g){if(!g.rows.length)return '';
- var L=byArea(g.rows,g.ty),def=SPEC[g.ty],t=g.k==='gov'?govResultTable(L):g.ty==='廟宇'?templeListTable(L,g.c):areaTable(g.ty,L,def.h,def.r,g.c);
+ var L=byArea(g.rows,g.ty),def=SPEC[g.ty],t=g.k==='gov'?govResultTable(L,g.c,bulk):g.ty==='廟宇'?templeListTable(L,g.c,bulk):areaTable(g.ty,L,def.h,def.r,g.c,bulk);
  return catalogGroupBlock(g.ty,L.length+' 筆',g.c,t,bulk)
  }).join('')}
 function catalogScoped(match,P,wantsList){
- var a=match.scope.areas,count=0,wrap=a.length>1,body=a.map(function(place){
+ var a=match.scope.areas,count=0,wrap=a.length>1,theme=wrap&&regionPalette(a),body=a.map(function(place){
   var groups=match.groups.map(function(g){var rows=g.rows.filter(function(o){return match.scope.inArea(o,g,place)});
    if(g.ty==='美食'||g.k==='shop'&&(P.key||P.time))rows=rows.map(function(o){return bizShopFor(o,{key:P.key||selKey(),days:P.key?P.days:1,time:P.time,meal:bizMeal(match.label)})}).filter(Boolean);
-   count+=rows.length;return{ty:g.ty,k:g.k,c:g.c,rows:rows}
+   count+=rows.length;return{ty:g.ty,k:g.k,c:theme?theme(place,g.ty):g.c,rows:rows}
   }), html=catalogCards(groups,wrap)||'<div class="hint">這個區域沒有符合的資料。</div>';
-  return wrap?'<section class="multi-place-result" data-place-area="'+esc(place.name)+'"><h3>'+esc(place.name)+'</h3>'+html+'</section>':html
+  return wrap?compoundAreaSection(place,theme(place),html):html
  }).join('');
  return {title:match.label+(wantsList?'分布':''),tag:a.map(function(x){return x.name}).join('、')+' 共 '+count+' 筆',html:body}
 }
@@ -2511,16 +2524,16 @@ function multiPlaceQuery(rest,P){
  var recognized=!plan.terms.length||plan.kinds.length>0||plan.groups.some(function(g){return (D[g.k]||[]).some(function(o){return plan.areas.some(function(a){return plan.inArea(o,g,a)})&&allIn(shortText(o),plan.terms)})});
  // 天氣、提醒、路線等不是地點資料條件，留給原功能判斷。
  if(!recognized)return null;
- var html=plan.areas.map(function(a){
+ var theme=regionPalette(plan.areas),html=plan.areas.map(function(a){
   var blocks=plan.groups.map(function(g){
    if(plan.kinds.length&&plan.kinds.indexOf(g.ty)<0)return '';
    var rows=(D[g.k]||[]).filter(function(o){return nameOf(o)&&plan.inArea(o,g,a)&&allIn(shortText(o),plan.terms)&&(g.ty!=='美食'||foodOk(o))});
    if(g.ty==='美食')rows=rows.map(function(o){return bizShopFor(o,{key:P.key||selKey(),days:P.key?P.days:1,time:P.time,meal:plan.meal})}).filter(Boolean);
    if(!rows.length)return '';rows=byArea(rows,g.ty);
-   var table=g.k==='gov'?govResultTable(rows):g.ty==='廟宇'?templeListTable(rows,g.c):areaTable(g.ty,rows,SPEC[g.ty].h,SPEC[g.ty].r,g.c);
-   return catalogGroupBlock(g.ty,rows.length+' '+g.u,g.c,table,true);
+   var c=theme(a,g.ty),table=g.k==='gov'?govResultTable(rows,c,true):g.ty==='廟宇'?templeListTable(rows,c,true):areaTable(g.ty,rows,SPEC[g.ty].h,SPEC[g.ty].r,c,true);
+   return catalogGroupBlock(g.ty,rows.length+' '+g.u,c,table,true);
   }).join('');
-  return '<section class="multi-place-result" data-place-area="'+esc(a.name)+'"><h3>'+esc(a.name)+'</h3>'+(blocks||'<div class="hint">這個地區沒有符合條件的資料。</div>')+'</section>'
+  return compoundAreaSection(a,theme(a),blocks||'<div class="hint">這個地區沒有符合條件的資料。</div>')
  }).join('');
  return {html:html,tag:plan.areas.map(function(a){return a.name}).join('、')}
 }
@@ -4275,19 +4288,19 @@ function titlePaint(titleColor){var m=String(titleColor||'').match(/^#([a-f0-9]{
  var base=m[1].match(/../g).map(function(x){return parseInt(x,16)});
  return [.58,.78,.42].map(function(k){return '#'+base.map(function(v){return Math.round(v*k).toString(16).padStart(2,'0')}).join('')})
 }
-function areaTable(ty,L,head,row,titleColor){var categoryPaint=titlePaint(titleColor);var food=ty==='美食',g=[],last=null;L.forEach(function(o){var a=resultArea(ty,o),unknown=food&&(!a||a===regOf(o));if(unknown||a!==last){g.push({a:a,neutral:unknown,L:[]});last=unknown?null:a}g[g.length-1].L.push(o)});
- if(MOB){return'<div class="agl'+(food?' food-groups':'')+'"'+(categoryPaint?' data-category-color="'+esc(titleColor)+'"':'')+'>'+g.map(function(x){var c=categoryPaint||villagePaint(x.neutral?'':x.a);return'<div class="ag"><div class="agh" style="background:'+c[2]+'">'+esc(x.a||'—')+'</div>'+x.L.map(function(o,k){var r=row(o);return'<div class="agr" data-ri="'+rwi(ty,o)+'" style="background:'+c[k%2]+'"><div class="nm">'+esc(r[0])+'</div>'+(r.length>1?'<div class="sm">'+r.slice(1).map(function(v,k){return v?'<span'+(food?' data-food-col="'+FOOD_COL[k+2]+'"':'')+'><i>'+esc(head[k+2])+'</i>'+(food&&FOOD_COL[k+2]==='tel'?foodPhone(v):esc(v))+'</span>':''}).join('')+'</div>':'')+'</div>'}).join('')+'</div>'}).join('')+'</div>'}
+function areaTable(ty,L,head,row,titleColor,stripe){var categoryPaint=titlePaint(titleColor),rowSeq=0;var food=ty==='美食',g=[],last=null;L.forEach(function(o){var a=resultArea(ty,o),unknown=food&&(!a||a===regOf(o));if(unknown||a!==last){g.push({a:a,neutral:unknown,L:[]});last=unknown?null:a}g[g.length-1].L.push(o)});
+ if(MOB){return'<div class="agl'+(food?' food-groups':'')+'"'+(categoryPaint?' data-category-color="'+esc(titleColor)+'"':'')+'>'+g.map(function(x){var c=categoryPaint||villagePaint(x.neutral?'':x.a);return'<div class="ag"><div class="agh" style="background:'+c[2]+'">'+esc(x.a||'—')+'</div>'+x.L.map(function(o,k){var r=row(o);return'<div class="agr" data-ri="'+rwi(ty,o)+'" style="background:'+c[(stripe?rowSeq++:k)%2]+'"><div class="nm">'+esc(r[0])+'</div>'+(r.length>1?'<div class="sm">'+r.slice(1).map(function(v,k){return v?'<span'+(food?' data-food-col="'+FOOD_COL[k+2]+'"':'')+'><i>'+esc(head[k+2])+'</i>'+(food&&FOOD_COL[k+2]==='tel'?foodPhone(v):esc(v))+'</span>':''}).join('')+'</div>':'')+'</div>'}).join('')+'</div>'}).join('')+'</div>'}
  var h='<table class="at area-results'+(food?' food-results':'')+'" data-mf="1"><tr>'+head.map(function(x,i){return'<th'+(food?' data-food-col="'+FOOD_COL[i]+'"':'')+'>'+esc(x)+'</th>'}).join('')+'</tr>';
- g.forEach(function(x){var c=categoryPaint||villagePaint(x.neutral?'':x.a);x.L.forEach(function(o,k){var r=row(o);h+='<tr data-ri="'+rwi(ty,o)+'">'+(k?'':'<td class="ar" rowspan="'+x.L.length+'" style="background:'+c[2]+'">'+esc(x.a||'—')+'</td>')+r.map(function(v,j){var id=FOOD_COL[j+1];return'<td'+(j?'':' class="nm"')+(food?' data-food-col="'+id+'"':'')+' style="background:'+c[k%2]+'"'+'>'+(food&&id==='tel'?foodPhone(v||'—'):esc(v||'—'))+'</td>'}).join('')+'</tr>'})});return h+'</table>'}
+ g.forEach(function(x){var c=categoryPaint||villagePaint(x.neutral?'':x.a);x.L.forEach(function(o,k){var r=row(o),paint=c[(stripe?rowSeq++:k)%2];h+='<tr data-ri="'+rwi(ty,o)+'">'+(k?'':'<td class="ar" rowspan="'+x.L.length+'" style="background:'+c[2]+'">'+esc(x.a||'—')+'</td>')+r.map(function(v,j){var id=FOOD_COL[j+1];return'<td'+(j?'':' class="nm"')+(food?' data-food-col="'+id+'"':'')+' style="background:'+paint+'"'+'>'+(food&&id==='tel'?foodPhone(v||'—'):esc(v||'—'))+'</td>'}).join('')+'</tr>'})});return h+'</table>'}
 var SPEC={'美食':{h:['區域','店名','推薦菜色','營業時間','電話','地址'],r:function(o){return[cv(o['名稱']),cv(o['推薦菜色／行程'])||cv(o['代表餐食／服務']),cv(o['營業時間']),cv(o['電話']),cv(o['地址'])]}},
  '景點':{h:['區域','景點名稱','類別'],r:function(o){return[cv(o['景點名稱']),cv(o['次類別'])||cv(o['主類別'])]}},
  '廟宇':{h:['區域','廟宇名稱','主祀','地址','電話'],r:function(o){return[cv(o['廟宇名稱']),cv(o['主祀']),cv(o['地址']),cv(o['電話'])]}},
  '其他店家':{h:['區域','名稱','營業時間','地址','電話'],r:function(o){return[nameOf(o),cv(o['營業時間']),cv(o['地址']),cv(o['電話'])]}},
  '公務單位':{h:['區域','名稱','類別','電話','服務時間','地址'],r:function(o){return[nameOf(o),cv(o['次類別'])||cv(o['類別'])||cv(o['主類別']),cv(o['電話']),cv(o['服務時間']),cv(o['地址'])]}}};
-function templeListTable(list,titleColor){
+function templeListTable(list,titleColor,stripe){
  var def=SPEC['廟宇'];
- if(!list.some(templeEventDate))return areaTable('廟宇',list,def.h,def.r,titleColor);
- return areaTable('廟宇',list,def.h.concat('元宵活動日期'),function(o){return def.r(o).concat(templeEventDate(o))},titleColor)
+ if(!list.some(templeEventDate))return areaTable('廟宇',list,def.h,def.r,titleColor,stripe);
+ return areaTable('廟宇',list,def.h.concat('元宵活動日期'),function(o){return def.r(o).concat(templeEventDate(o))},titleColor,stripe)
 }
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 function pickTable(head,rows){return'<table class="pk" data-mf="1"><tr><th>'+head[0]+'</th><th>'+head[1]+'</th></tr>'+rows.map(function(r,i){var c=AREA_BG[i%AREA_BG.length];return'<tr data-q="'+esc(r[2])+'"><td style="background:'+c[1]+'">'+esc(r[0])+'</td><td style="background:'+c[0]+'">'+esc(r[1])+'</td></tr>'}).join('')+'</table>'}
@@ -4716,7 +4729,7 @@ function cpTidyForImg(c){Array.prototype.forEach.call(c.querySelectorAll('.tdgri
   var hd='<tr><th>日期</th>'+(reg?'':'<th>緩慢分海</th><th>緩慢合海</th>')+'<th>滿潮</th><th>乾潮</th>'+(reg?'':'<th>安全通行</th>')+(reg=='西嶼'?'<th>池西岩瀑建議觀賞</th>':'')+'<th>日出</th><th>日沒</th></tr>';
   var t=document.createElement('table');t.innerHTML=hd+D.map(function(d,i){return'<tr style="background:'+(i%2?'#243952':'#344d6e')+';color:#fff"><td>'+dlab(d.k)+'</td>'+(reg?'':cell('sep',j(d,'sep'))+cell('mer',j(d,'mer')))+cell('hi',h(d,'hi'))+cell('lo',h(d,'lo'))+(reg?'':cell('safe',d.safe.join('\n')))+(reg=='西嶼'?cell('pool',tdPoolWins(d).join('\n')):'')+cell('rise',d.rise)+cell('set',d.set)+'</tr>'}).join('').replace(/\n/g,'<br>');g.parentNode.replaceChild(t,g)});
  Array.prototype.forEach.call(c.querySelectorAll('.agl'),function(a){var by={},ord=[];Array.prototype.forEach.call(a.querySelectorAll('[data-ri]'),function(r){var x=RW[+r.getAttribute('data-ri')];if(!x)return;if(!by[x[0]]){by[x[0]]=[];ord.push(x[0])}by[x[0]].push(x[1])});
-  var m0=MOB,h='',tc=a.getAttribute('data-category-color');MOB=false;try{ord.forEach(function(ty){h+=ty==='廟宇'?templeListTable(by[ty],tc):areaTable(ty,by[ty],SPEC[ty].h,SPEC[ty].r,tc)})}finally{MOB=m0}var w=document.createElement('div');w.innerHTML=h;while(w.firstChild)a.parentNode.insertBefore(w.firstChild,a);a.remove()})}
+  var m0=MOB,h='',tc=a.getAttribute('data-category-color'),stripe=!!a.closest('.multi-place-result');MOB=false;try{ord.forEach(function(ty){h+=ty==='廟宇'?templeListTable(by[ty],tc,stripe):areaTable(ty,by[ty],SPEC[ty].h,SPEC[ty].r,tc,stripe)})}finally{MOB=m0}var w=document.createElement('div');w.innerHTML=h;while(w.firstChild)a.parentNode.insertBefore(w.firstChild,a);a.remove()})}
 function cpFlash(b,s,t0){b.textContent=s;clearTimeout(b._t);b._t=setTimeout(function(){b.textContent=t0},2500)}
 function cpText(s){var ok=function(){return true};if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s).then(ok,function(){return cpTextOld(s)});return Promise.resolve(cpTextOld(s))}
 function cpTextOld(s){try{var a=document.createElement('textarea');a.value=s;a.setAttribute('readonly','');a.style.position='fixed';a.style.left='-9999px';document.body.appendChild(a);a.select();var r=document.execCommand('copy');a.remove();return r}catch(e){return false}}
