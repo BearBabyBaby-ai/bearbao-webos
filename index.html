@@ -2407,6 +2407,54 @@ function categoryRows(label){
  });
  return labelIsName?[]:groups
 }
+function catalogAreaMatch(query){
+ var phrase=query.trim();if(phrase.length<4||phrase.length>60)return null;
+ var gs=TYO.map(function(t){return TY[t].k}).concat('gov'),labels=Object.create(null),exactName=false,needle=nrm(phrase).toLowerCase();
+ gs.forEach(function(k){(D[k]||[]).forEach(function(o){
+  if(nrm(nameOf(o)).toLowerCase()===needle)exactName=true;
+  ['類別','主類別','次類別'].forEach(function(f){String(o[f]||'').split(/[／/、，,；;｜|]+/).forEach(function(x){
+   x=clean(x);var key=nrm(x).toLowerCase();if(key.length>=2)labels[key]=x
+  })})
+ })});
+ if(exactName)return null;
+ var keys=Object.keys(labels),memo=Object.create(null),matches=[];
+ function consider(place,term){
+  place=place.trim().replace(/^(?:澎湖縣|澎湖)(?=\s|[\u3400-\u9fff])/,'').trim();
+  var k=nrm(term.trim()).toLowerCase();if(!place||k.length<2)return;
+  var label=labels[k],rank=2;
+  if(!label&&/^[\u3400-\u9fff]{2,}$/.test(k)){
+   var options=keys.filter(function(x){return x.indexOf(k)===0});if(options.length===1){label=labels[options[0]];rank=1}
+  }
+  if(!label)return;
+  var scope=memo[place]||(memo[place]=multiPlacePlan(place,1)||{terms:['?']});
+  if(scope.terms.length||scope.kinds.length||scope.meal)return;
+  var groups=categoryRows(label);if(!groups.length)return;
+  var id=scope.areas.map(function(a){return a.c?'c:'+a.c:'v:'+a.v}).join('|')+'#'+label;
+  if(!matches.some(function(x){return x.id===id&&x.rank===rank}))matches.push({id:id,rank:rank,scope:scope,groups:groups,label:label})
+ }
+ for(var i=2;i<=phrase.length-2;i++){consider(phrase.slice(0,i),phrase.slice(i));consider(phrase.slice(i),phrase.slice(0,i))}
+ var best=matches.reduce(function(n,x){return Math.max(n,x.rank)},0),top=matches.filter(function(x){return x.rank===best});
+ return top.length===1?top[0]:null
+}
+function catalogGroupBlock(ty,n,color,body,bulk){
+ var title=resultCategory(ty,n,color);
+ if(!bulk)return title+body;
+ return '<div data-mx-category>'+title.replace('</h3>','<label class="mxcat-check" hidden><input type="checkbox" data-mx-kind aria-label="勾選本區'+esc(ty)+'全部資料"><span>整組</span></label></h3>')+body+'</div>'
+}
+function catalogCards(groups,bulk){return groups.map(function(g){if(!g.rows.length)return '';
+ var L=byArea(g.rows,g.ty),def=SPEC[g.ty],t=g.k==='gov'?govResultTable(L):g.ty==='廟宇'?templeListTable(L,g.c):areaTable(g.ty,L,def.h,def.r,g.c);
+ return catalogGroupBlock(g.ty,L.length+' 筆',g.c,t,bulk)
+ }).join('')}
+function catalogScoped(match,P,wantsList){
+ var a=match.scope.areas,count=0,wrap=a.length>1,body=a.map(function(place){
+  var groups=match.groups.map(function(g){var rows=g.rows.filter(function(o){return match.scope.inArea(o,g,place)});
+   if(g.ty==='美食'||g.k==='shop'&&(P.key||P.time))rows=rows.map(function(o){return bizShopFor(o,{key:P.key||selKey(),days:P.key?P.days:1,time:P.time,meal:bizMeal(match.label)})}).filter(Boolean);
+   count+=rows.length;return{ty:g.ty,k:g.k,c:g.c,rows:rows}
+  }), html=catalogCards(groups,wrap)||'<div class="hint">這個區域沒有符合的資料。</div>';
+  return wrap?'<section class="multi-place-result" data-place-area="'+esc(place.name)+'"><h3>'+esc(place.name)+'</h3>'+html+'</section>':html
+ }).join('');
+ return {title:match.label+(wantsList?'分布':''),tag:a.map(function(x){return x.name}).join('、')+' 共 '+count+' 筆',html:body}
+}
 function catalogQuery(q,P){
  var raw=String(P.rest||q).trim(),all=/(?:^|\s)全部/.test(raw),z=zoneIn(raw),city=null;
  raw=raw.replace(/^全部\s*/,'');
@@ -2418,6 +2466,7 @@ function catalogQuery(q,P){
  if(!groups.length&&!z&&!city&&/^澎湖(?:縣)?/.test(text)){
   var bare=text.replace(/^澎湖(?:縣)?\s*/,'');if(!categoryRows(text).length){var near=categoryRows(bare);if(near.length&&!(D.gov||[]).concat(D.shop||[],D.spot||[],D.food||[],D.temple||[]).some(function(o){return nrm(nameOf(o))===nrm(text)})){text=bare;groups=near}}
  }
+ if(!groups.length&&!z&&!city){var scoped=catalogAreaMatch(topic);if(scoped)return catalogScoped(scoped,P,phrase.list)}
  if(!groups.length||!text||(!phrase.list&&!z&&!city&&nrm(raw)===nrm(topic)))return null;
  var zone=z&&z.z,body='',merged=[];
  groups.forEach(function(g){
@@ -2429,13 +2478,12 @@ function catalogQuery(q,P){
  if(!zone&&!city&&!all){var zlist=ZONES.map(function(k){return[k,merged.filter(function(o){return zoneOf(o)===k}).length,k+' '+text+'分布']}).filter(function(a){return a[1]>0});
   if(zlist.length>=2)return{title:title,tag:'共 '+n+' 筆',html:'<div class="hint">共 '+n+' 筆，點要查詢的區域：</div>'+pickTable(['查詢區域','筆數'],zlist.concat([['全部',n,'全部 '+text+'分布']]))}
  }
- groups.forEach(function(g){if(!g.rows.length)return;
-  var L=byArea(g.rows,g.ty),def=SPEC[g.ty];body+=resultCategory(g.ty,L.length+' 筆',g.c)+(g.k==='gov'?govResultTable(L):g.ty==='廟宇'?templeListTable(L,g.c):areaTable(g.ty,L,def.h,def.r,g.c))
- });
+ body=catalogCards(groups,false);
  return{title:title,tag:tag,html:body}
 }
-function multiPlacePlan(rest){
- var src=String(rest||'').replace(/以及|[和與跟及、，,／/]/g,' ').replace(/\s*分別\s*/g,' '),pieces=listPhrase(src).topic.split(/\s+/).filter(Boolean);if(pieces.length<2)return null;
+function multiPlacePlan(rest,minimum){
+ minimum=minimum||2;
+ var src=String(rest||'').replace(/以及|[和與跟及、，,／/]/g,' ').replace(/\s*分別\s*/g,' '),pieces=listPhrase(src).topic.split(/\s+/).filter(Boolean);if(pieces.length<minimum)return null;
  var groups=TYO.map(function(ty){return {ty:ty,k:TY[ty].k,c:TY[ty].c,u:TY[ty].u}}).concat({ty:'公務單位',k:'gov',c:GOV_RESULT_COLOR,u:'筆'}),city=Object.create(null),vils=Object.create(null),seen=Object.create(null);
  function noSuffix(t){return t.replace(/[村里]$/,'')}
  REG.forEach(function(n){city[n]=n;city[n+(n==='馬公'?'市':'鄉')]=n});
@@ -2453,7 +2501,7 @@ function multiPlacePlan(rest){
   if(BIZ_MEALS[w]){meal=w;return}
   terms.push(w)
  });
- if(areas.length<2)return null;
+ if(areas.length<minimum)return null;
  if(meal&&kinds.indexOf('美食')<0)kinds.push('美食');
  function inArea(o,g,a){var r=regOf(o);if(a.c)return r.slice(0,2)===a.c;var x=resultArea(g.ty,o);return !!r&&x.indexOf(r+'-')===0&&noSuffix(x.slice(r.length+1))===a.v}
  return {groups:groups,areas:areas,terms:terms,kinds:kinds,meal:meal,inArea:inArea}
@@ -2470,8 +2518,7 @@ function multiPlaceQuery(rest,P){
    if(g.ty==='美食')rows=rows.map(function(o){return bizShopFor(o,{key:P.key||selKey(),days:P.key?P.days:1,time:P.time,meal:plan.meal})}).filter(Boolean);
    if(!rows.length)return '';rows=byArea(rows,g.ty);
    var table=g.k==='gov'?govResultTable(rows):g.ty==='廟宇'?templeListTable(rows,g.c):areaTable(g.ty,rows,SPEC[g.ty].h,SPEC[g.ty].r,g.c);
-   var title=resultCategory(g.ty,rows.length+' '+g.u,g.c).replace('</h3>','<label class="mxcat-check" hidden><input type="checkbox" data-mx-kind aria-label="勾選本區'+esc(g.ty)+'全部資料"><span>整組</span></label></h3>');
-   return '<div data-mx-category>'+title+table+'</div>';
+   return catalogGroupBlock(g.ty,rows.length+' '+g.u,g.c,table,true);
   }).join('');
   return '<section class="multi-place-result" data-place-area="'+esc(a.name)+'"><h3>'+esc(a.name)+'</h3>'+(blocks||'<div class="hint">這個地區沒有符合條件的資料。</div>')+'</section>'
  }).join('');
@@ -2510,9 +2557,9 @@ function ask(raw,driveQuery){var q=raw.trim();if(!q){$('vx').onclick();return}if
  if(has(/潮汐|退潮|漲潮|乾潮|滿潮|潮位/)&&!has(/分海|合海|摩西|奎壁/)){var k1=P.key||now().key,tp=null;[['馬公',/馬公/],['西嶼',/西嶼|池西/],['白沙',/白沙/],['七美',/七美/],['湖西',/湖西/],['望安',/望安/]].forEach(function(x){if(!tp&&x[1].test(q))tp=x[0]});if(tp)tideShow(tp,k1);else tidePick(k1);return}
  if(has(/分海|合海|潮汐|退潮|漲潮|乾潮|滿潮|摩西|奎壁/)){var k=P.key||now().key;viewTide(k,P.key?P.days:0);return}
  if(SHQ){viewShip(q,P);return}
+ var catalog=catalogQuery(q,P);if(catalog){show(catalog.title,catalog.html,catalog.tag);driveTail(cloudTk);return}
  var multiPlace=multiPlaceQuery(P.rest,P);
  if(multiPlace){show('查詢結果',multiPlace.html,multiPlace.tag);driveTail(cloudTk);return}
- var catalog=catalogQuery(q,P);if(catalog){show(catalog.title,catalog.html,catalog.tag);driveTail(cloudTk);return}
  var fc=flightCode(q);if(fc){viewFlightNo(fc);return}
  var tr=q.replace(/\s/g,'').match(/^(\d{1,2})[:：](\d{2})(?:-|~|～|到|至)(\d{1,2})[:：](\d{2})$/);if(tr&&+tr[1]<24&&+tr[3]<24&&+tr[2]<60&&+tr[4]<60){viewFlightsAt(p2(+tr[1])+':'+tr[2],p2(+tr[3])+':'+tr[4]);return}
  var tm1=q.replace(/\s/g,'').match(/^(\d{1,2})[:：](\d{2})$/);if(tm1&&+tm1[1]<24&&+tm1[2]<60){var c0=+tm1[1]*60+(+tm1[2]),f0=Math.max(0,c0-30),t0=Math.min(1439,c0+30);viewFlightsAt(p2(Math.floor(f0/60))+':'+p2(f0%60),p2(Math.floor(t0/60))+':'+p2(t0%60));return}
