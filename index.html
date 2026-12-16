@@ -2470,13 +2470,13 @@ function catalogQuery(q,P){
  if(!groups.length||!text||(!phrase.list&&!z&&!city&&nrm(raw)===nrm(topic)))return null;
  var zone=z&&z.z,body='',merged=[];
  groups.forEach(function(g){
-  g.rows=g.rows.filter(function(o){return (!city||regOf(o).slice(0,2)===city)&&(!zone||zoneOf(o)===zone)});
+  g.rows=g.rows.filter(function(o){return (!city||regOf(o).slice(0,2)===city)&&zoneAllows(zone,o)});
   if(g.ty==='美食'||g.k==='shop'&&(P.key||P.time)){var op={key:P.key||selKey(),days:P.key?P.days:1,time:P.time,meal:bizMeal(text)};g.rows=g.rows.map(function(o){return bizShopFor(o,op)}).filter(Boolean)}
   merged=merged.concat(g.rows)
  });
  var n=merged.length,title=text+'分布',tag=(zone||'')+(n?' 共 '+n+' 筆':'');if(!n)return{title:title,tag:tag,html:'<div class="hint">這個區域沒有符合的資料。</div>'};
- if(!zone&&!city&&!all){var zlist=ZONES.map(function(k){return[k,merged.filter(function(o){return zoneOf(o)===k}).length,k+' '+text+'分布']}).filter(function(a){return a[1]>0});
-  if(zlist.length>=2)return{title:title,tag:'共 '+n+' 筆',html:'<div class="hint">共 '+n+' 筆，點要查詢的區域：</div>'+pickTable(['查詢區域','筆數'],zlist.concat([['全部',n,'全部 '+text+'分布']]))}
+ if((!zone||zone==='離島')&&!city&&!all){var zlist=(zone==='離島'?ISLAND_ZONES:ZONES).map(function(k){return[k,merged.filter(function(o){return zoneOf(o)===k}).length,k+' '+text+'分布']}).filter(function(a){return a[1]>0});
+  if(zlist.length>=2)return{title:title,tag:'共 '+n+' 筆',html:'<div class="hint">共 '+n+' 筆，點要查詢的區域：</div>'+pickTable(['查詢區域','筆數'],zlist.concat([['全部',n,'全部 '+(zone==='離島'?'離島 ':'')+text+'分布']]))}
  }
  body=catalogCards(groups,false);
  return{title:title,tag:tag,html:body}
@@ -2524,10 +2524,11 @@ function multiPlaceQuery(rest,P){
  }).join('');
  return {html:html,tag:plan.areas.map(function(a){return a.name}).join('、')}
 }
+var ZONE_FOOD=/吃|美食|餐|早餐|午餐|晚餐|宵夜|小吃|咖啡|飲料|冰|火鍋|海鮮|麵|飯|甜點|餐廳/;
 function ask(raw,driveQuery){var q=raw.trim();if(!q){$('vx').onclick();return}if(remAction(q))return;
  var cloudTk=Array.isArray(driveQuery)?driveQuery:cloudKeywords(q);
  var P=parseDate(q),r=P.rest,has=function(re){return re.test(q)},reg=null,cty=null;
- QZONE=null;var ZQ=zoneIn(q);if(ZQ&&/景點|美食|吃|廟|宮|店|好玩|玩|逛|小吃|早餐|午餐|晚餐|宵夜|咖啡|全部|元宵|活動|乞龜/.test(q.replace(ZQ.t,''))){QZONE=ZQ.z;r=r.replace(ZQ.t,' ')}
+ QZONE=null;var ZQ=zoneIn(P.rest);if(ZQ&&(ZQ.common||ZONE_FOOD.test(r.replace(ZQ.t,''))||/景點|廟|宮|店|好玩|玩|逛|全部|元宵|活動|乞龜/.test(r.replace(ZQ.t,'')))){QZONE=ZQ.z;r=r.replace(ZQ.t,' ')}
  var r0=r,qR=QZONE?q.replace(ZQ.t,' '):q;REG.forEach(function(x){if(!reg&&qR.indexOf(x)>=0){reg=x;r=r.replace(new RegExp(x+'(?:市區|市|鄉)?'),' ')}});CITY.forEach(function(x){if(!cty&&q.indexOf(x[0])>=0){cty=x[1];r=r.replace(x[0],' ')}});
  r=r.replace(/(?:^|\s)(?:市區|市內|鄉內|市|鄉)(?=\s|$)/g,' ');
  if(wantUpdate(q)){doUpdate();return}
@@ -2571,7 +2572,7 @@ function ask(raw,driveQuery){var q=raw.trim();if(!q){$('vx').onclick();return}if
   if(!ytk.length){show(QZONE?QZONE+' 元宵活動':/全部/.test(q)?'全部 元宵活動':'元宵活動',lanHtml(reg,/全部/.test(q)),reg||'');return}}
  /* 電影、偶像劇、影集的拍攝場景：作品名稱列該作品地點，沒指定列作品 */
  if(isFilmAsk(q)&&!has(/吃|美食|餐廳/)){var FR=filmHtml(q,reg);show(FR.title,FR.html,FR.tag);driveTail(cloudTk);return}
- if(has(/吃|美食|餐|早餐|午餐|晚餐|宵夜|小吃|咖啡|飲料|冰|火鍋|海鮮|麵|飯|甜點|餐廳/)){var fT=function(x){return ntoks(x.replace(/美食|好吃|吃/g,' '))},tk=fT(r);var PF=placeSearch({q:q,tk:tk,tk0:fT(r0),reg:reg,force:'美食',biz:{key:P.key||selKey(),days:P.key?P.days:1,time:P.time,meal:bizMeal(q)}});
+ if(has(ZONE_FOOD)){var fT=function(x){return ntoks(x.replace(/美食|好吃|吃/g,' '))},tk=fT(r);var PF=placeSearch({q:q,tk:tk,tk0:fT(r0),reg:reg,force:'美食',biz:{key:P.key||selKey(),days:P.key?P.days:1,time:P.time,meal:bizMeal(q)}});
   if(PF||!tk.length){if(PF)showPlace(PF);else show('美食','<div class="hint">找不到符合的店家</div>',reg||'');driveTail(cloudTk);return}}
  if(has(/廟|宮|殿|寺|主祀|拜拜|乞龜/)){var tT=function(x){return ntoks(x.replace(/廟宇|拜拜|祭拜|參拜|供奉|奉祀|主祀|主神|拜(?=\S)|(?:^|\s)廟(?=\s|$)|的廟|宮廟|寺廟/g,' '))},tk2=tT(r);var PT=placeSearch({q:q,tk:tk2,tk0:tT(r0),reg:reg,force:'廟宇'});if(PT||!tk2.length){if(PT)showPlace(PT);else show('廟宇','<div class="hint">找不到符合的廟宇</div>',reg||'');driveTail(cloudTk);return}}
  if(has(/帶傘|雨傘|撐傘|天氣|下雨|降雨|雨|溫度|氣溫|幾度|冷|熱|颳風|風大|風速|晴|陰|風浪|浪高|浪大/)){var wt=null;WXT.forEach(function(x){if(!wt&&q.indexOf(x[0])>=0)wt=x[0]});if(!wt&&/澎南|風櫃|山水|嵵裡/.test(q))wt='馬公';if(wxRainAsked(q)){wxRainPage(q,P,wt);return}if(/這週|本週|這周|本周|這禮拜|這星期|一週|一周|一星期|這幾天|最近幾天|未來|接下來|七天|7天|一個禮拜/.test(q)){wxDays(wt||'');return}viewWx(P.key,P.days,wt);return}
@@ -2584,7 +2585,7 @@ function ask(raw,driveQuery){var q=raw.trim();if(!q){$('vx').onclick();return}if
   if(!(cat||P.key)&&tk4.length&&!itemsIn(from,days+365,tk4,null).length){}else{
   show(cat||'近期資訊',(days==1?'<h3>'+dlab(from)+'</h3>':'<h3>'+dayWord(from)+'起 '+days+' 天</h3>')+(cat=='節日'?festOrNext(from,days):itemsOrNext(from,days,tk4,cat,cat=='搶票'&&has(/機票|機位|飛/)?/澎湖輪|船/:null)),'');return}}
  /* 其他查詢：先找地點（美食、景點、廟宇、其他店家），找不到才查之後的活動，再找其他資料與雲端檔案 */
- var oth=/其他店家/.test(q)?'其他店家':null,tk5=ntoks(r.replace(/其他店家/g,' ')).filter(function(w){return w!='全部'});if(!tk5.length&&!reg){if(cloudTk.length)withDrive(cloudTk,'',q);else showHelp();return}
+ var oth=/其他店家/.test(q)?'其他店家':null,tk5=ntoks(r.replace(/其他店家/g,' ')).filter(function(w){return w!='全部'});if(!tk5.length&&!reg&&!QZONE){if(cloudTk.length)withDrive(cloudTk,'',q);else showHelp();return}
  var PR=placeSearch({q:q,tk:tk5,tk0:ntoks(r0.replace(/其他店家/g,' ')),reg:reg,force:oth,biz:{key:P.key||selKey(),days:P.key?P.days:1,time:P.time,meal:bizMeal(q)}});if(PR){showPlace(PR);driveTail(cloudTk);return}
  if(!tk5.length){show(reg,'<div class="hint">'+reg+'目前沒有資料</div>','');driveTail(cloudTk);return}
  var h='',A=actSearch(tk5);if(A.length)h+='<h3>之後的活動・提醒</h3>'+itemRows(A);
@@ -4213,7 +4214,11 @@ function zoneOf(o){var r=regOf(o),v=clean(o['區域(村里)']),a=v+' '+clean(o['
  if(r=='馬公市'){var t=v||a;if(/桶盤|虎井/.test(t))return'馬公離島';if(PN_V.some(function(w){return t.indexOf(w)>=0}))return'澎南南環島';return'馬公市（市區、郊區）'}return''}
 /* 查詢字裡有寫九區的名稱（或常見講法）就只查那一區 */
 var ZONE_RE=[['馬公市（市區、郊區）',/馬公市（市區、郊區）|馬公市\(市區、郊區\)|馬公(?:的)?市區|馬公(?:的)?郊區/],['澎南南環島',/澎南南環島|澎南|南環島?/],['湖西東環島',/湖西東環島|東環島?/],['北環島（白沙）',/北環島（白沙）|北環島\(白沙\)|北環(?:島)?的?白沙/],['北環島（西嶼）',/北環島（西嶼）|北環島\(西嶼\)|北環(?:島)?的?西嶼/],['白沙離島',/白沙離島/],['馬公離島',/馬公離島/]];
-function zoneIn(q){for(var i=0;i<ZONE_RE.length;i++){var m=q.match(ZONE_RE[i][1]);if(m)return{z:ZONE_RE[i][0],t:m[0]}}return null}
+var ISLAND_ZONES=['白沙離島','馬公離島','望安','七美'];
+var ZONE_COMMON={'市區':'馬公市（市區、郊區）','離島':'離島'};
+function zoneAllows(z,o){if(!z)return true;var a=zoneOf(o);return z==='離島'?ISLAND_ZONES.indexOf(a)>=0:a===z}
+function zoneIn(q){for(var i=0;i<ZONE_RE.length;i++){var m=q.match(ZONE_RE[i][1]);if(m)return{z:ZONE_RE[i][0],t:m[0]}}
+ var w=tokens(q).join(' ').match(/(?:^|\s)(市區|離島)/);return w?{z:ZONE_COMMON[w[1]],t:w[1],common:true}:null}
 function byArea(L,ty){return L.slice().sort(function(a,b){var ra=R_ORD.indexOf(regOf(a)),rb=R_ORD.indexOf(regOf(b));if(ra<0)ra=9;if(rb<0)rb=9;return ra-rb||resultArea(ty,a).localeCompare(resultArea(ty,b))||nameOf(a).localeCompare(nameOf(b))})}
 var VILS=null;function vilSet(){if(VILS)return VILS;VILS={};['spot','temple','shop','gov'].forEach(function(k){(D[k]||[]).forEach(function(o){var v=clean(o['區域(村里)']);if(v){VILS[v]=1;var b=v.replace(/[里村]$/,'');if(b.length>=2)VILS[b]=1}})});return VILS}
 function isVilTok(w){return!!vilSet()[w]}
@@ -4398,7 +4403,7 @@ function placeSearch(o){var q=o.q,all=/全部/.test(q),tk=(o.tk||[]).filter(func
  if(byVillage)all=true;
  var vil=byVillage||tk.some(isVilTok),G=[];
  var giftQ=/伴手禮|名產|特產|水果|黑糖糕|鹹餅/.test(o.q||'');
- (o.force?[o.force]:TYO).forEach(function(ty){var L=(D[TY[ty].k]||[]).filter(function(x){return nameOf(x)&&(ty!='美食'||giftQ||foodOk(x))&&(!isl||!onIsland(x))&&(!reg||String(x['區域(鄉市)']||'').indexOf(reg)>=0)&&(!QZONE||zoneOf(x)==QZONE)});
+ (o.force?[o.force]:TYO).forEach(function(ty){var L=(D[TY[ty].k]||[]).filter(function(x){return nameOf(x)&&(ty!='美食'||giftQ||foodOk(x))&&(!isl||!onIsland(x))&&(!reg||String(x['區域(鄉市)']||'').indexOf(reg)>=0)&&zoneAllows(QZONE,x)});
   if(!tk.length){if((reg||o.force||QZONE)&&L.length)G.push({ty:ty,L:L,t:0});return}
   if(byVillage){var vl=L.filter(function(x){return atVillage(x,ty)});if(vl.length)G.push({ty:ty,L:vl,t:2});return}
   var R=pickQ(L,tk,tk0,reg,99999),dw0=ty=='廟宇'?tk.filter(isDeiWord):[];
@@ -4422,8 +4427,8 @@ function placeSearch(o){var q=o.q,all=/全部/.test(q),tk=(o.tk||[]).filter(func
  if(G.length>1&&!o.force&&!reg&&!vil){var mx=Math.max.apply(null,G.map(function(g){return g.L.length}));G=G.filter(function(g){return g.L.length==mx})}
  var total=G.reduce(function(n,g){return n+g.L.length},0),qq=q.replace(/全部/g,' ').replace(/\s+/g,' ').trim();
  if(!all&&G.length>1&&total>PICK_MIN)return{title:qq,tag:'共 '+total+' 筆',n:total,html:'<div class="hint">共 '+total+' 筆，點要查詢的類別：</div>'+pickTable(['查詢類別','筆數'],G.map(function(g){return[g.ty,g.L.length,qq+' '+g.ty]}).concat([['全部',total,'全部 '+qq]]))};
- if(!all&&!QZONE&&total>PICK_MIN){var U=[];G.forEach(function(g){U=U.concat(g.L)});
-  var qz=qq.replace(new RegExp(REG.join('|')+'(?:市區|市|鄉)?','g'),' ').replace(/\s+/g,' ').trim(),rows=[];ZONES.forEach(function(lb){var n=U.filter(function(x){return zoneOf(x)==lb}).length;if(n)rows.push([lb,n,lb+' '+qz])});
+ if(!all&&(!QZONE||QZONE==='離島')&&total>PICK_MIN){var U=[];G.forEach(function(g){U=U.concat(g.L)});
+  var qz=(QZONE==='離島'?qq.replace('離島',' '):qq).replace(new RegExp(REG.join('|')+'(?:市區|市|鄉)?','g'),' ').replace(/\s+/g,' ').trim(),rows=[];ZONES.forEach(function(lb){var n=U.filter(function(x){return zoneOf(x)==lb}).length;if(n)rows.push([lb,n,lb+' '+qz])});
   if(rows.length>=2)return{title:qq,tag:'共 '+total+' 筆',n:total,html:'<div class="hint">共 '+total+' 筆，點要查詢的區域：</div>'+pickTable(['查詢區域','筆數'],rows.concat([['全部',total,'全部 '+qq]]))}}
  /* 查神明：廟宇表格 */
  var dw=tk.filter(isDeiWord);
@@ -4457,7 +4462,7 @@ function itemDetail(x){var cc=deepDataPair((CATC[x.cat]||CATC['提醒'])[0]),f=[
 function actSearch(tk){var itx=itxS;return ITEMS.filter(function(x){return x.date>=now().key&&allIn(itx(x),tk)})}
 /* ---- 元宵：之後還沒結束的廟宇元宵活動，區域分組表格；點廟名看完整元宵資訊和照片 ---- */
 function lanTemples(reg){return(D.temple||[]).filter(function(o){return lanOn(o)&&(!reg||String(o['區域(鄉市)']||'').indexOf(reg)>=0)})}
-function lanHtml(reg,all){var T=byArea(lanTemples(reg).filter(function(o){return!QZONE||zoneOf(o)==QZONE})),tk0=now().key,YI=ITEMS.filter(function(x){return x.date>=tk0&&/元宵/.test(x.title+' '+x.det.map(function(e){return e[1]}).join(' '))});
+function lanHtml(reg,all){var T=byArea(lanTemples(reg).filter(function(o){return zoneAllows(QZONE,o)})),tk0=now().key,YI=ITEMS.filter(function(x){return x.date>=tk0&&/元宵/.test(x.title+' '+x.det.map(function(e){return e[1]}).join(' '))});
  /* 廟宇多（超過 20 間）又沒指定區域：先列九區與間數，點一區再列那一區的廟宇 */
  if(!all&&!QZONE&&T.length>PICK_MIN){var rows=[],sf=reg?reg+' ':'';ZONES.forEach(function(z){var n=T.filter(function(o){return zoneOf(o)==z}).length;if(n)rows.push([z,n,z+' 元宵活動'])});
   if(rows.length>=2)return'<div class="rtl">'+rtChip('lan',reg||'')+'</div>'+(YI.length?'<h3>元宵活動日期</h3>'+itemRows(YI):'')+'<h3>參加元宵的廟宇（'+T.length+' 間），點要查詢的區域</h3>'+pickTable(['查詢區域','間數'],rows.concat([['全部',T.length,'全部 '+sf+'元宵活動']]))}
