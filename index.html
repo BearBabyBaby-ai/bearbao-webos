@@ -4099,18 +4099,22 @@ function villagePaint(area){
  var tones=[145,30,195,245,175,48,212,262],h=tones[hash%tones.length]+((hash>>>12)%15)-7,sat=40+((hash>>>24)%17),tone=function(l){return 'hsl('+h+','+sat+'%,'+l+'%)'};
  return [tone(21),tone(29),tone(14)]
 }
-function areaTable(ty,L,head,row){var food=ty==='美食',g=[],last=null;L.forEach(function(o){var a=resultArea(ty,o),unknown=food&&(!a||a===regOf(o));if(unknown||a!==last){g.push({a:a,neutral:unknown,L:[]});last=unknown?null:a}g[g.length-1].L.push(o)});
- if(MOB){return'<div class="agl'+(food?' food-groups':'')+'">'+g.map(function(x){var c=villagePaint(x.neutral?'':x.a);return'<div class="ag"><div class="agh" style="background:'+c[2]+'">'+esc(x.a||'—')+'</div>'+x.L.map(function(o,k){var r=row(o);return'<div class="agr" data-ri="'+rwi(ty,o)+'" style="background:'+c[k%2]+'"><div class="nm">'+esc(r[0])+'</div>'+(r.length>1?'<div class="sm">'+r.slice(1).map(function(v,k){return v?'<span'+(food?' data-food-col="'+FOOD_COL[k+2]+'"':'')+'><i>'+esc(head[k+2])+'</i>'+(food&&FOOD_COL[k+2]==='tel'?foodPhone(v):esc(v))+'</span>':''}).join('')+'</div>':'')+'</div>'}).join('')+'</div>'}).join('')+'</div>'}
+function titlePaint(titleColor){var m=String(titleColor||'').match(/^#([a-f0-9]{6})$/i);if(!m)return null;
+ var base=m[1].match(/../g).map(function(x){return parseInt(x,16)});
+ return [.58,.78,.42].map(function(k){return '#'+base.map(function(v){return Math.round(v*k).toString(16).padStart(2,'0')}).join('')})
+}
+function areaTable(ty,L,head,row,titleColor){var categoryPaint=titlePaint(titleColor);var food=ty==='美食',g=[],last=null;L.forEach(function(o){var a=resultArea(ty,o),unknown=food&&(!a||a===regOf(o));if(unknown||a!==last){g.push({a:a,neutral:unknown,L:[]});last=unknown?null:a}g[g.length-1].L.push(o)});
+ if(MOB){return'<div class="agl'+(food?' food-groups':'')+'">'+g.map(function(x){var c=categoryPaint||villagePaint(x.neutral?'':x.a);return'<div class="ag"><div class="agh" style="background:'+c[2]+'">'+esc(x.a||'—')+'</div>'+x.L.map(function(o,k){var r=row(o);return'<div class="agr" data-ri="'+rwi(ty,o)+'" style="background:'+c[k%2]+'"><div class="nm">'+esc(r[0])+'</div>'+(r.length>1?'<div class="sm">'+r.slice(1).map(function(v,k){return v?'<span'+(food?' data-food-col="'+FOOD_COL[k+2]+'"':'')+'><i>'+esc(head[k+2])+'</i>'+(food&&FOOD_COL[k+2]==='tel'?foodPhone(v):esc(v))+'</span>':''}).join('')+'</div>':'')+'</div>'}).join('')+'</div>'}).join('')+'</div>'}
  var h='<table class="at area-results'+(food?' food-results':'')+'" data-mf="1"><tr>'+head.map(function(x,i){return'<th'+(food?' data-food-col="'+FOOD_COL[i]+'"':'')+'>'+esc(x)+'</th>'}).join('')+'</tr>';
- g.forEach(function(x){var c=villagePaint(x.neutral?'':x.a);x.L.forEach(function(o,k){var r=row(o);h+='<tr data-ri="'+rwi(ty,o)+'">'+(k?'':'<td class="ar" rowspan="'+x.L.length+'" style="background:'+c[2]+'">'+esc(x.a||'—')+'</td>')+r.map(function(v,j){var id=FOOD_COL[j+1];return'<td'+(j?'':' class="nm"')+(food?' data-food-col="'+id+'"':'')+' style="background:'+c[k%2]+'"'+'>'+(food&&id==='tel'?foodPhone(v||'—'):esc(v||'—'))+'</td>'}).join('')+'</tr>'})});return h+'</table>'}
+ g.forEach(function(x){var c=categoryPaint||villagePaint(x.neutral?'':x.a);x.L.forEach(function(o,k){var r=row(o);h+='<tr data-ri="'+rwi(ty,o)+'">'+(k?'':'<td class="ar" rowspan="'+x.L.length+'" style="background:'+c[2]+'">'+esc(x.a||'—')+'</td>')+r.map(function(v,j){var id=FOOD_COL[j+1];return'<td'+(j?'':' class="nm"')+(food?' data-food-col="'+id+'"':'')+' style="background:'+c[k%2]+'"'+'>'+(food&&id==='tel'?foodPhone(v||'—'):esc(v||'—'))+'</td>'}).join('')+'</tr>'})});return h+'</table>'}
 var SPEC={'美食':{h:['區域','店名','推薦菜色','營業時間','電話','地址'],r:function(o){return[cv(o['名稱']),cv(o['推薦菜色／行程'])||cv(o['代表餐食／服務']),cv(o['營業時間']),cv(o['電話']),cv(o['地址'])]}},
  '景點':{h:['區域','景點名稱','類別'],r:function(o){return[cv(o['景點名稱']),cv(o['次類別'])||cv(o['主類別'])]}},
  '廟宇':{h:['區域','廟宇名稱','主祀','地址','電話'],r:function(o){return[cv(o['廟宇名稱']),cv(o['主祀']),cv(o['地址']),cv(o['電話'])]}},
  '其他店家':{h:['區域','名稱','營業時間','地址','電話'],r:function(o){return[nameOf(o),cv(o['營業時間']),cv(o['地址']),cv(o['電話'])]}}};
-function templeListTable(list){
+function templeListTable(list,titleColor){
  var def=SPEC['廟宇'];
- if(!list.some(templeEventDate))return areaTable('廟宇',list,def.h,def.r);
- return areaTable('廟宇',list,def.h.concat('元宵活動日期'),function(o){return def.r(o).concat(templeEventDate(o))})
+ if(!list.some(templeEventDate))return areaTable('廟宇',list,def.h,def.r,titleColor);
+ return areaTable('廟宇',list,def.h.concat('元宵活動日期'),function(o){return def.r(o).concat(templeEventDate(o))},titleColor)
 }
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 function pickTable(head,rows){return'<table class="pk" data-mf="1"><tr><th>'+head[0]+'</th><th>'+head[1]+'</th></tr>'+rows.map(function(r,i){var c=AREA_BG[i%AREA_BG.length];return'<tr data-q="'+esc(r[2])+'"><td style="background:'+c[1]+'">'+esc(r[0])+'</td><td style="background:'+c[0]+'">'+esc(r[1])+'</td></tr>'}).join('')+'</table>'}
@@ -4263,7 +4267,9 @@ function placeSearch(o){var q=o.q,all=/全部/.test(q),tk=(o.tk||[]).filter(func
   return{title:nameOf(x1),tag:g1.ty+'・'+areaOf(x1),n:1,one:[g1.ty,x1],html:tierHint(g1.t,tk)+detailHtml(g1.ty,x1)}}
  var h='';G.forEach(function(g){var L=g.L,more='';
   if(g.ty=='美食'&&L.length>7&&!all){L=shuffle(L).slice(0,7);more='<div class="hint">共 '+g.L.length+' 家，隨機列出 7 家　<span class="chip" data-q="'+esc('全部 '+qq)+'">列出全部</span><span class="chip" data-q="'+esc(qq)+'">換一批</span></div>'}
-  L=byArea(L,g.ty);if(G.length>1)h+='<h3 class="th" style="background:'+TY[g.ty].c+'">'+g.ty+(g.ty=='美食'?'':' '+L.length+' '+TY[g.ty].u)+'</h3>';h+=more+(g.ty==='廟宇'?templeListTable(L):areaTable(g.ty,L,SPEC[g.ty].h,SPEC[g.ty].r))});
+  L=byArea(L,g.ty);var titleColor=G.length>1?TY[g.ty].c:null;
+  if(titleColor)h+='<h3 class="th" style="background:'+titleColor+'">'+g.ty+(g.ty=='美食'?'':' '+L.length+' '+TY[g.ty].u)+'</h3>';
+  h+=more+(g.ty==='廟宇'?templeListTable(L,titleColor):areaTable(g.ty,L,SPEC[g.ty].h,SPEC[g.ty].r,titleColor))});
  return{title:qq,tag:G.length==1&&G[0].ty!='美食'?G[0].L.length+' '+TY[G[0].ty].u:'',n:total,html:tierHint(Math.max.apply(null,G.map(function(g){return g.t})),tk)+h}}
 /* 名稱加屬性（電話、地址、營業時間、主祀…）：只回那一項 */
 function attrOf(q,ty){var A=[[/電話|號碼|聯絡/,['電話']],[/地址|位置|定位|在哪|哪裡|哪邊|怎麼(?:去|走|到)|如何(?:去|前往|到)|前往|導航|地圖/,['區域','地址'],1],[/營業|幾點開|開到幾點|開門|關門|公休|休息|有開/,['營業時間']],[/主祀|拜什麼|拜啥|供奉|主神/,['主祀']],[/傳說/,['傳說']],[/史蹟|歷史|由來/,['廟宇史蹟']],[/推薦菜|招牌|必點|菜色/,['推薦菜色','代表餐食']],[/劇中|場景/,['劇中場景']]],f=[],m=0;
