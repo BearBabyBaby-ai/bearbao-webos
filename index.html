@@ -160,7 +160,7 @@ td{padding:11px 14px;white-space:nowrap;font-weight:400}
 .ph .x{margin-left:8px;height:30px;padding:0 16px;border-radius:15px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;font-size:15px;font-weight:400;cursor:pointer;white-space:nowrap;font-family:inherit}
 .ph .x:hover{background:rgba(255,255,255,.2)}
 #vtag:empty{display:none}
-.vcontext{display:inline-flex;align-items:center;gap:.42em;min-width:0;flex-wrap:wrap;font-size:clamp(12px,1.4vw,20px);letter-spacing:0}.vcontext[hidden]{display:none}.vcontext{background:#243952;color:#fff;padding:.12em .42em;border-radius:.35em}.vcontext :is(.vc-date,.vc-lunar,.vc-rise,.vc-set,.vc-sep){color:inherit;white-space:nowrap}.vcontext .vc-sep{color:#8799b1;font-weight:400}
+.vcontext{display:inline-flex;align-items:center;gap:.42em;min-width:0;flex-wrap:wrap;font-size:clamp(12px,1.4vw,20px);letter-spacing:0}.vcontext[hidden]{display:none}.vcontext .vc-date{color:#a9daff}.vcontext .vc-lunar{color:#c4edb1}.vcontext .vc-rise{color:#ffb774}.vcontext .vc-set{color:#adbad5}.vcontext .vc-sep{color:#8799b1;font-weight:400}
 #dv{position:absolute;left:0;right:0;top:46px;bottom:0;overflow-y:auto}
 #dv::-webkit-scrollbar{width:7px}#dv::-webkit-scrollbar-thumb{background:rgba(96,170,250,.45);border-radius:4px}#dv{scrollbar-width:thin;scrollbar-color:rgba(96,170,250,.45) transparent}
 #dv iframe{position:absolute;inset:0 10px 10px 10px;width:calc(100% - 20px);height:calc(100% - 10px);border:0;border-radius:12px;background:#fff}
@@ -1179,8 +1179,8 @@ html.m #ntfbox{right:10px;left:10px;bottom:auto;top:10px;width:auto}
 @media(max-width:799px){.hmi:has(.hmrem-action){flex-wrap:wrap}.hmi:has(.hmrem-action) .hmx{min-width:6em}}
 
 /* 首頁、元宵路線、分類結果與潮汐卡片：不用淡色底。 */
-#dv .hmtab td.hmv,#dv .hmi .hmx,#dv .hmi .hmd,#dv .hmi .hmcd,#dv .hmtab .hmdt,.hmev .hmet,#dv .tpm .hmet{color:#fff}
-#dv .hmtab .hmdi+.hmdi{border-top-color:rgba(255,255,255,.24)}
+#dv .home-pick td.hmv,#dv .res .hmi:not(.home-config-table .hmi) .hmx,#dv .res .hmi:not(.home-config-table .hmi) .hmd,#dv .res .hmi:not(.home-config-table .hmi) .hmcd,#dv .tpm .hmet{color:#fff}
+
 #dv .res table.area-results td,#dv .res .agl .agr,#dv .res .agl .agr .sm i{color:#fff}
 #dv .res .home-lan-section .rs2,#dv .res .home-lan-section .rs2 b,#dv .res .home-lan-section .rs2 small,#dv .res .home-lan-section .home-lan-stop{color:#fff}
 #dv .res .home-lan-section .rst{display:table;padding:4px 9px;background:var(--c);color:#fff;filter:none;border-radius:6px}
@@ -1209,9 +1209,10 @@ html.m #ntfbox{right:10px;left:10px;bottom:auto;top:10px;width:auto}
 #dv .res .rdel:hover{background:#68301a}
 
 /* 配色只依列，不依欄：同一資料列從第一欄到最後一欄同底色。 */
-#dv .hmtab .hmdi{border-radius:6px}
-#dv .hmi .hmt,.tdbox .tpc i,.tpc i{background:transparent!important}
-#dv .res .home-lan-section .rs2 i,#dv .home-lan-detail .lfs>div>span{background:transparent}
+
+#dv .res .hmi:not(.home-config-table .hmi) .hmt,.tdbox .tpc i,.tpc i{background:transparent!important}
+#dv .res .home-lan-section .rs2 i{background:var(--village-ink)}
+#dv .home-lan-detail .lfs>div>span{background:transparent}
 #dv .res table.it tr[data-ii] td,#dv .res table.it tr[data-q] td{background:var(--row-bg,#223e61);color:#fff}
 #dv .tb:not(.it) td:first-child:not(:only-child),#dv .tb.dm td.dd{background:var(--l);color:#fff}
 .m #dv table.mt.mr.tb:not(.it) td:first-child:not(:only-child){background:transparent!important;color:#fff}
@@ -1234,6 +1235,8 @@ html.m #ntfbox{right:10px;left:10px;bottom:auto;top:10px;width:auto}
 
 #dv .tb:is(.t-wxh,.t-wxd) tr.wx-wet{--l:#a61b29}
 .tdc .tdk{background:transparent!important}
+#dv .home-lan-detail .lfs>div:nth-child(even){background:var(--village-alt)}
+#dv .home-lan-detail .lfs>div>span{background:var(--village-ink);color:#fff}
 </style>
 </head>
 <body>
@@ -1463,8 +1466,8 @@ function factView(k,c){if(c=='分海')return viewTide(k,1);if(c=='日出')return
 /* ================= 顯示區預設：第一層大類別（使用者指定 2026/12/14）=================
    重要資訊提醒（今天起 30 天內全列，每種資訊各自顏色，生日加小蛋糕）、收支（本月）、分海（點了顯示分海表）、
    潮汐（點了先選區域再顯示）、日出日落（直接顯示）、免稅卡（照熊寶工作中：輸入航班、離境時間產生免稅卡） */
-var HMC={day:['#d9480f'],rem:['#0c8599'],fin:['#c92a2a'],sea:['#2f9e44'],tide:['#1971c2'],sun:['#a77b00'],card:['#6741d9'],festival:['#a14732'],food:['#886015'],spot:['#23634c'],temple:['#654473']};
-function hmRow(key,name,body,click){var c=deepDataPair(HMC[key][0]);return'<tr'+(click?' data-hm="'+key+'"':'')+' class="hmr'+(click?' hmc':'')+'"><td class="hmk" style="background:'+c[0]+'">'+esc(name)+'</td><td class="hmv" style="background:'+c[1]+'">'+body+'</td></tr>'}
+var HMC={day:['#d9480f','#fff0e6'],rem:['#0c8599','#dcf5f7'],fin:['#c92a2a','#fde0e0'],sea:['#2f9e44','#e3f6e5'],tide:['#1971c2','#dcebfb'],sun:['#a77b00','#fff4cc'],card:['#6741d9','#ece4ff'],festival:['#a14732','#f8e3d8'],food:['#886015','#faedc9'],spot:['#23634c','#e1f1e6'],temple:['#654473','#ede3f3']};
+function hmRow(key,name,body,click){var c=HMC[key];return'<tr'+(click?' data-hm="'+key+'"':'')+' class="hmr'+(click?' hmc':'')+'"><td class="hmk" style="background:'+c[0]+'">'+esc(name)+'</td><td class="hmv" style="background:'+c[1]+'">'+body+'</td></tr>'}
 /* 重要資訊提醒：照熊寶系統（讀重要資訊提醒，排除已完成；多天取最近一天、每年／每月往後推；今天起 30 天內全列，照日期時間排；
    每個類別各自圖示與顏色（生日 🎂、搶票 🎫…），第一格深色白字、其餘同色淺底；右邊倒數：今天、明天、後天、N 天後） */
 var RMC={'繳費':['💳','繳費','#854d0e','#f6ead9'],'證件':['🪪','證件','#6741d9','#ece4ff'],'保險':['🛡️','保險','#0c8599','#dcf5f7'],'車輛保養':['🔧','保養','#1971c2','#dcebfb'],'稅務':['🧾','稅務','#5c940d','#eaf6d7'],
@@ -1476,7 +1479,7 @@ function remList(k,manage){var to=addDays(k,30),L=[];(D.rem||[]).forEach(functio
  return L.sort(function(a,b){return(a.d+(isHM(a.t)?a.t:'')).localeCompare(b.d+(isHM(b.t)?b.t:''))})}
 function remCd(k,d){var n=Math.round((Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8))-Date.UTC(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8)))/864e5);return n===0?'當天':n<0?(-n)+' 天前':n+' 天後'}
 function hmRem(k,omitDay,manage){var L=remList(k,manage),tk=k;if(omitDay){var today=BYDAY[k]||[];L=L.filter(function(x){return x.d!==k||!today.some(function(it){return it.date===x.d&&normT(it.title)===normT(x.x)&&(it.time||'')===(x.t||'')})})}if(!L.length)return'<span class="hmn">'+(BOOT>0?'讀取中…':'30 天內沒有提醒')+'</span>';
- return'<div class="hml">'+L.map(function(x){var c=RMC[x.c],tone=deepDataPair(c[2]);return'<div class="hmi" style="--c:'+tone[0]+';--l:'+tone[1]+'"><span class="hmt">'+c[0]+' '+c[1]+'</span><span class="hmx">'+esc(x.x)+'</span><span class="hmd">'+x.d.slice(5)+'（'+W[wdOf(x.d)]+'）'+(isHM(x.t)&&x.t!='09:00'?' '+x.t:'')+'</span><span class="hmcd">'+remCd(tk,x.d)+'</span>'+(manage&&x.id?'<button type="button" class="itmod hmrem-action" data-rem-edit="'+esc(x.id)+'" data-rem-date="'+esc(x.d)+'">變更</button>':'')+'</div>'}).join('')+'</div>'}
+ return'<div class="hml">'+L.map(function(x){var c=RMC[x.c],tone=omitDay&&!manage?[c[2],c[3]]:deepDataPair(c[2]);return'<div class="hmi" style="--c:'+tone[0]+';--l:'+tone[1]+'"><span class="hmt">'+c[0]+' '+c[1]+'</span><span class="hmx">'+esc(x.x)+'</span><span class="hmd">'+x.d.slice(5)+'（'+W[wdOf(x.d)]+'）'+(isHM(x.t)&&x.t!='09:00'?' '+x.t:'')+'</span><span class="hmcd">'+remCd(tk,x.d)+'</span>'+(manage&&x.id?'<button type="button" class="itmod hmrem-action" data-rem-edit="'+esc(x.id)+'" data-rem-date="'+esc(x.d)+'">變更</button>':'')+'</div>'}).join('')+'</div>'}
 var HMF=0;
 /* 在既有提醒清單操作，沿用底部輸入框及原本的雲端提醒寫入。 */
 function hmManageRem(k){show('重要資訊提醒','<div class="itact"><button type="button" class="itmod" data-rem-add="'+esc(k)+'">＋ 新增提醒</button></div><h3>'+k.slice(5)+'–'+addDays(k,30).slice(5)+' 重要資訊提醒</h3>'+hmRem(k,false,true)+'<div class="hint" data-rem-hint="'+esc(k)+'" aria-live="polite"></div>','30 天')}
@@ -1511,16 +1514,16 @@ function hmFin(k){if(!FIN){if(CONN.pw&&!HMF){HMF=1;finCall('bootstrap',{}).then(
  if(!L.length)return'<span class="hmn">當日沒收支紀錄</span>';
  return'<span class="hmn">'+dn+'　收入 '+si.toLocaleString()+' 元　支出 '+so.toLocaleString()+' 元　共 '+L.length+' 筆</span>'}
 /* 奎壁山分海：緩慢分海、緩慢合海、滿潮、乾潮依時間排在一起，每種各自顏色 */
-var HMEV={'緩慢分海':['#0c8599'],'緩慢合海':['#6741d9'],'滿潮':['#c92a2a'],'乾潮':['#1864ab']};
+var HMEV={'緩慢分海':['#0c8599','#d3f4f7'],'緩慢合海':['#6741d9','#ebe3ff'],'滿潮':['#c92a2a','#ffe0e0'],'乾潮':['#1864ab','#dbeafc']};
 function hmSea(k){var R=tideRows().filter(function(x){return x.date==k}),E=[],seen={},add=function(t,n){if(!isHM(t)||seen[n+t])return;seen[n+t]=1;E.push({t:t,n:n})};
  R.forEach(function(x){add(x.sep,'緩慢分海');add(x.mer,'緩慢合海');if(/滿潮/.test(x.st))add(x.time,'滿潮');else if(/乾潮/.test(x.st))add(x.time,'乾潮')});
  if(!E.length)return'<span class="hmn">沒有資料</span>';E.sort(function(a,b){return a.t.localeCompare(b.t)});
- return'<span class="hmevs">'+E.map(function(e){var c=deepDataPair(HMEV[e.n][0]);return'<span class="hmev"><span class="hmek" style="background:'+c[0]+'">'+e.n+'</span><span class="hmet" style="background:'+c[1]+'">'+e.t+'</span></span>'}).join('')+'</span>'}
+ return'<span class="hmevs">'+E.map(function(e){var c=HMEV[e.n];return'<span class="hmev"><span class="hmek" style="background:'+c[0]+'">'+e.n+'</span><span class="hmet" style="background:'+c[1]+'">'+e.t+'</span></span>'}).join('')+'</span>'}
 /* 潮汐：分海那一列已經是奎壁山，這裡只列可以看的區域，點進去選區域再顯示 */
 function hmTide(k){return'<span class="hmn">'+TPL.join('、')+'　點進去選區域</span>'}
 function hmSun(k){var r=tideRows().filter(function(x){return x.date==k&&(x.rise||x.set)})[0];if(!r)return'<span class="hmn">沒有資料</span>';return'<span class="hmn">日出 '+(r.rise||'—')+'　日沒 '+(r.set||'—')+'</span>'}
 /* 選的那一天有提醒、節日、活動、搶票、生日等，第一列「當天」列出來，點一筆看詳細資料；其他大類別照常列 */
-function hmDay(k,name){var L=BYDAY[k]||[];if(!L.length)return'';return hmRow('day',name,L.map(function(r,i){var c=CATC[r.cat]||CATC['提醒'],lb=r.cat;if(r.row){var c0=clean(r.row['類別'])||'一般',rc=RMC[c0]||RMC[/生日/.test(r.title)?'生日紀念':'一般'];c=[rc[2]];lb=rc[0]+' '+rc[1]}return'<div class="hmdi" data-di="'+i+'" style="background:'+deepDataColor(c[0])+'"><span class="hmtg">'+esc(lb)+'</span><span class="hmdt">'+(isHM(r.time)?r.time:'整天')+'</span><span class="hmdn">'+esc(r.title)+'</span></div>'}).join(''),0)}
+function hmDay(k,name){var L=BYDAY[k]||[];if(!L.length)return'';return hmRow('day',name,L.map(function(r,i){var c=CATC[r.cat]||CATC['提醒'],lb=r.cat;if(r.row){var c0=clean(r.row['類別'])||'一般',rc=RMC[c0]||RMC[/生日/.test(r.title)?'生日紀念':'一般'];c=[rc[2]];lb=rc[0]+' '+rc[1]}return'<div class="hmdi" data-di="'+i+'"><span class="hmtg" style="background:'+c[0]+'">'+esc(lb)+'</span><span class="hmdt">'+(isHM(r.time)?r.time:'整天')+'</span><span class="hmdn">'+esc(r.title)+'</span></div>'}).join(''),0)}
 /* 首頁項目名稱、順序及顯示開關，由既有工作表決定；這裡只登記各入口原有的行為。 */
 var HOME_ROWS={
  day:function(k,n){return hmDay(k,n)},
@@ -1611,13 +1614,13 @@ function homeLanRoutes(){
  }).catch(function(){if(target&&$('dv').contains(target))target.textContent='暫時讀不到元宵路線或廟宇資料，請返回後再試。'})
 }
 function homeLanRoute(route,day){
- var refs=[],color=deepDataColor(LLINE[route.key]||HMC.festival[0]);
+ var refs=[],count=Object.create(null),color=deepDataColor(LLINE[route.key]||HMC.festival[0]);
  var html=(route.theme?'<h3>'+esc(route.theme)+'</h3>':'')+route.secs.map(function(sec){
   return '<div class="rsec home-lan-section" style="--c:'+color+'"><div class="rst">'+esc(sec.title||'沿線站點')+'</div>'+(sec.stops||[]).map(function(stop){
-   var v=lanStop(stop),t=v.t,c=villagePaint((v.o&&areaOf(v.o))||v.area),num=esc(stop.n==null?'':stop.n),name=esc(stop.name||''),sub=esc(v.area||''),detail='';
+   var v=lanStop(stop),t=v.t,k=villageKey((v.o&&areaOf(v.o))||v.area),c=villagePaint(k),j=count[k]||0;count[k]=j+1;var num=esc(stop.n==null?'':stop.n),name=esc(stop.name||''),sub=esc(v.area||''),detail='';
    if(t){var i=refs.push(v)-1;detail='<button type="button" class="home-lan-stop" data-home-temple="'+i+'">'+name+'</button>'+(t.theme?'<small>'+esc(t.theme)+'</small>':'')}
    else detail='<b>'+name+'</b>';
-   return '<div class="rs2'+(t?' kt':'')+'" style="--k:'+color+';--village-bg:'+c[0]+';--village-ink:'+c[1]+'"><i>'+num+'</i><div>'+detail+(sub?'<small>'+sub+'</small>':'')+'</div></div>'
+   return '<div class="rs2'+(t?' kt':'')+'" style="--k:'+color+';--village-bg:'+c[j%2]+';--village-ink:'+c[2]+'"><i>'+num+'</i><div>'+detail+(sub?'<small>'+sub+'</small>':'')+'</div></div>'
   }).join('')+'</div>'
  }).join('');
  show(route.name,html||'<div class="hint">這條路線目前沒有站點資料。</div>','');
@@ -1625,7 +1628,7 @@ function homeLanRoute(route,day){
   var b=e.target.closest&&e.target.closest('[data-home-temple]');if(!b||!area.contains(b))return;
   var v=refs[+b.getAttribute('data-home-temple')];if(!v||!v.t)return;
   var stop=v.s,t=v.t,copy=Object.assign({},v,{hot:!!(day&&(t.actDays||t.days||[]).indexOf(day)>=0)});
-  var c=villagePaint(areaOf(t.o||{})||v.area);show(stop.name,'<div class="home-lan-detail" style="--village-bg:'+c[0]+';--village-ink:'+c[1]+'">'+lanPop(copy,day)+'</div>','廟宇資訊')
+  var c=villagePaint(areaOf(t.o||{})||v.area);show(stop.name,'<div class="home-lan-detail" style="--village-bg:'+c[0]+';--village-alt:'+c[1]+';--village-ink:'+c[2]+'">'+lanPop(copy,day)+'</div>','廟宇資訊')
  })
 }
 function homeFreshRows(k){return load(k).then(objs).then(function(r){D[k]=r;return r})}
@@ -3989,24 +3992,25 @@ function detRows(ty,o){var f=[['區域',areaOf(o)]];
  else f=f.concat([['名稱',nameOf(o)],['類別',o['類別']||o['次類別']||o['主類別']],['營業時間',o['營業時間']||o['服務時間']],['電話',o['電話']],['地址',o['地址']]]);
  return f.filter(function(x){return cv(x[1])})}
 function detailHtml(ty,o){var t=TY[ty],g=areaOf(o),c=g&&t?villagePaint(g):deepDataPair(t?t.c:ty==='電影取景'?'#4a148c':'#1565c0')
- return'<div class="card dc"><div class="t" hidden>'+esc(nameOf(o))+'</div>'+picHtml(o)+'<table class="kt'+(ty==='廟宇'?' temple-info':'')+'" data-mf="1">'+detRows(ty,o).map(function(x){return'<tr><td style="background:'+c[0]+';color:#fff">'+esc(x[0])+'</td><td style="background:'+c[1]+';color:#fff">'+esc(cv(x[1]))+'</td></tr>'}).join('')+'</table>'+linkChips(o)+'</div>'}
+ return'<div class="card dc"><div class="t" hidden>'+esc(nameOf(o))+'</div>'+picHtml(o)+'<table class="kt'+(ty==='廟宇'?' temple-info':'')+'" data-mf="1">'+detRows(ty,o).map(function(x,i){return'<tr><td style="background:'+(c[2]||c[0])+';color:#fff">'+esc(x[0])+'</td><td style="background:'+c[i%2]+';color:#fff">'+esc(cv(x[1]))+'</td></tr>'}).join('')+'</table>'+linkChips(o)+'</div>'}
 function showDetail(ty,o){show(nameOf(o)||ty,detailHtml(ty,o),ty+'・'+areaOf(o))}
 var FOOD_AREA=['#344f5a','#3c603f','#745027','#603d68','#255c58','#725a18','#713e39','#50545a'];
 var FOOD_COL=['area','shop','dish','hours','tel','address'];
 function foodPhone(value){return String(value).split(/(\(?\d{2,4}\)?[ \u00a0‐‑–－-]?\d{3,4}[ \u00a0‐‑–－-]?\d{3,4})/).map(function(v,i){return i%2?'<span class="food-number">'+esc(v)+'</span>':esc(v)}).join('')}
 /* 區域合併格、整列與手機卡片依村里同色。 */
+function villageKey(area){return String(area||'').replace(/[／/－-]/g,'-').replace(/\s+/g,'')}
 function villagePaint(area){
- /* 固定依鄉市與村里的名稱取色，不受查詢順序、手機或桌面影響。 */
- var key=String(area||'').replace(/[／/－-]/g,'-').replace(/\s+/g,'');
- if(!key)return ['#344253','#344253'];
+ /* 同村里固定同一色系：兩個深色內容底，左側標題使用最深一階。 */
+ var key=villageKey(area);
+ if(!key)return ['#26364a','#354961','#1c283a'];
  var hash=2166136261;for(var j=0;j<key.length;j++)hash=Math.imul(hash^key.charCodeAt(j),16777619);hash=hash>>>0;
- var tones=[145,30,195,245,175,48,212,262],h=tones[hash%tones.length]+((hash>>>12)%15)-7,light=22+((hash>>>4)%5),sat=49+((hash>>>24)%24),c='hsl('+h+','+sat+'%,'+light+'%)';
- return [c,c]
+ var tones=[145,30,195,245,175,48,212,262],h=tones[hash%tones.length]+((hash>>>12)%15)-7,sat=40+((hash>>>24)%17),tone=function(l){return 'hsl('+h+','+sat+'%,'+l+'%)'};
+ return [tone(21),tone(29),tone(14)]
 }
 function areaTable(ty,L,head,row){var food=ty==='美食',g=[],last=null;L.forEach(function(o){var a=areaOf(o);if(a!==last){g.push({a:a,L:[]});last=a}g[g.length-1].L.push(o)});
- if(MOB){return'<div class="agl'+(food?' food-groups':'')+'">'+g.map(function(x){var c=villagePaint(x.a);return'<div class="ag"><div class="agh" style="background:'+c[1]+'">'+esc(x.a)+'</div>'+x.L.map(function(o){var r=row(o);return'<div class="agr" data-ri="'+rwi(ty,o)+'" style="background:'+c[0]+'"><div class="nm">'+esc(r[0])+'</div>'+(r.length>1?'<div class="sm">'+r.slice(1).map(function(v,k){return v?'<span'+(food?' data-food-col="'+FOOD_COL[k+2]+'"':'')+'><i>'+esc(head[k+2])+'</i>'+(food&&FOOD_COL[k+2]==='tel'?foodPhone(v):esc(v))+'</span>':''}).join('')+'</div>':'')+'</div>'}).join('')+'</div>'}).join('')+'</div>'}
+ if(MOB){return'<div class="agl'+(food?' food-groups':'')+'">'+g.map(function(x){var c=villagePaint(x.a);return'<div class="ag"><div class="agh" style="background:'+c[2]+'">'+esc(x.a)+'</div>'+x.L.map(function(o,k){var r=row(o);return'<div class="agr" data-ri="'+rwi(ty,o)+'" style="background:'+c[k%2]+'"><div class="nm">'+esc(r[0])+'</div>'+(r.length>1?'<div class="sm">'+r.slice(1).map(function(v,k){return v?'<span'+(food?' data-food-col="'+FOOD_COL[k+2]+'"':'')+'><i>'+esc(head[k+2])+'</i>'+(food&&FOOD_COL[k+2]==='tel'?foodPhone(v):esc(v))+'</span>':''}).join('')+'</div>':'')+'</div>'}).join('')+'</div>'}).join('')+'</div>'}
  var h='<table class="at area-results'+(food?' food-results':'')+'" data-mf="1"><tr>'+head.map(function(x,i){return'<th'+(food?' data-food-col="'+FOOD_COL[i]+'"':'')+'>'+esc(x)+'</th>'}).join('')+'</tr>';
- g.forEach(function(x){var c=villagePaint(x.a);x.L.forEach(function(o,k){var r=row(o);h+='<tr data-ri="'+rwi(ty,o)+'">'+(k?'':'<td class="ar" rowspan="'+x.L.length+'" style="background:'+c[1]+'">'+esc(x.a)+'</td>')+r.map(function(v,j){var id=FOOD_COL[j+1];return'<td'+(j?'':' class="nm"')+(food?' data-food-col="'+id+'"':'')+' style="background:'+c[0]+'"'+'>'+(food&&id==='tel'?foodPhone(v||'—'):esc(v||'—'))+'</td>'}).join('')+'</tr>'})});return h+'</table>'}
+ g.forEach(function(x){var c=villagePaint(x.a);x.L.forEach(function(o,k){var r=row(o);h+='<tr data-ri="'+rwi(ty,o)+'">'+(k?'':'<td class="ar" rowspan="'+x.L.length+'" style="background:'+c[2]+'">'+esc(x.a)+'</td>')+r.map(function(v,j){var id=FOOD_COL[j+1];return'<td'+(j?'':' class="nm"')+(food?' data-food-col="'+id+'"':'')+' style="background:'+c[k%2]+'"'+'>'+(food&&id==='tel'?foodPhone(v||'—'):esc(v||'—'))+'</td>'}).join('')+'</tr>'})});return h+'</table>'}
 var SPEC={'美食':{h:['區域','店名','推薦菜色','營業時間','電話','地址'],r:function(o){return[cv(o['名稱']),cv(o['推薦菜色／行程'])||cv(o['代表餐食／服務']),cv(o['營業時間']),cv(o['電話']),cv(o['地址'])]}},
  '景點':{h:['區域','景點名稱','類別'],r:function(o){return[cv(o['景點名稱']),cv(o['次類別'])||cv(o['主類別'])]}},
  '廟宇':{h:['區域','廟宇名稱','主祀','地址','電話'],r:function(o){return[cv(o['廟宇名稱']),cv(o['主祀']),cv(o['地址']),cv(o['電話'])]}},
