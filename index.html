@@ -623,14 +623,14 @@ html.m,html.m body{height:auto;min-height:100%}
 #dv .res table.food-results th{text-align:center}
 #dv .res table.food-results td.ar,#dv .res .food-groups .agh{color:#fff}
 #dv .res table.food-results td.ar{white-space:normal;overflow-wrap:normal}
-#dv .res table.food-results td[data-food-col],#dv .res .food-groups [data-food-col]{color:#1b2733}
-#dv .res table.food-results td[data-food-col="shop"],#dv .res .food-groups .nm{background:#2c5b4d;color:#fff}
-#dv .res table.food-results td[data-food-col="dish"],#dv .res .food-groups [data-food-col="dish"]{background:#f9e6bf}
-#dv .res table.food-results td[data-food-col="hours"],#dv .res .food-groups [data-food-col="hours"]{background:#f7dccc}
-#dv .res table.food-results td[data-food-col="tel"],#dv .res .food-groups [data-food-col="tel"]{background:#e9dff6}
-#dv .res table.food-results td[data-food-col="address"],#dv .res .food-groups [data-food-col="address"]{background:#d9eeeb}
+/* 同一筆店家的所有欄位同底色；相鄰店家換色，區域合併格保留。 */
+#dv .res table.food-results tr[data-ri],#dv .res .food-groups .agr{--food-row:#dcefe6;color:#172821}
+#dv .res table.food-results tr[data-ri]:nth-child(3n),#dv .res .food-groups .agr:nth-child(3n){--food-row:#f8e8c9}
+#dv .res table.food-results tr[data-ri]:nth-child(3n+1),#dv .res .food-groups .agr:nth-child(3n+1){--food-row:#eae0f3}
+#dv .res table.food-results td[data-food-col]{background:var(--food-row);color:#172821}
+#dv .res .food-groups .agr{background:var(--food-row)!important}
 #dv .res .food-number{white-space:nowrap;overflow-wrap:normal;word-break:normal}
-#dv .res .food-groups .nm{padding:6px 9px;border-radius:8px;font-weight:400}
+#dv .res .food-groups .nm{padding:3px 8px 0;font-weight:400}
 #dv .res .food-groups .sm{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
 #dv .res .food-groups .sm>span{min-width:0;padding:4px 8px;border-radius:6px;overflow-wrap:anywhere}
 /* 手機：每區一組、每筆一列 */
