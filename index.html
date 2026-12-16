@@ -1260,7 +1260,7 @@ function lunar(key){try{var a=key&&key.split('/'),t=a?{y:+a[0],m:+a[1],d:+a[2]}:
 
 /* ---------- 讀資料（直接讀，不存裝置） ---------- */
 var S1='1LOr4_3ugTHvTIi4UIfgVz2atVFh2K32zh7YKrrHxTwk',S2='1SS3x2PrqsQgKs7cVdF-IA4-rt6bYgJgFwPwfXzq0Z6Q';
-var SRC={tide:[S1,'1122135459','奎壁山摩西分海'],arr:[S1,'536522867','抵達航班'],dep:[S1,'1862901921','出發航班'],
+var SRC={homecfg:[S1,'101105195','webos首頁預設顯示'],tide:[S1,'1122135459','奎壁山摩西分海'],arr:[S1,'536522867','抵達航班'],dep:[S1,'1862901921','出發航班'],
  special:[S1,'2116605762','特殊日期'],act:[S1,'1977832611','活動列表'],food:[S1,'1582663006','美食清單'],spot:[S1,'2085392869','景點'],temple:[S1,'2137991614','廟宇'],rem:[S2,'0','重要資訊提醒'],
  notice:[S1,'101','公告'],gov:[S1,'777030','公務單位'],shop:[S1,'1777099957','其他店家'],prod:[S1,'1700000027','名產'],port:[S1,'777001','港口'],boat:[S1,'777010','交通船資訊'],tour:[S1,'1358738412','行程業者'],film:[S1,'766082711','電影拍攝場景'],
  ship:[S1,'777040','船班時刻'],fare:[S1,'777041','船票票價'],shipnote:[S1,'777042','搭船注意事項'],shipnews:[S1,'777043','船公司消息']};
@@ -1391,7 +1391,7 @@ function factView(k,c){if(c=='分海')return viewTide(k,1);if(c=='日出')return
    重要資訊提醒（今天起 30 天內全列，每種資訊各自顏色，生日加小蛋糕）、收支（本月）、分海（點了顯示分海表）、
    潮汐（點了先選區域再顯示）、日出日落（直接顯示）、免稅卡（照熊寶工作中：輸入航班、離境時間產生免稅卡） */
 var HMC={day:['#d9480f','#fff0e6'],rem:['#0c8599','#dcf5f7'],fin:['#c92a2a','#fde0e0'],sea:['#2f9e44','#e3f6e5'],tide:['#1971c2','#dcebfb'],sun:['#a77b00','#fff4cc'],card:['#6741d9','#ece4ff'],festival:['#a14732','#f8e3d8'],food:['#886015','#faedc9'],spot:['#23634c','#e1f1e6'],temple:['#654473','#ede3f3']};
-function hmRow(key,name,body,click){var c=HMC[key];return'<tr'+(click?' data-hm="'+key+'"':'')+' class="hmr'+(click?' hmc':'')+'"><td class="hmk" style="background:'+c[0]+'">'+name+'</td><td class="hmv" style="background:'+c[1]+'">'+body+'</td></tr>'}
+function hmRow(key,name,body,click){var c=HMC[key];return'<tr'+(click?' data-hm="'+key+'"':'')+' class="hmr'+(click?' hmc':'')+'"><td class="hmk" style="background:'+c[0]+'">'+esc(name)+'</td><td class="hmv" style="background:'+c[1]+'">'+body+'</td></tr>'}
 /* 重要資訊提醒：照熊寶系統（讀重要資訊提醒，排除已完成；多天取最近一天、每年／每月往後推；今天起 30 天內全列，照日期時間排；
    每個類別各自圖示與顏色（生日 🎂、搶票 🎫…），第一格深色白字、其餘同色淺底；右邊倒數：今天、明天、後天、N 天後） */
 var RMC={'繳費':['💳','繳費','#854d0e','#f6ead9'],'證件':['🪪','證件','#6741d9','#ece4ff'],'保險':['🛡️','保險','#0c8599','#dcf5f7'],'車輛保養':['🔧','保養','#1971c2','#dcebfb'],'稅務':['🧾','稅務','#5c940d','#eaf6d7'],
@@ -1447,11 +1447,51 @@ function hmSea(k){var R=tideRows().filter(function(x){return x.date==k}),E=[],se
 function hmTide(k){return'<span class="hmn">'+TPL.join('、')+'　點進去選區域</span>'}
 function hmSun(k){var r=tideRows().filter(function(x){return x.date==k&&(x.rise||x.set)})[0];if(!r)return'<span class="hmn">沒有資料</span>';return'<span class="hmn">日出 '+(r.rise||'—')+'　日沒 '+(r.set||'—')+'</span>'}
 /* 選的那一天有提醒、節日、活動、搶票、生日等，第一列「當天」列出來，點一筆看詳細資料；其他大類別照常列 */
-function hmDay(k){var L=BYDAY[k]||[];if(!L.length)return'';return hmRow('day','當天',L.map(function(r,i){var c=CATC[r.cat]||CATC['提醒'],lb=r.cat;if(r.row){var c0=clean(r.row['類別'])||'一般',rc=RMC[c0]||RMC[/生日/.test(r.title)?'生日紀念':'一般'];c=[rc[2]];lb=rc[0]+' '+rc[1]}return'<div class="hmdi" data-di="'+i+'"><span class="hmtg" style="background:'+c[0]+'">'+esc(lb)+'</span><span class="hmdt">'+(isHM(r.time)?r.time:'整天')+'</span><span class="hmdn">'+esc(r.title)+'</span></div>'}).join(''),0)}
-function homeTable(k){return'<table class="hmtab" data-mf="1"><tr><th>項目</th><th>內容</th></tr>'+hmDay(k)+
- hmRow('rem','重要資訊提醒',hmRem(k,true),1)+hmRow('fin','收支',hmFin(k),1)+hmRow('sea','奎壁山分海',hmSea(k),1)+hmRow('tide','潮汐',hmTide(k),1)+hmRow('card','免稅卡','<span class="hmn">輸入航班、離境時間產生免稅卡</span>',1)+
- hmRow('festival','元宵相關','<span class="hmn">點選路線</span>',1)+hmRow('food','美食小吃','<span class="hmn">點選區域</span>',1)+hmRow('spot','景點','<span class="hmn">點選區域</span>',1)+hmRow('temple','廟宇','<span class="hmn">點選區域</span>',1)+
- '</table><div class="hmhint">點要看的那一項</div>'}
+function hmDay(k,name){var L=BYDAY[k]||[];if(!L.length)return'';return hmRow('day',name,L.map(function(r,i){var c=CATC[r.cat]||CATC['提醒'],lb=r.cat;if(r.row){var c0=clean(r.row['類別'])||'一般',rc=RMC[c0]||RMC[/生日/.test(r.title)?'生日紀念':'一般'];c=[rc[2]];lb=rc[0]+' '+rc[1]}return'<div class="hmdi" data-di="'+i+'"><span class="hmtg" style="background:'+c[0]+'">'+esc(lb)+'</span><span class="hmdt">'+(isHM(r.time)?r.time:'整天')+'</span><span class="hmdn">'+esc(r.title)+'</span></div>'}).join(''),0)}
+/* 首頁項目名稱、順序及顯示開關，由既有工作表決定；這裡只登記各入口原有的行為。 */
+var HOME_ROWS={
+ day:function(k,n){return hmDay(k,n)},
+ rem:function(k,n){return hmRow('rem',n,hmRem(k,true),1)},
+ fin:function(k,n){return hmRow('fin',n,hmFin(k),1)},
+ sea:function(k,n){return hmRow('sea',n,hmSea(k),1)},
+ tide:function(k,n){return hmRow('tide',n,hmTide(k),1)},
+ card:function(k,n){return hmRow('card',n,'<span class="hmn">輸入航班、離境時間產生免稅卡</span>',1)},
+ festival:function(k,n){return hmRow('festival',n,'<span class="hmn">點選路線</span>',1)},
+ food:function(k,n){return hmRow('food',n,'<span class="hmn">點選區域</span>',1)},
+ spot:function(k,n){return hmRow('spot',n,'<span class="hmn">點選區域</span>',1)},
+ temple:function(k,n){return hmRow('temple',n,'<span class="hmn">點選區域</span>',1)}
+};
+var HOME_CFG={list:null,error:false,busy:false,at:0};
+function homeReadConfig(rows){
+ var h=(rows[0]||[]).map(function(x){return String(x).replace(/^\uFEFF/,'').trim()}),cols=['順序','項目代碼','顯示名稱','顯示'].map(function(x){return h.indexOf(x)});
+ if(cols.some(function(i){return i<0}))throw new Error('Invalid home config columns');
+ var seen=Object.create(null),list=[];
+ rows.slice(1).forEach(function(r,i){
+  var key=clean(r[cols[1]]),name=clean(r[cols[2]]),n=Number(r[cols[0]]),on=clean(r[cols[3]]).toLowerCase();
+  if(!Object.prototype.hasOwnProperty.call(HOME_ROWS,key)||!name||!Number.isInteger(n)||n<1||seen[key])return;
+  seen[key]=1;if(['false','否','隱藏','0'].indexOf(on)>=0)return;
+  list.push({key:key,name:name,n:n,i:i});
+ });
+ return list.sort(function(a,b){return a.n-b.n||a.i-b.i}).map(function(x){return {key:x.key,name:x.name}});
+}
+function homeRefreshConfig(force){
+ if(HOME_CFG.busy||(!force&&Date.now()-HOME_CFG.at<45000))return;
+ HOME_CFG.busy=true;HOME_CFG.at=Date.now();
+ var prev=JSON.stringify(HOME_CFG.list),err=HOME_CFG.error;
+ load('homecfg').then(function(rows){HOME_CFG.list=homeReadConfig(rows);HOME_CFG.error=false})
+ .catch(function(){HOME_CFG.error=true}).finally(function(){
+  HOME_CFG.busy=false;var panel=$('dv');
+  if(MODE==='day'&&panel&&panel.querySelector('.home-config-table')&&(prev!==JSON.stringify(HOME_CFG.list)||err!==HOME_CFG.error))showDayView()
+ })
+}
+setInterval(function(){var panel=$('dv');if(!document.hidden&&MODE==='day'&&panel&&panel.querySelector('.home-config-table'))homeRefreshConfig(false)},45000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&MODE==='day')homeRefreshConfig(false)});
+function homeTable(k){
+ homeRefreshConfig(false);
+ var list=HOME_CFG.list,body=list?list.map(function(o){return HOME_ROWS[o.key](k,o.name)}).join(''):'';
+ var msg=!list?(HOME_CFG.error?'暫時讀不到首頁清單，稍後會再更新。':'正在讀取首頁清單…'):HOME_CFG.error?'暫時讀不到更新，先顯示上次成功讀取的清單。':!body?'目前沒有要顯示的項目。':'點要看的那一項';
+ return '<table class="hmtab home-config-table" data-mf="1"><tr><th>項目</th><th>內容</th></tr>'+body+'</table><div class="hmhint">'+msg+'</div>'
+}
 function homeBind(){var t=document.querySelector('.hmtab');if(!t)return;t.onclick=function(e){var di=e.target.closest('[data-di]');if(di){vDay();SEL=+di.getAttribute('data-di');MODE='day';showDay();return}var r=e.target.closest('[data-hm]');if(!r)return;hmGo(r.getAttribute('data-hm'))}}
 function hmGo(key){var k=selKey();
  if(key=='rem'){vDay();hmManageRem(k);return}
