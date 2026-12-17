@@ -171,7 +171,7 @@ td{padding:11px 14px;white-space:nowrap;font-weight:400}
 .inp input::placeholder{color:#8aa6b4}
 .inp .btn{cursor:pointer;border:0;font-family:inherit}
 .res{padding:6px 22px 22px}
-#dv .res.gdual::before{content:'試算表資料';display:block;font-size:1.12em;font-weight:600;margin:.4em 0}
+#dv .res.gdual::before{content:'系統資料';display:block;font-size:1.12em;font-weight:600;margin:.4em 0}
 #dv .res.gdual>.gdz{min-width:0}
 .clrow .clfacts{display:flex;gap:4px 14px;flex-wrap:wrap}.clrow .clfacts span{white-space:nowrap}
 #dv .res.gdual>.gdz{margin-top:18px;padding-top:12px;border-top:1px solid rgba(183,210,255,.3)}
@@ -1283,7 +1283,7 @@ html.m #ntfbox{right:10px;left:10px;bottom:auto;top:10px;width:auto}
 .acts.clbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
 .acts.clbar label{display:inline-flex;align-items:center;gap:4px;font-size:14px;white-space:nowrap}
 .acts.clbar button{height:30px;padding:0 14px;border-radius:15px;font-size:14px;line-height:28px;white-space:nowrap}
-.mxbar.mxidle{position:static;background:none;box-shadow:none;padding:0;margin:0 0 6px}
+#dv .res>.mxbar.mxidle,#dv .res .mxbar.mxidle{position:static;background:none;box-shadow:none;padding:0;margin:0 0 6px}
 .rlist .rhd span{display:block}
 </style>
 </head>
@@ -2892,7 +2892,7 @@ function xdLedId(l){var id=clean(l['ID']||(l.__o&&l.__o['ID']));if(id)return Pro
  return finCall('bootstrap',{}).then(function(d){FIN=d;var m=(d.ledger||[]).filter(function(x){return key(x)==kk}).pop();if(!m||!clean(m['ID']))throw new Error('雲端找不到這筆');return clean(m['ID'])})}
 function xdDone(b,ok,msg){var row=b.closest('tr')||b.closest('.itr');b.disabled=false;
  if(ok){if(row)row.classList.add('gone');var t=document.createElement('span');t.className='rdok';t.textContent='已刪除';b.parentNode.replaceChild(t,b);return}
- b.textContent=/缺少試算表授權|結果未確認/.test(msg||'')?'未刪除':'再刪一次';if(b.textContent==='未刪除')b.disabled=true;var m=b.parentNode.querySelector('.rdm');if(!m){m=document.createElement('span');m.className='rdm';b.parentNode.appendChild(m)}m.textContent=msg}
+ b.textContent=/缺少資料表授權|缺少試算表授權|結果未確認/.test(msg||'')?'未刪除':'再刪一次';if(b.textContent==='未刪除')b.disabled=true;var m=b.parentNode.querySelector('.rdm');if(!m){m=document.createElement('span');m.className='rdm';b.parentNode.appendChild(m)}m.textContent=msg}
 function xdRun(i,b){var o=XD[i];if(!o||b.disabled)return;
  if(!CONN.pw){PEND={pw:1,run:function(){xdRun(i,b)}};pwMode(true);b.textContent='先輸入連線密碼';return}
  b.disabled=true;b.textContent='刪除中…';var pr;
@@ -2901,7 +2901,7 @@ function xdRun(i,b){var o=XD[i];if(!o||b.disabled)return;
   /* 同一筆（每年、每月重複或跨多天）在畫面上的其他列一起標已刪除 */
   Array.prototype.forEach.call(document.querySelectorAll('#dv .rdel'),function(e){var y=XD[+e.getAttribute('data-xd')];if(e!==b&&y&&y.t=='it'&&y.x.srcs.some(function(s){return S.indexOf(s)>=0}))xdDone(e,1)});
   refreshDated();if(typeof wgRefresh=='function')setTimeout(wgRefresh,4000)})}
- return pr.then(function(){xdDone(b,1);return true},function(e){if(e&&e.pw||!CONN.pw){b.disabled=false;PEND={pw:1,run:function(){xdRun(i,b)}};pwMode(true);b.textContent='先輸入連線密碼';return 'pw'}var why=errText(e,'刪除失敗，請稍後再試');if(/SpreadsheetApp\.openById|googleapis\.com\/auth\/spreads|試算表授權/.test(why))why='雲端程式缺少試算表授權，請由部署者補授權後再操作。';else if(e&&e.unconfirmed)why='刪除結果未確認，請先重新整理查詢，不要直接重送。';xdDone(b,0,why);return false})}
+ return pr.then(function(){xdDone(b,1);return true},function(e){if(e&&e.pw||!CONN.pw){b.disabled=false;PEND={pw:1,run:function(){xdRun(i,b)}};pwMode(true);b.textContent='先輸入連線密碼';return 'pw'}var why=errText(e,'刪除失敗，請稍後再試');if(/SpreadsheetApp\.openById|googleapis\.com\/auth\/spreads|試算表授權/.test(why))why='雲端程式缺少資料表授權，請由部署者補授權後再操作。';else if(e&&e.unconfirmed)why='刪除結果未確認，請先重新整理查詢，不要直接重送。';xdDone(b,0,why);return false})}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.rdel');if(!b)return;e.preventDefault();e.stopPropagation();xdRun(+b.getAttribute('data-xd'),b)});
 
 /* ---------- 多筆挑選：清單裡有兩筆以上可刪的資料，就有「多選」，勾好幾筆一次刪除、複製、轉圖片、分享 ---------- */
@@ -4031,7 +4031,7 @@ function driveTail(toks){if(!toks.length)return;var res=$('dv').querySelector('.
    banner(o.n?(o.locFailed?'電腦同步搜尋逾時，下方是雲端搜尋結果。':''):'兩個指定資料夾內沒有符合的檔案。',o.locFailed?run:null,'重新搜尋',o.html)
   }).catch(function(){if(seq===attempt)banner('雲端硬碟暫時無法搜尋。',run,'重新搜尋')})}
  run()}
-function withDrive(toks,h,tag){show('查詢結果',h||'<div class="hint">試算表沒有符合的資料。</div>',tag);driveTail(toks)}
+function withDrive(toks,h,tag){show('查詢結果',h||'<div class="hint">沒有符合的資料。</div>',tag);driveTail(toks)}
 
 /* ================= 元宵路線、電影取景：下載路線圖、下載發表用文字（照元宵系統、電影取景系統的做法） ================= */
 var RT_FONT='"Huninn","jf open 粉圓","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
@@ -5234,7 +5234,7 @@ function upSend(){var W=UP.L.filter(function(x){return!x.done});if(!W.length)ret
  if(W.some(function(x){return!x.cat})){UP.msg='還有圖片沒選類別';W.forEach(function(x){if(!x.cat)x.st='請選類別'});upView();return}
  if(!CONN.pw){UP.msg='請在下方輸入框輸入連線密碼後按送出，就會開始上傳';upView();PEND={pw:1,run:function(){UP.msg='';upView();upSend()}};pwMode(true);return}
  UP.busy=1;UP.msg='上傳中…';upView();var i=0,bad=0;
- function next(){if(i>=W.length){UP.busy=0;UP.msg=bad?'有 '+bad+' 張沒有傳上去，可以再按上傳一次':'全部上傳好了，也記進行程試算表了';upView();return}
+ function next(){if(i>=W.length){UP.busy=0;UP.msg=bad?'有 '+bad+' 張沒有傳上去，可以再按上傳一次':'全部上傳好了，也記進上傳紀錄了';upView();return}
   var x=W[i++];x.st='上傳中…';upView();
   upOne(x).then(function(o){x.done=1;x.st='';if(o.name)x.name=o.name;x.url=o.url||'';next()})
   .catch(function(e){if(e&&e.pw){UP.busy=0;W.forEach(function(y){if(!y.done)y.st=''});UP.msg='連線密碼不對，請在下方輸入框重新輸入後按送出';upView();PEND={pw:1,run:function(){UP.msg='';upSend()}};pwMode(true);return}
@@ -5403,7 +5403,7 @@ function clDocHtml(){var j=DOC.j,x=DOC.x,h='<div class="nocp"></div><div class="
  if(j&&j.kind!='gsheet')h+='<button class="sec" data-doc="say">朗讀</button>';
  h+='</div>';if(DOC.msg)h+='<div class="hint">'+esc(DOC.msg)+'</div>';if(!j)return h;
  if(j.kind=='gsheet'){var R=j.rows||[];if(!R.length)return h+'<div class="hint">這個試算表是空的。</div>';
-  h+='<div class="hint">工作表「'+esc(j.sheet||'')+'」，共 '+j.total+' 列'+(j.total>R.length?'，這裡列出前 '+R.length+' 列，其餘請按「在雲端開啟」':'')+'</div><div class="docsheet"><table class="tb t-doc"><tr>'+R[0].map(function(c){return'<th>'+esc(c)+'</th>'}).join('')+'</tr>'+R.slice(1).map(function(r){return'<tr>'+r.map(function(c){return'<td>'+esc(c)+'</td>'}).join('')+'</tr>'}).join('')+'</table></div>';return h}
+  h+='<div class="hint">共 '+j.total+' 列'+(j.total>R.length?'，這裡列出前 '+R.length+' 列，其餘請按「在雲端開啟」':'')+'</div><div class="docsheet"><table class="tb t-doc"><tr>'+R[0].map(function(c){return'<th>'+esc(c)+'</th>'}).join('')+'</tr>'+R.slice(1).map(function(r){return'<tr>'+r.map(function(c){return'<td>'+esc(c)+'</td>'}).join('')+'</tr>'}).join('')+'</table></div>';return h}
  if(j.kind=='gdoc')h+='<div class="hint">Google 文件在這裡只能看，要改請按「在雲端開啟」，格式才不會跑掉。</div>';
  if(DOC.ed)return h+'<textarea class="doced" data-docin="1" spellcheck="false">'+esc(j.text||'')+'</textarea>';
  return h+'<pre class="doctx">'+esc(j.text||'（沒有內容）')+'</pre>'}
