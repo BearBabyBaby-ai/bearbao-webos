@@ -24,7 +24,7 @@ jobs:
             p.on('pageerror',e=>console.log('PAGEERR',w,e.message));
             await p.route(/script\.google\.com/,r=>r.abort());
             await p.goto('http://localhost:8765/index.html'+m);await p.waitForTimeout(10000);
-            await p.evaluate(()=>quoteOpen());await p.waitForTimeout(15000);
+            await p.locator('.item',{hasText:'報價'}).first().click();await p.waitForTimeout(15000);
             const ok=await p.evaluate(()=>!!document.querySelector('#trans [data-k="budai"]'));
             console.log('R',w,'布袋按鈕',ok, await p.evaluate(()=>(document.querySelector('#pqx .pqh p')||{}).textContent||''));
             if(!ok){await p.close();continue;}
