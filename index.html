@@ -1269,6 +1269,7 @@ html.m #ntfbox{right:10px;left:10px;bottom:auto;top:10px;width:auto}
 #dv table.wg :is(.g-sun,.w-tmp){--row-bg:#763b1b}
 
 #dv .tb:is(.t-wxh,.t-wxd) tr.wx-wet{--l:#a61b29}
+#dv .tb.t-wxd td[data-wet]{background:#a61b29!important;color:#fff!important}
 .tdc .tdk{background:transparent!important}
 #dv .home-lan-detail .lfs>div:nth-child(even){background:var(--village-alt)}
 #dv .home-lan-detail .lfs>div>span{background:var(--village-ink);color:#fff}
@@ -2180,11 +2181,12 @@ var WXW={};
 function wxCWW(n){if(WXW[n])return WXW[n];if(!CONN.pw)return Promise.resolve(null);var T=wxTown(n);
  var p=gasCall({op:'cwaweek',tid:T[1]}).then(function(j){var by={};(j.w||[]).forEach(function(x){(by[x.d]=by[x.d]||[]).push(x)});return by}).catch(function(){delete WXW[n];return null});WXW[n]=p;return p}
 function wxSum(O,C,n,W){var t=now(),out=[];for(var i=0;i<7;i++){var d=addDays(t.key,i),R=wxRows(d,n,O,C,1),X=W&&W[d]||[];if(!R.length&&!X.length)continue;
-  var mm=function(f){var v=R.map(f).filter(function(x){return x!=null&&!isNaN(x)});return v.length?[Math.min.apply(null,v),Math.max.apply(null,v)]:null};
+  var CH=C&&C.h?Object.keys(C.h).filter(function(k){return k.slice(0,10)==d}).map(function(k){return C.h[k]}):[];
+  var mm=function(f){var v=CH.map(f).filter(function(x){return x!=null&&!isNaN(x)});if(v.length)return[Math.min.apply(null,v),Math.max.apply(null,v)];v=R.map(f).filter(function(x){return x!=null&&!isNaN(x)});return v.length?[Math.min.apply(null,v),Math.max.apply(null,v)]:null};
   var cw=function(lo,hi){var a=X.map(function(x){return x[lo]}).concat(X.map(function(x){return x[hi]})).map(function(v){return v==null||v===''?null:wxNum(v)}).filter(function(v){return v!=null&&!isNaN(v)});return a.length?[Math.min.apply(null,a),Math.max.apply(null,a)]:null};
   out.push({d:d,t:cw('lo','hi')||mm(function(r){return r.temp}),a:cw('alo','ahi')||mm(function(r){return r.at}),p:cw('p','p')||mm(function(r){return wxNum(r.pop)}),b:cw('bf','bf')||mm(function(r){return wxNum(r.bf)}),w:cw('ws','ws')||mm(function(r){return wxNum(r.ws)})})}return out}
 function wxDayTable(S){if(!S.length)return'<div class="hint">沒有天氣預報</div>';var hl=function(x){return x?'最高 '+x[1]+'<br>最低 '+x[0]:'—'};
- return wxCls('<table class="tb t-wxd"><tr><th>日期</th><th>溫度<br>（°C）</th><th>體感溫度<br>（°C）</th><th>降雨機率<br>（%）</th><th>風級<br>（級）</th><th>風速<br>（m/s）</th></tr>'+S.map(function(x){return'<tr data-wxd="'+x.d+'"'+(x.p&&x.p[1]>=50?' class="wx-wet"':'')+'><td>'+dlab(x.d)+'</td><td>'+hl(x.t)+'</td><td>'+hl(x.a)+'</td><td>'+hl(x.p)+'</td><td>'+hl(x.b)+'</td><td>'+hl(x.w&&[x.w[0].toFixed(1),x.w[1].toFixed(1)])+'</td></tr>'}).join('')+'</table>')}
+ return wxCls('<table class="tb t-wxd"><tr><th>日期</th><th>溫度<br>（°C）</th><th>體感溫度<br>（°C）</th><th>降雨機率<br>（%）</th><th>風級<br>（級）</th><th>風速<br>（m/s）</th></tr>'+S.map(function(x){return'<tr data-wxd="'+x.d+'"><td>'+dlab(x.d)+'</td><td>'+hl(x.t)+'</td><td>'+hl(x.a)+'</td><td'+(x.p&&x.p[1]>=50?' data-wet="1"':'')+'>'+hl(x.p)+'</td><td>'+hl(x.b)+'</td><td>'+hl(x.w&&[x.w[0].toFixed(1),x.w[1].toFixed(1)])+'</td></tr>'}).join('')+'</table>')}
 document.addEventListener('click',function(e){var r=e.target.closest&&e.target.closest('#dv tr[data-wxd]');if(!r||$('dv').querySelector('.res.mxon'))return;wxPage(r.getAttribute('data-wxd'))});
 function wxRainAsked(q){return /下雨|降雨|會不會有雨|有沒有雨|會有雨|帶傘|帶雨傘|要撐傘|帶雨衣/.test(q)&&!/(?:下雨|降雨).*(?:檔案|文件|圖片|圖資)/.test(q)}
 function wxRainWindow(q,P){
@@ -4692,7 +4694,7 @@ document.addEventListener('click',function(e){var dv=$('dv');if(!dv||!dv.contain
  var r=e.target.closest('[data-ri]');if(r){var x=RW[+r.getAttribute('data-ri')];if(x)showDetail(x[0],x[1]);return}
  var it=e.target.closest('[data-ii]');if(it){var y=IX[+it.getAttribute('data-ii')];if(y)itemDetail(y)}});
 /* 有日期的表格：每一天一個顏色（隔天換色）；同一天多筆時電腦版日期合併成一格 */
-var DAY_C=[['#a87b00','#fff4c7'],['#00897b','#dcf3ef'],['#6741d9','#ece4ff'],['#e8590c','#ffe8d6'],['#2e7d32','#e4f3e1'],['#0c8599','#dcf5f7'],['#8f5b00','#fbefd5'],['#5c4033','#efe5df']];
+var DAY_C=[['#a87b00','#fff4c7'],['#00897b','#dcf3ef'],['#6741d9','#ece4ff'],['#e8590c','#ffe8d6'],['#2e7d32','#e4f3e1'],['#1565c0','#e2edfa'],['#8f5b00','#fbefd5'],['#5c4033','#efe5df']];
 /* 本身有類別顏色的列（滿潮乾潮、收入支出、各航空公司）保留原色；手機分組標題也用該類顏色 */
 var SEM_RE=/\b(r-(hi|lo|in|out)|a-(ae|ur|da|ot)|s-(?:tnc|hia|hy|fl|mt|ot)(?:-(?:in|out|b))?)\b/,SEM_C={'r-hi':['#d32f2f','#fde3e1'],'r-lo':['#1565c0','#e2edfa'],'r-in':['#2e7d32','#e4f3e1'],'r-out':['#d9480f','#ffe8d1'],'a-ae':['#6741d9','#ece4ff'],'a-ur':['#2b8a3e','#e3f4e6'],'a-da':['#d9480f','#ffe8d6'],'a-ot':['#455a64','#e7edf0'],'s-tnc':['#283593','#e8eaf6'],'s-tnc-in':['#283593','#e8eaf6'],'s-tnc-out':['#c62828','#fdecea'],'s-hia':['#00695c','#e0f2f1'],'s-hia-b':['#ef6c00','#fff0e0'],'s-hy':['#6d4c41','#efebe9'],'s-hy-in':['#6d4c41','#efebe9'],'s-hy-out':['#2e7d32','#e8f5e9'],'s-fl':['#bf360c','#fbe9e7'],'s-mt':['#6a1b9a','#f3e5f5'],'s-ot':['#455a64','#e7edf0'],'s-ot-in':['#455a64','#e7edf0'],'s-ot-out':['#8e24aa','#f3e5f5']};
 function dayTint(root){Array.prototype.forEach.call(root.querySelectorAll('table.tb:not(.it):not([data-dt])'),function(t){t.setAttribute('data-dt','1');
