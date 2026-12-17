@@ -1,0 +1,42 @@
+name: 查詢判斷實測
+on:
+  workflow_dispatch:
+    inputs:
+      qs:
+        description: 查詢（用｜分隔）
+        default: 最新資訊｜重要資訊
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 安裝瀏覽器
+        run: |
+          mkdir t && cd t && npm init -y >/dev/null && npm i playwright@1.49.1 >/dev/null && npx playwright install --with-deps chromium >/dev/null
+      - name: 查詢
+        env:
+          QS: ${{ inputs.qs }}
+        run: |
+          (python3 -m http.server 8765 >/dev/null 2>&1 &) ; sleep 2
+          cd t && cat > r.mjs <<'JS'
+          import {chromium} from 'playwright';
+          const qs=process.env.QS.split('｜');
+          const b=await chromium.launch();
+          for(const [w,m] of [[1440,''],[500,'?m=1']]){
+            const p=await b.newPage({viewport:{width:w,height:900},timezoneId:'Asia/Taipei'});
+            p.on('pageerror',e=>console.log('PAGEERR',w,e.message));
+            await p.route(/script\.google\.com/,r=>r.abort());
+            await p.goto('http://localhost:8765/index.html'+m);await p.waitForTimeout(12000);
+            for(const q of qs){
+              await p.fill('#q',q);await p.press('#q','Enter');await p.waitForTimeout(3500);
+              const r=await p.evaluate(()=>({t:document.getElementById('vt').innerText,g:(document.getElementById('vtag')||{}).innerText||'',d:document.getElementById('dv').innerText.replace(/\s+/g,' ').slice(0,700)}));
+              console.log('Q',w,q,'=>',JSON.stringify(r));
+            }
+            await p.close();
+          }
+          await b.close();
+          JS
+          node r.mjs
