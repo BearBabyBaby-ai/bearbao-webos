@@ -67,6 +67,7 @@ jobs:
                   const sq=[...document.querySelectorAll('#dv td')].filter(c=>{const r=c.getBoundingClientRect();const lh=parseFloat(getComputedStyle(c).lineHeight)||19;return r.width&&r.height>lh*3.6&&r.width<110&&c.textContent.trim().length>8}).map(c=>c.textContent.trim().slice(0,8));
                   return {over:o.slice(0,6),sq:sq.slice(0,5),sel,btn:[...new Set(btn)]}});
                 console.log('V',w,n,JSON.stringify(bad));
+                if(n=='進行報價'&&w<800){const tb=p.locator('#pqx .tk-tabs button');const c=await tb.count();for(let j=0;j<c;j++){try{await tb.nth(j).click();await p.waitForTimeout(800);await p.locator('#pqx .tk-body').screenshot({path:'../out/'+w+'_pq'+j+'.png'})}catch(e){console.log('PQERR',e.message.slice(0,100))}}}
                 if(bad.sq.length){const n2=await p.evaluate(()=>{let k=0;const ts=[...document.querySelectorAll('#dv table')];ts.forEach((t,i)=>{const hit=[...t.querySelectorAll('td')].some(c=>{const r=c.getBoundingClientRect();const lh=parseFloat(getComputedStyle(c).lineHeight)||19;return r.width&&r.height>lh*3.6&&r.width<110&&c.textContent.trim().length>8});if(hit&&k<3){t.setAttribute('data-sqshot',k++);}});return k});
                   for(let j=0;j<n2;j++){try{await p.locator('[data-sqshot="'+j+'"]').screenshot({path:'../out/'+w+'_sq'+j+'.png'})}catch(e){console.log('SQERR',e.message.slice(0,100))}}
                   console.log('SQHTML',w,n,await p.evaluate(()=>{const t=document.querySelector('[data-sqshot="0"]');return t?t.className+' | '+t.outerHTML.slice(0,600):''}))}
