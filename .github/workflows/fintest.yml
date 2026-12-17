@@ -1,0 +1,62 @@
+name: 收支畫面實測
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 安裝瀏覽器
+        run: |
+          mkdir t && cd t && npm init -y >/dev/null && npm i playwright@1.49.1 >/dev/null && npx playwright install --with-deps chromium >/dev/null
+      - name: 收支畫面截圖（假資料）
+        run: |
+          (python3 -m http.server 8765 >/dev/null 2>&1 &) ; sleep 2
+          cd t && cat > r.mjs <<'JS'
+          import {chromium} from 'playwright';
+          const b=await chromium.launch();
+          const FAKE={ledger:[
+            {ID:'L1',日期:'2026/12/16',收支:'支出',類別:'其他',項目:'轉現金',金額:'5015',付款方式:'',備註:'手續費15'},
+            {ID:'L2',日期:'2026/12/16',收支:'支出',類別:'手續費',項目:'手續費',金額:'15',付款方式:'轉帳',備註:'存款轉現金手續費'},
+            {ID:'L3',日期:'2026/12/15',收支:'支出',類別:'餐飲日用',項目:'午餐',金額:'130',付款方式:'現金'},
+            {ID:'L4',日期:'2026/12/05',收支:'收入',類別:'薪資',項目:'薪資',金額:'15000',付款方式:'轉帳'}],
+            invoices:[],winning:[],fuel:[{日期:'2026/12/10',車輛:'機車',里程數:'12000',行駛里程:'150',油品:'95',公升:'4',金額:'120',油耗:'37.5'}],
+            oil:[{生效日期:'2026/12/08','92無鉛':'27.8','95無鉛':'29.3','98無鉛':'31.3','超級柴油':'26.0'},{生效日期:'2026/12/15',"92無鉛":'27.6','95無鉛':'29.1','98無鉛':'31.1','超級柴油':'25.9'}],time:'測試'};
+          for(const [w,q] of [[1440,''],[500,'?m=1']]){
+            const p=await b.newPage({viewport:{width:w,height:900},timezoneId:'Asia/Taipei'});
+            p.on('pageerror',e=>console.log('PAGEERR',w,e.message));
+            await p.route(/script\.google\.com/,r=>r.abort());
+            await p.goto('http://localhost:8765/index.html'+q);await p.waitForTimeout(4000);
+            await p.evaluate(()=>finOpen());
+            await p.waitForTimeout(1500);
+            for(const tab of ['ov','led','fuel','oil']){
+              const info=await p.evaluate(([F,tab])=>{FIN=F;FS.tab=tab;finRender(MODS.fin.el);const el=MODS.fin.el;
+                const ks=[...el.querySelectorAll('.kps .kp')].map(k=>{const r=k.getBoundingClientRect(),cs=getComputedStyle(k.querySelector('small')),cb=getComputedStyle(k.querySelector('b'));return k.innerText.replace(/\n/g,'/')+' @'+Math.round(r.left)+','+Math.round(r.top)+' '+Math.round(r.width)+'x'+Math.round(r.height)+' head:'+cs.backgroundColor+' val:'+getComputedStyle(k).backgroundColor+' color:'+cb.color+' trunc:'+(cb.scrollWidth>cb.clientWidth+1)});
+                const kl=[...el.querySelectorAll('.kline span')].map(k=>k.innerText.replace(/\n/g,'/'));
+                return {ks,kl}},[FAKE,tab]);
+              console.log('W',w,tab,JSON.stringify(info));
+              await p.waitForTimeout(400);
+              await MODS_SHOT(p,w,tab);
+            }
+            await p.close();
+          }
+          async function MODS_SHOT(p,w,tab){const el=await p.$('.mod-fin')||await p.$('#dv');await (el||p).screenshot({path:'../out/'+w+'_'+tab+'.png'})}
+          await b.close();
+          JS
+          mkdir -p ../out && node r.mjs
+      - name: 輸出縮圖
+        working-directory: out
+        run: |
+          pip install -q pillow
+          python3 -c "
+          import glob,base64,io
+          from PIL import Image
+          for f in sorted(glob.glob('*.png')):
+            im=Image.open(f).convert('RGB');print('SIZE',f,im.size)
+            im.thumbnail((1400,1400));b=io.BytesIO();im.save(b,'JPEG',quality=72)
+            e=base64.b64encode(b.getvalue()).decode()
+            for i in range(0,len(e),4000):print('B64',f,e[i:i+4000])
+          "

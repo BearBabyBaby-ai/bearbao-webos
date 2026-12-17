@@ -293,6 +293,20 @@ td{padding:11px 14px;white-space:nowrap;font-weight:400}
 .kp small{display:block;color:#a9c0d0;font-size:13px;white-space:nowrap}
 .kp b{display:block;font-weight:400;font-size:20px;color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kp em{display:block;font-style:normal;color:#cfe0ea;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 收支數字卡：照表格配色（標題格深色白字、數字格同色系），文字置中、不截斷、不用藍色；卡片數依內容自動排，不留空格 */
+.kps.k4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.kps.ov{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr)}
+.kps .kp{background:var(--l);box-shadow:none;padding:0;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;text-align:center}
+.kps .kp small{background:var(--c);color:#fff;font-size:14px;padding:6px 8px;white-space:normal}
+.kps .kp b{color:#fff;font-size:22px;padding:10px 8px 4px;flex:1;display:flex;align-items:center;justify-content:center;white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+.kps .kp em{color:#fff;font-size:14px;padding:0 8px 10px;white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+.kps .kp em.sp{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.kps .kp em.sp span{background:rgba(0,0,0,.22);border-radius:8px;padding:4px 10px}
+.kline{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 12px}
+.kline span{display:flex;border-radius:12px;overflow:hidden;font-size:14px;text-align:center}
+.kline span i{font-style:normal;background:var(--c);color:#fff;padding:6px 10px}
+.kline span u{text-decoration:none;background:var(--l);color:#fff;padding:6px 12px}
+.m .kps.ov{grid-template-columns:minmax(0,1fr)}
 .fc{background:rgba(255,255,255,.05);border-radius:18px;padding:12px 14px;margin-bottom:10px}
 .fc h4{margin:4px 0 8px;font-weight:400;font-size:16px;color:#ffd166}
 .fn{color:#cfe0ea;font-size:14px;margin:3px 0;overflow-wrap:anywhere}
@@ -3228,7 +3242,10 @@ function claimInfo(){var k=now().key,list=fWin(),has=function(c){return list.som
  var cands=[periodOf(addMonthsKey(k,-2)).code,cur.code,periodOf(addMonthsKey(k,2)).code],next=cands.filter(function(c){return!has(c)&&periodDates(c).draw>=k})[0]||periodOf(addMonthsKey(k,2)).code;
  var shown=list.filter(function(w){return String(normDate(w['開獎日'])||periodDates(w['期別代碼']).draw)<=k&&k<=normDate(w['領獎截止'])}).sort(function(a,b){return String(a['期別代碼']).localeCompare(String(b['期別代碼']))});
  return{oldest:claim[0]||null,next:next,nextDraw:periodDates(next).draw,shown:shown}}
-function kpi(t,v,s,c){return'<div class="kp" style="--c:'+c+'"><small>'+t+'</small><b>'+v+'</b>'+(s?'<em>'+s+'</em>':'')+'</div>'}
+/* 卡片顏色：原本的亮色換成表格用的深色對（標題格、數字格），不用藍色 */
+var KPC={'#ff8f5a':['#a7360b','#852b08'],'#3dd9b5':['#256629','#1d5120'],'#5aa9ff':['#086675','#06515d'],'#b79cff':['#5f3dc4','#4c309c'],'#ffa94d':['#7d4f00','#643f00'],'#a9e34b':['#5c7a0a','#485f08'],'#f59f00':['#8a4b00','#6e3c00'],'#20c997':['#0b6e4f','#08583f']};
+function kpi(t,v,s,c){var p=KPC[c]||[c,c],sp=Array.isArray(s);return'<div class="kp" style="--c:'+p[0]+';--l:'+p[1]+'"><small>'+t+'</small><b>'+v+'</b>'+(sp?'<em class="sp">'+s.map(function(x){return'<span>'+x+'</span>'}).join('')+'</em>':s?'<em>'+s+'</em>':'')+'</div>'}
+function kline(t,v,c){var p=KPC[c]||[c,c];return'<span style="--c:'+p[0]+';--l:'+p[1]+'"><i>'+t+'</i><u>'+v+'</u></span>'}
 function bars(L,max,c){return'<div class="bars">'+L.map(function(x,i){var col=c||['#ffa94d','#5aa9ff','#3dd9b5','#a9e34b','#b79cff','#ffd166','#7fd6ff','#ffc078'][i%8];return'<div class="br"><span class="bl">'+esc(x[0])+'</span><i><s style="width:'+Math.max(2,Math.round(x[1]/max*100))+'%;background:'+col+'"></s></i><span class="bv">$'+money(Math.round(x[1]))+'</span></div>'}).join('')+'</div>'}
 function finOv(){var k=now().key,m=k.slice(0,7),led=fLed(),inM=led.filter(function(l){return mKey(l['日期'])===m}),outL=inM.filter(function(l){return l['收支']!=='收入'});
  var out=outL.reduce(function(s,l){return s+ledAmt(l)},0),inc=inM.filter(function(l){return l['收支']==='收入'}).reduce(function(s,l){return s+ledAmt(l)},0);
@@ -3237,7 +3254,9 @@ function finOv(){var k=now().key,m=k.slice(0,7),led=fLed(),inM=led.filter(functi
  var mo=ms.map(function(mm){return[(+mm.slice(5))+' 月',led.filter(function(l){return l['收支']!=='收入'&&mKey(l['日期'])===mm}).reduce(function(s,l){return s+ledAmt(l)},0)]});
  var bc={};outL.forEach(function(l){var c=l['類別']||'其他';bc[c]=(bc[c]||0)+ledAmt(l)});var cats=Object.keys(bc).map(function(c){return[c,bc[c]]}).filter(function(x){return x[1]>0}).sort(function(a,b){return b[1]-a[1]});
  var oil=(fD().oil||[]).slice(-1)[0];
- var h='<div class="kps">'+kpi('本月支出','$'+money(out),outL.length+' 筆','#ff8f5a')+kpi('本月收入','$'+money(inc),'結餘 $'+money(openingOf(m)+inc-out),'#3dd9b5')+kpi('總餘額','$'+money(b.cash+b.dep),'現金 $'+money(b.cash)+'｜存款 $'+money(b.dep),'#5aa9ff')+kpi('本期發票',pInv.length+' 張',per.label,'#b79cff')+kpi('待領獎',wins.length+' 張','$'+money(wins.reduce(function(s,x){return s+numOf(x['中獎金額'])},0)),'#a9e34b')+'</div>';
+ var wAmt=wins.reduce(function(s,x){return s+numOf(x['中獎金額'])},0);
+ var h='<div class="kps ov">'+kpi('總餘額','$'+money(b.cash+b.dep),['現金 $'+money(b.cash),'存款 $'+money(b.dep)],'#5aa9ff')+kpi('本月支出','$'+money(out),outL.length+' 筆','#ff8f5a')+kpi('本月收入','$'+money(inc),'結餘 $'+money(openingOf(m)+inc-out),'#3dd9b5')+'</div>';
+ h+='<div class="kline">'+kline('本期發票',pInv.length+' 張・'+per.label,'#b79cff')+kline('待領獎',wins.length+' 張・$'+money(wAmt),'#ffa94d')+'</div>';
  h+='<div class="fc"><h4>兌獎資訊</h4>'+(ci.oldest?'<div class="fn">最久可兌換：'+esc(ci.oldest['期別'])+'（領獎期限至 '+esc(normDate(ci.oldest['領獎截止']))+'，還有 '+dayDiff(k,normDate(ci.oldest['領獎截止']))+' 天）</div>':'<div class="fn">目前沒有可兌換的期別</div>')+'<div class="fn">下次開獎：'+esc(periodLabel(ci.next))+'・'+esc(ci.nextDraw)+'</div>';
  ci.shown.forEach(function(w){var inv=fInv().filter(function(s){return s['期別']===w['期別代碼']}),wn=inv.filter(function(s){return s['兌獎狀態']==='中獎'||s['兌獎狀態']==='已入帳'}),nums=function(v){return String(v||'').split(/[、,，\s]+/).filter(Boolean).map(function(n){return'<code>'+esc(n)+'</code>'}).join('')};
   h+='<div class="wp"><div class="wt">'+esc(w['期別'])+'<span>領獎 '+esc(String(normDate(w['領獎開始'])).slice(5))+'～'+esc(normDate(w['領獎截止']))+'</span></div><div>特別獎 '+nums(w['特別獎'])+'</div><div>特獎 '+nums(w['特獎'])+'</div><div>頭獎 '+nums(w['頭獎'])+'</div>'+(w['增開六獎']?'<div>增開六獎 '+nums(w['增開六獎'])+'</div>':'')+'<div class="fn">我的發票 '+inv.length+' 張・'+(wn.length?'中獎 '+wn.length+' 張，共 '+money(wn.reduce(function(s,x){return s+numOf(x['中獎金額'])},0))+' 元':'未中獎')+'</div></div>'});
