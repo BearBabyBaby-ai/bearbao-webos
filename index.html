@@ -2608,13 +2608,17 @@ function multiPlaceQuery(rest,P){
  return {html:html,tag:plan.areas.map(function(a){return a.name}).join('、')}
 }
 var ZONE_FOOD=/吃|美食|餐|早餐|午餐|晚餐|宵夜|小吃|咖啡|飲料|冰|火鍋|海鮮|麵|飯|甜點|餐廳/;
+/* 判斷要查哪一類時，先把「含觸發字但不是那件事」的詞拿掉：雲霄飛車不是航班、熱炒不是天氣、潮間帶不是潮汐；拿掉後照一般找資料、找檔案 */
+var NOT_INTENT=/雲霄飛車|飛車|飛盤|飛魚|飛行傘|飛鏢|飛龍|飛鼠|飛彈|飛翔|飛躍|飛揚|飛奔|飛蛾|飛碟|飛輪|飛沙|飛天|飛鳥|飛毛腿|飛索|飛行器|飛機頭|紙飛機|飛機模型|熱炒|熱狗|熱湯|熱食|熱飲|熱門|熱帶|熱氣球|熱情|熱點|熱壓|熱可可|熱舞|熱量|冷飲|冷麵|冷泡|冷凍|冷藏|冷盤|冷氣|冷知識|潮間帶|潮流|潮境|潮澎湖|潮牌|弄潮|雨林|雨衣|陰陽|光陰|晴天娃娃|風箏|風車|風獅爺|風櫃|風茹|風味|風景|風格|風情|風光|風帆|風水|船帆|帆船|船長|船屋|船型|船形|船頭|船隻模型|船模|提醒你|機場捷運/g;
+var FOOD_W=/^(?:熱炒|熱狗|熱湯|熱食|熱飲|熱可可|冷飲|冷麵|冷泡|冷盤)$/;
+function intentMask(q){return String(q).replace(NOT_INTENT,function(m){return FOOD_W.test(m)?' 美食 ':Array(m.length+1).join('　')})}
 function ask(raw,driveQuery){var q=raw.trim();if(!q){$('vx').onclick();return}
  /* 「晚上還有開的店」「宵夜去哪吃」這類講法，換成美食的時段查詢 */
  q=q.replace(/(?:今天)?(?:晚上|今晚)(?:還)?(?:有)?(?:開|營業)的?(?:店家?|餐廳|吃的|地方)?/,'晚餐').replace(/(?:半夜|深夜)(?:還)?(?:有)?(?:開|營業)的?(?:店家?|餐廳|吃的|地方)?/,'宵夜').replace(/(?:早上|一早)(?:有)?(?:開|營業)的?(?:店家?|餐廳|吃的|地方)/,'早餐');if(remAction(q))return;
  /* 「雲端 景點分布」這類：雲端只是說也要找雲端檔案，查的是後面的字（試算表與雲端硬碟一起查） */
  if(!Array.isArray(driveQuery)){var CQ=q.match(/^(?:在|到)?\s*(?:google\s*)?(?:雲端硬碟|雲端)(?:裡面|裡|內|上面|的)?\s*(.+)$/i);if(CQ&&CQ[1].trim()&&!/^(?:檔案|資料夾|硬碟|相簿|照片|相片|圖片|上傳|空間|文件)/.test(CQ[1])&&!fileAsk(q))q=CQ[1].trim()}
  var cloudTk=Array.isArray(driveQuery)?driveQuery:cloudKeywords(q);
- var P=parseDate(q),r=P.rest,has=function(re){return re.test(q)},reg=null,cty=null;
+ var P=parseDate(q),r=P.rest,qI=intentMask(q),has=function(re){return re.test(qI)},reg=null,cty=null;
  QZONE=null;var ZQ=zoneIn(P.rest);if(ZQ&&(ZQ.common||ZONE_FOOD.test(r.replace(ZQ.t,''))||/景點|廟|宮|店|好玩|玩|逛|全部|元宵|活動|乞龜/.test(r.replace(ZQ.t,'')))){QZONE=ZQ.z;r=r.replace(ZQ.t,' ')}
  var r0=r,qR=QZONE?q.replace(ZQ.t,' '):q;REG.forEach(function(x){if(!reg&&qR.indexOf(x)>=0){reg=x;r=r.replace(new RegExp(x+'(?:市區|市|鄉)?'),' ')}});CITY.forEach(function(x){if(!cty&&q.indexOf(x[0])>=0){cty=x[1];r=r.replace(x[0],' ')}});
  r=r.replace(/(?:^|\s)(?:市區|市內|鄉內|市|鄉)(?=\s|$)/g,' ');
@@ -2633,7 +2637,7 @@ function ask(raw,driveQuery){var q=raw.trim();if(!q){$('vx').onclick();return}
  if(P.bad){show('查詢結果','<div class="hint">日期不正確，請再確認一次</div>');return}
  if(isZhuyin(q)){show('查詢結果','<div class="hint">看起來輸入法沒有切到中文，請切換後再打一次</div>');return}
  if(has(/集章|蓋章|集點|章數|幾個章/)){viewStamp(q);return}
- var SHQ=shipIntent(q,P);
+ var SHQ=shipIntent(qI,P);
  if(!SHQ&&has(/機位|座位|有位|空位|候補|訂位|剩幾位|還有位|(?:航班|班機|飛機|機票|飛)[^，,。]*(?:位置|位子)/)){viewSeat(seatArgs(q,P));return}
  if(modWants(q,P)){modAsk(P,q);return}
  if(delWants(q)&&!/怎麼|如何|為什麼|為啥|能不能刪|可以刪嗎/.test(q)){delAsk(P,q);return}
