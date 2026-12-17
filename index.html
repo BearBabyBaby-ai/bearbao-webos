@@ -1644,7 +1644,7 @@ setInterval(function(){var panel=$('dv');if(!document.hidden&&MODE==='day'&&pane
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&MODE==='day')homeRefreshConfig(false)});
 function homeTable(k){
  homeRefreshConfig(false);
- var list=HOME_CFG.list,body=list?list.map(function(o){return HOME_ROWS[o.key](k,String(o.name||'').replace(/(^|[^慢西])分海/g,'$1摩西分海'))}).join(''):'';
+ var list=HOME_CFG.list,body=list?list.map(function(o){return HOME_ROWS[o.key](k,String(o.name||'').replace(/(^|[^慢西])分海/g,'$1摩西分海').replace(/做(?=報價)/g,'進行'))}).join(''):'';
  var msg=!list?(HOME_CFG.error?'暫時讀不到首頁清單，稍後會再更新。':'正在讀取首頁清單…'):HOME_CFG.error?'暫時讀不到更新，先顯示上次成功讀取的清單。':!body?'目前沒有要顯示的項目。':'點要看的那一項';
  return '<table class="hmtab home-config-table" data-mf="1"><tr><th>項目</th><th>內容</th></tr>'+body+'</table><div class="hmhint">'+msg+'</div>'
 }
