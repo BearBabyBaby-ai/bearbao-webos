@@ -14,6 +14,10 @@ jobs:
           mkdir t && cd t && npm init -y >/dev/null && npm i playwright@1.49.1 >/dev/null && npx playwright install --with-deps chromium >/dev/null
       - name: 收支畫面截圖（假資料）
         run: |
+          python3 -c "
+          s=open('index.html',encoding='utf-8').read();a='function finOpen(){';assert s.count(a)==1
+          s=s.replace(a,'window.__fin=function(F,t){FIN=F;FS.tab=t;if(!MODS.fin||!MODS.fin.el.isConnected)finOpen();finRender(MODS.fin.el);return 1};'+a)
+          open('t.html','w',encoding='utf-8').write(s)"
           (python3 -m http.server 8765 >/dev/null 2>&1 &) ; sleep 2
           cd t && cat > r.mjs <<'JS'
           import {chromium} from 'playwright';
@@ -29,11 +33,11 @@ jobs:
             const p=await b.newPage({viewport:{width:w,height:900},timezoneId:'Asia/Taipei'});
             p.on('pageerror',e=>console.log('PAGEERR',w,e.message));
             await p.route(/script\.google\.com/,r=>r.abort());
-            await p.goto('http://localhost:8765/index.html'+q);await p.waitForTimeout(4000);
-            await p.evaluate(()=>finOpen());
+            await p.goto('http://localhost:8765/t.html'+q);await p.waitForTimeout(4000);
+            
             await p.waitForTimeout(1500);
             for(const tab of ['ov','led','fuel','oil']){
-              const info=await p.evaluate(([F,tab])=>{FIN=F;FS.tab=tab;finRender(MODS.fin.el);const el=MODS.fin.el;
+              const info=await p.evaluate(([F,tab])=>{__fin(F,tab);const el=document.querySelector('.mod-fin');
                 const ks=[...el.querySelectorAll('.kps .kp')].map(k=>{const r=k.getBoundingClientRect(),cs=getComputedStyle(k.querySelector('small')),cb=getComputedStyle(k.querySelector('b'));return k.innerText.replace(/\n/g,'/')+' @'+Math.round(r.left)+','+Math.round(r.top)+' '+Math.round(r.width)+'x'+Math.round(r.height)+' head:'+cs.backgroundColor+' val:'+getComputedStyle(k).backgroundColor+' color:'+cb.color+' trunc:'+(cb.scrollWidth>cb.clientWidth+1)});
                 const kl=[...el.querySelectorAll('.kline span')].map(k=>k.innerText.replace(/\n/g,'/'));
                 return {ks,kl}},[FAKE,tab]);
