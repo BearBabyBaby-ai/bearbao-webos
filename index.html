@@ -2801,7 +2801,7 @@ function viewShip(q,P){Promise.all(['ship','fare','shipnote','shipnews'].map(fun
  var note=!price&&/注意|須知|規定|規則|退票|改期|取票|證件|身分|寵物|行動電源|鋰電池|輔具|行李|託運|托運|駕照|禁菸/.test(q);
  var news=!P.key&&/消息|公告|最新|停航|復航|首航|開航|異動|新聞/.test(q)&&!/幾點|時間|班次|船班|船期/.test(q);
  if(book){title='船票開放訂票';h=shBook(ops,q)}
- else if(price&&/布袋/.test(q)&&!/太吉|海有/.test(q)){pqBoat().then(function(B){show('船票票價',shBudaiFare(B),'布袋港')}).catch(function(){show('船票票價',shFare(q,ops,dir),'布袋港')});return}
+ else if(price&&/布袋|嘉義/.test(q)&&!/太吉|海有|高雄/.test(q)){pqBoat().then(function(B){show('船票票價',shBudaiFare(B),'布袋港')}).catch(function(){show('船票票價',shFare(q,ops,dir),'布袋港')});return}
  else if(price){title='船票票價';h=shFare(q,ops,dir)}
  else if(note){title='搭船注意事項';h=shNotes(q,ops)}
  else if(news){var NW=shNewsRows(ops,dir,/停航|復航|首航|開航/.test(q)?/停航|復航|首航|開航|停開航/:null);title='船公司消息';h=NW.length?shNewsTable(NW):'<div class="hint">沒有相關消息</div>'}
