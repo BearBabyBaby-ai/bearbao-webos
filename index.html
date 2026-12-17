@@ -2468,11 +2468,11 @@ function dayOverview(from,days,home){var to=addDays(from,days-1),h='',n=0,sec=fu
  return(days==1?'<h3 class="dh">'+dlab(from)+'</h3>':'<h3 class="dh">'+dlab(from)+'～'+dlab(to)+'</h3>')+h}
 function viewDay(from,days){var h=dayOverview(from,days);if(days==1){show('顯示區',h.replace(/^<h3 class="dh">[^<]*<\/h3>/,''),'');dateHead(from)}else show('日期資訊',h,'')}
 /* 某類提醒在指定期間沒有時，列出之後最近的幾筆，不顯示「沒有」 */
-function itemsOrNext(from,days,toks,cat,ex){var L=itemsIn(from,days,toks,cat,ex);if(L.length)return itemRows(L);
+function itemsOrNext(from,days,toks,cat,ex){var L=itemsIn(from,days,toks,cat,ex);if(L.length)return itemRows(L,false,cat=='提醒');
  /* 問「活動」但那段日期只有節日等其他資訊：先列出那段日期有的，再列之後最近的活動 */
  var oth=cat=='活動'?itemsIn(from,days,toks,'',ex).filter(function(x){return x.cat!='生日'}):[],oh=oth.length?'<div class="hint">這段日期沒有活動，有這些：</div>'+itemRows(oth):'';
  var nx=itemsIn(addDays(from,days),365,toks,cat,ex);if(!nx.length)return oh+'<div class="hint">'+(oh?'之後一年內也沒有活動':'這段日期沒有'+(cat||'相關資訊')+'，之後一年內也沒有')+'</div>';
- return oh+'<div class="hint">'+(oh?'之後最近的活動是：':'這段日期沒有'+(cat||'相關資訊')+'，之後最近的是：')+'</div>'+itemRows(nx)}
+ return oh+'<div class="hint">'+(oh?'之後最近的活動是：':'這段日期沒有'+(cat||'相關資訊')+'，之後最近的是：')+'</div>'+itemRows(nx,false,cat=='提醒')}
 /* 全域搜尋的其他資料：公務單位、其他店家、名產、港口、交通船、行程業者、電影取景 */
 var GS=[['gov','公務單位','名稱',['次類別','電話','服務時間','地址']],['shop','其他店家','名稱',['類別','電話','營業時間','地址']],['prod','名產','名稱',['簡易說明','推薦','備註']],
  ['port','港口','景點名稱',['次類別','地址','簡易說明']],['boat','交通船','航線',['營運單位','船名','官方時刻表／航線資料']],['tour','行程業者','名稱',['類別','代表服務','推薦行程','電話','營業時間']],['film','電影取景','地點名稱',['作品名稱','地址','簡易說明']],
@@ -2719,7 +2719,7 @@ function ask(raw,driveQuery){var q=raw.trim();if(!q){$('vx').onclick();return}
  if(P.key||cat||has(/有什麼事|有啥事|行程|安排|近期|最近|接下來/)){var from=P.key||now().key,days=P.key?P.days:90,tk4=cat?[]:tokens(r.replace(/有什麼事|有啥事|近期|最近|接下來/g,' ').replace(GEN,' '));
   if(P.key&&!cat&&!tk4.length){viewDay(from,days);return}
   if(!(cat||P.key)&&tk4.length&&!itemsIn(from,days+365,tk4,null).length){}else{
-  show(cat||'近期資訊',(days==1?'<h3>'+dlab(from)+'</h3>':'<h3>'+dayWord(from)+'起 '+days+' 天</h3>')+(cat=='節日'?festOrNext(from,days):itemsOrNext(from,days,tk4,cat,cat=='搶票'&&has(/機票|機位|飛/)?/澎湖輪|船/:null)),'');return}}
+  show(cat||'近期資訊',(cat=='提醒'?'<div class="itact"><button type="button" class="itmod" data-rem-add="'+esc(from)+'">＋ 新增提醒</button></div><div class="hint" data-rem-hint="'+esc(from)+'" aria-live="polite"></div>':'')+(days==1?'<h3>'+dlab(from)+'</h3>':'<h3>'+dayWord(from)+'起 '+days+' 天</h3>')+(cat=='節日'?festOrNext(from,days):itemsOrNext(from,days,tk4,cat,cat=='搶票'&&has(/機票|機位|飛/)?/澎湖輪|船/:null)),'');return}}
  /* 其他查詢：先找地點（美食、景點、廟宇、其他店家），找不到才查之後的活動，再找其他資料與雲端檔案 */
  var oth=/其他店家/.test(q)?'其他店家':null,tk5=ntoks(r.replace(/(?:其他)?店家/g,' ')).filter(function(w){return w!='全部'});if(!oth&&!tk5.length&&/店家/.test(r))oth='其他店家';if(!tk5.length&&!reg&&!QZONE&&!oth){if(cloudTk.length)withDrive(cloudTk,'',q);else showHelp();return}
  var PR=placeSearch({q:q,tk:tk5,tk0:ntoks(r0.replace(/其他店家/g,' ')),reg:reg,force:oth,biz:{key:P.key||selKey(),days:P.key?P.days:1,time:P.time,meal:bizMeal(q)}});if(PR){showPlace(PR);driveTail(cloudTk);return}
@@ -2969,7 +2969,7 @@ function xdRun(i,b){var o=XD[i];if(!o||b.disabled)return;
   Array.prototype.forEach.call(document.querySelectorAll('#dv .rdel'),function(e){var y=XD[+e.getAttribute('data-xd')];if(e!==b&&y&&y.t=='it'&&y.x.srcs.some(function(s){return S.indexOf(s)>=0}))xdDone(e,1)});
   refreshDated();if(typeof wgRefresh=='function')setTimeout(wgRefresh,4000)})}
  return pr.then(function(){xdDone(b,1);return true},function(e){if(e&&e.pw||!CONN.pw){b.disabled=false;PEND={pw:1,run:function(){xdRun(i,b)}};pwMode(true);b.textContent='先輸入連線密碼';return 'pw'}var why=errText(e,'刪除失敗，請稍後再試');if(/SpreadsheetApp\.openById|googleapis\.com\/auth\/spreads|試算表授權/.test(why))why='雲端程式缺少資料表授權，請由部署者補授權後再操作。';else if(e&&e.unconfirmed)why='刪除結果未確認，請先重新整理查詢，不要直接重送。';xdDone(b,0,why);return false})}
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.rdel');if(!b)return;e.preventDefault();e.stopPropagation();xdRun(+b.getAttribute('data-xd'),b)});
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.rdel');if(!b)return;e.preventDefault();e.stopPropagation();if(b.disabled)return;if(!b.dataset.cf){b.dataset.cf='1';b.textContent='確定刪除？';setTimeout(function(){if(b.dataset.cf&&!b.disabled){delete b.dataset.cf;b.textContent='刪除'}},4000);return}delete b.dataset.cf;xdRun(+b.getAttribute('data-xd'),b)});
 
 /* ---------- 多筆挑選：清單裡有兩筆以上可刪的資料，就有「多選」，勾好幾筆一次刪除、複製、轉圖片、分享 ---------- */
 var MX={on:0,res:null,msg:'',busy:0};
@@ -4686,12 +4686,12 @@ function attrOf(q,ty){var A=[[/電話|號碼|聯絡/,['電話']],[/地址|位置
  A.forEach(function(a){if(a[0].test(q)){f=f.concat(a[1]);if(a[2])m=1}});return f.length?{f:f,map:m}:null}
 function showPlace(R){if(R.one){showDetail(R.one[0],R.one[1]);return}show(R.title,R.html,R.tag)}
 /* ---- 活動表格：日期時間格深藍白字、其他淺藍黑字、類別各自顏色；元宵活動同一天合併成「參加廟宇 N 間」 ---- */
-function itemRows(L,nod){if(!L.length)return'<div class="hint">沒有資訊</div>';var out=[],lan={};
+function itemRows(L,nod,force){if(!L.length)return'<div class="hint">沒有資訊</div>';var out=[],lan={};
  L.forEach(function(x){var c0=(x.det.filter(function(d){return d[0]=='類別'})[0]||[])[1]||'';if(/元宵/.test(c0)&&x.cat=='活動'){var k=x.date;if(lan[k]){lan[k].n++;return}lan[k]={n:1,x:x};out.push({lan:lan[k]});return}out.push({x:x})});
  var R=out.map(function(r){var x=r.lan?r.lan.x:r.x,many=r.lan&&r.lan.n>1,cat=r.lan?'元宵':x.cat,pl=(x.det.filter(function(d){return d[0]=='地點'})[0]||[])[1]||'',tm=isHM(x.time)?x.time:(x.time||'');
   return{at:many?'data-q="元宵"':'data-ii="'+ITX(x)+'"',dt:dlab(x.date)+(tm?' '+tm:''),nm:many?'元宵活動　參加廟宇 '+r.lan.n+' 間':x.title,cat:cat,cc:CATC[cat]||CATC['提醒'],pl:many?'各廟宇':pl,xd:!nod&&!many&&x.srcs&&x.srcs.length?xdReg({t:'it',x:x}):-1}});
- if(MOB)return'<div class="itl">'+R.map(function(r){return'<div class="itr" '+r.at+' style="background:'+deepDataColor(r.cc[0])+'"><div class="ith"><span class="d">'+esc(r.dt)+'</span><span class="c">'+esc(r.cat)+'</span>'+(r.xd>=0?xdBtn(r.xd):'')+'</div><div class="nm">'+esc(r.nm)+'</div>'+(r.pl?'<div class="sm">'+esc(r.pl)+'</div>':'')+'</div>'}).join('')+'</div>';
- return'<table class="tb it" data-mf="1"><tr><th>日期時間</th><th>名稱</th><th>類別</th><th>地點</th>'+(XDC(R)?'<th class="cdel"></th>':'')+'</tr>'+R.map(function(r){return'<tr '+r.at+' style="--row-bg:'+deepDataColor(r.cc[0])+'"><td class="d">'+esc(r.dt)+'</td><td class="nm">'+esc(r.nm)+'</td><td>'+esc(r.cat)+'</td><td>'+esc(r.pl||'—')+'</td>'+(XDC(R)?'<td class="cdel">'+(r.xd>=0?xdBtn(r.xd):'')+'</td>':'')+'</tr>'}).join('')+'</table>'}
+ if(MOB)return'<div class="itl">'+R.map(function(r){return'<div class="itr" '+r.at+' style="background:'+deepDataColor(r.cc[0])+'"><div class="ith"><span class="d">'+esc(r.dt)+'</span><span class="c">'+esc(r.cat)+'</span>'+(r.xd>=0?xdBtn(r.xd):force?'<span class="rdm">系統產生</span>':'')+'</div><div class="nm">'+esc(r.nm)+'</div>'+(r.pl?'<div class="sm">'+esc(r.pl)+'</div>':'')+'</div>'}).join('')+'</div>';
+ var dc=force||XDC(R);return'<table class="tb it" data-mf="1"><tr><th>日期時間</th><th>名稱</th><th>類別</th><th>地點</th>'+(dc?'<th class="cdel"></th>':'')+'</tr>'+R.map(function(r){return'<tr '+r.at+' style="--row-bg:'+deepDataColor(r.cc[0])+'"><td class="d">'+esc(r.dt)+'</td><td class="nm">'+esc(r.nm)+'</td><td>'+esc(r.cat)+'</td><td>'+esc(r.pl||'—')+'</td>'+(dc?'<td class="cdel">'+(r.xd>=0?xdBtn(r.xd):'<span class="rdm">系統產生</span>')+'</td>':'')+'</tr>'}).join('')+'</table>'}
 var IX=[];function ITX(x){IX.push(x);return IX.length-1}
 function itemDetail(x){var cc=deepDataPair((CATC[x.cat]||CATC['提醒'])[0]),f=[['日期',dlab(x.date)],['時間',isHM(x.time)?x.time:(x.time||'整天')],['類別',x.cat]].concat(x.det);
  show(x.title,'<div class="card dc"><div class="t" hidden>'+esc(x.title)+'</div><table class="kt" data-mf="1">'+f.filter(function(r){return cv(r[1])}).map(function(r){return'<tr><td style="background:'+cc[0]+';color:#fff">'+esc(r[0])+'</td><td style="background:'+cc[1]+';color:#fff">'+esc(r[1])+'</td></tr>'}).join('')+'</table></div>',x.cat)}
