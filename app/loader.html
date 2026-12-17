@@ -13,8 +13,9 @@ body{display:flex;align-items:center;justify-content:center;font-size:18px}</sty
 /* 線上更新：每次開啟先抓 GitHub 上最新版首頁；抓不到（離線）就開內建版本 */
 (function(){var RAW='https://raw.githubusercontent.com/BearBabyBaby-ai/bearbao-webos/main/';
 function fallback(){location.replace('app.html')}
-var done=false,tm=setTimeout(function(){if(!done){done=true;fallback()}},8000);
-fetch(RAW+'index.html?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(h){
+/* 網路慢時不可以因為等太久就改開內建舊版：10 秒內連不上才開內建版；已經開始下載就等它下載完（最多 90 秒） */
+var done=false,tm=setTimeout(function(){if(!done){done=true;fallback()}},10000);
+fetch(RAW+'index.html?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;if(done)return '';clearTimeout(tm);tm=setTimeout(function(){if(!done){done=true;fallback()}},90000);return r.text()}).then(function(h){
  if(done)return;if(h.indexOf('熊寶 WebOS')<0)throw 0;done=true;clearTimeout(tm);
  h=h.replace(/<head>/i,'<head><base href="'+RAW+'">');document.open();document.write(h);document.close();
 }).catch(function(){if(!done){done=true;clearTimeout(tm);fallback()}});
