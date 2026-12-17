@@ -31,7 +31,7 @@ jobs:
             for(const [a,c] of pairs){
               await p.evaluate(([a,c])=>{const d1=document.getElementById('d1'),d2=document.getElementById('d2');d1.value=a;d1.dispatchEvent(new Event('input',{bubbles:true}));d1.dispatchEvent(new Event('change',{bubbles:true}));d2.value=c;d2.dispatchEvent(new Event('input',{bubbles:true}));d2.dispatchEvent(new Event('change',{bubbles:true}));},[a,c]);
               await p.waitForTimeout(600);
-              const r=await p.evaluate(()=>{const ls=[...document.querySelectorAll('#pqx label')].filter(x=>x.textContent.includes('船票類別')&&x.querySelector('input'));const s=document.getElementById('boat');const est=[...document.querySelectorAll('#pqx td,#pqx th')].map(x=>x.textContent).find(t=>t.startsWith('船票（布袋港'))||'';return (ls.length?ls.map(l=>l.textContent.trim()+'='+l.querySelector('input').value).join(' ｜ '):(s?'下拉:'+s.value:'無'))+' 表:'+est;});
+              const r=await p.evaluate(()=>{const ls=[...document.querySelectorAll('#pqx label')].filter(x=>x.textContent.includes('船票類別')&&x.querySelector('input'));const s=document.getElementById('boat');const est=[...document.querySelectorAll('#pqx td,#pqx th')].filter(x=>x.textContent.startsWith('船票（布袋港')).map(x=>x.parentElement.textContent).join(' / ')||'';return (ls.length?ls.map(l=>l.textContent.trim()+'='+l.querySelector('input').value).join(' ｜ '):(s?'下拉:'+s.value:'無'))+' 表:'+est;});
               console.log('R',w,a,'→',c,'=>',r);
             }
             await p.evaluate(()=>{const d1=document.getElementById('d1'),d2=document.getElementById('d2');d1.value='2027-04-03';d1.dispatchEvent(new Event('input',{bubbles:true}));d2.value='2027-04-08';d2.dispatchEvent(new Event('input',{bubbles:true}));});await p.waitForTimeout(600);
