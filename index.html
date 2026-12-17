@@ -721,18 +721,19 @@ html.m,html.m body{height:auto;min-height:100%}
 .ri .rt,.ri.ev .rt{font-size:16px}
 .ri.ev .rd{width:146px}
 /* 近期活動文字不截斷：名稱自動換行完整顯示（手機無 hover 也看得到全文），列高隨內容長高 */
-/* 左欄兩區塊（近期活動・重要資訊／項目）統一：列高44、列距8、左右內距14（手機12）、上內距14（手機12）、下內距10 */
-.p1{padding-bottom:10px}
-#ul .ri.ev{height:auto;min-height:44px;align-items:flex-start;margin:0 14px 8px;padding-top:8px;padding-bottom:8px;box-sizing:border-box}
+/* 左欄兩區塊間距統一12：區塊之間12、上下內距12、左右內距12（列距8不變） */
+.p1,.p4{padding-top:12px;padding-bottom:12px}
+#ul .ri.ev{height:auto;min-height:44px;align-items:flex-start;margin:0 12px 8px;padding-top:8px;padding-bottom:8px;box-sizing:border-box}
 #ul .ri.ev:last-child{margin-bottom:0}
 #ul .ri.ev .rd{width:118px;white-space:normal;overflow-wrap:anywhere;line-height:1.35;padding-top:1px}
 #ul .ri.ev .rt{flex:1;min-width:0;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.35}
-.items{gap:8px;padding:0 14px}
+.items{gap:8px;padding:0 12px}
 .item{height:44px;min-height:44px;box-sizing:border-box}
 .m #ul .ri.ev{margin:0 12px 8px}
 .m #ul .ri.ev .rd{width:146px}
 .m #ul .ri.ev:last-child{margin-bottom:0}
 .m .items{padding:0 12px}
+.m .p1,.m .p4{padding-bottom:12px}
 /* 極窄視窗：日期與名稱上下排，日期完整顯示不被壓掉 */
 @media (max-width:420px){#ul .ri.ev{flex-direction:column;gap:2px}#ul .ri.ev .rd,.m #ul .ri.ev .rd{width:auto;white-space:normal;overflow-wrap:anywhere}#ul .ri.ev .rt{width:100%}}
 .rhd span{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.45}
@@ -1346,7 +1347,7 @@ html.m #ntfbox{right:10px;left:10px;bottom:auto;top:10px;width:auto}
  </div>
 </div>
 
-<div class="abs pn p1" style="left:24px;top:142px;width:308px;height:288px;overflow-y:auto">
+<div class="abs pn p1" style="left:24px;top:142px;width:308px;height:290px;overflow-y:auto">
  <div id="ul"><div class="none load">讀取中</div></div>
 </div>
 <div class="abs pn p4" style="left:24px;top:444px;width:308px;height:432px">
