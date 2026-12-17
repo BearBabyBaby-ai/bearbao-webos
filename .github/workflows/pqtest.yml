@@ -1,0 +1,42 @@
+name: 報價船票判斷實測
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 安裝瀏覽器
+        run: |
+          mkdir t && cd t && npm init -y >/dev/null && npm i playwright@1.49.1 >/dev/null && npx playwright install --with-deps chromium >/dev/null
+      - name: 實測
+        run: |
+          (python3 -m http.server 8765 >/dev/null 2>&1 &) ; sleep 2
+          cd t && cat > r.mjs <<'JS'
+          import {chromium} from 'playwright';
+          const pairs=[['2027-05-24','2027-05-26'],['2027-05-21','2027-05-23'],['2027-05-22','2027-05-24'],['2027-05-23','2027-05-25'],['2027-06-09','2027-06-11'],['2027-09-26','2027-09-28'],['2027-04-02','2027-04-04'],['2027-10-08','2027-10-10'],['2027-04-29','2027-05-01'],['2027-05-25','2027-05-27']];
+          const b=await chromium.launch();
+          for(const [w,m] of [[1440,''],[500,'?m=1']]){
+            const p=await b.newPage({viewport:{width:w,height:900},timezoneId:'Asia/Taipei'});
+            p.on('pageerror',e=>console.log('PAGEERR',w,e.message));
+            await p.route(/script\.google\.com/,r=>r.abort());
+            await p.goto('http://localhost:8765/index.html'+m);await p.waitForTimeout(10000);
+            await p.evaluate(()=>quoteOpen());await p.waitForTimeout(15000);
+            const ok=await p.evaluate(()=>!!document.querySelector('#trans [data-k="budai"]'));
+            console.log('R',w,'布袋按鈕',ok, await p.evaluate(()=>(document.querySelector('#pqx .pqh p')||{}).textContent||''));
+            if(!ok){await p.close();continue;}
+            await p.click('#trans [data-k="budai"]');await p.waitForTimeout(500);
+            for(const [a,c] of pairs){
+              await p.evaluate(([a,c])=>{const d1=document.getElementById('d1'),d2=document.getElementById('d2');d1.value=a;d1.dispatchEvent(new Event('input',{bubbles:true}));d1.dispatchEvent(new Event('change',{bubbles:true}));d2.value=c;d2.dispatchEvent(new Event('input',{bubbles:true}));d2.dispatchEvent(new Event('change',{bubbles:true}));},[a,c]);
+              await p.waitForTimeout(600);
+              const r=await p.evaluate(()=>{const l=[...document.querySelectorAll('#pqx label')].find(x=>x.textContent.includes('船票類別'));const i=l&&l.querySelector('input');const s=document.getElementById('boat');return i?i.value+' 色'+getComputedStyle(i).color:(s?'下拉:'+s.value:'無');});
+              console.log('R',w,a,'→',c,'=>',r);
+            }
+            await p.close();
+          }
+          await b.close();
+          JS
+          node r.mjs
