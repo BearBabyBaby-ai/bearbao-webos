@@ -752,6 +752,7 @@ html.m,html.m body{height:auto;min-height:100%}
 #dv .tb.t-sh tr.s-ot-in{--c:#455a64;--l:#374850}#dv .tb.t-sh tr.s-ot-out{--c:#8e24aa;--l:#711c88}
 #dv .tb.t-sh tr.s-fl{--c:#a82f0a;--l:#862508}
 #dv .tb.t-sh tr.s-mt{--c:#6a1b9a;--l:#54157b}
+#dv .tb.t-sh tr.s-nt{--c:#d9480f;--l:#ad390c}
 #dv .tb.t-sh a{color:inherit;text-decoration:underline}
 #dv .tb.t-sh .bad{color:#c62828}#dv .tb.t-sh .chg{color:#8a5a00}
 /* 航班表欄寬固定，抵達與出發兩張表上下對齊 */
@@ -2596,6 +2597,8 @@ function ask(raw,driveQuery){var q=raw.trim();if(!q){$('vx').onclick();return}
  var r0=r,qR=QZONE?q.replace(ZQ.t,' '):q;REG.forEach(function(x){if(!reg&&qR.indexOf(x)>=0){reg=x;r=r.replace(new RegExp(x+'(?:市區|市|鄉)?'),' ')}});CITY.forEach(function(x){if(!cty&&q.indexOf(x[0])>=0){cty=x[1];r=r.replace(x[0],' ')}});
  r=r.replace(/(?:^|\s)(?:市區|市內|鄉內|市|鄉)(?=\s|$)/g,' ');
  if(wantUpdate(q)){doUpdate();return}
+ /* 「重要資訊」＝重要資訊提醒；「最新資訊」＝公告與船公司最新消息，兩者不同，分開判斷 */
+ var IQ=infoKind(q);if(IQ=='rem'){var Pk=parseDate(q);vDay();hmManageRem(Pk.key||now().key);return}if(IQ=='news'){viewLatest();return}
  var DCq=dcParse(q,true);if(DCq){var DCf=dcParse(q,false);if(DCf){dcShow(DCf);return}var lack=[!DCq.date&&'離境日期',!DCq.flight&&'航班',!DCq.time&&'離境時間'].filter(Boolean);DCL.on=0;show('免稅卡','<div class="hint">免稅卡還缺：'+lack.join('、')+'。例如：免稅卡 11/16 高雄 AE361 10:00</div>','免稅卡');return}
  var FA=fileAsk(q);if(FA){fileGo(FA);return}
  /* 直接打項目名稱（可加打開、開啟、進入、看…）就開該項目 */
@@ -2721,6 +2724,19 @@ function shNewsRows(ops,dir,kw){var R=(D.shipnews||[]).filter(function(o){return
  return R.slice().sort(function(a,b){var x=clean(a['日期'])||'0000',y=clean(b['日期'])||'0000';return x<y?1:x>y?-1:0})}
 function shNewsTable(L){var h='<table class="tb t-sh t-nw"><tr><th>業者</th><th>日期</th><th>分類</th><th>標題</th></tr>';
  L.forEach(function(o){var u=clean(o['連結']),ti=clean(o['標題']),ct=clean(o['內容']);h+='<tr class="'+shOpC(o)+'"><td>'+esc(clean(o['業者']).replace(/（.*$/,''))+'</td><td>'+esc(clean(o['日期'])||'—')+'</td><td>'+esc(clean(o['分類']))+'</td><td class="w">'+(/^https?:\/\//.test(u)?'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(ti)+'</a>':esc(ti))+(ct?'<br>'+esc(ct):'')+'</td></tr>'});return h+'</table>'}
+function infoKind(q){var t=String(q||'').replace(/[\s，,。？?！!]/g,'').replace(/^(?:幫我|請|我要|我想)?(?:查詢?|看|看一下|列出|顯示|打開|開啟)?/,'').replace(/(?:有哪些|有什麼|有啥|是什麼|是啥|呢|嗎|一下)$/,'').replace(/^(?:有什麼|有啥|有哪些)/,'');
+ t=t.replace(/^(?:今天|明天|後天|這週|本週|這禮拜|近期|最近的)/,'');
+ if(/^重要(?:的)?(?:資訊|資料|訊息|事情?|提醒|事項)(?:提醒)?$/.test(t))return'rem';
+ if(/^最新(?:的)?(?:資訊|消息|訊息|公告|新聞|動態)$/.test(t)||/^最近(?:的)?(?:消息|公告|新聞)$/.test(t))return'news';
+ return''}
+/* 最新資訊：公告（還沒結束的，照開始日期排）＋船公司消息（澎湖航線，近 90 天，最新在前；沒寫日期的常駐公告也列） */
+function viewLatest(){Promise.all(['notice','shipnews'].map(function(k){return rowsOf(k).catch(function(){D[k]=D[k]||[];return[]})})).then(function(){
+ var t=now().key,from=addDays(t,-90),h='';
+ var N=(D.notice||[]).map(function(r){var a=normDate(r['開始日期']),b=normDate(r['結束日期'])||a;return{a:a,b:b&&b<a?a:b,t:clean(r['標題']),c:clean(r['內容']),u:clean(r['連結'])}}).filter(function(x){return x.t&&x.a&&x.b>=t}).sort(function(x,y){return x.a<y.a?-1:x.a>y.a?1:0});
+ if(N.length){h+='<h3>公告</h3><table class="tb t-sh t-nw"><tr><th>開始</th><th>結束</th><th>標題</th></tr>'+N.map(function(x){return'<tr class="s-nt"><td>'+esc(x.a)+'</td><td>'+esc(x.b)+'</td><td class="w">'+(/^https?:\/\//.test(x.u)?'<a href="'+esc(x.u)+'" target="_blank" rel="noopener">'+esc(x.t)+'</a>':esc(x.t))+(x.c?'<br>'+esc(x.c):'')+'</td></tr>'}).join('')+'</table>'}
+ var S=(D.shipnews||[]).filter(function(o){var d=normDate(o['日期']);return!/綠島|蘭嶼/.test(clean(o['分類'])+clean(o['標題']))&&(!d||d>=from)}).sort(function(a,b){var x=normDate(a['日期'])||'9999',y=normDate(b['日期'])||'9999';return x<y?1:x>y?-1:0});
+ if(S.length)h+='<h3>船公司消息（近 90 天）</h3>'+shNewsTable(S);
+ show('最新資訊',h||'<div class="hint">目前沒有最新公告與船公司消息</div>','')})}
 var SHHOL=[[/元旦|跨年/,'元旦'],[/春節|過年|農曆年/,'春節'],[/和平|二二八|228/,'和平紀念日'],[/清明|兒童節/,'兒童暨清明'],[/勞動節/,'勞動節'],[/端午/,'端午'],[/中秋/,'中秋'],[/國慶|雙十/,'國慶']];
 function shBook(ops,q){var t=now().key,A=ITEMS.filter(function(x){return x.cat=='搶票'&&/船|澎湖輪/.test(x.title)&&(!ops.length||ops.some(function(s){return s[1].test(x.title)}))}),hol=SHHOL.filter(function(x){return x[0].test(q||'')}).map(function(x){return x[1]});
  if(hol.length){var AH=A.filter(function(x){return hol.some(function(w){return x.title.indexOf(w)>=0})});if(AH.length)A=AH}
