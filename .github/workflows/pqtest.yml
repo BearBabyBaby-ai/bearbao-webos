@@ -17,7 +17,7 @@ jobs:
           (python3 -m http.server 8765 >/dev/null 2>&1 &) ; sleep 2
           cd t && cat > r.mjs <<'JS'
           import {chromium} from 'playwright';
-          const pairs=[['2027-05-24','2027-05-26'],['2027-05-21','2027-05-23'],['2027-05-22','2027-05-24'],['2027-05-23','2027-05-25'],['2027-06-09','2027-06-11'],['2027-09-26','2027-09-28'],['2027-04-02','2027-04-04'],['2027-10-08','2027-10-10'],['2027-04-29','2027-05-01'],['2027-05-25','2027-05-27']];
+          const pairs=[['2027-04-03','2027-04-08'],['2027-05-24','2027-05-26'],['2027-05-21','2027-05-23'],['2027-05-22','2027-05-24'],['2027-05-23','2027-05-25'],['2027-06-09','2027-06-11'],['2027-09-26','2027-09-28'],['2027-04-02','2027-04-04'],['2027-10-08','2027-10-10'],['2027-04-29','2027-05-01'],['2027-05-25','2027-05-27']];
           const b=await chromium.launch();
           for(const [w,m] of [[1440,''],[500,'?m=1']]){
             const p=await b.newPage({viewport:{width:w,height:900},timezoneId:'Asia/Taipei'});
@@ -34,7 +34,10 @@ jobs:
               const r=await p.evaluate(()=>{const l=[...document.querySelectorAll('#pqx label')].find(x=>x.textContent.includes('船票類別'));const i=l&&l.querySelector('input');const s=document.getElementById('boat');return i?i.value+' 色'+getComputedStyle(i).color:(s?'下拉:'+s.value:'無');});
               console.log('R',w,a,'→',c,'=>',r);
             }
-            for(const k of ['budai','air']){await p.click('#trans [data-k="'+k+'"]');await p.waitForTimeout(600);
+            await p.evaluate(()=>{const d1=document.getElementById('d1'),d2=document.getElementById('d2');d1.value='2027-04-03';d1.dispatchEvent(new Event('input',{bubbles:true}));d2.value='2027-04-08';d2.dispatchEvent(new Event('input',{bubbles:true}));});await p.waitForTimeout(600);
+            await p.click('#early');await p.waitForTimeout(300);
+            {const s1=await p.evaluateHandle(()=>document.getElementById('cname').closest('.sec'));await s1.asElement().screenshot({path:'../out/'+w+'_sec1.png'});}
+            for(const k of ['budai','kh','air']){await p.click('#trans [data-k="'+k+'"]');await p.waitForTimeout(600);
               const sec=await p.evaluateHandle(()=>document.getElementById('transf').closest('.sec'));await sec.asElement().scrollIntoViewIfNeeded();
               await sec.asElement().screenshot({path:'../out/'+w+'_'+k+'.png'});}
             await p.close();
