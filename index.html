@@ -1882,8 +1882,8 @@ function goHome(){if(typeof ttsLeave=='function')ttsLeave();leaveDutyInput();VH=
 var SYS=[['收支','#f08c2e','https://bearbabybaby-ai.github.io/bearbao/#finance'],['地圖','#17b384','https://bearbabybaby-ai.github.io/bearbao/#map'],
  ['進行報價','#2f8ce6','https://bearbabybaby-ai.github.io/penghu-quote/'],['元宵路線','#ef5a5a','https://bearbabybaby-ai.github.io/Lantern-Festival/'],
  ['電影取景','#8d68ee','https://bearbabybaby-ai.github.io/penghu-film/'],['澎湖之旅','#14a9c2','https://bearbabybaby-ai.github.io/penghu-bear-journey/'],
- ['檔案總管','#c9971c','fm'],['相簿','#a8693a','album']];
-var ICO={'收支':'helper','地圖':'map','進行報價':'gemini','元宵路線':'lantern','電影取景':'camera','澎湖之旅':'boat','熊寶編年史':'ride','檔案總管':'webos','相簿':'wave'};
+ ['檔案總管','#c9971c','fm'],['相簿','#a8693a','album'],['最新消息','#6a9a1f','latest']];
+var ICO={'收支':'helper','地圖':'map','進行報價':'gemini','元宵路線':'lantern','電影取景':'camera','澎湖之旅':'boat','熊寶編年史':'ride','檔案總管':'webos','相簿':'wave','最新消息':'ride'};
 $('it').innerHTML=SYS.map(function(x,i){return'<div class="item" data-i="'+i+'" style="background:'+x[1]+'"><div class="e"><img src="img/bear/'+(ICO[x[0]]||'wave')+'.png" alt=""></div><div class="n">'+x[0]+'</div></div>'}).join('');
 Array.prototype.forEach.call($('it').querySelectorAll('.item'),function(e){e.onclick=function(){openSys(+e.getAttribute('data-i'))}});
 function openSys(i){if(typeof ttsLeave=='function')ttsLeave();VH=[];VNEW=0;var x=SYS[i];MODE='sys';Array.prototype.forEach.call(document.querySelectorAll('.item'),function(e){e.classList.toggle('on',+e.getAttribute('data-i')==i)});
@@ -3521,7 +3521,7 @@ function routeGo(sys,key){var nm=sys=='lan'?'元宵路線':'電影取景';vPush(
 function filmWant(el){if(FM.want==null||!FM.works.length)return false;var k=FM.want;FM.want=null;var w=FM.works.filter(function(x){return x.name===k})[0]||(k?FM.works.filter(function(x){return x.name.indexOf(k)>=0})[0]:null);if(!w)return false;VRS=1;try{filmChoose(el,w.key)}finally{VRS=0}return true}
 function lanWant(el){if(LF.want==null||!LF.routes.length)return false;var k=LF.want;LF.want=null;if(!k)return false;
  var nk=String(k).replace(/\s/g,''),r=LF.routes.filter(function(r){var n=String(r.name||'').replace(/\s/g,'');return n&&(n.indexOf(nk)>=0||nk.indexOf(n)>=0)})[0]||LF.routes.filter(function(r){return r.secs.some(function(sec){return sec.stops.some(function(s){var t=s.tk&&LF.T[s.tk];return t&&String(t.town||'').indexOf(k)>=0})})})[0];if(!r)return false;VRS=1;try{lanChoose(el,r.key)}finally{VRS=0}return true}
-var NATIVE={'收支':finOpen,'地圖':mapOpen,'進行報價':quoteOpen,'元宵路線':lanOpen,'電影取景':filmOpen};
+var NATIVE={'收支':finOpen,'地圖':mapOpen,'進行報價':quoteOpen,'元宵路線':lanOpen,'電影取景':filmOpen,'最新消息':viewLatest};
 
 /* ---------------- 文字太長：滑鼠移上去顯示全文 ---------------- */
 (function(){var tip=document.createElement('div');tip.className='wtipx';tip.hidden=true;document.body.appendChild(tip);var cur=null;

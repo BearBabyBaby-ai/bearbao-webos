@@ -25,6 +25,9 @@ jobs:
             await p.goto('http://localhost:8765/index.html'+q);await p.waitForTimeout(4000);
             const r=await p.evaluate(()=>[...document.querySelectorAll('#it .item')].filter(e=>getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().width>0).map(e=>e.innerText.trim()));
             console.log('ITEMS',w,r.length,r.join('、'));
+            const ov=await p.evaluate(()=>{const c=document.getElementById('it').getBoundingClientRect();const v=[...document.querySelectorAll('#it .item')].filter(e=>getComputedStyle(e).display!=='none');const l=v[v.length-1].getBoundingClientRect();return '容器底'+Math.round(c.bottom)+' 最後項目底'+Math.round(l.bottom)+' 視窗'+innerHeight;});
+            console.log('OV',w,ov);
+            const m=p.locator('#it .item',{hasText:'最新消息'});if(await m.count()){await m.first().click();await p.waitForTimeout(6000);console.log('LATEST',w,JSON.stringify(await p.evaluate(()=>({t:document.getElementById('vt').innerText,d:document.getElementById('dv').innerText.replace(/\s+/g,' ').slice(0,300)}))));}
             const el=await p.$('#it');if(el)await el.screenshot({path:'../out/'+w+'_items.png'});
             await p.close();
           }
