@@ -3230,7 +3230,10 @@ function needL(){if(window.L)return Promise.resolve();if(LP)return LP;/* 地圖�
  var go=function(i){if(i>=B.length){LP=null;rej();return}var c=document.createElement('link');c.rel='stylesheet';c.href=B[i][0];document.head.appendChild(c);
   var sc=document.createElement('script');sc.src=B[i][1];sc.onload=function(){if(window.L)res();else go(i+1)};sc.onerror=function(){c.remove();sc.remove();go(i+1)};document.head.appendChild(sc)};go(0)});return LP}
 var TILE='https://wmts.nlsc.gov.tw/wmts/EMAP/default/GoogleMapsCompatible/{z}/{y}/{x}';
-function newMap(box,center,zoom){var m=L.map(box,{zoomControl:true,minZoom:8,maxZoom:19}).setView(center||[23.49,119.555],zoom||10);L.tileLayer(TILE,{maxZoom:19,maxNativeZoom:19,attribution:'&copy; 內政部國土測繪中心'}).addTo(m);
+/* 地圖範圍：澎湖全島（北到目斗嶼、南到七美、西到花嶼、東到東吉與查某嶼）外加 3%，拖不出去、也縮不到更遠 */
+var PH_B=[[23.151,119.288],[23.819,119.722]];
+function phFit(m){try{var sz=m.getSize();if(!sz.x||!sz.y)return;var z=m.getBoundsZoom(PH_B,false);m.setMinZoom(z);if(m.getZoom()<z)m.setZoom(z)}catch(e){}}
+function newMap(box,center,zoom){var m=L.map(box,{zoomControl:true,minZoom:8,maxZoom:19,maxBounds:PH_B,maxBoundsViscosity:1}).setView(center||[23.49,119.555],zoom||10);m.on('resize',function(){phFit(m)});setTimeout(function(){phFit(m)},80);L.tileLayer(TILE,{maxZoom:19,maxNativeZoom:19,attribution:'&copy; 內政部國土測繪中心'}).addTo(m);
  /* 地圖說明框也是一層：返回先關掉說明框 */
  m.on('popupopen',function(e){var pp=e.popup;vLevel({pop:pp,f:function(){m.closePopup(pp)}})});m.on('popupclose',function(e){if(!VRS)vDrop(function(x){return x.pop===e.popup})});return m}
 function loadGid(gid){var ts=Date.now();return get('https://docs.google.com/spreadsheets/d/'+S1+'/export?format=csv&gid='+gid+'&_='+ts).catch(function(){return get('https://docs.google.com/spreadsheets/d/'+S1+'/gviz/tq?tqx=out:csv&headers=1&gid='+gid+'&_='+ts)}).then(csv).then(objs)}
