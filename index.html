@@ -1285,6 +1285,13 @@ html.m #ntfbox{right:10px;left:10px;bottom:auto;top:10px;width:auto}
 .acts.clbar button{height:30px;padding:0 14px;border-radius:15px;font-size:14px;line-height:28px;white-space:nowrap}
 #dv .res>.mxbar.mxidle,#dv .res .mxbar.mxidle{position:static;background:none;box-shadow:none;padding:0;margin:0 0 6px}
 .rlist .rhd span{display:block}
+/* 元宵路線、電影取景：每一站都是一張資訊卡片（兩頁相同），區段標題不用路線色字 */
+.mod-lan .rs2,.mod-film .rs2,.rlist .rs2{background:color-mix(in srgb,var(--k,var(--c)) 30%,#15233b);border:1px solid color-mix(in srgb,var(--k,var(--c)) 60%,transparent);margin:0 0 6px;padding:8px 10px}
+.rlist .rs2:hover{background:color-mix(in srgb,var(--k,var(--c)) 42%,#15233b)}
+.rlist .rs2.hot{background:color-mix(in srgb,#e8590c 34%,#15233b);border-color:#fcc419}
+.rlist .rs2.dis{opacity:.6}
+.rlist .rs2 small{color:#dbe6ee}
+.rlist .rst{display:table;padding:3px 10px;background:var(--c);color:#fff;filter:none;border-radius:6px;margin:8px 0 6px}
 </style>
 </head>
 <body>
@@ -3456,7 +3463,7 @@ function filmLegs(w){var legs=[],ports=[],rd=[],sec=w.route[0].sec,secPort={},mi
 function filmList(el){var w=FM.cur;if(!w)return;if(!w.lg)w.lg=filmLegs(w);
  el.querySelector('.rlist').innerHTML='<div class="rhd" style="--c:'+w.color+'"><b class="tipx">'+esc(w.name)+'</b><span>'+esc(w.type)+(w.year?'・'+esc(w.year):'')+'・'+w.stops.length+' 站'+(w.pending?'・'+w.pending+' 處待定位':'')+'</span></div>'+rtBtns('film')+
   w.secs.map(function(sec){var c=secCol(sec.title,w.color);return'<div class="rsec" style="--c:'+c+'"><div class="rst">'+esc(sec.title)+'</div>'+(isBoat(sec.title)&&w.lg&&w.lg.secPort[sec.title]?'<div class="rboat">⛴ '+esc(w.lg.secPort[sec.title])+' 搭船前往</div>':'')+
-   sec.stops.map(function(s){return'<div class="rs2'+(s.no?'':' dis')+'"'+(s.no?' data-fs="'+s.no+'"':'')+'><i>'+(s.no||'—')+'</i><div><b class="tipx">'+esc(s.name)+(s.no?'':'（待定位）')+'</b>'+(s.scene?'<small class="tipx">'+esc(s.scene)+'</small>':'')+'</div></div>'}).join('')+'</div>'}).join('')}
+   sec.stops.map(function(s){var ar=[s.town,s.vil].filter(Boolean).join('／');return'<div class="rs2'+(s.no?'':' dis')+'"'+(s.no?' data-fs="'+s.no+'"':'')+' style="--k:'+c+'"><i>'+(s.no||'—')+'</i><div><b class="tipx">'+esc(s.name)+(s.no?'':'（待定位）')+'</b>'+(ar?'<small class="tipx">'+esc(ar)+'</small>':'')+(s.scene?'<small class="tipx">'+esc(s.scene)+'</small>':'')+'</div></div>'}).join('')+'</div>'}).join('')}
 function filmPop(s){var w=FM.cur;return'<div class="wpop"><b>'+s.no+'　'+esc(s.name)+'</b>'+([s.town,s.vil].filter(Boolean).length?'<div>'+esc([s.town,s.vil].filter(Boolean).join('／'))+'</div>':'')+'<div class="wk" style="color:'+w.color+'">'+esc(w.name)+'</div>'+(s.scene?'<div>'+esc(s.scene)+'</div>':'')+'<a href="'+navUrl(s.lat,s.lng)+'" target="_blank" rel="noopener">導航前往</a></div>'}
 function filmDraw(){var w=FM.cur;if(!FM.map||!w)return;var seq=++FM.seq;if(FM.layer)FM.layer.remove();FM.layer=L.layerGroup().addTo(FM.map);FM.marks={};
  var pts=w.route.map(function(s){return[s.lat,s.lng]}),lg=w.lg||(w.lg=filmLegs(w)),all=pts.slice(),pn={},miss=0;
