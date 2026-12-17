@@ -2193,18 +2193,22 @@ function wxPage(d,n){var t=now();if(d<t.key||d>addDays(t.key,7)){show('天氣','
 var WXW={};
 function wxCWW(n){if(WXW[n])return WXW[n];if(!CONN.pw)return Promise.resolve(null);var T=wxTown(n);
  var p=gasCall({op:'cwaweek',tid:T[1]}).then(function(j){var by={};(j.w||[]).forEach(function(x){(by[x.d]=by[x.d]||[]).push(x)});return by}).catch(function(){delete WXW[n];return null});WXW[n]=p;return p}
-/* 七日天氣照氣象署鄉鎮預報（一週：白天、晚上兩格取最高最低）；今天另加氣象署 72 小時預報剩下的時段，整天取最高最低。
-   ≥6、≥11 這類照氣象署原字顯示；氣象署讀不到時才用每小時預報。 */
+/* 七日天氣（今天起 8 天）優先照氣象署鄉鎮預報（一週：白天、晚上兩格取最高最低）；今天另加氣象署 72 小時預報剩下的時段。
+   ≥6、≥11 這類照氣象署原字顯示。氣象署某欄整欄缺少（或該日沒有氣象署資料）時，該欄才以 Open-Meteo 每小時預報補；
+   該欄已有氣象署值就整欄照氣象署，不混入 Open-Meteo，避免最高最低被改掉。體感溫度僅用氣象署，缺少顯示「—」，不用 Open-Meteo 補。 */
 function wxPick(L,fx){var a=L.filter(function(v){return v!=null&&v!==''&&wxNum(v)!=null}).map(function(v){return{v:wxNum(v),s:typeof v=='number'?(fx?v.toFixed(1):String(v)):String(v).replace(/\s*%$/,'').replace(/^>=\s*/,'≥')}});
  if(!a.length)return null;var lo=a[0],hi=a[0];a.forEach(function(x){if(x.v<lo.v||x.v==lo.v&&/≥/.test(lo.s)&&!/≥/.test(x.s))lo=x;if(x.v>hi.v||x.v==hi.v&&/≥/.test(x.s))hi=x});return[lo.s,hi.s]}
-function wxSum(O,C,n,W){var t=now(),out=[],cwa=!!(W&&Object.keys(W).length||C&&C.h&&Object.keys(C.h).length);
+function wxSum(O,C,n,W){var t=now(),out=[];
  for(var i=0;i<8;i++){var d=addDays(t.key,i),X=W&&W[d]||[];
-  if(cwa){var CR=i==0&&C&&C.h?Object.keys(C.h).filter(function(k){return k.slice(0,10)==d&&+k.slice(11,13)>=t.h}).sort().map(function(k){return C.h[k]}):[];
-   if(!X.length&&!CR.length)continue;
-   var g=function(a,b,f){return X.map(function(x){return x[a]}).concat(b?X.map(function(x){return x[b]}):[]).concat(CR.map(f))};
-   out.push({d:d,t:wxPick(g('lo','hi',function(r){return r.temp})),a:wxPick(g('alo','ahi',function(r){return r.at})),p:wxPick(g('p',null,function(r){return r.pop})),b:wxPick(g('bf',null,function(r){return r.bf})),w:wxPick(g('ws',null,function(r){return r.ws}))});continue}
-  if(i>6)break;var R=wxRows(d,n,O,null,1);if(!R.length)continue;var m=function(f,fx){return wxPick(R.map(f),fx)};
-  out.push({d:d,t:m(function(r){return r.temp}),a:m(function(r){return r.at}),p:m(function(r){return wxNum(r.pop)}),b:m(function(r){return wxNum(r.bf)}),w:m(function(r){return wxNum(r.ws)},1)})}return out}
+  var CR=i==0&&C&&C.h?Object.keys(C.h).filter(function(k){return k.slice(0,10)==d&&+k.slice(11,13)>=t.h}).sort().map(function(k){return C.h[k]}):[];
+  var g=function(a,b,f){return X.map(function(x){return x[a]}).concat(b?X.map(function(x){return x[b]}):[]).concat(CR.map(f))};
+  var R=wxRows(d,n,O,null,1),m=function(f,fx){return wxPick(R.map(f),fx)};
+  var row={d:d,t:wxPick(g('lo','hi',function(r){return r.temp}))||m(function(r){return r.temp}),
+   a:wxPick(g('alo','ahi',function(r){return r.at})),
+   p:wxPick(g('p',null,function(r){return r.pop}))||m(function(r){return wxNum(r.pop)}),
+   b:wxPick(g('bf',null,function(r){return r.bf}))||m(function(r){return wxNum(r.bf)}),
+   w:wxPick(g('ws',null,function(r){return r.ws}))||m(function(r){return wxNum(r.ws)},1)};
+  if(row.t||row.a||row.p||row.b||row.w)out.push(row)}return out}
 function wxDayTable(S){if(!S.length)return'<div class="hint">沒有天氣預報</div>';var hl=function(x){return x?'<span>最高 '+x[1]+'</span><br><span>最低 '+x[0]+'</span>':'—'};
  return wxCls('<table class="tb t-wxd" data-dt="1"><tr><th>日期</th><th>溫度<br>（°C）</th><th>體感溫度<br>（°C）</th><th>降雨機率<br>（%）</th><th>風級<br>（級）</th><th>風速<br>（m/s）</th></tr>'+S.map(function(x){return'<tr data-wxd="'+x.d+'"><td>'+dlab(x.d)+'</td><td>'+hl(x.t)+'</td><td>'+hl(x.a)+'</td><td>'+hl(x.p)+'</td><td>'+hl(x.b)+'</td><td>'+hl(x.w)+'</td></tr>'}).join('')+'</table>')}
 document.addEventListener('click',function(e){var r=e.target.closest&&e.target.closest('#dv tr[data-wxd]');if(!r||$('dv').querySelector('.res.mxon'))return;wxPage(r.getAttribute('data-wxd'))});
