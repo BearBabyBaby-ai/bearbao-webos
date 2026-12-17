@@ -27,7 +27,7 @@ jobs:
             {ID:'L2',日期:'2026/12/16',收支:'支出',類別:'手續費',項目:'手續費',金額:'15',付款方式:'轉帳',備註:'存款轉現金手續費'},
             {ID:'L3',日期:'2026/12/15',收支:'支出',類別:'餐飲日用',項目:'午餐',金額:'130',付款方式:'現金'},
             {ID:'L4',日期:'2026/12/05',收支:'收入',類別:'薪資',項目:'薪資',金額:'15000',付款方式:'轉帳'}],
-            invoices:[],winning:[],fuel:[{日期:'2026/12/10',車輛:'機車',里程數:'12000',行駛里程:'150',油品:'95',公升:'4',金額:'120',油耗:'37.5'}],
+            invoices:[{購買日期:'2026/12/16',資料來源:'全聯福利中心',發票號碼:'AB12345678',期別:'11411',類別:'餐飲日用',金額:'356',兌獎狀態:'未開獎'},{購買日期:'2026/12/10',資料來源:'台塑石油',發票號碼:'CD87654321',期別:'11411',類別:'加油',金額:'120',兌獎狀態:'未開獎'}],winning:[],fuel:[{日期:'2026/12/10',車輛:'機車',里程數:'12000',行駛里程:'150',油品:'95',公升:'4',金額:'120',油耗:'37.5'}],
             oil:[{生效日期:'2026/12/08','92無鉛':'27.8','95無鉛':'29.3','98無鉛':'31.3','超級柴油':'26.0'},{生效日期:'2026/12/15',"92無鉛":'27.6','95無鉛':'29.1','98無鉛':'31.1','超級柴油':'25.9'}],time:'測試'};
           for(const [w,q] of [[1440,''],[500,'?m=1']]){
             const p=await b.newPage({viewport:{width:w,height:900},timezoneId:'Asia/Taipei'});
@@ -36,7 +36,7 @@ jobs:
             await p.goto('http://localhost:8765/t.html'+q);await p.waitForTimeout(4000);
             
             await p.waitForTimeout(1500);
-            for(const tab of ['ov','led','fuel','oil']){
+            for(const tab of ['ov','inv','led','fuel','oil']){
               const info=await p.evaluate(([F,tab])=>{__fin(F,tab);const el=document.querySelector('.mod-fin');
                 const ks=[...el.querySelectorAll('.kps .kp')].map(k=>{const r=k.getBoundingClientRect(),cs=getComputedStyle(k.querySelector('small')),cb=getComputedStyle(k.querySelector('b'));return k.innerText.replace(/\n/g,'/')+' @'+Math.round(r.left)+','+Math.round(r.top)+' '+Math.round(r.width)+'x'+Math.round(r.height)+' head:'+cs.backgroundColor+' val:'+getComputedStyle(k).backgroundColor+' color:'+cb.color+' trunc:'+(cb.scrollWidth>cb.clientWidth+1)});
                 const kl=[...el.querySelectorAll('.kline span')].map(k=>k.innerText.replace(/\n/g,'/'));
