@@ -556,7 +556,8 @@ html.m,html.m body{height:auto;min-height:100%}
 .m .mbar::-webkit-scrollbar{display:none}
 .m .tab{flex:1 0 auto;padding:0 12px;font-size:15px}
 .m .mbody{padding:4px 10px 16px}
-.m .kps,.m .kps.k4{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* 手機端收支卡片一列一張，整行寬，金額與說明完整顯示 */
+.m .kps,.m .kps.k4{grid-template-columns:minmax(0,1fr)}
 .m .frow{flex-wrap:wrap}
 .m .fsum{margin-left:0;padding-left:0}
 .m .br{grid-template-columns:62px minmax(0,1fr) 78px}
