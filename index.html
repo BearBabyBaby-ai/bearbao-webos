@@ -24,21 +24,22 @@ html,body{height:100%;background:#0b1224;font-family:"Huninn","jf open 粉圓","
 .banner:before,.banner:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
 .banner:before{width:220px;height:220px;left:300px;top:-120px;background:rgba(255,255,255,.07)}
 .banner:after{width:140px;height:140px;right:-30px;bottom:-80px;background:rgba(255,210,120,.13)}
-.clock{position:relative;z-index:1;display:flex;align-items:center;gap:18px;color:#fff;min-width:430px}
-.clock .t{font-size:66px;font-weight:400;letter-spacing:2px;line-height:1;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.18),0 0 24px rgba(127,240,210,.45)}
+.clock{position:relative;z-index:1;display:flex;align-items:center;gap:14px;color:#fff;min-width:348px}
+.clock .t{font-size:56px;font-weight:400;letter-spacing:2px;line-height:1;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.18),0 0 24px rgba(127,240,210,.45)}
 .clock>div:last-child{background:rgba(255,255,255,.12);border-radius:16px;padding:8px 14px}
 .clock .d{font-size:21px;font-weight:400;white-space:nowrap}
 .clock .l{font-size:16px;margin-top:3px;white-space:nowrap;color:#ffe4a3;font-weight:400}
-.quick{position:relative;z-index:1;flex:1;display:flex;gap:12px;justify-content:flex-end}
-.q{width:280px;height:76px;border-radius:22px;display:flex;align-items:center;gap:12px;padding:0 14px;transition:transform .15s}
+.quick{position:relative;z-index:1;flex:1;min-width:0;display:flex;gap:12px;justify-content:flex-start}
+.q{flex:1 1 0;min-width:0;height:76px;cursor:pointer;border-radius:22px;display:flex;align-items:center;gap:12px;padding:0 14px;transition:transform .15s}
 .q:hover{transform:translateY(-2px)}
 #qTide{background:rgba(95,224,192,.22);box-shadow:inset 0 0 0 1.5px rgba(127,240,210,.45)}
 #qFl{background:rgba(110,175,255,.22);box-shadow:inset 0 0 0 1.5px rgba(150,200,255,.45)}
 #qWx{background:rgba(255,200,90,.20);box-shadow:inset 0 0 0 1.5px rgba(255,214,120,.45)}
-.q .ic{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden;box-shadow:0 4px 10px rgba(0,0,0,.25),0 0 0 2px rgba(255,255,255,.7)}.q .ic img{width:100%;height:100%;object-fit:cover}
-.ic-t{background:#3dd9b5}.ic-f{background:#5aa9ff}.ic-w{background:#ffc94d}
+#qNews{background:rgba(150,220,110,.20);box-shadow:inset 0 0 0 1.5px rgba(170,230,130,.45)}
+.q .ic{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden;box-shadow:0 4px 10px rgba(0,0,0,.25),0 0 0 2px rgba(255,255,255,.7)}.q .ic img{width:100%;height:100%;object-fit:cover}
+.ic-t{background:#3dd9b5}.ic-f{background:#5aa9ff}.ic-w{background:#ffc94d}.ic-n{background:#8fd14f}
 .q .k{font-size:14px;color:#e3eeff;white-space:nowrap;letter-spacing:.06em}
-.q .v{font-size:25px;font-weight:400;white-space:nowrap;line-height:1.25;color:#fff}
+.q .v{font-size:22px;font-weight:400;white-space:nowrap;line-height:1.25;color:#fff}
 .q .s{font-size:13px;color:#e3eeff;white-space:nowrap}
 /* 快速資訊字太長：整段縮小字體放進框內，不跑出框、不截字 */
 .q>div:last-child{flex:1;min-width:0;overflow:hidden}
@@ -515,7 +516,7 @@ html.m,html.m body{height:auto;min-height:100%}
 /* 文字一律不截斷（不出現「…」）：放不下就換行。手機端連首頁小卡也換行 */
 .m .clock .l,.m .rt,.m .di .dtx{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
 .kp b,.kp em,.br .bl,.lm b,.lm small,.mn2 span,.rhd b,.rhd span,.rst,.rs2 b,.rs2 small,.fvh b,.mod-fm .fpath,.gf.gv-s .gm b,.gf.gv-ls .gm b,.altc{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
-.m .quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.m .quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .m .q{width:auto;height:auto;display:grid;grid-template-columns:30px minmax(0,1fr);align-items:center;column-gap:6px;row-gap:4px;padding:9px 9px 10px;border-radius:18px}
 .m .q>div:last-child{display:contents}
 .m .q .ic{width:30px;height:30px}
@@ -1335,10 +1336,11 @@ html.m #ntfbox{right:10px;left:10px;bottom:auto;top:10px;width:auto}
   <div class="q" id="qTide"><div class="ic ic-t"><img src="img/bear/boat.png" alt=""></div><div><div class="k">摩西分海</div><div class="v" id="qTv">讀取中</div><div class="s" id="qTs"></div></div></div>
   <div class="q" id="qFl"><div class="ic ic-f"><img src="img/bear/map.png" alt=""></div><div><div class="k">航班</div><div class="v" id="qFv">讀取中</div><div class="s" id="qFs"></div></div></div>
   <div class="q" id="qWx"><div class="ic ic-w"><img src="img/bear/wave.png" alt=""></div><div><div class="k">天氣</div><div class="v" id="qWv">讀取中</div><div class="s" id="qWs"></div></div></div>
+  <div class="q" id="qNews"><div class="ic ic-n"><img src="img/bear/ride.png" alt=""></div><div><div class="k">最新消息</div><div class="v" id="qNv">讀取中</div><div class="s" id="qNs"></div></div></div>
  </div>
 </div>
 
-<div class="abs pn p1" style="left:24px;top:142px;width:308px;height:290px;overflow-y:auto">
+<div class="abs pn p1" id="pNews" title="最新消息" style="left:24px;top:142px;width:308px;height:290px;overflow-y:auto;cursor:pointer">
  <div id="ul"><div class="none load">讀取中</div></div>
 </div>
 <div class="abs pn p4" style="left:24px;top:444px;width:308px;height:432px">
@@ -1514,11 +1516,14 @@ function upcomingTone(it){
   if(/紀念日/.test(n))return cc+' c-memorial';
  }return cc
 }
+/* 頂部最新消息卡：提醒、重要資訊、近期活動（今天起 30 天，同名只列下一次）筆數與下一筆 */
+function newsItems(){var t=now(),end=addDays(t.key,30),seen={};return ITEMS.filter(function(it){if(it.date<t.key||it.date>end)return false;if(IS_WEB&&it.cat=='生日')return false;var g=it.cat+normT(it.title);if(seen[g])return false;seen[g]=1;return true})}
+function renderNewsChip(){var e=$('qNv');if(!e)return;var L=newsItems();if(!L.length){e.textContent=BOOT>0?'讀取中':'30 天內沒有';$('qNs').textContent='提醒・重要資訊・近期活動';return}e.textContent='30 天內 '+L.length+' 筆';$('qNs').textContent=dayWord(L[0].date)+'・'+L[0].title}
 function renderUpcoming(){var t=now(),end=addDays(t.key,30),seen={},h='';
  ITEMS.forEach(function(it){if(it.date<t.key||it.date>end)return;if(IS_WEB&&it.cat=='生日')return;var g=it.cat+normT(it.title);if(seen[g])return;seen[g]=1;
   var cc=upcomingTone(it);
   h+='<div class="ri ev '+cc+'" data-d="'+it.date+'" data-t="'+esc(it.title)+'"><div class="rd">'+it.date+(it.sp&&isHM(it.time)?' '+it.time:'')+'</div><div class="rt">'+(it.cat=='生日'?'🎂 ':'')+esc(it.title)+'</div></div>'});
- $('ul').innerHTML=h||'<div class="none">30 天內沒有資訊</div>';
+ $('ul').innerHTML=h||'<div class="none">30 天內沒有資訊</div>';try{renderNewsChip()}catch(e){}
  Array.prototype.forEach.call($('ul').querySelectorAll('.ri'),function(e){e.onclick=function(){var d=e.getAttribute('data-d').split('/');vDay();
   SY=+d[0];SM=+d[1]-1;SD=+d[2];Y=SY;M=SM;var L=BYDAY[e.getAttribute('data-d')]||[];SEL=0;L.forEach(function(x,i){if(x.title==e.getAttribute('data-t'))SEL=i});MODE='day';cal();if(MOB){$('vt').textContent=dlab(selKey());mOpen()}}})}
 
@@ -1928,8 +1933,8 @@ function goHome(){if(typeof ttsLeave=='function')ttsLeave();leaveDutyInput();VH=
 var SYS=[['收支','#f08c2e','https://bearbabybaby-ai.github.io/bearbao/#finance'],['地圖','#17b384','https://bearbabybaby-ai.github.io/bearbao/#map'],
  ['進行報價','#2f8ce6','https://bearbabybaby-ai.github.io/penghu-quote/'],['元宵路線','#ef5a5a','https://bearbabybaby-ai.github.io/Lantern-Festival/'],
  ['電影取景','#8d68ee','https://bearbabybaby-ai.github.io/penghu-film/'],['澎湖之旅','#14a9c2','https://bearbabybaby-ai.github.io/penghu-bear-journey/'],
- ['檔案總管','#c9971c','fm'],['相簿','#a8693a','album'],['最新消息','#6a9a1f','latest']];
-var ICO={'收支':'helper','地圖':'map','進行報價':'gemini','元宵路線':'lantern','電影取景':'camera','澎湖之旅':'boat','檔案總管':'webos','相簿':'wave','最新消息':'ride'};
+ ['檔案總管','#c9971c','fm'],['相簿','#a8693a','album']];
+var ICO={'收支':'helper','地圖':'map','進行報價':'gemini','元宵路線':'lantern','電影取景':'camera','澎湖之旅':'boat','檔案總管':'webos','相簿':'wave'};
 $('it').innerHTML=SYS.map(function(x,i){return'<div class="item" data-i="'+i+'" style="background:'+x[1]+'"><div class="e"><img src="img/bear/'+(ICO[x[0]]||'wave')+'.png" alt=""></div><div class="n">'+x[0]+'</div></div>'}).join('');
 Array.prototype.forEach.call($('it').querySelectorAll('.item'),function(e){e.onclick=function(){openSys(+e.getAttribute('data-i'))}});
 function openSys(i){if(typeof ttsLeave=='function')ttsLeave();VH=[];VNEW=0;var x=SYS[i];MODE='sys';Array.prototype.forEach.call(document.querySelectorAll('.item'),function(e){e.classList.toggle('on',+e.getAttribute('data-i')==i)});
@@ -1964,7 +1969,7 @@ function flights(){var A=(D.arr||[]).slice(2).filter(function(r){return clean(r[
 function done(rm){return/已到|已飛|Arrived|Departed|取消|Cancel/i.test(rm)}
 function bad(rm){return/延|取消|Delay|Cancel/i.test(rm)}
 /* 上方快速資訊：文字超過框寬就逐級縮小字體（電腦版；手機版本來就換行） */
-function qFit(){if(MOB||document.documentElement.classList.contains('m')||document.body.classList.contains('m'))return;['qTv','qFv','qWv','qTs','qFs','qWs'].forEach(function(id){var e=$(id);if(!e)return;e.style.fontSize='';var f=parseFloat(getComputedStyle(e).fontSize)||20,lo=/s$/.test(id)?10:14;while(e.scrollWidth>e.clientWidth+1&&f>lo){f-=1;e.style.fontSize=f+'px'}})}
+function qFit(){if(MOB||document.documentElement.classList.contains('m')||document.body.classList.contains('m'))return;['qTv','qFv','qWv','qNv','qTs','qFs','qWs','qNs'].forEach(function(id){var e=$(id);if(!e)return;e.style.fontSize='';var f=parseFloat(getComputedStyle(e).fontSize)||20,lo=/s$/.test(id)?10:14;while(e.scrollWidth>e.clientWidth+1&&f>lo){f-=1;e.style.fontSize=f+'px'}})}
 (function(){var q=document.querySelector('.quick'),t=0,run=function(){clearTimeout(t);t=setTimeout(qFit,30)};if(q&&window.MutationObserver)new MutationObserver(run).observe(q,{childList:true,characterData:true,subtree:true});window.addEventListener('resize',run);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(run);run()})();
 function renderFlChip(){var F=flights(),all=F.A;if(!all.length){$('qFv').textContent='無資料';$('qFs').textContent='';return}
  var t=now(),nx=null;all.filter(function(x){return!done(x.rm)}).forEach(function(x){var tm=x.chg||x.act||x.sch;if(isHM(tm)&&tm>=t.hm&&(!nx||tm<nx.tm))nx={tm:tm,x:x}});
@@ -1998,7 +2003,7 @@ function rainTxt(k,w){var r=rainInfo(k);if(!r)return'降雨 '+(w&&w.rain!=null?w
 function curWx(){if(!WX)return null;var t=now(),cur=t.key+' '+p2(t.h)+':00',c=null;WX.h.forEach(function(x){if(x.date+' '+x.time<=cur)c=x});return c||WX.h[0]}
 function renderWxChip(){dayWxFix();var x=curWx();if(!x){$('qWv').textContent='暫時無法讀取';$('qWs').textContent='';return}
  $('qWv').textContent=x.temp+'°C '+x.wx;$('qWs').textContent=x.wd+' '+x.bf+' 級'+(wv(x.wave)?'・浪高 '+wv(x.wave):'')}
-$('qTide').onclick=function(){viewTide()};$('qFl').onclick=function(){viewFlights()};$('qWx').onclick=function(){viewWx()};
+$('qTide').onclick=function(){viewTide()};$('qFl').onclick=function(){viewFlights()};$('qWx').onclick=function(){viewWx()};$('qNews').onclick=function(){viewLatest()};$('pNews').onclick=function(){viewLatest()};
 
 /* ---------- 中間顯示：分海、航班、天氣 ---------- */
 function show(title,html,tag){if(typeof ttsLeave=='function')ttsLeave();vPush(title);MODE='q';Array.prototype.forEach.call(document.querySelectorAll('.item.on'),function(e){e.classList.remove('on')});setHead(title,tag||'',true);$('dv').innerHTML='<div class="res">'+html+'</div>';if(MOB)mFit($('dv'));try{cpRow()}catch(e){}$('dv').scrollTop=0}
@@ -2806,14 +2811,16 @@ function nwEnd(o){var s=clean(o['標題'])+' '+clean(o['內容']),pd=normDate(o[
   if(m[8])e=addDays(m[5]&&!m[4]?dk(y,mo,+m[5]):dk(y,mo,1),30);E.push(e)}
  if(E.length)return E.sort().pop();if(YO.length)return YO.sort().pop();return pd?addDays(pd,30):''}
 /* 最新資訊：公告（還沒結束的，照開始日期排）＋船公司消息（每家業者只列最新發布、還在有效期內的那一則，新的在前） */
-function viewLatest(){Promise.all(['notice','shipnews'].map(function(k){return rowsOf(k).catch(function(){D[k]=D[k]||[];return[]})})).then(function(){
- var t=now().key,from=addDays(t,-90),h='';
+function viewLatest(){Promise.all(['notice','shipnews','special','rem','act'].map(function(k){return rowsOf(k).catch(function(){D[k]=D[k]||[];return[]})})).then(function(){
+ try{buildItems()}catch(e){}
+ var t=now().key,h='<div class="itact"><button type="button" class="itmod" data-rem-add="'+esc(t)+'">＋ 新增提醒</button></div><div class="hint" data-rem-hint="'+esc(t)+'" aria-live="polite">提醒、重要資訊、近期活動可新增、修改、刪除，也可多選批次刪除。</div>';
+ var L=newsItems();h+='<h3>提醒・重要資訊・近期活動（今天起 30 天）</h3>'+(L.length?itemRows(L,false,true):'<div class="hint">30 天內沒有提醒、重要資訊與近期活動</div>');
  var N=(D.notice||[]).map(function(r){var a=normDate(r['開始日期']),b=normDate(r['結束日期'])||a;return{a:a,b:b&&b<a?a:b,t:clean(r['標題']),c:clean(r['內容']),u:clean(r['連結'])}}).filter(function(x){return x.t&&x.a&&x.b>=t}).sort(function(x,y){return x.a<y.a?-1:x.a>y.a?1:0});
  if(N.length){h+='<h3>公告</h3><table class="tb t-sh t-nw"><tr><th>開始</th><th>結束</th><th>標題</th></tr>'+N.map(function(x){return'<tr class="s-nt"><td>'+esc(x.a)+'</td><td>'+esc(x.b)+'</td><td class="w">'+(/^https?:\/\//.test(x.u)?'<a href="'+esc(x.u)+'" target="_blank" rel="noopener">'+esc(x.t)+'</a>':esc(x.t))+(x.c?'<br>'+esc(x.c):'')+'</td></tr>'}).join('')+'</table>'}
  var S=(D.shipnews||[]).filter(function(o){if(/綠島|蘭嶼/.test(clean(o['分類'])+clean(o['標題'])))return false;var e=nwEnd(o);o._e=e;return!e||e>=t}).map(function(o,i){o._i=i;return o}).sort(function(a,b){var x=normDate(a['日期'])||'',y=normDate(b['日期'])||'';return x<y?1:x>y?-1:a._i-b._i});
  var seen={};S=S.filter(function(o){var k=clean(o['業者']).replace(/（.*$/,'');if(seen[k])return false;seen[k]=1;return true});
  if(S.length)h+='<h3>船公司最新消息</h3>'+shNewsTable(S,1);
- show('最新資訊',h||'<div class="hint">目前沒有最新公告與船公司消息</div>','')})}
+ show('最新消息',h,'30 天')})}
 var SHHOL=[[/元旦|跨年/,'元旦'],[/春節|過年|農曆年/,'春節'],[/和平|二二八|228/,'和平紀念日'],[/清明|兒童節/,'兒童暨清明'],[/勞動節/,'勞動節'],[/端午/,'端午'],[/中秋/,'中秋'],[/國慶|雙十/,'國慶']];
 function shBook(ops,q){var t=now().key,A=ITEMS.filter(function(x){return x.cat=='搶票'&&/船|澎湖輪/.test(x.title)&&(!ops.length||ops.some(function(s){return s[1].test(x.title)}))}),hol=SHHOL.filter(function(x){return x[0].test(q||'')}).map(function(x){return x[1]});
  if(hol.length){var AH=A.filter(function(x){return hol.some(function(w){return x.title.indexOf(w)>=0})});if(AH.length)A=AH}
