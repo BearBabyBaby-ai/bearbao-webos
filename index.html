@@ -1265,6 +1265,25 @@ html.m #ntfbox{right:10px;left:10px;bottom:auto;top:10px;width:auto}
 #dv table.wg :is(.g-sun,.w-tmp){--row-bg:#763b1b}
 
 #dv .tb:is(.t-wxh,.t-wxd) tr.wx-wet{--l:#a61b29}
+/* 七日天氣：日期格深底白字；溫度、體感溫度、降雨機率、風級、風速各一種顏色（標題深色白字、資料格為該色淺色） */
+#dv .tb.t-wxd th{color:#fff!important}
+#dv .tb.t-wxd th:nth-child(1){background:#455a64!important}
+#dv .tb.t-wxd th:nth-child(2){background:#d9480f!important}
+#dv .tb.t-wxd th:nth-child(3){background:#6741d9!important}
+#dv .tb.t-wxd th:nth-child(4){background:#0c8599!important}
+#dv .tb.t-wxd th:nth-child(5){background:#2b8a3e!important}
+#dv .tb.t-wxd th:nth-child(6){background:#a87b00!important}
+#dv .tb.t-wxd tr>td.w1{background:#455a64!important;color:#fff!important}
+#dv .tb.t-wxd tr>td.w2{background:#ffe8d6!important;color:#8a2c00!important}
+#dv .tb.t-wxd tr>td.w3{background:#ece4ff!important;color:#4b2aa8!important}
+#dv .tb.t-wxd tr>td.w4{background:#dcf5f7!important;color:#0b5560!important}
+#dv .tb.t-wxd tr>td.w5{background:#e3f4e6!important;color:#1f6b2f!important}
+#dv .tb.t-wxd tr>td.w6{background:#fff4c7!important;color:#6e5200!important}
+.m #dv table.t-wxd.mt.mr tr{background:#455a64;gap:5px;padding:8px 10px}
+.m #dv table.t-wxd.mt.mr tr>td.w1{background:transparent!important;color:#fff!important;padding:0 0 2px}
+.m #dv table.t-wxd.mt.mr td:not(:first-child){flex:0 0 100%;display:flex!important;align-items:center;justify-content:flex-start;gap:14px;padding:6px 12px;border-radius:8px;white-space:nowrap!important;font-size:14px}
+.m #dv table.t-wxd.mt.mr td:not(:first-child) br{display:none}
+.m #dv table.t-wxd.mt.mr td:not(:first-child):before{color:inherit;font-size:13px;opacity:.85;margin-right:auto}
 .tdc .tdk{background:transparent!important}
 #dv .home-lan-detail .lfs>div:nth-child(even){background:var(--village-alt)}
 #dv .home-lan-detail .lfs>div>span{background:var(--village-ink);color:#fff}
@@ -1942,7 +1961,7 @@ function renderFlChip(){var F=flights(),all=F.A;if(!all.length){$('qFv').textCon
  var t=now(),nx=null;all.filter(function(x){return!done(x.rm)}).forEach(function(x){var tm=x.chg||x.act||x.sch;if(isHM(tm)&&tm>=t.hm&&(!nx||tm<nx.tm))nx={tm:tm,x:x}});
  var nb=all.filter(function(x){return bad(x.rm)}).length;
  $('qFv').textContent=nx?nx.tm+' '+nx.x.city+nx.x.dir:'今日抵達班次已結束';$('qFs').textContent='今日抵達 '+all.length+' 班・'+(nb?'延誤或取消 '+nb+' 班':'正常')}
-var OMF='https://api.open-meteo.com/v1/forecast?latitude=23.566&longitude=119.586&timezone=Asia%2FTaipei&wind_speed_unit=ms&forecast_days=7&hourly=temperature_2m,precipitation_probability,weather_code,wind_speed_10m,wind_direction_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,wind_direction_10m_dominant,apparent_temperature_max,apparent_temperature_min,wind_gusts_10m_max';
+var OMF='https://api.open-meteo.com/v1/forecast?latitude=23.566&longitude=119.586&timezone=Asia%2FTaipei&wind_speed_unit=ms&forecast_days=8&hourly=temperature_2m,precipitation_probability,weather_code,wind_speed_10m,wind_direction_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,wind_direction_10m_dominant,apparent_temperature_max,apparent_temperature_min,wind_gusts_10m_max';
 var OMM='https://marine-api.open-meteo.com/v1/marine?latitude=23.55&longitude=119.55&timezone=Asia%2FTaipei&forecast_days=7&hourly=wave_height&daily=wave_height_max';
 var LIM=[0.3,1.6,3.4,5.5,8.0,10.8,13.9,17.2,20.8,24.5,28.5,32.7];
 function bft(ms){for(var i=0;i<LIM.length;i++)if(ms<LIM[i])return i;return 12}
@@ -2139,7 +2158,7 @@ var WXP={d:'',t:'馬公'},WXC={},WXO={};
 function wx8(d,suf){var n=['偏北','東北','偏東','東南','偏南','西南','偏西','西北'][Math.round((((Number(d)||0)%360)+360)%360/45)%8];return n+(suf||'')}
 function wxTown(n){for(var i=0;i<WXT.length;i++)if(WXT[i][0]==n)return WXT[i];return WXT[1]}
 function wxOM(n){if(WXO[n])return WXO[n];var T=wxTown(n);
- var F='https://api.open-meteo.com/v1/forecast?latitude='+T[2]+'&longitude='+T[3]+'&timezone=Asia%2FTaipei&wind_speed_unit=ms&forecast_days=7&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,weather_code,wind_speed_10m,wind_direction_10m';
+ var F='https://api.open-meteo.com/v1/forecast?latitude='+T[2]+'&longitude='+T[3]+'&timezone=Asia%2FTaipei&wind_speed_unit=ms&forecast_days=8&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,weather_code,wind_speed_10m,wind_direction_10m';
  var M='https://marine-api.open-meteo.com/v1/marine?latitude='+T[4]+'&longitude='+T[5]+'&timezone=Asia%2FTaipei&forecast_days=7&hourly=wave_height,wave_direction,ocean_current_velocity,ocean_current_direction';
  var p=Promise.all([get(F).then(JSON.parse),get(M).then(JSON.parse).catch(function(){return null})]).then(function(a){var H=a[0].hourly,MM=a[1]&&a[1].hourly,o={};
   H.time.forEach(function(t,i){o[t.slice(0,10).replace(/-/g,'/')+' '+t.slice(11,16)]={temp:Math.round(H.temperature_2m[i]),at:H.apparent_temperature[i]!=null?Math.round(H.apparent_temperature[i]):null,rh:H.relative_humidity_2m[i],pop:H.precipitation_probability[i],wx:sky(H.weather_code[i]),ws:H.wind_speed_10m[i],bf:bft(H.wind_speed_10m[i]),wd:wx8(H.wind_direction_10m[i],'風')}});
@@ -2153,7 +2172,7 @@ function wxRows(d,n,O,C,all){var t=now(),out=[];for(var hr=0;hr<24;hr++){var tm=
   else{r.wx=o.wx||'—';r.temp=o.temp;r.at=o.at;r.rh=o.rh!=null?o.rh+'%':'';r.pop=o.pop!=null?o.pop+'%':'';r.bf=o.bf!=null?String(o.bf):'';r.wd=o.wd||'';r.ws=o.ws!=null?o.ws.toFixed(1):''}
   if(b){r.cs=b.cs;r.cd=b.cd;r.wh=b.wh;r.wr=b.wr}else{r.cs=o.cs!=null?o.cs.toFixed(1):'';r.cd=o.cd||'';r.wh=o.wh!=null?Number(o.wh).toFixed(1):'';r.wr=o.wr||''}
   if(r.temp==null&&!r.bf&&!r.wh&&(r.pop==null||r.pop===''))continue;out.push(r)}return out}
-function wxBar(lv1){var t=now(),D=[];for(var i=0;i<7;i++)D.push(addDays(t.key,i));
+function wxBar(lv1){var t=now(),D=[];for(var i=0;i<8;i++)D.push(addDays(t.key,i));
  return'<div class="stk wxbar">'+(lv1?'':'<label>日期 <select class="wxsel" data-wx="d">'+D.map(function(d){return'<option value="'+d+'"'+(d==WXP.d?' selected':'')+'>'+dlab(d)+'</option>'}).join('')+'</select></label>')+
   '<label>地點 <select class="wxsel" data-wx="t">'+WXT.map(function(x){return'<option'+(x[0]==WXP.t?' selected':'')+'>'+x[0]+'</option>'}).join('')+'</select></label></div>'}
 /* 顏色照熊寶系統：溫度、體感溫度 -5～45 度每 5 度一色（最低到最高漸變），降雨機率每 10% 一種藍 */
@@ -2167,20 +2186,27 @@ function wxTable(R){if(!R.length)return'<div class="hint">這一天沒有逐時�
  return wxCls('<table class="tb t-wxh"><tr><th>時間</th><th>天氣</th><th>溫度</th><th>體感溫度</th><th>相對溼度</th><th>降雨機率</th><th>風級・風向・風速</th><th>流速・流向</th><th>浪高・浪向</th></tr>'+R.map(function(r){
   return'<tr'+(wxRainPct(r)>=50?' class="wx-wet"':'')+'><td>'+r.t+'</td><td>'+esc(r.wx)+'</td><td>'+(r.temp!=null?r.temp+'°C':'—')+'</td><td>'+(r.at!=null?r.at+'°C':'—')+'</td><td>'+(r.rh||'—')+'</td><td>'+(r.pop==null||r.pop===''?'—':typeof r.pop==='number'?r.pop+'%':r.pop)+'</td><td>'+(r.bf?r.bf+' 級 ':'')+esc(r.wd||'')+(r.ws?'<br>'+r.ws+' m/s':'')+'</td><td>'+(r.cs!==''&&r.cs!=null?r.cs+' m/s<br>':'')+esc(r.cd||'')+(r.cs===''&&!r.cd?'—':'')+'</td><td>'+(r.wh?r.wh+' 公尺<br>':'')+esc(r.wr||'')+(!r.wh&&!r.wr?'—':'')+'</td></tr>'}).join('')+'</table>')}
 /* 第一層：今天起 7 天，每天溫度、體感溫度、降雨機率、風級、風速的最高與最低；點一天進第二層（那天每小時） */
-function wxDays(n,from,to){if(n)WXP.t=n;WXP.lv=1;WXP.r=from?[from,to]:null;var t=now().key,e=addDays(t,6);if(from&&(to<t||from>e)){show('天氣','<div class="hint">'+dlab(from)+'～'+dlab(to)+'沒有天氣預報（只有今天起 7 天）</div>','');return}
+function wxDays(n,from,to){if(n)WXP.t=n;WXP.lv=1;WXP.r=from?[from,to]:null;var t=now().key,e=addDays(t,7);if(from&&(to<t||from>e)){show('天氣','<div class="hint">'+dlab(from)+'～'+dlab(to)+'沒有天氣預報（只有今天起 8 天）</div>','');return}
  show(from?'天氣　'+dlab(from)+'～'+dlab(to):'天氣',wxBar(1)+'<div class="wxbody"><div class="hint">讀取中…</div></div>','');wxFill()}
-function wxPage(d,n){var t=now();if(d<t.key||d>addDays(t.key,6)){show('天氣','<div class="hint">'+dlab(d)+'沒有天氣預報（只有今天起 7 天）</div>','');return}
+function wxPage(d,n){var t=now();if(d<t.key||d>addDays(t.key,7)){show('天氣','<div class="hint">'+dlab(d)+'沒有天氣預報（只有今天起 8 天）</div>','');return}
  WXP.d=d;if(n)WXP.t=n;WXP.lv=2;show('天氣　'+dlab(d),wxBar()+'<div class="wxbody"><div class="hint">讀取中…</div></div>','');wxFill()}
-/* 七日：以氣象署一週預報為主（白天、晚上兩格取最高最低），氣象署沒有的日子或欄位才用逐時預報補 */
 var WXW={};
 function wxCWW(n){if(WXW[n])return WXW[n];if(!CONN.pw)return Promise.resolve(null);var T=wxTown(n);
  var p=gasCall({op:'cwaweek',tid:T[1]}).then(function(j){var by={};(j.w||[]).forEach(function(x){(by[x.d]=by[x.d]||[]).push(x)});return by}).catch(function(){delete WXW[n];return null});WXW[n]=p;return p}
-function wxSum(O,C,n,W){var t=now(),out=[];for(var i=0;i<7;i++){var d=addDays(t.key,i),R=wxRows(d,n,O,C,1),X=W&&W[d]||[];if(!R.length&&!X.length)continue;
-  var mm=function(f){var v=R.map(f).filter(function(x){return x!=null&&!isNaN(x)});return v.length?[Math.min.apply(null,v),Math.max.apply(null,v)]:null};
-  var cw=function(lo,hi){var a=X.map(function(x){return x[lo]}).concat(X.map(function(x){return x[hi]})).map(function(v){return v==null||v===''?null:wxNum(v)}).filter(function(v){return v!=null&&!isNaN(v)});return a.length?[Math.min.apply(null,a),Math.max.apply(null,a)]:null};
-  out.push({d:d,t:cw('lo','hi')||mm(function(r){return r.temp}),a:cw('alo','ahi')||mm(function(r){return r.at}),p:cw('p','p')||mm(function(r){return wxNum(r.pop)}),b:cw('bf','bf')||mm(function(r){return wxNum(r.bf)}),w:cw('ws','ws')||mm(function(r){return wxNum(r.ws)})})}return out}
-function wxDayTable(S){if(!S.length)return'<div class="hint">沒有天氣預報</div>';var hl=function(x){return x?'最高 '+x[1]+'<br>最低 '+x[0]:'—'};
- return wxCls('<table class="tb t-wxd"><tr><th>日期</th><th>溫度<br>（°C）</th><th>體感溫度<br>（°C）</th><th>降雨機率<br>（%）</th><th>風級<br>（級）</th><th>風速<br>（m/s）</th></tr>'+S.map(function(x){return'<tr data-wxd="'+x.d+'"'+(x.p&&x.p[1]>=50?' class="wx-wet"':'')+'><td>'+dlab(x.d)+'</td><td>'+hl(x.t)+'</td><td>'+hl(x.a)+'</td><td>'+hl(x.p)+'</td><td>'+hl(x.b)+'</td><td>'+hl(x.w&&[x.w[0].toFixed(1),x.w[1].toFixed(1)])+'</td></tr>'}).join('')+'</table>')}
+/* 七日天氣照氣象署鄉鎮預報（一週：白天、晚上兩格取最高最低）；今天另加氣象署 72 小時預報剩下的時段，整天取最高最低。
+   ≥6、≥11 這類照氣象署原字顯示；氣象署讀不到時才用每小時預報。 */
+function wxPick(L,fx){var a=L.filter(function(v){return v!=null&&v!==''&&wxNum(v)!=null}).map(function(v){return{v:wxNum(v),s:typeof v=='number'?(fx?v.toFixed(1):String(v)):String(v).replace(/\s*%$/,'').replace(/^>=\s*/,'≥')}});
+ if(!a.length)return null;var lo=a[0],hi=a[0];a.forEach(function(x){if(x.v<lo.v||x.v==lo.v&&/≥/.test(lo.s)&&!/≥/.test(x.s))lo=x;if(x.v>hi.v||x.v==hi.v&&/≥/.test(x.s))hi=x});return[lo.s,hi.s]}
+function wxSum(O,C,n,W){var t=now(),out=[],cwa=!!(W&&Object.keys(W).length||C&&C.h&&Object.keys(C.h).length);
+ for(var i=0;i<8;i++){var d=addDays(t.key,i),X=W&&W[d]||[];
+  if(cwa){var CR=i==0&&C&&C.h?Object.keys(C.h).filter(function(k){return k.slice(0,10)==d&&+k.slice(11,13)>=t.h}).sort().map(function(k){return C.h[k]}):[];
+   if(!X.length&&!CR.length)continue;
+   var g=function(a,b,f){return X.map(function(x){return x[a]}).concat(b?X.map(function(x){return x[b]}):[]).concat(CR.map(f))};
+   out.push({d:d,t:wxPick(g('lo','hi',function(r){return r.temp})),a:wxPick(g('alo','ahi',function(r){return r.at})),p:wxPick(g('p',null,function(r){return r.pop})),b:wxPick(g('bf',null,function(r){return r.bf})),w:wxPick(g('ws',null,function(r){return r.ws}))});continue}
+  if(i>6)break;var R=wxRows(d,n,O,null,1);if(!R.length)continue;var m=function(f,fx){return wxPick(R.map(f),fx)};
+  out.push({d:d,t:m(function(r){return r.temp}),a:m(function(r){return r.at}),p:m(function(r){return wxNum(r.pop)}),b:m(function(r){return wxNum(r.bf)}),w:m(function(r){return wxNum(r.ws)},1)})}return out}
+function wxDayTable(S){if(!S.length)return'<div class="hint">沒有天氣預報</div>';var hl=function(x){return x?'<span>最高 '+x[1]+'</span><br><span>最低 '+x[0]+'</span>':'—'};
+ return wxCls('<table class="tb t-wxd" data-dt="1"><tr><th>日期</th><th>溫度<br>（°C）</th><th>體感溫度<br>（°C）</th><th>降雨機率<br>（%）</th><th>風級<br>（級）</th><th>風速<br>（m/s）</th></tr>'+S.map(function(x){return'<tr data-wxd="'+x.d+'"><td>'+dlab(x.d)+'</td><td>'+hl(x.t)+'</td><td>'+hl(x.a)+'</td><td>'+hl(x.p)+'</td><td>'+hl(x.b)+'</td><td>'+hl(x.w)+'</td></tr>'}).join('')+'</table>')}
 document.addEventListener('click',function(e){var r=e.target.closest&&e.target.closest('#dv tr[data-wxd]');if(!r||$('dv').querySelector('.res.mxon'))return;wxPage(r.getAttribute('data-wxd'))});
 function wxRainAsked(q){return /下雨|降雨|會不會有雨|有沒有雨|會有雨|帶傘|帶雨傘|要撐傘|帶雨衣/.test(q)&&!/(?:下雨|降雨).*(?:檔案|文件|圖片|圖資)/.test(q)}
 function wxRainWindow(q,P){
@@ -2766,12 +2792,13 @@ function nwEnd(o){var s=clean(o['標題'])+' '+clean(o['內容']),pd=normDate(o[
   if(m[6])e=dk(y,mo,+m[6]);else if(m[5]&&!m[4])e=dk(y,mo,+m[5]);else if(m[7])e=m[7]=='上旬'||m[7]=='初'?dk(y,mo,10):m[7]=='中旬'?dk(y,mo,20):dk(y,mo+1,0);else e=dk(y,mo+1,0);
   if(m[8])e=addDays(m[5]&&!m[4]?dk(y,mo,+m[5]):dk(y,mo,1),30);E.push(e)}
  if(E.length)return E.sort().pop();if(YO.length)return YO.sort().pop();return pd?addDays(pd,30):''}
-/* 最新資訊：公告（還沒結束的，照開始日期排）＋船公司消息（近 90 天發布、還在有效期內，最新發布的在最上面） */
+/* 最新資訊：公告（還沒結束的，照開始日期排）＋船公司消息（每家業者只列最新發布、還在有效期內的那一則，新的在前） */
 function viewLatest(){Promise.all(['notice','shipnews'].map(function(k){return rowsOf(k).catch(function(){D[k]=D[k]||[];return[]})})).then(function(){
  var t=now().key,from=addDays(t,-90),h='';
  var N=(D.notice||[]).map(function(r){var a=normDate(r['開始日期']),b=normDate(r['結束日期'])||a;return{a:a,b:b&&b<a?a:b,t:clean(r['標題']),c:clean(r['內容']),u:clean(r['連結'])}}).filter(function(x){return x.t&&x.a&&x.b>=t}).sort(function(x,y){return x.a<y.a?-1:x.a>y.a?1:0});
  if(N.length){h+='<h3>公告</h3><table class="tb t-sh t-nw"><tr><th>開始</th><th>結束</th><th>標題</th></tr>'+N.map(function(x){return'<tr class="s-nt"><td>'+esc(x.a)+'</td><td>'+esc(x.b)+'</td><td class="w">'+(/^https?:\/\//.test(x.u)?'<a href="'+esc(x.u)+'" target="_blank" rel="noopener">'+esc(x.t)+'</a>':esc(x.t))+(x.c?'<br>'+esc(x.c):'')+'</td></tr>'}).join('')+'</table>'}
- var S=(D.shipnews||[]).filter(function(o){if(/綠島|蘭嶼/.test(clean(o['分類'])+clean(o['標題'])))return false;var pd=normDate(o['日期']);if(!pd||pd<from||pd>t)return false;var e=nwEnd(o);o._e=e;return!e||e>=t}).sort(function(a,b){var x=normDate(a['日期']),y=normDate(b['日期']);return x<y?1:x>y?-1:0});
+ var S=(D.shipnews||[]).filter(function(o){if(/綠島|蘭嶼/.test(clean(o['分類'])+clean(o['標題'])))return false;var e=nwEnd(o);o._e=e;return!e||e>=t}).map(function(o,i){o._i=i;return o}).sort(function(a,b){var x=normDate(a['日期'])||'',y=normDate(b['日期'])||'';return x<y?1:x>y?-1:a._i-b._i});
+ var seen={};S=S.filter(function(o){var k=clean(o['業者']).replace(/（.*$/,'');if(seen[k])return false;seen[k]=1;return true});
  if(S.length)h+='<h3>船公司最新消息</h3>'+shNewsTable(S,1);
  show('最新資訊',h||'<div class="hint">目前沒有最新公告與船公司消息</div>','')})}
 var SHHOL=[[/元旦|跨年/,'元旦'],[/春節|過年|農曆年/,'春節'],[/和平|二二八|228/,'和平紀念日'],[/清明|兒童節/,'兒童暨清明'],[/勞動節/,'勞動節'],[/端午/,'端午'],[/中秋/,'中秋'],[/國慶|雙十/,'國慶']];
