@@ -1281,9 +1281,9 @@ html.m #ntfbox{right:10px;left:10px;bottom:auto;top:10px;width:auto}
 #dv .tb.t-wxd tr>td.w6{background:#fff4c7!important;color:#6e5200!important}
 .m #dv table.t-wxd.mt.mr tr{background:#455a64;gap:5px;padding:8px 10px}
 .m #dv table.t-wxd.mt.mr tr>td.w1{background:transparent!important;color:#fff!important;padding:0 0 2px}
-.m #dv table.t-wxd.mt.mr td:not(:first-child){flex:0 0 100%;display:flex!important;align-items:center;justify-content:space-between;gap:10px;padding:6px 12px;border-radius:8px;white-space:nowrap!important;font-size:14px}
+.m #dv table.t-wxd.mt.mr td:not(:first-child){flex:0 0 100%;display:flex!important;align-items:center;justify-content:flex-start;gap:14px;padding:6px 12px;border-radius:8px;white-space:nowrap!important;font-size:14px}
 .m #dv table.t-wxd.mt.mr td:not(:first-child) br{display:none}
-.m #dv table.t-wxd.mt.mr td:not(:first-child):before{color:inherit;font-size:13px;opacity:.85}
+.m #dv table.t-wxd.mt.mr td:not(:first-child):before{color:inherit;font-size:13px;opacity:.85;margin-right:auto}
 .tdc .tdk{background:transparent!important}
 #dv .home-lan-detail .lfs>div:nth-child(even){background:var(--village-alt)}
 #dv .home-lan-detail .lfs>div>span{background:var(--village-ink);color:#fff}
@@ -2205,7 +2205,7 @@ function wxSum(O,C,n,W){var t=now(),out=[],cwa=!!(W&&Object.keys(W).length||C&&C
    out.push({d:d,t:wxPick(g('lo','hi',function(r){return r.temp})),a:wxPick(g('alo','ahi',function(r){return r.at})),p:wxPick(g('p',null,function(r){return r.pop})),b:wxPick(g('bf',null,function(r){return r.bf})),w:wxPick(g('ws',null,function(r){return r.ws}))});continue}
   if(i>6)break;var R=wxRows(d,n,O,null,1);if(!R.length)continue;var m=function(f,fx){return wxPick(R.map(f),fx)};
   out.push({d:d,t:m(function(r){return r.temp}),a:m(function(r){return r.at}),p:m(function(r){return wxNum(r.pop)}),b:m(function(r){return wxNum(r.bf)}),w:m(function(r){return wxNum(r.ws)},1)})}return out}
-function wxDayTable(S){if(!S.length)return'<div class="hint">沒有天氣預報</div>';var hl=function(x){return x?'最高 '+x[1]+'<br>最低 '+x[0]:'—'};
+function wxDayTable(S){if(!S.length)return'<div class="hint">沒有天氣預報</div>';var hl=function(x){return x?'<span>最高 '+x[1]+'</span><br><span>最低 '+x[0]+'</span>':'—'};
  return wxCls('<table class="tb t-wxd" data-dt="1"><tr><th>日期</th><th>溫度<br>（°C）</th><th>體感溫度<br>（°C）</th><th>降雨機率<br>（%）</th><th>風級<br>（級）</th><th>風速<br>（m/s）</th></tr>'+S.map(function(x){return'<tr data-wxd="'+x.d+'"><td>'+dlab(x.d)+'</td><td>'+hl(x.t)+'</td><td>'+hl(x.a)+'</td><td>'+hl(x.p)+'</td><td>'+hl(x.b)+'</td><td>'+hl(x.w)+'</td></tr>'}).join('')+'</table>')}
 document.addEventListener('click',function(e){var r=e.target.closest&&e.target.closest('#dv tr[data-wxd]');if(!r||$('dv').querySelector('.res.mxon'))return;wxPage(r.getAttribute('data-wxd'))});
 function wxRainAsked(q){return /下雨|降雨|會不會有雨|有沒有雨|會有雨|帶傘|帶雨傘|要撐傘|帶雨衣/.test(q)&&!/(?:下雨|降雨).*(?:檔案|文件|圖片|圖資)/.test(q)}
