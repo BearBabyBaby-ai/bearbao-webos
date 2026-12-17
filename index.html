@@ -562,6 +562,9 @@ html.m,html.m body{height:auto;min-height:100%}
 .m .mwrap{margin:0 10px 10px}
 .m .mwrap.split{flex-direction:column}
 .m .mwrap.split .rlist{flex:0 0 40%;overflow-y:auto}
+/* 手機端：電影取景、元宵路線不出現地圖，只列清單 */
+.m .mwrap.split .mbox{display:none}
+.m .mwrap.split .rlist{flex:1 1 auto}
 .m .mside{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:58%}
 .m #dv iframe{inset:0 6px 6px 6px;width:calc(100% - 12px);height:calc(100% - 6px)}
 /* 查詢結果表格：手機改卡片 */
@@ -5336,7 +5339,7 @@ function alHtml(){var h='<div class="nocp"></div>';
  else if(AL.sel){var sn=Object.keys(AL.sel).length;h+='<div class="clmode clmulti"><div>已選 '+sn+' 張</div>'+(AL.del=='*'?'<div class="clacts cldel"><span>選的 '+sn+' 張丟進雲端垃圾桶，30 天內可以救回</span><button class="clno" data-al="mdelok">確定刪除</button><button class="clok" data-al="dcancel">取消</button></div>':(AL.mv?alMvBar():'<div class="acts"><button class="sec" data-al="mall">全選</button><button class="sec" data-al="mshare"'+(sn&&!AL.busy?'':' disabled')+'>分享</button><button class="sec" data-al="mdl"'+(sn&&!AL.busy?'':' disabled')+'>下載</button><button class="sec" data-al="mcp"'+(sn&&!AL.busy?'':' disabled')+'>複製到…</button><button class="sec" data-al="mmv"'+(sn&&!AL.busy?'':' disabled')+'>搬到…</button><button class="sec" data-al="mdel"'+(sn&&!AL.busy?'':' disabled')+'>刪除</button><button class="sec" data-al="moff">取消多選</button></div>'))+'</div>'}
  else h+='<div class="acts clbar"><button class="pri" data-al="upl">上傳照片'+(AL.cat?'到'+esc(AL.cat):'')+'</button><button class="sec" data-al="mon">多選</button><button class="sec" data-al="map">照片地圖</button></div>';
  h+='</div>';
- if(AL.ups.length){h+='<div class="clups">'+AL.ups.map(function(u){var c=u.err?'#ef5a5a':u.done?'#3fbf74':'#f0b429';return'<div class="clu"><span class="clbarx"><i style="width:'+Math.round((u.done?1:u.p)*100)+'%;background:'+c+'"></i></span><div class="clun">'+esc(u.name)+'</div><div class="clus" style="color:'+c+'">'+esc(u.err||(u.done?'已上傳到「'+u.cat+'」'+(u.stamp?'，編年史蓋了「'+u.stamp+'」的章':''):u.st||'上傳中 '+Math.round(u.p*100)+'%'))+'</div></div>'}).join('')+(AL.ups.every(function(u){return u.done||u.err})?'<div class="acts"><button class="sec" data-al="uclear">清掉上傳清單</button></div>':'')+'</div>'}
+ if(AL.ups.length){h+='<div class="clups">'+AL.ups.map(function(u){var c=u.err?'#ef5a5a':u.done?'#3fbf74':'#f0b429';return'<div class="clu"><span class="clbarx"><i style="width:'+Math.round((u.done?1:u.p)*100)+'%;background:'+c+'"></i></span><div class="clun">'+esc(u.name)+'</div><div class="clus" style="color:'+c+'">'+esc(u.err||(u.done?'已上傳到「'+u.cat+'」'+'':u.st||'上傳中 '+Math.round(u.p*100)+'%'))+'</div></div>'}).join('')+(AL.ups.every(function(u){return u.done||u.err})?'<div class="acts"><button class="sec" data-al="uclear">清掉上傳清單</button></div>':'')+'</div>'}
  if(AL.msg)h+='<div class="hint">'+esc(AL.msg)+'</div>';
  if(!AL.L)return h;
  var V=AL.V=alList();
@@ -5480,7 +5483,7 @@ function alSendFiles(F,tg){if(!F.length){AL.msg='照片讀不到，請稍後再�
 /* 照片地圖：有拍照位置的照片放在地圖上，點了看照片，附近有景點、廟宇可以在編年史蓋章 */
 function alGeo(){return(AL.L||[]).filter(function(x){return(!AL.cat||x.cat==AL.cat)&&isFinite(x.lat)&&isFinite(x.lng)&&x.lat&&x.lng})}
 function alMapHtml(){var G=alGeo(),n=(AL.L||[]).filter(function(x){return!AL.cat||x.cat==AL.cat}).length;
- return'<div class="acts clbar"><button class="sec" data-al="mapx">回相簿</button></div><div class="hint">'+(AL.L?(G.length?'有拍照位置的 '+G.length+' 張'+(n>G.length?'（另外 '+(n-G.length)+' 張沒有位置）':'')+'，點地圖上的照片可以看大圖、在編年史蓋章':'這裡的照片都沒有拍照位置，手機拍照時開定位才會記下位置'):'讀取中…')+'</div><div id="almap" class="almap"></div>'+(AL.msg?'<div class="hint">'+esc(AL.msg)+'</div>':'')}
+ return'<div class="acts clbar"><button class="sec" data-al="mapx">回相簿</button></div><div class="hint">'+(AL.L?(G.length?'有拍照位置的 '+G.length+' 張'+(n>G.length?'（另外 '+(n-G.length)+' 張沒有位置）':'')+'，點地圖上的照片可以看大圖':'這裡的照片都沒有拍照位置，手機拍照時開定位才會記下位置'):'讀取中…')+'</div><div id="almap" class="almap"></div>'+(AL.msg?'<div class="hint">'+esc(AL.msg)+'</div>':'')}
 function alMapInit(){var box=document.getElementById('almap');if(!box||!AL.L)return;needL().then(function(){if(!document.getElementById('almap')||!AL.map)return;
  var G=alGeo(),m=newMap(box,[23.57,119.58],10);AL.mapObj=m;var B=[];
  G.forEach(function(x){var t=AL.th[x.id],ic=L.divIcon({className:'alpin',html:'<span style="border-color:'+UP_COL[x.cat]+'">'+(t?'<img src="'+t+'" alt="">':'')+'</span>',iconSize:[44,44],iconAnchor:[22,22]});
@@ -5756,7 +5759,7 @@ function paHere(){if(!navigator.geolocation){PA.msg='這台裝置不能定位';p
  navigator.geolocation.getCurrentPosition(function(p){PA.lat=p.coords.latitude;PA.lng=p.coords.longitude;PA.src='現在位置';PA.msg='';paView()},function(){PA.msg='定位失敗，請打開定位權限再按「用現在位置」';paView()},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}
 function paSave(){if(!CONN.pw){PA.msg='請在下方輸入框輸入連線密碼後按送出，就會登錄';paView();PEND={pw:1,run:function(){PA.msg='';paSave()}};pwMode(true);return}
  PA.busy=1;PA.msg='登錄中…';paView();invScale(PA.f,2400).then(function(r){return gasCall({op:'photoadd',cat:PA.cat,name:PA.name,note:PA.note,lat:PA.lat,lng:PA.lng,reg:regLL(PA.lat,PA.lng),data:r.b64,mime:'image/jpeg'})})
- .then(function(){PA.busy=0;PA.done=1;PA.msg='已登錄到「'+PA.cat+'」';paView();return phNear(PA.lat,PA.lng,300).then(function(n){if(n&&phStamp(n.x,'拍照到訪')){PA.msg+='，編年史也蓋了「'+n.x.name+'」的章';paView()}}).catch(function(){})},
+ .then(function(){PA.busy=0;PA.done=1;PA.msg='已登錄到「'+PA.cat+'」';paView()},
   function(e){PA.busy=0;if(e&&e.pw){PA.msg='連線密碼不對，請在下方輸入框重新輸入後按送出';paView();PEND={pw:1,run:function(){PA.msg='';paSave()}};pwMode(true);return}PA.msg=errText(e,'登錄失敗，請稍後再試');paView()})}
 document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-pa]');if(!b||PA.busy)return;e.stopPropagation();var k=b.getAttribute('data-pa');
  if(k=='pick'){try{paInput().click()}catch(er){}return}if(k=='here'){paHere();return}if(k=='save')paSave()},true);
