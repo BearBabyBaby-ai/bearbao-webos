@@ -22,7 +22,6 @@ jobs:
           for(const [w,m] of [[1440,''],[500,'?m=1']]){
             const p=await b.newPage({viewport:{width:w,height:900},timezoneId:'Asia/Taipei'});
             p.on('pageerror',e=>console.log('PAGEERR',w,e.message));
-            await p.route(/script\.google\.com/,r=>r.abort());
             await p.goto('http://localhost:8765/index.html'+m);await p.waitForTimeout(10000);
             await p.locator('.item',{hasText:'報價'}).first().click();await p.waitForTimeout(15000);
             const ok=await p.evaluate(()=>!!document.querySelector('#trans [data-k="budai"]'));
