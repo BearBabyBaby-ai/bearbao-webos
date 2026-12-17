@@ -42,7 +42,8 @@ jobs:
           const LS=(sc)=>({ok:true,id:'r',root:'r',scope:sc,path:[{id:'r',name:sc=='gemini'?'2026 gemini':'WebOS'}],complete:true,
             dirs:['圖資上傳','景點','美食','節慶活動紀錄'].map((n,i)=>({id:'d'+i,name:n,dir:true,time:T-i*3600})),
             files:['熊熊日曆.png','2026奎壁山分海.pdf','熊熊日曆大圖.jpg','行程表.xlsx','報價說明.docx','元宵路線.png'].map((n,i)=>({id:'f'+i,name:n,size:120000*(i+1),time:T-i*7200,mime:n.endsWith('png')?'image/png':n.endsWith('jpg')?'image/jpeg':n.endsWith('pdf')?'application/pdf':'application/octet-stream'}))});
-          const VIEWS=[['首頁',null],['天氣','q'],['航班','q'],['分海','q'],['潮汐','q'],['美食','q'],['馬公美食','q'],['景點','q'],['廟宇','q'],['店家','q'],['公務單位','q'],['布袋港','q'],['節日','q'],['重要資訊','q'],['最新資訊','q'],['搶票','q'],['船班','q'],['油價','q'],['能做什麼','q'],['輸入紀錄','q'],['最近新增','q'],['上傳','q'],['雲端','q'],['相簿','q'],['12/20','q'],['這週','q'],['地圖','i'],['進行報價','i'],['元宵路線','i'],['電影取景','i'],['澎湖之旅','i'],['最新消息','i'],['收支總覽','f:ov'],['收支明細','f:led'],['油耗','f:fuel']].filter(v=>!ONLY.length||ONLY.includes(v[0]));
+          let VIEWS=[['首頁',null],['天氣','q'],['航班','q'],['分海','q'],['潮汐','q'],['美食','q'],['馬公美食','q'],['景點','q'],['廟宇','q'],['店家','q'],['公務單位','q'],['布袋港','q'],['節日','q'],['重要資訊','q'],['最新資訊','q'],['搶票','q'],['船班','q'],['油價','q'],['能做什麼','q'],['輸入紀錄','q'],['最近新增','q'],['上傳','q'],['雲端','q'],['相簿','q'],['12/20','q'],['這週','q'],['地圖','i'],['進行報價','i'],['元宵路線','i'],['電影取景','i'],['澎湖之旅','i'],['最新消息','i'],['收支總覽','f:ov'],['收支明細','f:led'],['油耗','f:fuel']].filter(v=>!ONLY.length||ONLY.includes(v[0]));
+          ONLY.forEach(n=>{if(!VIEWS.some(v=>v[0]==n))VIEWS.push([n,'q'])});
           const b=await chromium.launch();
           for(const [w,m] of (process.env.WIDTHS||'1440,500').split(',').map(x=>+x).map(x=>[x,x<800?'?m=1':''])){
             const ctx=await b.newContext({viewport:{width:w,height:900},timezoneId:'Asia/Taipei'});
