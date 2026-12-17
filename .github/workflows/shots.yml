@@ -5,6 +5,9 @@ on:
       only:
         description: 只拍這些（用｜分隔，空白＝全部）
         default: ''
+      widths:
+        description: 寬度（逗號分隔，手機寬度自動加 ?m=1）
+        default: '1440,500'
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -19,6 +22,7 @@ jobs:
       - name: 截圖
         env:
           ONLY: ${{ inputs.only }}
+          WIDTHS: ${{ inputs.widths }}
         run: |
           python3 -c "
           s=open('index.html',encoding='utf-8').read();a='function finOpen(){';assert s.count(a)==1
@@ -40,7 +44,7 @@ jobs:
             files:['熊熊日曆.png','2026奎壁山分海.pdf','熊熊日曆大圖.jpg','行程表.xlsx','報價說明.docx','元宵路線.png'].map((n,i)=>({id:'f'+i,name:n,size:120000*(i+1),time:T-i*7200,mime:n.endsWith('png')?'image/png':n.endsWith('jpg')?'image/jpeg':n.endsWith('pdf')?'application/pdf':'application/octet-stream'}))});
           const VIEWS=[['首頁',null],['天氣','q'],['航班','q'],['分海','q'],['潮汐','q'],['美食','q'],['馬公美食','q'],['景點','q'],['廟宇','q'],['店家','q'],['公務單位','q'],['布袋港','q'],['節日','q'],['重要資訊','q'],['最新資訊','q'],['搶票','q'],['船班','q'],['油價','q'],['能做什麼','q'],['輸入紀錄','q'],['最近新增','q'],['上傳','q'],['雲端','q'],['相簿','q'],['12/20','q'],['這週','q'],['地圖','i'],['進行報價','i'],['元宵路線','i'],['電影取景','i'],['澎湖之旅','i'],['最新消息','i'],['收支總覽','f:ov'],['收支明細','f:led'],['油耗','f:fuel']].filter(v=>!ONLY.length||ONLY.includes(v[0]));
           const b=await chromium.launch();
-          for(const [w,m] of [[1440,''],[500,'?m=1']]){
+          for(const [w,m] of (process.env.WIDTHS||'1440,500').split(',').map(x=>+x).map(x=>[x,x<800?'?m=1':''])){
             const ctx=await b.newContext({viewport:{width:w,height:900},timezoneId:'Asia/Taipei'});
             await ctx.addInitScript(()=>{try{localStorage.setItem('wb.pw','testpw')}catch(e){}});
             await ctx.route(/script\.google\.com/,async r=>{const u=r.request().url();if(u.includes('AKfycbxIX'))return r.continue();
@@ -60,7 +64,8 @@ jobs:
                 const bad=await p.evaluate(()=>{const o=[];const W=innerWidth;document.querySelectorAll('#dv *').forEach(e=>{const r=e.getBoundingClientRect();if(r.width>0&&r.right>W+2&&!e.closest('.sc,.tbw,table,[style*="overflow"]'))o.push(e.tagName+'.'+e.className+' '+Math.round(r.right))});
                   const sel=[...document.querySelectorAll('#dv select')].map(s=>Math.round(s.getBoundingClientRect().height));
                   const btn=[...document.querySelectorAll('#dv button')].filter(e=>e.offsetParent).map(s=>Math.round(s.getBoundingClientRect().height));
-                  return {over:o.slice(0,6),sel,btn:[...new Set(btn)]}});
+                  const sq=[...document.querySelectorAll('#dv td')].filter(c=>{const r=c.getBoundingClientRect();const lh=parseFloat(getComputedStyle(c).lineHeight)||19;return r.width&&r.height>lh*3.6&&r.width<110&&c.textContent.trim().length>8}).map(c=>c.textContent.trim().slice(0,8));
+                  return {over:o.slice(0,6),sq:sq.slice(0,5),sel,btn:[...new Set(btn)]}});
                 console.log('V',w,n,JSON.stringify(bad));
                 await p.screenshot({path:'../out/'+w+'_'+String(VIEWS.findIndex(v=>v[0]==n)).padStart(2,'0')+'_'+n.replace(/\//g,'-')+'.png'});
               }catch(e){console.log('ERR',w,n,e.message.slice(0,200))}
