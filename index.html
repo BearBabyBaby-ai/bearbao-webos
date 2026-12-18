@@ -136,7 +136,12 @@ td{padding:11px 14px;white-space:nowrap;font-weight:400}
 .cg div{display:flex;flex-direction:column;align-items:center;justify-content:center;height:38px;line-height:1;margin:1px 2px;border-radius:12px}
 .cg div .cn{font-size:16px;line-height:20px}
 .cg div .cl{display:block;max-width:100%;padding:0 2px;font-size:11px;line-height:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}
-.cg .cl.c-bd{color:#ff8f86}.cg .cl.c-hd{color:#a8e86e}.cg .cl.c-tk{color:#ffd166}.cg .cl.c-ac{color:#c4adff}.cg .cl.c-rm{color:#6ee6c8}
+/* 月曆格分開：格與格間距加大、日期與小字留間距 */
+.cg{gap:3px 4px}.cg div{margin:0;height:37px}.cg div.lb{height:37px}.cg div .cn{font-size:14px;line-height:15px;margin-bottom:2px}.cg div .cl.c-hd,.cg div .cl.c-lf,.cg div .cl.c-bd{font-size:8.5px;letter-spacing:-1px}.cg div .cl{font-size:9px;line-height:10.5px;max-height:21px;letter-spacing:-.5px}
+.m .cg{gap:6px 5px}.m .cg div{margin:0}
+/* 月曆文字全部置中：標題、星期列、日期、小字、已選 */
+.cal{text-align:center}.cnav .cm{flex:1;text-align:center}.cw span{text-align:center}.cg div{align-items:center;text-align:center}.cg div .cn,.cg div .cl{width:100%;text-align:center}.csel{text-align:center}
+.cg .cl.c-bd{color:#ff8f86}.cg .cl.c-hd{color:#a8e86e}.cg .cl.c-lf{color:#ffb86e}.cg .cl.c-st{color:#7ee0d2}.cg .cl.c-lun{color:#c9d4dc}.cg .cl.c-tk{color:#ffd166}.cg .cl.c-ac{color:#c4adff}.cg .cl.c-rm{color:#6ee6c8}
 .cg .sl .cl{color:#fff}
 .cg .lb.dot:after{display:none}
 .cg .dot:after{bottom:2px}
@@ -1402,7 +1407,7 @@ html.m #ntfbox{right:10px;left:10px;bottom:auto;top:10px;width:auto}
 
 <form class="abs inp" id="qf" autocomplete="off"><img src="img/pet.jpg" alt=""><input id="q" placeholder="跟熊寶說…（查詢或輸入）"><button class="mic" id="qmic" type="button" hidden aria-label="語音輸入"><svg viewBox="0 0 24 24" width="24" height="24"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="#fff"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button><button class="btn" type="submit">送出</button></form>
 
-<div class="abs pn p3" style="left:calc(var(--W,1440px) - 332px);top:142px;width:308px;height:346px">
+<div class="abs pn p3" style="left:calc(var(--W,1440px) - 332px);top:142px;width:308px;height:356px">
  <div class="cal">
   <div class="cnav"><div class="cb" id="cp">‹</div><div class="cm" id="cm"></div><div class="cb" id="cn">›</div></div>
   <div class="cw"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
@@ -1455,14 +1460,21 @@ function lunarOf(y,m,d){var i=y-1990;if(i<0||i>=LUNT.length)return null;var t=Da
 function lunMD(r){var N='一二三四五六七八九十',d=r.d,ds;if(d<=10)ds='初'+N[d-1];else if(d<20)ds='十'+N[d-11];else if(d==20)ds='二十';else if(d<30)ds='廿'+N[d-21];else ds='三十';
  return(r.leap?'閏':'')+['正','二','三','四','五','六','七','八','九','十','十一','十二'][r.m-1]+'月'+ds}
 function lunStr(key){try{var a=key.split('/'),r=lunarOf(+a[0],+a[1],+a[2]);return r?'農曆'+lunMD(r):''}catch(e){return''}}
+/* 24節氣：壽星公式（21世紀），雨水2026例外前一天 */
+var TERM24=[[1,'小寒',5.4055],[1,'大寒',20.12],[2,'立春',3.87],[2,'雨水',18.73],[3,'驚蟄',5.63],[3,'春分',20.646],[4,'清明',4.81],[4,'穀雨',20.1],[5,'立夏',5.52],[5,'小滿',21.04],[6,'芒種',5.678],[6,'夏至',21.37],[7,'小暑',7.108],[7,'大暑',22.83],[8,'立秋',7.5],[8,'處暑',23.13],[9,'白露',7.646],[9,'秋分',23.042],[10,'寒露',8.318],[10,'霜降',23.438],[11,'立冬',7.438],[11,'小雪',22.36],[12,'大雪',7.18],[12,'冬至',21.94]];
+function termOf(key){var a=key.split('/'),y=+a[0],m=+a[1],d=+a[2],Y=y%100;for(var i=0;i<24;i++){var t=TERM24[i];if(t[0]!=m)continue;var dd=Math.floor(Y*0.2422+t[2])-Math.floor(Y/4);if(y==2026&&t[1]=='雨水')dd--;if(dd==d)return t[1]}return''}
+/* 月曆格農曆小字：初一顯示月份加初一，十五顯示十五，其餘農曆日 */
+function lunDayLab(key){var a=key.split('/'),r=lunarOf(+a[0],+a[1],+a[2]);if(!r)return'';var N='一二三四五六七八九十',d=r.d,ds;
+ if(d<=10)ds='初'+N[d-1];else if(d<20)ds='十'+N[d-11];else if(d==20)ds='二十';else if(d<30)ds='廿'+N[d-21];else ds='三十';
+ if(d==1)return(r.leap?'閏':'')+['正月','二月','三月','四月','五月','六月','七月','八月','九月','十月','冬月','臘月'][r.m-1]+'初一';return ds}
 /* 節日（國曆與農曆）：自己算，不靠試算表；國曆固定日、清明依節氣、農曆依上面的農曆表 */
 var FEST_S=[['01/01','元旦'],['02/28','和平紀念日'],['04/04','兒童節'],['05/01','勞動節'],['09/28','教師節'],['10/10','國慶日（雙十節）'],['10/25','光復節'],['12/25','行憲紀念日'],['12/25','聖誕節']];
 var FEST_L=[[1,1,'春節（正月初一）'],[1,15,'元宵節'],[5,5,'端午節'],[7,7,'七夕'],[7,15,'中元節'],[8,15,'中秋節'],[9,9,'重陽節']];
-function festAdd(L){var t=now();for(var y=t.y-1;y<=t.y+2;y++){FEST_S.forEach(function(f){addItem(L,{date:y+'/'+f[0],time:'',cat:'節日',title:f[1],det:[],fest:1})});
-  var Y=y%100;addItem(L,{date:y+'/04/'+p2(Math.floor(Y*0.2422+4.81)-Math.floor(Y/4)),time:'',cat:'節日',title:'清明節',det:[],fest:1})}
+function festAdd(L){var t=now();for(var y=t.y-1;y<=t.y+2;y++){FEST_S.forEach(function(f){addItem(L,{date:y+'/'+f[0],time:'',cat:'節日',title:f[1],det:[],fest:1,fk:'s'})});
+  var Y=y%100;addItem(L,{date:y+'/04/'+p2(Math.floor(Y*0.2422+4.81)-Math.floor(Y/4)),time:'',cat:'節日',title:'清明節',det:[],fest:1,fk:'s'})}
  for(var k=(t.y-1)+'/01/01',end=(t.y+2)+'/12/31',i=0;k<=end&&i<1500;k=addDays(k,1),i++){var a=k.split('/'),r=lunarOf(+a[0],+a[1],+a[2]);if(!r||r.leap)continue;
-  FEST_L.forEach(function(f){if(r.m==f[0]&&r.d==f[1])addItem(L,{date:k,time:'',cat:'節日',title:f[2],det:[],fest:1})});
-  var n=addDays(k,1).split('/'),rn=lunarOf(+n[0],+n[1],+n[2]);if(r.m==12&&rn&&rn.m==1&&rn.d==1&&!rn.leap)addItem(L,{date:k,time:'',cat:'節日',title:'除夕',det:[],fest:1})}}
+  FEST_L.forEach(function(f){if(r.m==f[0]&&r.d==f[1])addItem(L,{date:k,time:'',cat:'節日',title:f[2],det:[],fest:1,fk:'l'})});
+  var n=addDays(k,1).split('/'),rn=lunarOf(+n[0],+n[1],+n[2]);if(r.m==12&&rn&&rn.m==1&&rn.d==1&&!rn.leap)addItem(L,{date:k,time:'',cat:'節日',title:'除夕',det:[],fest:1,fk:'l'})}}
 function lunar(key){try{var a=key&&key.split('/'),t=a?{y:+a[0],m:+a[1],d:+a[2]}:now(),r=lunarOf(t.y,t.m,t.d);if(!r)return'';var G='甲乙丙丁戊己庚辛壬癸',Z='子丑寅卯辰巳午未申酉戌亥',N='一二三四五六七八九十',d=r.d,ds;
  var mo=(r.leap?'閏':'')+['正','二','三','四','五','六','七','八','九','十','十一','十二'][r.m-1]+'月';
  if(d<=10)ds='初'+N[d-1];else if(d<20)ds='十'+N[d-11];else if(d==20)ds='二十';else if(d<30)ds='廿'+N[d-21];else ds='三十';
@@ -1578,11 +1590,22 @@ function renderUpcoming(){var t=now(),end=addDays(t.key,30),seen={},h='';
 /* ---------- 日曆＋右下當日 ---------- */
 var T0=now(),Y=T0.y,M=T0.m-1,SY=T0.y,SM=T0.m-1,SD=T0.d,SEL=-1,MODE='day';
 function selKey(){return SY+'/'+p2(SM+1)+'/'+p2(SD)}
-/* 月曆：節慶、特殊日期、生日直接在格子寫名稱（字小一號、太長截斷，滑鼠移上看全名）；網頁版不列生日 */
-function calLab(k){var L=(BYDAY[k]||[]).filter(function(x){return(x.cat=='生日'&&!IS_WEB)||x.cat=='節日'||x.cat=='搶票'||(x.sp&&x.cat!='生日')});if(!L.length)return null;
- var P={'生日':0,'節日':1,'搶票':2};L=L.slice().sort(function(a,b){return(P[a.cat]==null?3:P[a.cat])-(P[b.cat]==null?3:P[b.cat])});
- var C={'生日':'c-bd','節日':'c-hd','搶票':'c-tk','活動':'c-ac'},a=L[0],nm=clean(a.title).replace(/\s*[-－]?\s*搶票日?$/,'').replace(/^(19|20)\d\d\s*年?\s*/,'');
- return{s:nm,c:C[a.cat]||'c-rm',t:L.map(function(x){return clean(x.title)}).join('、')}}
+/* 月曆格小字優先順序：生日＞國曆節慶＞農曆節慶＞24節氣＞搶票／特殊＞農曆日期（初一、十五照常標示）；網頁版不列生日 */
+function festKind(x){if(x.fk)return x.fk;var n=clean(x.title);
+ if(FEST_L.some(function(f){return n.indexOf(f[2].replace(/（.*）/,''))>=0})||/除夕|春節|元宵|端午|七夕|中元|中秋|重陽/.test(n))return'l';
+ return's'}
+function calLab(k){var all=BYDAY[k]||[],L=all.filter(function(x){return(x.cat=='生日'&&!IS_WEB)||x.cat=='節日'||x.cat=='搶票'||(x.sp&&x.cat!='生日')});
+ var term=termOf(k),lun=lunDayLab(k);
+ var tips=L.map(function(x){return clean(x.title)});if(term&&tips.indexOf(term)<0&&tips.indexOf(term+'節')<0)tips.push(term);if(lun)tips.push('農曆'+lun);
+ var pick=function(f){return L.filter(f)[0]},a,nm,c;
+ var cleanNm=function(x){return clean(x.title).replace(/\s*[-－]?\s*搶票日?$/,'').replace(/^(19|20)\d\d\s*年?\s*/,'')};
+ if(a=pick(function(x){return x.cat=='生日'})){nm=cleanNm(a);c='c-bd'}
+ else if(a=pick(function(x){return x.cat=='節日'&&festKind(x)=='s'})){nm=cleanNm(a);c='c-hd'}
+ else if(a=pick(function(x){return x.cat=='節日'&&festKind(x)=='l'})){nm=cleanNm(a);c='c-lf'}
+ else if(term){nm=term;c='c-st'}
+ else if(a=pick(function(){return true})){nm=cleanNm(a);c={'搶票':'c-tk','活動':'c-ac'}[a.cat]||'c-rm'}
+ else{nm=lun;c='c-lun'}
+ return nm?{s:nm,c:c,t:tips.join('、')}:null}
 function cal(){var t=now();$('cm').textContent=Y+' 年 '+(M+1)+' 月';
  var g=$('cg');g.innerHTML='';var f1=new Date(Y,M,1).getDay(),dn=new Date(Y,M+1,0).getDate(),pd=new Date(Y,M,0).getDate();
  for(var i=0;i<42;i++){var e=document.createElement('div'),d=i-f1+1,y=Y,m=M;
