@@ -2319,7 +2319,8 @@ function wxSum(O,C,n,W){var t=now(),out=[];
   var R=wxRows(d,n,O,null,1),m=function(f,fx){return wxPick(R.map(f),fx)};
   var row={d:d,t:wxPick(g('lo','hi',function(r){return r.temp}))||m(function(r){return r.temp}),
    a:wxPick(g('alo','ahi',function(r){return r.at})),
-   p:wxPick(g('p',null,function(r){return r.pop}))||m(function(r){return wxNum(r.pop)}),
+   /* 氣象署降雨機率「-」（pd）是該時段不提供機率，顯示「—」，不可拿 Open-Meteo 數字冒充；整欄真缺才補 */
+   p:wxPick(g('p',null,function(r){return r.pop}))||(X.some(function(x){return x.pd})?null:m(function(r){return wxNum(r.pop)})),
    b:wxPick(g('bf',null,function(r){return r.bf}))||m(function(r){return wxNum(r.bf)}),
    w:wxPick(g('ws',null,function(r){return r.ws}))||m(function(r){return wxNum(r.ws)},1)};
   if(row.t||row.a||row.p||row.b||row.w)out.push(row)}return out}
