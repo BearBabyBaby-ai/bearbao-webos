@@ -275,6 +275,12 @@ final class BgSync {
     private static boolean testOnly(String name) { return name.matches(".*(?:測試用|勿當真|測試資料).*") || name.matches("^測試(?:$|[\\s：:（(\\d].*)"); }
     private static boolean birthday(Item it) { return (it.cat + "|" + it.remCat + "|" + it.name).contains("生日"); }
     private static boolean festival(Item it) { return (it.cat + "|" + it.remCat).matches(".*(?:節日|節慶).*"); }
+    /* 月曆資訊優先順序：生日0＞國曆節慶1＞農曆節慶2＞24節氣3（繪製時加）＞搶票／特殊4＞農曆5（繪製時加） */
+    private static int rank(Item it) {
+        if (birthday(it)) return 0;
+        if (festival(it)) return it.name.matches(".*(春節|元宵|端午|七夕|中元|中秋|重陽|除夕).*") ? 2 : 1;
+        return 4;
+    }
     private static String calendarName(Item it) {
         if (birthday(it)) return "🎂 " + it.name.replaceFirst("生日(?:紀念)?$", "");
         return it.name.replaceFirst("[\\s－-]*搶票日?$", "").trim();
@@ -409,6 +415,16 @@ final class BgSync {
             x.start = x.end = today.substring(0, 4) + "/" + pair[0]; x.yearly = true; x.time = "";
             base.add(x);
         }
+        {   /* 清明節依節氣日期 */
+            int ty = Integer.parseInt(today.substring(0, 4));
+            for (int yy = ty - 1; yy <= ty + 1; yy++) {
+                Item x = new Item(); x.src = "fixed"; x.name = "清明節"; x.cat = "節日";
+                int Y = yy % 100;
+                x.start = x.end = yy + "/04/" + String.format(Locale.ROOT, "%02d", (int) Math.floor(Y * 0.2422 + 4.81) - Y / 4);
+                x.yearly = false; x.time = "";
+                base.add(x);
+            }
+        }
         Set<String> yearlyNames = new HashSet<>(), keys = new HashSet<>();
         for (Item it : base) { if (it.yearly) yearlyNames.add(it.name); keys.add(it.name + "|" + it.start); }
         List<Item> items = new ArrayList<>(base);
@@ -429,8 +445,7 @@ final class BgSync {
             for (long d = t0; d <= tEnd; d++) {
                 String k = WidgetData.dateKey(d);
                 JSONArray cell = new JSONArray();
-                JSONObject birthdayMark = null;
-                List<JSONObject> otherMarks = new ArrayList<>();
+                List<JSONObject> allMarks = new ArrayList<>();
                 List<Item> dated = new ArrayList<>();
                 for (Item it : vis) {
                     if (!occurs(it, k)) continue;
@@ -443,9 +458,8 @@ final class BgSync {
                     boolean shown = it.yearly || dayNo(it.end) - dayNo(it.start) < 7 || it.start.equals(k);
                     String[] l = look(it);
                     if (shown) {
-                        JSONObject m = new JSONObject(); m.put("t", calendarName(it)); m.put("c", l[1]);
-                        if (birthday(it) && birthdayMark == null) birthdayMark = m;
-                        else if (otherMarks.size() < 2) otherMarks.add(m);
+                        JSONObject m = new JSONObject(); m.put("t", calendarName(it)); m.put("c", l[1]); m.put("r", rank(it));
+                        allMarks.add(m);
                     }
                     if (d >= tToday && d <= tToday + 30 && !festival(it) && (it.yearly || it.start.equals(k)) &&
                         (upcoming.size() < 4 || (nextBirthday == null && birthday(it) && d <= tToday + 30))) {
@@ -460,8 +474,10 @@ final class BgSync {
                         if (nextBirthday == null && birthday(it) && d <= tToday + 30) nextBirthday = e;
                     }
                 }
-                if (birthdayMark != null) cell.put(birthdayMark);
-                for (JSONObject m : otherMarks) if (cell.length() < 2) cell.put(m);
+                Collections.sort(allMarks, new Comparator<JSONObject>() {
+                    @Override public int compare(JSONObject a, JSONObject b) { return Integer.compare(a.optInt("r", 4), b.optInt("r", 4)); }
+                });
+                for (JSONObject m : allMarks) cell.put(m);
                 if (cell.length() > 0) marks.put(k, cell);
             }
             JSONObject out = new JSONObject();

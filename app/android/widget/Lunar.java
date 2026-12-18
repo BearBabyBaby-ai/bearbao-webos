@@ -59,4 +59,68 @@ final class Lunar {
         }
         return "";
     }
+
+    /** 農曆月／日（閏月回傳負月），超出範圍回傳 null */
+    static int[] monthDay(long epochDay) {
+        int i = -1;
+        for (int k = 0; k < NEW_YEAR.length - 1; k++) if (epochDay >= NEW_YEAR[k] && epochDay < NEW_YEAR[k + 1]) { i = k; break; }
+        if (i < 0) return null;
+        long off = epochDay - NEW_YEAR[i];
+        for (String tok : MONTHS[i].split(" ")) {
+            boolean leap = tok.contains("L");
+            int len = Integer.parseInt(tok.substring(tok.length() - 2));
+            int m = Integer.parseInt(tok.substring(0, tok.length() - 2 - (leap ? 1 : 0)));
+            if (off < len) return new int[]{leap ? -m : m, (int) off + 1};
+            off -= len;
+        }
+        return null;
+    }
+
+    /** 完整農曆小字：初一顯示月份加初一，十五顯示十五 */
+    static String labelFull(long epochDay) {
+        int[] md = monthDay(epochDay);
+        if (md == null) return "";
+        if (md[1] == 1) return (md[0] < 0 ? "閏" : "") + MONTH[Math.abs(md[0])] + "初一";
+        return DAY[md[1]];
+    }
+
+    /** 農曆節慶 */
+    static String festival(long epochDay) {
+        int[] md = monthDay(epochDay);
+        if (md == null || md[0] < 0) return "";
+        if (md[0] == 1 && md[1] == 1) return "春節";
+        if (md[0] == 1 && md[1] == 15) return "元宵節";
+        if (md[0] == 5 && md[1] == 5) return "端午節";
+        if (md[0] == 7 && md[1] == 7) return "七夕";
+        if (md[0] == 7 && md[1] == 15) return "中元節";
+        if (md[0] == 8 && md[1] == 15) return "中秋節";
+        if (md[0] == 9 && md[1] == 9) return "重陽節";
+        int[] nx = monthDay(epochDay + 1);
+        if (md[0] == 12 && nx != null && nx[0] == 1 && nx[1] == 1) return "除夕";
+        return "";
+    }
+
+    /* 24節氣：壽星公式（21世紀），雨水2026例外前一天 */
+    private static final Object[][] TERM24 = {
+        {1, "小寒", 5.4055}, {1, "大寒", 20.12}, {2, "立春", 3.87}, {2, "雨水", 18.73},
+        {3, "驚蟄", 5.63}, {3, "春分", 20.646}, {4, "清明", 4.81}, {4, "穀雨", 20.1},
+        {5, "立夏", 5.52}, {5, "小滿", 21.04}, {6, "芒種", 5.678}, {6, "夏至", 21.37},
+        {7, "小暑", 7.108}, {7, "大暑", 22.83}, {8, "立秋", 7.5}, {8, "處暑", 23.13},
+        {9, "白露", 7.646}, {9, "秋分", 23.042}, {10, "寒露", 8.318}, {10, "霜降", 23.438},
+        {11, "立冬", 7.438}, {11, "小雪", 22.36}, {12, "大雪", 7.18}, {12, "冬至", 21.94}
+    };
+
+    static String term(long epochDay) {
+        java.util.GregorianCalendar g = new java.util.GregorianCalendar(java.util.TimeZone.getTimeZone("UTC"));
+        g.setTimeInMillis(epochDay * 86400000L);
+        int y = g.get(java.util.Calendar.YEAR), m = g.get(java.util.Calendar.MONTH) + 1, d = g.get(java.util.Calendar.DAY_OF_MONTH);
+        int Y = y % 100;
+        for (Object[] t : TERM24) {
+            if ((Integer) t[0] != m) continue;
+            int dd = (int) Math.floor(Y * 0.2422 + (Double) t[2]) - Y / 4;
+            if (y == 2026 && "雨水".equals(t[1])) dd--;
+            if (dd == d) return (String) t[1];
+        }
+        return "";
+    }
 }

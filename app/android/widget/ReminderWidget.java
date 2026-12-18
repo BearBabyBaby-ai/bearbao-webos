@@ -7,6 +7,7 @@ import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Bitmap;
 import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Build;
@@ -152,6 +153,18 @@ public class ReminderWidget extends AppWidgetProvider {
             v.setInt(R.id.tideBox, "setBackgroundResource", TIDE_BG[p]);
             v.setInt(R.id.wxBox, "setBackgroundResource", WX_BG[p]);
             v.setTextColor(R.id.head, WidgetData.head(p));
+
+            /* 月曆（與 WebOS／鎖屏同一版型：上日期下彩色多行資訊） */
+            try {
+                org.json.JSONObject cal = null;
+                try { cal = new org.json.JSONObject(WidgetData.memCal == null ? "{}" : WidgetData.memCal); } catch (Exception ignored) {}
+                java.util.Calendar nowCal = java.util.Calendar.getInstance(WidgetData.TPE);
+                Bitmap calBmp = CalDraw.calendarBitmap(910, nowCal.get(java.util.Calendar.YEAR),
+                    nowCal.get(java.util.Calendar.MONTH) + 1,
+                    cal == null ? null : cal.optJSONObject("marks"), WidgetData.today());
+                v.setImageViewBitmap(R.id.calImg, calBmp);
+            } catch (Throwable ignored) {}
+            v.setOnClickPendingIntent(R.id.calImg, openApp(context, "calendar", 5));
 
             /* 提醒清單：可上下滑動 */
             Intent svc = new Intent(context, ReminderListService.class);

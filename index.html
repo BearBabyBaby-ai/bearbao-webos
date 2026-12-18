@@ -139,6 +139,20 @@ td{padding:11px 14px;white-space:nowrap;font-weight:400}
 /* 月曆格分開：格與格間距加大、日期與小字留間距 */
 .cg{gap:3px 4px}.cg div{margin:0;height:37px}.cg div.lb{height:37px}.cg div .cn{font-size:14px;line-height:15px;margin-bottom:2px}.cg div .cl.c-hd,.cg div .cl.c-lf,.cg div .cl.c-bd{font-size:8.5px;letter-spacing:-1px}.cg div .cl{font-size:9px;line-height:10.5px;max-height:21px;letter-spacing:-.5px}
 .m .cg{gap:6px 5px}.m .cg div{margin:0}
+/* 月曆格上下兩區：上白底日期、下資訊區沿用原配色（今天藍格、類別原色），置中、格間分開 */
+.cg{gap:5px 4px;align-items:stretch}
+.cg div{height:auto;min-height:38px;margin:0;padding:0;border-radius:8px;overflow:hidden;background:#fff;justify-content:flex-start}
+.cg div.lb{height:auto}
+.cg div .cd{display:block;width:100%;background:#fff;color:#22303c;font-size:14px;line-height:16px;text-align:center;padding:1px 0}
+.cg div .ci{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px 1px;box-sizing:border-box;background:#342e5e}
+.cg div .ci.c-bd{background:#e5534b}.cg div .ci.c-hd,.cg div .ci.c-lf{background:#5c940d}.cg div .ci.c-st{background:#159a8c}.cg div .ci.c-tk{background:#c98a12}.cg div .ci.c-rm{background:#14957a}.cg div .ci.c-ac{background:#8b6cf0}.cg div .ci.c-lun{background:#342e5e}
+.cg div .ci span{display:block;width:100%;font-size:8.5px;line-height:9.5px;color:#fff;text-align:center;word-break:break-all}
+.cg div .ci span.c-hd,
+.cg .o{opacity:.55;color:inherit}
+.cg .sl{background:#fff;box-shadow:inset 0 0 0 2.5px #ffc857}
+.cg .sl .cd,.cg .td .cd{background:linear-gradient(135deg,#3dd9b5,#5aa9ff);color:#fff}
+.cg .td{box-shadow:inset 0 0 0 2px #ffc857;color:inherit}
+.m .cg{gap:6px 5px}.m .cg div{min-height:54px}.m .cg div .cd{font-size:16px;line-height:19px}.m .cg div .ci span{font-size:10.5px;line-height:12.5px}
 /* 月曆文字全部置中：標題、星期列、日期、小字、已選 */
 .cal{text-align:center}.cnav .cm{flex:1;text-align:center}.cw span{text-align:center}.cg div{align-items:center;text-align:center}.cg div .cn,.cg div .cl{width:100%;text-align:center}.csel{text-align:center}
 .cg .cl.c-bd{color:#ff8f86}.cg .cl.c-hd{color:#a8e86e}.cg .cl.c-lf{color:#ffb86e}.cg .cl.c-st{color:#7ee0d2}.cg .cl.c-lun{color:#c9d4dc}.cg .cl.c-tk{color:#ffd166}.cg .cl.c-ac{color:#c4adff}.cg .cl.c-rm{color:#6ee6c8}
@@ -1407,7 +1421,7 @@ html.m #ntfbox{right:10px;left:10px;bottom:auto;top:10px;width:auto}
 
 <form class="abs inp" id="qf" autocomplete="off"><img src="img/pet.jpg" alt=""><input id="q" placeholder="跟熊寶說…（查詢或輸入）"><button class="mic" id="qmic" type="button" hidden aria-label="語音輸入"><svg viewBox="0 0 24 24" width="24" height="24"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="#fff"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button><button class="btn" type="submit">送出</button></form>
 
-<div class="abs pn p3" style="left:calc(var(--W,1440px) - 332px);top:142px;width:308px;height:356px">
+<div class="abs pn p3" style="left:calc(var(--W,1440px) - 332px);top:132px;width:308px;height:366px">
  <div class="cal">
   <div class="cnav"><div class="cb" id="cp">‹</div><div class="cm" id="cm"></div><div class="cb" id="cn">›</div></div>
   <div class="cw"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
@@ -1590,27 +1604,27 @@ function renderUpcoming(){var t=now(),end=addDays(t.key,30),seen={},h='';
 /* ---------- 日曆＋右下當日 ---------- */
 var T0=now(),Y=T0.y,M=T0.m-1,SY=T0.y,SM=T0.m-1,SD=T0.d,SEL=-1,MODE='day';
 function selKey(){return SY+'/'+p2(SM+1)+'/'+p2(SD)}
-/* 月曆格小字優先順序：生日＞國曆節慶＞農曆節慶＞24節氣＞搶票／特殊＞農曆日期（初一、十五照常標示）；網頁版不列生日 */
+/* 月曆格下區多行資訊，依優先順序排列：生日＞國曆節慶＞農曆節慶＞24節氣＞搶票／特殊＞農曆日期；網頁版不列生日 */
 function festKind(x){if(x.fk)return x.fk;var n=clean(x.title);
  if(FEST_L.some(function(f){return n.indexOf(f[2].replace(/（.*）/,''))>=0})||/除夕|春節|元宵|端午|七夕|中元|中秋|重陽/.test(n))return'l';
  return's'}
 function calLab(k){var all=BYDAY[k]||[],L=all.filter(function(x){return(x.cat=='生日'&&!IS_WEB)||x.cat=='節日'||x.cat=='搶票'||(x.sp&&x.cat!='生日')});
- var term=termOf(k),lun=lunDayLab(k);
- var tips=L.map(function(x){return clean(x.title)});if(term&&tips.indexOf(term)<0&&tips.indexOf(term+'節')<0)tips.push(term);if(lun)tips.push('農曆'+lun);
- var pick=function(f){return L.filter(f)[0]},a,nm,c;
+ var term=termOf(k),lun=lunDayLab(k),lines=[],seen={};
  var cleanNm=function(x){return clean(x.title).replace(/\s*[-－]?\s*搶票日?$/,'').replace(/^(19|20)\d\d\s*年?\s*/,'')};
- if(a=pick(function(x){return x.cat=='生日'})){nm=cleanNm(a);c='c-bd'}
- else if(a=pick(function(x){return x.cat=='節日'&&festKind(x)=='s'})){nm=cleanNm(a);c='c-hd'}
- else if(a=pick(function(x){return x.cat=='節日'&&festKind(x)=='l'})){nm=cleanNm(a);c='c-lf'}
- else if(term){nm=term;c='c-st'}
- else if(a=pick(function(){return true})){nm=cleanNm(a);c={'搶票':'c-tk','活動':'c-ac'}[a.cat]||'c-rm'}
- else{nm=lun;c='c-lun'}
- return nm?{s:nm,c:c,t:tips.join('、')}:null}
+ var rank=function(x){return x.cat=='生日'?0:x.cat=='節日'?(festKind(x)=='s'?1:2):4};
+ var col=function(x){return x.cat=='生日'?'c-bd':x.cat=='節日'?(festKind(x)=='s'?'c-hd':'c-lf'):x.cat=='搶票'?'c-tk':x.cat=='活動'?'c-ac':'c-rm'};
+ L=L.slice().sort(function(a,b){return rank(a)-rank(b)});
+ L.forEach(function(x){var nm=cleanNm(x);if(!nm||seen[nm])return;seen[nm]=1;lines.push({s:nm,c:col(x),r:rank(x)})});
+ if(term&&!seen[term]&&!seen[term+'節'])lines.push({s:term,c:'c-st',r:3});
+ lines.sort(function(a,b){return a.r-b.r});
+ if(lun)lines.push({s:'農曆'+lun,c:'c-lun',r:5});
+ if(!lines.length)return null;
+ return{lines:lines,c:lines[0].c,t:lines.map(function(x){return x.s}).join('、')}}
 function cal(){var t=now();$('cm').textContent=Y+' 年 '+(M+1)+' 月';
  var g=$('cg');g.innerHTML='';var f1=new Date(Y,M,1).getDay(),dn=new Date(Y,M+1,0).getDate(),pd=new Date(Y,M,0).getDate();
  for(var i=0;i<42;i++){var e=document.createElement('div'),d=i-f1+1,y=Y,m=M;
   if(d<1){d=pd+d;m=M-1;e.className='o'}else if(d>dn){d=d-dn;m=M+1;e.className='o'}
-  var dt=new Date(y,m,d);y=dt.getFullYear();m=dt.getMonth();var k=y+'/'+p2(m+1)+'/'+p2(d),cl=calLab(k);e.innerHTML='<span class="cn">'+d+'</span>'+(cl?'<span class="cl '+cl.c+'">'+esc(cl.s)+'</span>':'');if(cl){e.title=cl.t;e.className+=' lb'}
+  var dt=new Date(y,m,d);y=dt.getFullYear();m=dt.getMonth();var k=y+'/'+p2(m+1)+'/'+p2(d),cl=calLab(k);e.innerHTML='<span class="cd">'+d+'</span>'+(cl?'<span class="ci '+cl.c+'">'+cl.lines.map(function(x){return'<span class="'+x.c+'">'+esc(x.s)+'</span>'}).join('')+'</span>':'');if(cl){e.title=cl.t;e.className+=' lb'}
   if(k==t.key)e.className+=' td';if(y==SY&&m==SM&&d==SD)e.className+=' sl';if(BYDAY[k])e.className+=' dot';
   (function(y,m,d){e.onclick=function(){if(!(MODE=='day'&&y==SY&&m==SM&&d==SD))vDay();SY=y;SM=m;SD=d;SEL=-1;Y=y;M=m;MODE='day';cal()}})(y,m,d);g.appendChild(e)}
  $('cs').textContent='已選 '+dlab(selKey());showDay()}
