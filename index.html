@@ -1691,9 +1691,9 @@ document.addEventListener('click',function(e){
  remInput('變更這筆 ');
 });
 function remAction(q){
- var a=q.match(/^新增提醒(?:\s|$)(.*)$/s);
+ var a=q.match(/^(?:請|幫我|幫忙|我要|我想)?\s*(?:新增|加|設)(?:一?個)?提醒\s*(.*)$/s);
  if(a){var p=parseDate(a[1]),t=p.rest.trim();
-  if(p.bad||p.days!==1||!p.key||!t||(!p.time&&/\b\d{1,2}[:：]\d/.test(t))){show('新增提醒','<div class="hint">請輸入有效的單一日期和提醒名稱，例如：新增提醒 12/27 09:00 拿包裹。</div>','');return true}
+  if(p.bad||p.days!==1||!p.key||!t||(!p.time&&/\b\d{1,2}[:：]\d/.test(t))){show('新增提醒','<div class="hint">請輸入有效的單一日期和提醒名稱，例如：新增提醒 12/27 09:00 拿包裹。</div>','');remInput('新增提醒 '+(a[1]?a[1].trim()+' ':''));return true}
   saveRem(p.key,p.time,t);return true}
  a=q.match(/^變更這筆(?:\s|$)(.*)$/s);if(!a)return false;
  var e=REMEDIT;if(!e||!e.hint||!$('dv').contains(e.hint)){show('變更提醒','<div class="hint">請先在重要資訊提醒清單選擇要變更的那一筆。</div>','');return true}
