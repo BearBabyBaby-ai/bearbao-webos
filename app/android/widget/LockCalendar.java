@@ -135,7 +135,7 @@ final class LockCalendar {
         SharedPreferences p = WidgetData.prefs(c);
         int[] wh = screenSize(c);
         int[] ym = shownMonth();
-        String sig = "cal-v2|" + WidgetData.dateKey(WidgetData.today()) + "|" + ym[0] + ym[1] + "|" + wh[0] + "x" + wh[1] + "|" + bgFile(c).lastModified()
+        String sig = "cal-v3|" + WidgetData.dateKey(WidgetData.today()) + "|" + ym[0] + ym[1] + "|" + wh[0] + "x" + wh[1] + "|" + bgFile(c).lastModified()
             + "|" + String.valueOf(WidgetData.memCal).hashCode() + "|" + String.valueOf(WidgetData.memTide).hashCode();
         schedule(c);
         if (!force && sig.equals(p.getString("xb.lockSig", ""))) return true;
@@ -232,7 +232,7 @@ final class LockCalendar {
         int lead = g.get(Calendar.DAY_OF_WEEK) - 1;   /* 週日開始 */
         int days = g.getActualMaximum(Calendar.DAY_OF_MONTH);
         int rows = (lead + days + 6) / 7;
-        float pad = 20 * s, gap = 5 * s, cellH = 112 * s, headH = 54 * s, weekH = 36 * s;
+        float pad = 20 * s, gap = 5 * s, cellH = 118 * s, headH = 54 * s, weekH = 36 * s;
         float cellW = (cardW - pad * 2 - gap * 6) / 7f;
         float cardH = pad + headH + 10 * s + weekH + rows * (cellH + gap) - gap + 18 * s;
         cv.drawRoundRect(new RectF(L, top, RX, top + cardH), 40 * s, 40 * s, fill(Color.argb(205, 255, 255, 255)));
@@ -259,14 +259,19 @@ final class LockCalendar {
             cv.drawText(wk[i], L + pad + i * (cellW + gap) + cellW / 2f, wy + 27 * s, t);
         }
 
-        /* 日期格 */
+        /* 日期格：空格也畫同高格子，每格高度一致 */
         float gy = wy + weekH;
+        for (int i = 0; i < rows * 7; i++) {
+            if (i >= lead && i < lead + days) continue;
+            float bx = L + pad + (i % 7) * (cellW + gap), by = gy + (i / 7) * (cellH + gap);
+            cv.drawRoundRect(new RectF(bx, by, bx + cellW, by + cellH), 14 * s, 14 * s, fill(Color.argb(140, 255, 255, 255)));
+        }
         for (int d = 1; d <= days; d++) {
             int idx = lead + d - 1, r = idx / 7, ci = idx % 7;
             float x = L + pad + ci * (cellW + gap), y = gy + r * (cellH + gap);
             long dayNo = first + d - 1;
             boolean isToday = dayNo == today, weekend = ci == 0 || ci == 6;
-            cv.drawRoundRect(new RectF(x, y, x + cellW, y + cellH), 14 * s, 14 * s, fill(isToday ? col("#0A6FB3", Color.BLUE) : Color.argb(191, 255, 255, 255)));
+            cv.drawRoundRect(new RectF(x, y, x + cellW, y + cellH), 14 * s, 14 * s, fill(isToday ? col("#0A6FB3", Color.BLUE) : Color.argb(238, 255, 255, 255)));
             float cx = x + cellW / 2f;
             TextPaint num = text(28 * s, isToday ? Color.WHITE : col(weekend ? "#DC2626" : "#1F2937", Color.BLACK), true);
             num.setTextAlign(Paint.Align.CENTER);
@@ -275,16 +280,33 @@ final class LockCalendar {
             lun.setTextAlign(Paint.Align.CENTER);
             cv.drawText(Lunar.label(dayNo), cx, y + 57 * s, lun);
             JSONArray mk = marks == null ? null : marks.optJSONArray(WidgetData.dateKey(dayNo));
-            for (int j = 0; mk != null && j < Math.min(2, mk.length()); j++) {
+            int mkN = mk == null ? 0 : Math.min(2, mk.length());
+            float slotH = mkN == 0 ? 0 : (cellH - 70 * s) / mkN;
+            for (int j = 0; j < mkN; j++) {
                 JSONObject mark = mk.optJSONObject(j);
                 if (mark == null || mark.optString("t").isEmpty()) continue;
                 String tag = mark.optString("t");
-                TextPaint tp = text(17 * s, Color.WHITE, true);
+                float ty = y + 66 * s + j * slotH;
+                float tw = cellW - 6 * s;
+                cv.drawRoundRect(new RectF(cx - tw / 2f, ty, cx + tw / 2f, ty + slotH - 3 * s), 6 * s, 6 * s, fill(col(mark.optString("c"), Color.GRAY)));
+                /* 文字完整不截斷：先縮字放一行，放不下就分兩行 */
+                float fs = 17 * s;
+                TextPaint tp = text(fs, Color.WHITE, true);
                 tp.setTextAlign(Paint.Align.CENTER);
-                float tw = Math.min(tp.measureText(tag) + 10 * s, cellW - 6 * s);
-                float ty = y + (64 + j * 22) * s;
-                cv.drawRoundRect(new RectF(cx - tw / 2f, ty, cx + tw / 2f, ty + 20 * s), 6 * s, 6 * s, fill(col(mark.optString("c"), Color.GRAY)));
-                cv.drawText(TextUtils.ellipsize(tag, tp, tw - 6 * s, TextUtils.TruncateAt.END).toString(), cx, ty + 16 * s, tp);
+                while (fs > 12.5f * s && tp.measureText(tag) > tw - 8 * s) { fs -= 0.5f * s; tp.setTextSize(fs); }
+                if (tp.measureText(tag) <= tw - 8 * s) {
+                    cv.drawText(tag, cx, ty + (slotH - 3 * s) / 2f + fs * 0.36f, tp);
+                } else {
+                    int cut = tag.length() / 2;
+                    for (int k = cut; k < tag.length(); k++) if ("-－・ ".indexOf(tag.charAt(k)) >= 0) { cut = k + 1; break; }
+                    String a = tag.substring(0, cut), b = tag.substring(cut);
+                    float fs2 = 15 * s;
+                    tp.setTextSize(fs2);
+                    while (fs2 > 9 * s && Math.max(tp.measureText(a), tp.measureText(b)) > tw - 8 * s) { fs2 -= 0.5f * s; tp.setTextSize(fs2); }
+                    float mid = ty + (slotH - 3 * s) / 2f;
+                    cv.drawText(a, cx, mid - fs2 * 0.18f, tp);
+                    cv.drawText(b, cx, mid + fs2 * 0.92f, tp);
+                }
             }
         }
 
@@ -341,8 +363,10 @@ final class LockCalendar {
         for (Line ln : lines) {
             float lx = x + ip;
             for (int i = 0; i < ln.parts.size(); i++) {
-                TextPaint t = text(25 * s, ln.colors.get(i), ln.bolds.get(i));
-                String str = TextUtils.ellipsize(ln.parts.get(i), t, Math.max(0, x + ip + maxW - lx), TextUtils.TruncateAt.END).toString();
+                float pfs = 25 * s;
+                TextPaint t = text(pfs, ln.colors.get(i), ln.bolds.get(i));
+                String str = ln.parts.get(i);
+                while (pfs > 15 * s && t.measureText(str) > Math.max(0, x + ip + maxW - lx)) { pfs -= 0.5f * s; t.setTextSize(pfs); }
                 cv.drawText(str, lx, ly, t);
                 lx += t.measureText(str);
             }
