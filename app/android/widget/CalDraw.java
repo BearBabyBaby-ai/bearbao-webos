@@ -18,8 +18,9 @@ import java.util.List;
 import java.util.TimeZone;
 
 /** 月曆格共用版型（WebOS／桌面小工具／鎖屏同一版型）：
- *  上區白底置中日期、下區彩色底置中多行資訊、格間分開；
- *  資訊依優先順序：生日＞國曆節慶＞農曆節慶＞24節氣＞搶票／特殊＞農曆。顏色沿用原本類別色、今天藍格。 */
+ *  上區置中日期、下區置中多行資訊、格間分開；
+ *  資訊依優先順序：生日＞國曆節慶＞農曆節慶＞24節氣＞搶票／特殊＞農曆。
+ *  顏色全部還原改版前原配色：一般格白底、今天藍格、週末紅字、農曆灰字、標籤用原本類別色底白字，不新創顏色。 */
 final class CalDraw {
     private CalDraw() {}
 
@@ -43,15 +44,14 @@ final class CalDraw {
     }
 
     static final class InfoLine {
-        final String s; final int rank;
-        InfoLine(String s, int rank) { this.s = s; this.rank = rank; }
+        final String s; final int rank; final int color; final boolean lunar;
+        InfoLine(String s, int rank, int color, boolean lunar) { this.s = s; this.rank = rank; this.color = color; this.lunar = lunar; }
     }
 
     /** 一天的資訊行（依優先順序），回傳同時帶下區底色（最高優先類別原色） */
     static List<InfoLine> lines(long dayNo, JSONArray marks, int[] bgOut) {
         List<InfoLine> out = new ArrayList<>();
         List<String> seen = new ArrayList<>();
-        int bg = col("#64748B", Color.GRAY);
         if (marks != null) {
             for (int i = 0; i < marks.length(); i++) {
                 JSONObject m = marks.optJSONObject(i);
@@ -59,24 +59,20 @@ final class CalDraw {
                 String t = m.optString("t").trim();
                 if (t.isEmpty() || seen.contains(t)) continue;
                 seen.add(t);
-                out.add(new InfoLine(t, m.optInt("r", 4)));
-                if (out.size() == 1) bg = col(m.optString("c"), bg);
+                out.add(new InfoLine(t, m.optInt("r", 4), col(m.optString("c"), Color.GRAY), false));
             }
         }
         String fest = Lunar.festival(dayNo);
         if (!fest.isEmpty() && !seen.contains(fest) && !seen.contains(fest + "節")) {
-            out.add(new InfoLine(fest, 2));
-            if (out.size() == 1) bg = col("#A21CAF", bg);
+            out.add(new InfoLine(fest, 2, col("#A21CAF", Color.GRAY), false));
         }
         String term = Lunar.term(dayNo);
         if (!term.isEmpty() && !seen.contains(term) && !seen.contains(term + "節")) {
-            out.add(new InfoLine(term, 3));
-            if (out.size() == 1) bg = col("#0F766E", bg);
+            out.add(new InfoLine(term, 3, col("#0F766E", Color.GRAY), false));
         }
         out.sort((a, b) -> Integer.compare(a.rank, b.rank));
         String lun = Lunar.labelFull(dayNo);
-        if (!lun.isEmpty()) out.add(new InfoLine("農曆" + lun, 5));
-        if (bgOut != null && bgOut.length > 0) bgOut[0] = bg;
+        if (!lun.isEmpty()) out.add(new InfoLine(lun, 5, col("#64748B", Color.GRAY), true));
         return out;
     }
 
@@ -96,8 +92,8 @@ final class CalDraw {
             float x = x0 + (i % 7) * (cellW + gap), y = y0 + (i / 7) * (cellH + gap);
             int d = i - lead + 1;
             if (d < 1 || d > days) {
-                cv.drawRoundRect(new RectF(x, y, x + cellW, y + dateH), rad, rad, fill(Color.argb(140, 255, 255, 255)));
-                cv.drawRoundRect(new RectF(x, y + dateH, x + cellW, y + cellH), rad, rad, fill(Color.argb(90, 100, 116, 139)));
+                /* 空格：原配色半透明白格，同高 */
+                cv.drawRoundRect(new RectF(x, y, x + cellW, y + cellH), rad, rad, fill(Color.argb(140, 255, 255, 255)));
                 continue;
             }
             long dayNo = first + d - 1;
@@ -105,29 +101,29 @@ final class CalDraw {
             JSONArray mk = marks == null ? null : marks.optJSONArray(WidgetData.dateKey(dayNo));
             int[] bg = new int[1];
             List<InfoLine> lines = lines(dayNo, mk, bg);
-            /* 上區：白底日期（今天藍格） */
-            cv.drawRoundRect(new RectF(x, y, x + cellW, y + dateH + rad), rad, rad,
-                fill(isToday ? col("#0A6FB3", Color.BLUE) : Color.argb(238, 255, 255, 255)));
-            cv.drawRect(new RectF(x, y + dateH, x + cellW, y + dateH + rad),
+            /* 整格原配色：一般格白底、今天藍格；上區日期、下區多行資訊 */
+            cv.drawRoundRect(new RectF(x, y, x + cellW, y + cellH), rad, rad,
                 fill(isToday ? col("#0A6FB3", Color.BLUE) : Color.argb(238, 255, 255, 255)));
             TextPaint num = text(28 * s, isToday ? Color.WHITE : col(weekend ? "#DC2626" : "#1F2937", Color.BLACK), true);
             cv.drawText(String.valueOf(d), x + cellW / 2f, y + dateH / 2f + 10 * s, num);
-            /* 下區：彩色底多行資訊，置中、文字完整（縮字或換行） */
-            cv.drawRoundRect(new RectF(x, y + dateH, x + cellW, y + cellH), rad, rad, fill(bg[0]));
-            cv.drawRect(new RectF(x, y + dateH, x + cellW, y + dateH + rad), fill(bg[0]));
             float areaH = cellH - dateH - 6 * s;
             int n = Math.max(1, lines.size());
             float slotH = areaH / n;
             for (int j = 0; j < lines.size(); j++) {
-                drawInfo(cv, lines.get(j).s, x + cellW / 2f, y + dateH + 3 * s + j * slotH, cellW - 6 * s, slotH, s);
+                drawInfo(cv, lines.get(j), isToday, x + cellW / 2f, y + dateH + 3 * s + j * slotH, cellW - 6 * s, slotH, s);
             }
         }
         return rows * (cellH + gap) - gap;
     }
 
-    private static void drawInfo(Canvas cv, String tag, float cx, float ty, float tw, float slotH, float s) {
+    private static void drawInfo(Canvas cv, InfoLine line, boolean isToday, float cx, float ty, float tw, float slotH, float s) {
+        String tag = line.s;
+        if (!line.lunar) {
+            /* 標籤原配色：類別色底、白字（改版前鎖屏標籤樣式） */
+            cv.drawRoundRect(new RectF(cx - tw / 2f, ty, cx + tw / 2f, ty + slotH - 3 * s), 6 * s, 6 * s, fill(line.color));
+        }
         float fs = Math.min(17 * s, slotH * 0.72f);
-        TextPaint tp = text(fs, Color.WHITE, true);
+        TextPaint tp = text(fs, line.lunar ? (isToday ? col("#DBEAFE", Color.WHITE) : col("#64748B", Color.GRAY)) : Color.WHITE, !line.lunar);
         while (fs > 11 * s && tp.measureText(tag) > tw - 6 * s) { fs -= 0.5f * s; tp.setTextSize(fs); }
         if (tp.measureText(tag) <= tw - 6 * s) {
             cv.drawText(tag, cx, ty + slotH / 2f + fs * 0.36f, tp);

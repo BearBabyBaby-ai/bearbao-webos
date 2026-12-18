@@ -139,24 +139,24 @@ td{padding:11px 14px;white-space:nowrap;font-weight:400}
 /* 月曆格分開：格與格間距加大、日期與小字留間距 */
 .cg{gap:3px 4px}.cg div{margin:0;height:37px}.cg div.lb{height:37px}.cg div .cn{font-size:14px;line-height:15px;margin-bottom:2px}.cg div .cl.c-hd,.cg div .cl.c-lf,.cg div .cl.c-bd{font-size:8.5px;letter-spacing:-1px}.cg div .cl{font-size:9px;line-height:10.5px;max-height:21px;letter-spacing:-.5px}
 .m .cg{gap:6px 5px}.m .cg div{margin:0}
-/* 月曆格上下兩區：上白底日期、下資訊區沿用原配色（今天藍格、類別原色），置中、格間分開 */
+/* 月曆格上下兩區：上日期、下多行資訊，置中、格間分開；顏色全部沿用改版前原配色，不新創 */
 .cg{gap:5px 4px;align-items:stretch}
-.cg div{height:auto;min-height:38px;margin:0;padding:0;border-radius:8px;overflow:hidden;background:#fff;justify-content:flex-start}
+.cg div{height:auto;min-height:38px;margin:0;padding:0;border-radius:8px;overflow:hidden;background:transparent;justify-content:flex-start}
 .cg div.lb{height:auto}
-.cg div .cd{display:block;width:100%;background:#fff;color:#22303c;font-size:14px;line-height:16px;text-align:center;padding:1px 0}
-.cg div .ci{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px 1px;box-sizing:border-box;background:#342e5e}
-.cg div .ci.c-bd{background:#e5534b}.cg div .ci.c-hd,.cg div .ci.c-lf{background:#5c940d}.cg div .ci.c-st{background:#159a8c}.cg div .ci.c-tk{background:#c98a12}.cg div .ci.c-rm{background:#14957a}.cg div .ci.c-ac{background:#8b6cf0}.cg div .ci.c-lun{background:#342e5e}
-.cg div .ci span{display:block;width:100%;font-size:8.5px;line-height:9.5px;color:#fff;text-align:center;word-break:break-all}
-.cg div .ci span.c-hd,
-.cg .o{opacity:.55;color:inherit}
-.cg .sl{background:#fff;box-shadow:inset 0 0 0 2.5px #ffc857}
-.cg .sl .cd,.cg .td .cd{background:linear-gradient(135deg,#3dd9b5,#5aa9ff);color:#fff}
-.cg .td{box-shadow:inset 0 0 0 2px #ffc857;color:inherit}
+.cg div .cd{display:block;width:100%;background:transparent;color:#eef0ff;font-size:14px;line-height:16px;text-align:center;padding:1px 0}
+.cg div .ci{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px 1px;box-sizing:border-box;background:transparent}
+.cg div .ci span{display:block;width:100%;font-size:8.5px;line-height:9.5px;text-align:center;white-space:normal;overflow-wrap:anywhere}
+.cg div .ci span.c-lun{white-space:nowrap;overflow-wrap:normal}
+.cg .o{color:#5d5880}
+.cg .o .cd{color:#5d5880}
+.cg .sl{background:linear-gradient(135deg,#3dd9b5,#5aa9ff);color:#fff;box-shadow:0 4px 12px rgba(90,169,255,.5)}
+.cg .sl .cd{color:#fff}
+.cg .td{box-shadow:inset 0 0 0 2px #ffc857;color:#fff}
 .m .cg{gap:6px 5px}.m .cg div{min-height:54px}.m .cg div .cd{font-size:16px;line-height:19px}.m .cg div .ci span{font-size:10.5px;line-height:12.5px}
 /* 月曆文字全部置中：標題、星期列、日期、小字、已選 */
 .cal{text-align:center}.cnav .cm{flex:1;text-align:center}.cw span{text-align:center}.cg div{align-items:center;text-align:center}.cg div .cn,.cg div .cl{width:100%;text-align:center}.csel{text-align:center}
-.cg .cl.c-bd{color:#ff8f86}.cg .cl.c-hd{color:#a8e86e}.cg .cl.c-lf{color:#ffb86e}.cg .cl.c-st{color:#7ee0d2}.cg .cl.c-lun{color:#c9d4dc}.cg .cl.c-tk{color:#ffd166}.cg .cl.c-ac{color:#c4adff}.cg .cl.c-rm{color:#6ee6c8}
-.cg .sl .cl{color:#fff}
+.cg .cl.c-bd,.cg .ci span.c-bd{color:#ff8f86}.cg .cl.c-hd,.cg .ci span.c-hd{color:#a8e86e}.cg .cl.c-lf,.cg .ci span.c-lf{color:#ffb86e}.cg .cl.c-st,.cg .ci span.c-st{color:#7ee0d2}.cg .cl.c-lun,.cg .ci span.c-lun{color:#c9d4dc}.cg .cl.c-tk,.cg .ci span.c-tk{color:#ffd166}.cg .cl.c-ac,.cg .ci span.c-ac{color:#c4adff}.cg .cl.c-rm,.cg .ci span.c-rm{color:#6ee6c8}
+.cg .sl .cl,.cg .sl .ci span{color:#fff}
 .cg .lb.dot:after{display:none}
 .cg .dot:after{bottom:2px}
 .csel{margin-top:4px}
@@ -1617,7 +1617,7 @@ function calLab(k){var all=BYDAY[k]||[],L=all.filter(function(x){return(x.cat=='
  L.forEach(function(x){var nm=cleanNm(x);if(!nm||seen[nm])return;seen[nm]=1;lines.push({s:nm,c:col(x),r:rank(x)})});
  if(term&&!seen[term]&&!seen[term+'節'])lines.push({s:term,c:'c-st',r:3});
  lines.sort(function(a,b){return a.r-b.r});
- if(lun)lines.push({s:'農曆'+lun,c:'c-lun',r:5});
+ if(lun)lines.push({s:lun,c:'c-lun',r:5});
  if(!lines.length)return null;
  return{lines:lines,c:lines[0].c,t:lines.map(function(x){return x.s}).join('、')}}
 function cal(){var t=now();$('cm').textContent=Y+' 年 '+(M+1)+' 月';

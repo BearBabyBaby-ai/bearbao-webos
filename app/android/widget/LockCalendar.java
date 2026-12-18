@@ -135,7 +135,7 @@ final class LockCalendar {
         SharedPreferences p = WidgetData.prefs(c);
         int[] wh = screenSize(c);
         int[] ym = shownMonth();
-        String sig = "cal-v4|" + WidgetData.dateKey(WidgetData.today()) + "|" + ym[0] + ym[1] + "|" + wh[0] + "x" + wh[1] + "|" + bgFile(c).lastModified()
+        String sig = "cal-v5|" + WidgetData.dateKey(WidgetData.today()) + "|" + ym[0] + ym[1] + "|" + wh[0] + "x" + wh[1] + "|" + bgFile(c).lastModified()
             + "|" + String.valueOf(WidgetData.memCal).hashCode() + "|" + String.valueOf(WidgetData.memTide).hashCode();
         schedule(c);
         if (!force && sig.equals(p.getString("xb.lockSig", ""))) return true;
@@ -260,7 +260,7 @@ final class LockCalendar {
             cv.drawText(wk[i], L + pad + i * (cellW + gap) + cellW / 2f, wy + 27 * s, t);
         }
 
-        /* 日期格：上白底日期、下彩色多行資訊（與 WebOS／小工具同一版型） */
+        /* 日期格：上日期、下多行資訊（原配色）（與 WebOS／小工具同一版型） */
         float gy = wy + weekH;
         CalDraw.grid(cv, L + pad, gy, cardW - pad * 2, cellH, gap, s, year, month, marks, today);
 
