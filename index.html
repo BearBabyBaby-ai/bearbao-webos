@@ -1401,21 +1401,8 @@ html.m #ntfbox{right:10px;left:10px;bottom:auto;top:10px;width:auto}
 .m #dv .res .nwpage table.t-nw th,.m #dv .res .nwpage table.t-nw td{padding:8px 4px;overflow-wrap:anywhere}
 .m #dv .res .nwpage table.t-nw td:not(.w){white-space:normal;overflow-wrap:anywhere}
 
-/* 月曆可讀性（寬度308原樣、顏色照舊）：原寬度內字放大、完整換行不重疊、格高自動、置中格間分開 */
-.cal{padding:0 8px}
-.cnav{height:28px;margin-bottom:2px}
-.cw span{height:19px;line-height:19px;font-size:13px}
-.cg{gap:4px;align-items:stretch;grid-auto-rows:76px}
-.cg div{height:auto;min-height:66px;box-sizing:border-box;margin:0;padding:3px 1px;border-radius:10px;justify-content:flex-start;overflow:visible}
-.cg div:hover{transform:none}
-.cg div .cd{font-size:16px;line-height:18px;padding:0}
-.cg div .ci{flex:none;gap:2px;padding:2px 0 0;justify-content:flex-start}
-.cg div .ci span{font-size:10.5px;line-height:12px;letter-spacing:0;white-space:normal;overflow-wrap:anywhere}
-.m .cal{padding:0 6px}
-.m .cg{gap:6px}
-.m .cg div{height:auto;min-height:76px;margin:0}
-.m .cg div .cd{font-size:18px;line-height:21px}
-.m .cg div .ci span{font-size:12px;line-height:14px}
+/* 月曆每格只顯示優先最高一項：長名稱縮字一行完整不截斷不斷行（高度寬度顏色照舊） */
+.cg div .ci span{white-space:nowrap;overflow:visible;overflow-wrap:normal;word-break:normal;text-align:center}
 </style>
 </head>
 <body>
@@ -1448,7 +1435,7 @@ html.m #ntfbox{right:10px;left:10px;bottom:auto;top:10px;width:auto}
 
 <form class="abs inp" id="qf" autocomplete="off"><img src="img/pet.jpg" alt=""><input id="q" placeholder="跟熊寶說…（查詢或輸入）"><button class="mic" id="qmic" type="button" hidden aria-label="語音輸入"><svg viewBox="0 0 24 24" width="24" height="24"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="#fff"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button><button class="btn" type="submit">送出</button></form>
 
-<div class="abs pn p3" style="left:calc(var(--W,1440px) - 332px);top:132px;width:308px;height:580px">
+<div class="abs pn p3" style="left:calc(var(--W,1440px) - 332px);top:132px;width:308px;height:366px">
  <div class="cal">
   <div class="cnav"><div class="cb" id="cp">‹</div><div class="cm" id="cm"></div><div class="cb" id="cn">›</div></div>
   <div class="cw"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
@@ -1456,7 +1443,7 @@ html.m #ntfbox{right:10px;left:10px;bottom:auto;top:10px;width:auto}
   <div class="csel" id="cs"></div>
  </div>
 </div>
-<div class="abs pn p5" style="left:calc(var(--W,1440px) - 332px);top:716px;width:308px;height:160px;overflow-y:auto">
+<div class="abs pn p5" style="left:calc(var(--W,1440px) - 332px);top:502px;width:308px;height:374px;overflow-y:auto">
  <span id="dt" hidden></span>
  <div id="dl"></div>
 </div>
@@ -1645,13 +1632,14 @@ function calLab(k){var all=BYDAY[k]||[],L=all.filter(function(x){return(x.cat=='
  if(term&&!seen[term]&&!seen[term+'節'])lines.push({s:term,c:'c-st',r:3});
  lines.sort(function(a,b){return a.r-b.r});
  if(lun)lines.push({s:lun,c:'c-lun',r:5});
+ lines.sort(function(a,b){return a.r-b.r});lines=lines.slice(0,1);
  if(!lines.length)return null;
- return{lines:lines,c:lines[0].c,t:lines.map(function(x){return x.s}).join('、')}}
+ return{lines:lines,c:lines[0].c,t:lines[0].s}}
 function cal(){var t=now();$('cm').textContent=Y+' 年 '+(M+1)+' 月';
  var g=$('cg');g.innerHTML='';var f1=new Date(Y,M,1).getDay(),dn=new Date(Y,M+1,0).getDate(),pd=new Date(Y,M,0).getDate();
  for(var i=0;i<42;i++){var e=document.createElement('div'),d=i-f1+1,y=Y,m=M;
   if(d<1){d=pd+d;m=M-1;e.className='o'}else if(d>dn){d=d-dn;m=M+1;e.className='o'}
-  var dt=new Date(y,m,d);y=dt.getFullYear();m=dt.getMonth();var k=y+'/'+p2(m+1)+'/'+p2(d),cl=calLab(k);e.innerHTML='<span class="cd">'+d+'</span>'+(cl?'<span class="ci '+cl.c+'">'+cl.lines.map(function(x){return'<span class="'+x.c+'">'+esc(x.s)+'</span>'}).join('')+'</span>':'');if(cl){e.title=cl.t;e.className+=' lb'}
+  var dt=new Date(y,m,d);y=dt.getFullYear();m=dt.getMonth();var k=y+'/'+p2(m+1)+'/'+p2(d),cl=calLab(k);e.innerHTML='<span class="cd">'+d+'</span>'+(cl?'<span class="ci '+cl.c+'">'+cl.lines.map(function(x){var n=x.s.length,fs=n<=3?10.5:n==4?8.2:n==5?6.8:n==6?5.8:n==7?5:n==8?4.4:4;return'<span class="'+x.c+'" style="font-size:'+fs+'px;letter-spacing:-.5px">'+esc(x.s)+'</span>'}).join('')+'</span>':'');if(cl){e.title=cl.t;e.className+=' lb'}
   if(k==t.key)e.className+=' td';if(y==SY&&m==SM&&d==SD)e.className+=' sl';if(BYDAY[k])e.className+=' dot';
   (function(y,m,d){e.onclick=function(){if(!(MODE=='day'&&y==SY&&m==SM&&d==SD))vDay();SY=y;SM=m;SD=d;SEL=-1;Y=y;M=m;MODE='day';cal()}})(y,m,d);g.appendChild(e)}
  $('cs').textContent='已選 '+dlab(selKey());showDay()}
