@@ -71,7 +71,7 @@ table{width:calc(100% - 36px);margin:4px 18px 0;border-collapse:separate;border-
 td{padding:11px 14px;white-space:nowrap;font-weight:400}
 .note{margin:6px 18px 0;font-size:13px;color:#a9b8d6}
 /* input */
-.inp{left:348px;top:800px;width:calc(var(--W,1440px) - 744px);height:76px;border-radius:40px;border:2px solid transparent;
+.inp{left:348px;top:800px;width:calc(var(--W,1440px) - 696px);height:76px;border-radius:40px;border:2px solid transparent;
  background:linear-gradient(#13203a,#13203a) padding-box,linear-gradient(90deg,#3dd9b5,#5aa9ff,#b79cff,#ffc857) border-box;
  box-shadow:0 10px 26px rgba(70,120,240,.28);display:flex;align-items:center;gap:14px;padding:0 10px 0 10px;transition:box-shadow .15s}
 .inp:focus-within{box-shadow:0 0 0 5px rgba(90,169,255,.18),0 10px 26px rgba(70,120,240,.32)}
@@ -1390,21 +1390,21 @@ html.m #ntfbox{right:10px;left:10px;bottom:auto;top:10px;width:auto}
 .m #dv .res .nwpage table.t-nw th,.m #dv .res .nwpage table.t-nw td{padding:8px 4px;overflow-wrap:anywhere}
 .m #dv .res .nwpage table.t-nw td:not(.w){white-space:normal;overflow-wrap:anywhere}
 
-/* 月曆可讀性（e598420版型/顏色不變）：右欄加寬、格高統一加大、資訊字放大完整不斷行不重疊 */
+/* 月曆可讀性（寬度308原樣、顏色照舊）：原寬度內字放大、完整換行不重疊、格高自動、置中格間分開 */
 .cal{padding:0 8px}
-.cnav{height:30px;margin-bottom:2px}
-.cw span{height:20px;line-height:20px}
-.cg{gap:5px}
-.cg div{height:66px;min-height:66px;margin:0;padding:2px 1px;border-radius:10px;justify-content:flex-start;overflow:hidden}
+.cnav{height:28px;margin-bottom:2px}
+.cw span{height:19px;line-height:19px;font-size:13px}
+.cg{gap:4px;align-items:stretch;grid-auto-rows:76px}
+.cg div{height:auto;min-height:66px;box-sizing:border-box;margin:0;padding:3px 1px;border-radius:10px;justify-content:flex-start;overflow:visible}
 .cg div:hover{transform:none}
 .cg div .cd{font-size:16px;line-height:18px;padding:0}
-.cg div .ci{gap:1px;padding:1px 0 0;justify-content:flex-start}
-.cg div .ci span{font-size:10.5px;line-height:11.5px;letter-spacing:0;overflow-wrap:anywhere}
-.m .cal{padding:0 8px}
+.cg div .ci{flex:none;gap:2px;padding:2px 0 0;justify-content:flex-start}
+.cg div .ci span{font-size:10.5px;line-height:12px;letter-spacing:0;white-space:normal;overflow-wrap:anywhere}
+.m .cal{padding:0 6px}
 .m .cg{gap:6px}
-.m .cg div{height:74px;min-height:74px;margin:0}
-.m .cg div .cd{font-size:18px;line-height:20px}
-.m .cg div .ci span{font-size:11.5px;line-height:13px}
+.m .cg div{height:auto;min-height:76px;margin:0}
+.m .cg div .cd{font-size:18px;line-height:21px}
+.m .cg div .ci span{font-size:12px;line-height:14px}
 </style>
 </head>
 <body>
@@ -1430,14 +1430,14 @@ html.m #ntfbox{right:10px;left:10px;bottom:auto;top:10px;width:auto}
  <div class="items" id="it"></div>
 </div>
 
-<div class="abs pn p2" style="left:348px;top:142px;width:calc(var(--W,1440px) - 744px);height:642px">
+<div class="abs pn p2" style="left:348px;top:142px;width:calc(var(--W,1440px) - 696px);height:642px">
  <div class="ph"><i style="background:#5aa9ff"><img src="img/pet.jpg" alt=""></i><span id="vt">顯示區</span><span id="vcontext" class="vcontext" hidden></span><select id="vday" hidden aria-label="元宵日期"></select><span class="tag" id="vtag"></span><button class="x" id="vx" hidden>返回</button></div>
  <div id="dv"></div>
 </div>
 
 <form class="abs inp" id="qf" autocomplete="off"><img src="img/pet.jpg" alt=""><input id="q" placeholder="跟熊寶說…（查詢或輸入）"><button class="mic" id="qmic" type="button" hidden aria-label="語音輸入"><svg viewBox="0 0 24 24" width="24" height="24"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="#fff"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button><button class="btn" type="submit">送出</button></form>
 
-<div class="abs pn p3" style="left:calc(var(--W,1440px) - 380px);top:132px;width:356px;height:512px">
+<div class="abs pn p3" style="left:calc(var(--W,1440px) - 332px);top:132px;width:308px;height:580px">
  <div class="cal">
   <div class="cnav"><div class="cb" id="cp">‹</div><div class="cm" id="cm"></div><div class="cb" id="cn">›</div></div>
   <div class="cw"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
@@ -1445,7 +1445,7 @@ html.m #ntfbox{right:10px;left:10px;bottom:auto;top:10px;width:auto}
   <div class="csel" id="cs"></div>
  </div>
 </div>
-<div class="abs pn p5" style="left:calc(var(--W,1440px) - 380px);top:648px;width:356px;height:228px;overflow-y:auto">
+<div class="abs pn p5" style="left:calc(var(--W,1440px) - 332px);top:716px;width:308px;height:160px;overflow-y:auto">
  <span id="dt" hidden></span>
  <div id="dl"></div>
 </div>
