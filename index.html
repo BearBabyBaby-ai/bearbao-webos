@@ -2278,8 +2278,11 @@ function wxOM(n){if(WXO[n])return WXO[n];var T=wxTown(n);
   H.time.forEach(function(t,i){o[t.slice(0,10).replace(/-/g,'/')+' '+t.slice(11,16)]={temp:Math.round(H.temperature_2m[i]),at:H.apparent_temperature[i]!=null?Math.round(H.apparent_temperature[i]):null,rh:H.relative_humidity_2m[i],pop:H.precipitation_probability[i],wx:sky(H.weather_code[i]),ws:H.wind_speed_10m[i],bf:bft(H.wind_speed_10m[i]),wd:wx8(H.wind_direction_10m[i],'風')}});
   if(MM)MM.time.forEach(function(t,i){var k=t.slice(0,10).replace(/-/g,'/')+' '+t.slice(11,16),x=o[k]||(o[k]={});x.wh=MM.wave_height[i];x.wr=MM.wave_direction[i]!=null?wx8(MM.wave_direction[i]):'';x.cs=MM.ocean_current_velocity[i]!=null?MM.ocean_current_velocity[i]/3.6:null;x.cd=MM.ocean_current_direction[i]!=null?wx8(MM.ocean_current_direction[i]):''});
   return o}).catch(function(e){delete WXO[n];throw e});WXO[n]=p;return p}
-function wxCW(n){if(WXC[n])return WXC[n];if(!CONN.pw)return Promise.resolve(null);var T=wxTown(n);
- var p=gasCall({op:'cwa',tid:T[1]}).then(function(j){var h={},c={};(j.h||[]).forEach(function(x){h[x.d+' '+x.t]=x});(j.c||[]).forEach(function(x){c[x.d+' '+x.t]=x});return{h:h,c:c}}).catch(function(){delete WXC[n];return null});WXC[n]=p;return p}
+/* 氣象署鄉鎮預報：GitHub 每小時讀氣象署網頁產出 wx/cwa.json（不需連線密碼、不經雲端程式）；讀不到才走雲端程式 */
+var WXJ=null,WXJt=0;
+function wxJ(){var now=Date.now();if(WXJ&&now-WXJt<6e5)return WXJ;WXJt=now;WXJ=fetch('https://bearbabybaby-ai.github.io/bearbao-webos/wx/cwa.json?t='+Math.floor(now/6e5),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){WXJ=null;return null});return WXJ}
+function wxCW(n){if(WXC[n])return WXC[n];var T=wxTown(n);
+ var p=wxJ().then(function(J){var x=J&&J[T[1]];if(x&&((x.h||[]).length||(x.c||[]).length))return{ok:true,h:x.h||[],c:x.c||[]};if(!CONN.pw)return{};return gasCall({op:'cwa',tid:T[1]})}).then(function(j){var h={},c={};(j.h||[]).forEach(function(x){h[x.d+' '+x.t]=x});(j.c||[]).forEach(function(x){c[x.d+' '+x.t]=x});return{h:h,c:c}}).catch(function(){delete WXC[n];return null});WXC[n]=p;return p}
 function wxRows(d,n,O,C,all){var t=now(),out=[];for(var hr=0;hr<24;hr++){var tm=p2(hr)+':00',k=d+' '+tm;if(!all&&d==t.key&&hr<t.h)continue;
   var o=O&&O[k]||{},a=C&&C.h[k],b=C&&C.c[k],r={t:tm};
   if(a){r.wx=a.wx||o.wx||'—';r.temp=a.temp!=null?a.temp:o.temp;r.at=a.at!=null?a.at:o.at;r.rh=(a.rh==null||a.rh==='')?(o.rh!=null?o.rh+'%':''):a.rh;r.pop=(a.pop==null||a.pop==='')?(o.pop!=null?o.pop+'%':''):a.pop;r.bf=(a.bf==null||a.bf==='')?(o.bf!=null?String(o.bf):''):a.bf;r.wd=a.wd||o.wd||'';r.ws=(a.ws==null||a.ws==='')?(o.ws!=null?o.ws.toFixed(1):''):a.ws}
@@ -2305,8 +2308,8 @@ function wxDays(n,from,to){if(n)WXP.t=n;WXP.lv=1;WXP.r=from?[from,to]:null;var t
 function wxPage(d,n){var t=now();if(d<t.key||d>addDays(t.key,7)){show('天氣','<div class="hint">'+dlab(d)+'沒有天氣預報（只有今天起 8 天）</div>','');return}
  WXP.d=d;if(n)WXP.t=n;WXP.lv=2;show('天氣　'+dlab(d),wxBar()+'<div class="wxbody"><div class="hint">讀取中…</div></div>','');wxFill()}
 var WXW={};
-function wxCWW(n){if(WXW[n])return WXW[n];if(!CONN.pw)return Promise.resolve(null);var T=wxTown(n);
- var p=gasCall({op:'cwaweek',tid:T[1]}).then(function(j){var by={};(j.w||[]).forEach(function(x){(by[x.d]=by[x.d]||[]).push(x)});return by}).catch(function(){delete WXW[n];return null});WXW[n]=p;return p}
+function wxCWW(n){if(WXW[n])return WXW[n];var T=wxTown(n);
+ var p=wxJ().then(function(J){var x=J&&J[T[1]];if(x&&(x.w||[]).length)return{ok:true,w:x.w};if(!CONN.pw)return{};return gasCall({op:'cwaweek',tid:T[1]})}).then(function(j){var by={};(j.w||[]).forEach(function(x){(by[x.d]=by[x.d]||[]).push(x)});return by}).catch(function(){delete WXW[n];return null});WXW[n]=p;return p}
 /* 七日天氣（今天起 8 天）優先照氣象署鄉鎮預報（一週：白天、晚上兩格取最高最低）；今天另加氣象署 72 小時預報剩下的時段。
    ≥6、≥11 這類照氣象署原字顯示。氣象署某欄整欄缺少（或該日沒有氣象署資料）時，該欄才以 Open-Meteo 每小時預報補；
    該欄已有氣象署值就整欄照氣象署，不混入 Open-Meteo，避免最高最低被改掉。體感溫度僅用氣象署，缺少顯示「—」，不用 Open-Meteo 補。 */
