@@ -1,5 +1,5 @@
 /* 每天 00:01、12:01（台灣時間）由 GitHub 自動執行：讀各來源最新消息，產出 news/latest.json 給 WebOS「最新消息」讀。
-   來源：澎管處最新消息、澎管處首頁輪播、澎湖縣道路挖掘管理系統公告、麥當勞現正推出、麥味登最新訊息、Google 我的地圖新店家。
+   來源：澎管處最新消息、澎管處首頁輪播、澎湖縣道路挖掘管理系統公告、麥味登最新訊息、Google 我的地圖新店家。
    每個來源只給最新的幾則（發布日期、標題、內容、連結），有效期與「每來源只列最新一則」由 WebOS 判斷。
    我的地圖只輸出試算表還沒有的店家名稱（不存地圖全部資料）。讀不到的來源保留上一次結果。 */
 const fs=require('fs');
@@ -30,12 +30,6 @@ async function pipe(){const h=await get('https://pipegis.penghu.gov.tw/PHPub'),b
  while((m=re.exec(blk[0]))){const s=m[1],a=/<a[^>]*href="([^"]+)"/.exec(s),t=txt(s),mm=/^(\d{4}\/\d{1,2}\/\d{1,2})\s*([^:：]*)[:：]\s*([\s\S]*)$/.exec(t);if(!mm)continue;const k=mm[1]+mm[2];if(seen[k])continue;seen[k]=1;
   L.push({d:roc(mm[1]),t:mm[2].trim(),c:mm[3].trim(),show:mm[3].trim(),u:a?abs(a[1],'https://pipegis.penghu.gov.tw/'):'https://pipegis.penghu.gov.tw/PHPub',k:'道路公告'})}
  L.sort((x,y)=>x.d<y.d?1:x.d>y.d?-1:0);return L}
-async function mcd(){const B='https://www.mcdonalds.com',h=await get(B+'/tw/zh-tw/whats-hot.html'),L=[],seen={},re=/data-cmp-data-layer="([^"]*xdm:linkURL[^"]*)"/g;let m;
- while((m=re.exec(h))){let j;try{j=JSON.parse(ent(m[1]))}catch(e){continue}const o=j[Object.keys(j)[0]]||{},u=o['xdm:linkURL']||'';if(!/whats-hot\//.test(u)||seen[u])continue;seen[u]=1;
-  const md=String(o['repo:modifyDate']||'').slice(0,10).replace(/-/g,'/'),f6=/whats-hot\/(20\d\d)(0[1-9]|1[0-2])[_A-Za-z]/.exec(u),f4=/whats-hot\/(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])[_A-Za-z]/.exec(u);let d=md;
-  if(f6)d=dk(+f6[1],+f6[2],1);else if(f4&&md){let y=+md.slice(0,4);const c=dk(y,+f4[1],+f4[2]);if(c>md&&(new Date(c)-new Date(md))>60*864e5)y--;d=dk(y,+f4[1],+f4[2])}
-  L.push({d:d,t:txt(o['dc:title']),c:txt(o['dc:description']),u:abs(u,B),k:'現正推出'})}
- L.sort((x,y)=>x.d<y.d?1:x.d>y.d?-1:0);return L.slice(0,10)}
 async function mwd(){const B='https://www.mwd.com.tw/',h=await get(B+'index.php?code=list&ids=18'),L=[],re=/<a href="([^"]*article_id=\d+[^"]*)"[^>]*>[\s\S]*?<h6>([\s\S]*?)<\/h6>\s*<span>([\s\S]*?)<\/span>/g;let m;
  while((m=re.exec(h))){const t=txt(m[2]),k=(/【([^】]+)】/.exec(t)||[])[1]||'';if(/優惠|活動|新品|商城|限定|限量|折|券|送|特價/.test(t))L.push({d:roc(m[3]),t:t,u:abs(m[1],B),k:k||'優惠活動'})}
  L.sort((x,y)=>x.d<y.d?1:x.d>y.d?-1:0);const R=L.slice(0,6);
@@ -56,7 +50,7 @@ async function mymap(){const k=await get('https://www.google.com/maps/d/kml?mid=
    if(!hit)L.push({d:'',t:n,k:lay,u:pt?'https://www.google.com/maps/search/?api=1&query='+pt[0]+','+pt[1]:''})}}
  return L}
 (async()=>{let old={};try{old=JSON.parse(fs.readFileSync(OUT,'utf8'))}catch(e){}
- const SRC=[['nsa','澎管處最新消息',nsaNews],['nsab','澎管處首頁輪播',nsaBanner],['pipe','道路公告',pipe],['mcd','麥當勞',mcd],['mwd','麥味登',mwd],['map','我的地圖新店家',mymap]];
+ const SRC=[['nsa','澎管處最新消息',nsaNews],['nsab','澎管處首頁輪播',nsaBanner],['pipe','道路公告',pipe],['mwd','麥味登',mwd],['map','我的地圖新店家',mymap]];
  const out={src:{}};
  for(const [id,name,fn] of SRC){try{const L=await fn();out.src[id]={name:name,items:L};console.log(name,L.length,L[0]?L[0].d+' '+L[0].t:'')}catch(e){console.log(name,'讀不到',String(e));if(old.src&&old.src[id])out.src[id]=old.src[id]}}
  const same=JSON.stringify(out.src)===JSON.stringify(old.src||{});

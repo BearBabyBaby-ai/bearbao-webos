@@ -1383,11 +1383,11 @@ html.m #ntfbox{right:10px;left:10px;bottom:auto;top:10px;width:auto}
 #dv .res .nwpage table.t-nw tr.s-fl{--l:#fbe7dd}
 #dv .res .nwpage table.t-nw tr.s-mt{--l:#f0e2f7}
 #dv .res .nwpage table.t-nw tr.s-nt{--l:#ffe8d1}
-#dv .tb.t-sh tr.s-q1{--c:#2e7d32;--l:#256428}#dv .tb.t-sh tr.s-q2{--c:#6d7a12;--l:#57620e}#dv .tb.t-sh tr.s-q3{--c:#d84315;--l:#ad3611}#dv .tb.t-sh tr.s-q4{--c:#b71c1c;--l:#921616}#dv .tb.t-sh tr.s-q5{--c:#6a1b9a;--l:#54157b}#dv .tb.t-sh tr.s-q6{--c:#795548;--l:#5d4037}
+#dv .tb.t-sh tr.s-q1{--c:#2e7d32;--l:#256428}#dv .tb.t-sh tr.s-q2{--c:#6d7a12;--l:#57620e}#dv .tb.t-sh tr.s-q3{--c:#d84315;--l:#ad3611}#dv .tb.t-sh tr.s-q5{--c:#6a1b9a;--l:#54157b}#dv .tb.t-sh tr.s-q6{--c:#795548;--l:#5d4037}
 html:not(.m) #dv .res .nwpage table.nw-src td:not(.w){white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;padding-left:8px;padding-right:8px}
 html:not(.m) #dv .res .nwpage table.nw-src td.w{width:46%}
 .m #dv .res .nwpage table.tb.mt.t-nw.mr tr>td:first-child:not(:only-child){background:var(--c)!important;color:#fff!important;border-radius:8px;padding:5px 12px!important;margin:0 0 4px}
-#dv .res .nwpage table.t-nw tr.s-q1{--l:#dcefdc}#dv .res .nwpage table.t-nw tr.s-q2{--l:#eef0cf}#dv .res .nwpage table.t-nw tr.s-q3{--l:#fde3d6}#dv .res .nwpage table.t-nw tr.s-q4{--l:#fff2c2}#dv .res .nwpage table.t-nw tr.s-q5{--l:#eee2f6}#dv .res .nwpage table.t-nw tr.s-q6{--l:#efe6e0}
+#dv .res .nwpage table.t-nw tr.s-q1{--l:#dcefdc}#dv .res .nwpage table.t-nw tr.s-q2{--l:#eef0cf}#dv .res .nwpage table.t-nw tr.s-q3{--l:#fde3d6}#dv .res .nwpage table.t-nw tr.s-q5{--l:#eee2f6}#dv .res .nwpage table.t-nw tr.s-q6{--l:#efe6e0}
 #dv .res:has(.nwpage)>.mxbar{background:#16263f;border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:8px 10px;margin:0 0 10px}
 #dv .res .nwpage .itl.nw-itl .itr{background:var(--l);color:#1b2733;border-radius:12px;padding:10px 12px;margin:0 0 7px}
 #dv .res .nwpage .itl.nw-itl .itr .ith{gap:7px;margin-bottom:5px}
@@ -2930,9 +2930,9 @@ function viewLatest(){Promise.all(['notice','shipnews','special','rem','act'].ma
  var seen={};S=S.filter(function(o){var k=clean(o['業者']).replace(/（.*$/,'');if(seen[k])return false;seen[k]=1;return true});
  if(S.length)h+='<h3>船公司最新消息</h3>'+shNewsTable(S,1);
  nwSrc().then(function(J){var R=nwSrcRows(J,t);if(R.length)h+='<h3>其他來源最新消息</h3>'+nwSrcTable(R);show('最新消息',h+'</div>','30 天')})})}
-/* 其他來源最新消息：GitHub 每天 00:01、12:01 讀澎管處最新消息與首頁輪播、道路公告、麥當勞、麥味登、我的地圖新店家，產出 news/latest.json；
+/* 其他來源最新消息：GitHub 每天 00:01、12:01 讀澎管處最新消息與首頁輪播、道路公告、麥味登、我的地圖新店家，產出 news/latest.json；
    每個來源只列最新發布、還在有效期內的一則（有效期照船公司消息同一套 nwEnd），新的在前；我的地圖列出試算表還沒有的店家 */
-var NWJ=null,NWJt=0,NWSRC=[['nsa','澎管處最新消息','s-q1'],['nsab','澎管處首頁輪播','s-q2'],['pipe','道路公告','s-q3'],['mcd','麥當勞','s-q4'],['mwd','麥味登','s-q5'],['map','我的地圖新店家','s-q6']];
+var NWJ=null,NWJt=0,NWSRC=[['nsa','澎管處最新消息','s-q1'],['nsab','澎管處首頁輪播','s-q2'],['pipe','道路公告','s-q3'],['mwd','麥味登','s-q5'],['map','我的地圖新店家','s-q6']];
 function nwSrc(){var n=Date.now();if(NWJ&&n-NWJt<6e5)return NWJ;NWJt=n;NWJ=fetch('https://bearbabybaby-ai.github.io/bearbao-webos/news/latest.json?t='+Math.floor(n/6e5),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){NWJ=null;return null});return NWJ}
 function nwSrcRows(J,t){var R=[],M=[];if(!J||!J.src)return R;
  NWSRC.forEach(function(x){var g=J.src[x[0]];if(!g||!g.items)return;
