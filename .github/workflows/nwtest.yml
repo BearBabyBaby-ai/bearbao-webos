@@ -15,10 +15,6 @@ jobs:
         env:
           TZ: Asia/Taipei
         run: node .github/scripts/news.js && node -e "const j=require('./news/latest.json');for(const k in j.src){console.log('SRC',j.src[k].name,j.src[k].items.length);j.src[k].items.slice(0,3).forEach(o=>console.log('  ',o.d,'|',o.k,'|',o.t))}"
-      - name: 檢查讀不到的來源
-        run: |
-          node -e "fetch('https://www.penghu-nsa.gov.tw/',{headers:{'user-agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36'}}).then(r=>r.text()).then(t=>{const i=t.indexOf('aBannerLink');console.log('BAN',i,JSON.stringify(t.slice(Math.max(0,i-300),i+900)))})"
-          for u in https://www.mcdonalds.com/tw/zh-tw/whats-hot.html https://www.mcdonalds.com/tw/zh-tw/whats-hot.model.json; do curl -s -o /tmp/m.html -w "MCD %{http_code} %{size_download} $u\n" -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36" -H "accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8" -H "accept-language: zh-TW,zh;q=0.9" --compressed "$u"; done
       - name: 安裝瀏覽器
         run: |
           mkdir t && cd t && npm init -y >/dev/null && npm i playwright@1.49.1 >/dev/null && npx playwright install --with-deps chromium >/dev/null

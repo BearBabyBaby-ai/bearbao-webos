@@ -20,11 +20,10 @@ async function nsaNews(){const B='https://www.penghu-nsa.gov.tw/';
  L.sort((x,y)=>x.d<y.d?1:x.d>y.d?-1:0);const R=L.slice(0,8);
  for(const o of R){try{const t=txt(await get(o.u)),esc=o.t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),mm=new RegExp(esc+'\\s*\\d{2,3}-\\d{1,2}-\\d{1,2}').exec(t),i=mm?mm.index+mm[0].length:-1,j=i>=0?t.indexOf('QR Code',i):-1;let c=i>=0?t.slice(i,j>i?j:i+3000):'';c=c.replace(/^\s*\S{1,8}\s+\d+\s*/,'').trim();o.c=c.slice(0,1500)}catch(e){o.c=''}}
  return R}
-async function nsaBanner(){const B='https://www.penghu-nsa.gov.tw/',h=await get(B),L=[],re=/<a[^>]*aBannerLink[^>]*>([\s\S]*?)<\/a>/g;let m;
- const all=h.slice(0);const tag=/<a([^>]*aBannerLink[^>]*)>([\s\S]*?)<\/a>/g;
- while((m=tag.exec(all))){const hr=/href="([^"]+)"/.exec(m[1]),im=/<img[^>]*src="([^"]+)"[^>]*alt="([^"]*)"/.exec(m[2])||/<img[^>]*alt="([^"]*)"[^>]*src="([^"]+)"/.exec(m[2]);if(!im)continue;
-  const src=/src=/.test(im[0].split('alt=')[0])?im[1]:im[2],alt=/src=/.test(im[0].split('alt=')[0])?im[2]:im[1],f=/(\d{4})(\d\d)(\d\d)\d*\.\w+$/.exec(src);
-  L.push({d:f?dk(+f[1],+f[2],+f[3]):'',t:txt(alt),u:hr?abs(hr[1],B):abs(src,B),k:'首頁輪播'})}
+async function nsaBanner(){const B='https://www.penghu-nsa.gov.tw/',h=await get(B),L=[],tag=/<a([^>]*aBannerLink[^>]*)>([\s\S]*?)<\/a>/g;let m;
+ const at=(s,n)=>{const r=new RegExp(n+'\\s*=\\s*(["\'])([^"\']*)\\1','i').exec(s);return r?r[2]:''};
+ while((m=tag.exec(h))){const im=/<img\b[^>]*>/i.exec(m[2]);if(!im)continue;const src=at(im[0],'src'),alt=at(im[0],'alt'),hr=at(m[1],'href'),f=/(\d{4})(\d\d)(\d\d)\d*\.\w+$/.exec(src);
+  L.push({d:f?dk(+f[1],+f[2],+f[3]):'',t:txt(alt),u:hr?abs(hr,B):abs(src,B),k:'首頁輪播'})}
  L.sort((x,y)=>x.d<y.d?1:x.d>y.d?-1:0);return L}
 async function pipe(){const h=await get('https://pipegis.penghu.gov.tw/PHPub'),blk=/<div class="slideText"[\s\S]*?<\/ul>/.exec(h),L=[],seen={},re=/<li>([\s\S]*?)<\/li>/g;let m;
  if(!blk)throw new Error('pipegis 格式');
