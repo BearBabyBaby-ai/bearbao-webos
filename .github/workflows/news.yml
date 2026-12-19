@@ -1,0 +1,31 @@
+name: 各來源最新消息
+on:
+  schedule:
+    - cron: '1 4,16 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/scripts/news.js', '.github/workflows/news.yml']
+permissions:
+  contents: write
+concurrency:
+  group: news
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 讀各來源最新消息
+        env:
+          TZ: Asia/Taipei
+        run: node .github/scripts/news.js
+      - name: 有變動才更新
+        run: |
+          git add news/latest.json
+          if git diff --cached --quiet; then echo 沒有變動; exit 0; fi
+          git -c user.name="熊寶" -c user.email="bearbaby2025.ai@gmail.com" commit -qm "各來源最新消息更新"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
