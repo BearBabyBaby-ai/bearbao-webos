@@ -1383,6 +1383,8 @@ html.m #ntfbox{right:10px;left:10px;bottom:auto;top:10px;width:auto}
 #dv .res .nwpage table.t-nw tr.s-fl{--l:#fbe7dd}
 #dv .res .nwpage table.t-nw tr.s-mt{--l:#f0e2f7}
 #dv .res .nwpage table.t-nw tr.s-nt{--l:#ffe8d1}
+#dv .tb.t-sh tr.s-q1{--c:#2e7d32;--l:#256428}#dv .tb.t-sh tr.s-q2{--c:#6d7a12;--l:#57620e}#dv .tb.t-sh tr.s-q3{--c:#d84315;--l:#ad3611}#dv .tb.t-sh tr.s-q4{--c:#b71c1c;--l:#921616}#dv .tb.t-sh tr.s-q5{--c:#6a1b9a;--l:#54157b}#dv .tb.t-sh tr.s-q6{--c:#795548;--l:#5d4037}
+#dv .res .nwpage table.t-nw tr.s-q1{--l:#dcefdc}#dv .res .nwpage table.t-nw tr.s-q2{--l:#eef0cf}#dv .res .nwpage table.t-nw tr.s-q3{--l:#fde3d6}#dv .res .nwpage table.t-nw tr.s-q4{--l:#fff2c2}#dv .res .nwpage table.t-nw tr.s-q5{--l:#eee2f6}#dv .res .nwpage table.t-nw tr.s-q6{--l:#efe6e0}
 #dv .res:has(.nwpage)>.mxbar{background:#16263f;border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:8px 10px;margin:0 0 10px}
 #dv .res .nwpage .itl.nw-itl .itr{background:var(--l);color:#1b2733;border-radius:12px;padding:10px 12px;margin:0 0 7px}
 #dv .res .nwpage .itl.nw-itl .itr .ith{gap:7px;margin-bottom:5px}
@@ -2906,7 +2908,7 @@ function infoKind(q){var t=String(q||'').replace(/[\s，,。？?！!]/g,'').repl
  return''}
 /* 船公司消息有效期：從標題與內容讀日期（民國年、月份範圍、上中下旬、日期範圍、某日起），取最晚的日子；「起」算 30 天；只寫年份的算到年底（有更細的日期就不用）；讀不到日期用發布日起 30 天 */
 function nwEnd(o){var s=clean(o['標題'])+' '+clean(o['內容']),pd=normDate(o['日期']),ly=pd?+pd.slice(0,4):+now().key.slice(0,4),E=[],YO=[],m;
- var re=/(?:(\d{4}|\d{3})\s*年|[（(](\d{3})[)）])?\s*(\d{1,2})(?:\s*[~～\-－至到]\s*(\d{1,2}))?\s*月份?\s*(?:(\d{1,2})\s*日?(?:\s*[~～\-－至到、]\s*(\d{1,2})\s*日)?|(上旬|中旬|下旬|底|初))?\s*(起)?|(\d{4}|\d{3})\s*年(?!\s*\d{1,2}\s*[~～\-－至到月])|(\d{3})\/(\d{1,2})\/(\d{1,2})/g;
+ var re=/(?:(\d{4}|\d{3})\s*年|[（(](\d{3})[)）])?\s*(\d{1,2})(?:\s*[~～\-－至到]\s*(\d{1,2}))?\s*月份?\s*(?:(\d{1,2})\s*日?(?:\s*[~～\-－至到、]\s*(\d{1,2})\s*日)?|(上旬|中旬|下旬|底|初))?\s*(起(?!\s*[至到~～\-－]))?|(\d{4}|\d{3})\s*年(?!\s*\d{1,2}\s*[~～\-－至到月])|(\d{3})\/(\d{1,2})\/(\d{1,2})/g;
  function Y(v){v=+v;return v<1000?v+1911:v}
  while((m=re.exec(s))){if(m[10]){var yy=Y(m[10]);ly=yy;E.push(dk(yy,+m[11],+m[12]));continue}
   if(m[9]){ly=Y(m[9]);YO.push(ly+'/12/31');continue}
@@ -2924,7 +2926,19 @@ function viewLatest(){Promise.all(['notice','shipnews','special','rem','act'].ma
  var S=(D.shipnews||[]).filter(function(o){if(/綠島|蘭嶼/.test(clean(o['分類'])+clean(o['標題'])))return false;var e=nwEnd(o);o._e=e;return!e||e>=t}).map(function(o,i){o._i=i;return o}).sort(function(a,b){var x=normDate(a['日期'])||'',y=normDate(b['日期'])||'';return x<y?1:x>y?-1:a._i-b._i});
  var seen={};S=S.filter(function(o){var k=clean(o['業者']).replace(/（.*$/,'');if(seen[k])return false;seen[k]=1;return true});
  if(S.length)h+='<h3>船公司最新消息</h3>'+shNewsTable(S,1);
- show('最新消息',h+'</div>','30 天')})}
+ nwSrc().then(function(J){var R=nwSrcRows(J,t);if(R.length)h+='<h3>其他來源最新消息</h3>'+nwSrcTable(R);show('最新消息',h+'</div>','30 天')})})}
+/* 其他來源最新消息：GitHub 每 3 小時讀澎管處最新消息與首頁輪播、道路公告、麥當勞、麥味登、我的地圖新店家，產出 news/latest.json；
+   每個來源只列最新發布、還在有效期內的一則（有效期照船公司消息同一套 nwEnd），新的在前；我的地圖列出試算表還沒有的店家 */
+var NWJ=null,NWJt=0,NWSRC=[['nsa','澎管處最新消息','s-q1'],['nsab','澎管處首頁輪播','s-q2'],['pipe','道路公告','s-q3'],['mcd','麥當勞','s-q4'],['mwd','麥味登','s-q5'],['map','我的地圖新店家','s-q6']];
+function nwSrc(){var n=Date.now();if(NWJ&&n-NWJt<6e5)return NWJ;NWJt=n;NWJ=fetch('https://bearbabybaby-ai.github.io/bearbao-webos/news/latest.json?t='+Math.floor(n/6e5),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){NWJ=null;return null});return NWJ}
+function nwSrcRows(J,t){var R=[],M=[];if(!J||!J.src)return R;
+ NWSRC.forEach(function(x){var g=J.src[x[0]];if(!g||!g.items)return;
+  if(x[0]=='map'){g.items.forEach(function(o){M.push({src:x[1],c:x[2],d:'',e:'',k:o.k||'',t:o.t||'',u:o.u||'',x:''})});return}
+  var L=g.items.map(function(o,i){var r={'標題':o.t,'內容':o.c||'','日期':o.d||''};return{src:x[1],c:x[2],d:normDate(o.d)||'',e:nwEnd(r),k:o.k||'',t:o.t||'',u:o.u||'',x:o.show||'',i:i}}).filter(function(o){return o.t&&o.d&&(!o.e||o.e>=t)}).sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:a.i-b.i});
+  if(L.length)R.push(L[0])});
+ R.sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:0});return R.concat(M)}
+function nwSrcTable(L){var h='<table class="tb t-sh t-nw nw-src"><tr><th>來源</th><th>發布日期</th><th>有效至</th><th>分類</th><th>標題</th></tr>';
+ L.forEach(function(o){h+='<tr class="'+o.c+'"><td>'+esc(o.src)+'</td><td>'+esc(o.d||'—')+'</td><td>'+esc(o.e||'—')+'</td><td>'+esc(o.k||'—')+'</td><td class="w">'+(/^https?:\/\//.test(o.u)?'<a href="'+esc(o.u)+'" target="_blank" rel="noopener">'+esc(o.t)+'</a>':esc(o.t))+(o.x?'<br>'+esc(o.x):'')+'</td></tr>'});return h+'</table>'}
 var SHHOL=[[/元旦|跨年/,'元旦'],[/春節|過年|農曆年/,'春節'],[/和平|二二八|228/,'和平紀念日'],[/清明|兒童節/,'兒童暨清明'],[/勞動節/,'勞動節'],[/端午/,'端午'],[/中秋/,'中秋'],[/國慶|雙十/,'國慶']];
 function shBook(ops,q){var t=now().key,A=ITEMS.filter(function(x){return x.cat=='搶票'&&/船|澎湖輪/.test(x.title)&&(!ops.length||ops.some(function(s){return s[1].test(x.title)}))}),hol=SHHOL.filter(function(x){return x[0].test(q||'')}).map(function(x){return x[1]});
  if(hol.length){var AH=A.filter(function(x){return hol.some(function(w){return x.title.indexOf(w)>=0})});if(AH.length)A=AH}
