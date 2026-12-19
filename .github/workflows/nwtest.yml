@@ -38,6 +38,8 @@ jobs:
             console.log('ROWS',w,JSON.stringify(await p.evaluate(()=>[...document.querySelectorAll('#dv table.nw-src tr, #dv table.t-nw:not(.nw-src) tr')].map(r=>[...r.children].map(c=>c.innerText.replace(/\s+/g,' ').trim().slice(0,40)).join(' | ')))));
             console.log('OVER',w,await p.evaluate(()=>{const W=innerWidth;return [...document.querySelectorAll('#dv *')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.right>W+2}).length}));
             await p.screenshot({fullPage:true,path:'../out/nw_'+w+'.png'});
+            console.log('CELL',w,await p.evaluate(()=>{const r=document.querySelector('#dv table.nw-src tr:nth-child(2)');if(!r)return'';return r.outerHTML.slice(0,500)+' || '+[...r.children].slice(0,2).map(c=>{const s=getComputedStyle(c);return s.backgroundColor+' '+s.color+' '+s.display}).join(' ; ')+' || TBL '+document.querySelector('#dv table.nw-src').className}));
+            const t0=p.locator('#dv table.t-nw:not(.nw-src)').last();if(await t0.count())await t0.screenshot({path:'../out/nwship_'+w+'.png'});
             const t=p.locator('#dv table.nw-src');if(await t.count())await t.screenshot({path:'../out/nwsrc_'+w+'.png'});
             await ctx.close();
           }
