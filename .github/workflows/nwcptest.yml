@@ -32,11 +32,11 @@ jobs:
             p.on('pageerror',e=>console.log('PAGEERR',w,e.message));
             await p.goto('http://localhost:8765/index.html'+m);await p.waitForTimeout(9000);
             await p.fill('#q','最新消息');await p.press('#q','Enter');await p.waitForTimeout(8000);
-            const info=await p.evaluate(()=>{const S=[...document.querySelectorAll('#dv .nwsec')];return {n:S.length,whole:document.querySelectorAll('#dv .res > .cpr').length,secs:S.map((s,i)=>{const h=s.querySelector('h3').textContent;let pub='',say='',img=0;try{pub=nwSecRun(s,'pub')}catch(e){pub='ERR '+e.message}try{say=nwSecRun(s,'say')}catch(e){say='ERR '+e.message}try{const c=nwSecRun(s,'img');img=c?c.width+'x'+c.height:0;if(c)window['__img'+i]=c.toDataURL('image/png')}catch(e){img='ERR '+e.message}return {h,btn:s.querySelectorAll('.nwcpr button').length,img,pub:String(pub).slice(0,300),say:String(say).slice(0,200)}})}});
+            const info=await p.evaluate(()=>{const S=[...document.querySelectorAll('#dv .nwsec')];return {n:S.length,whole:document.querySelectorAll('#dv .res > .cpr').length,secs:S.map((s,i)=>{const h=s.querySelector('h3').textContent;let pub='',say='',img=0;try{pub=__wbNw.run(i,'pub')}catch(e){pub='ERR '+e.message}try{say=__wbNw.run(i,'say')}catch(e){say='ERR '+e.message}try{const c=__wbNw.run(i,'img');img=c?c.width+'x'+c.height:0;if(c)window['__img'+i]=c.toDataURL('image/png')}catch(e){img='ERR '+e.message}return {h,btn:s.querySelectorAll('.nwcpr button').length,img,pub:String(pub).slice(0,300),say:String(say).slice(0,200)}})}});
             console.log('INFO',w,JSON.stringify(info));
             for(let i=0;i<info.n;i++){const d=await p.evaluate(i=>window['__img'+i]||'',i);if(d)fs.writeFileSync('../out/img'+i+'_'+w+'.png',Buffer.from(d.split(',')[1],'base64'))}
             /* 勾選測試：船公司區塊只勾第一列 */
-            const sel=await p.evaluate(()=>{const s=[...document.querySelectorAll('#dv .nwsec')].find(x=>/船公司/.test(x.querySelector('h3').textContent));if(!s)return 'no';const res=s.closest('.res');MX.on=1;MX.res=res;mxMark(res,1);const R=mxRows(s);R.forEach(r=>r.classList.remove('mxsel'));if(R[0])R[0].classList.add('mxsel');let pub=nwSecRun(s,'pub');MX.on=0;return String(pub).slice(0,300)});
+            const sel=await p.evaluate(()=>{const S=[...document.querySelectorAll('#dv .nwsec')];const i=S.findIndex(x=>/船公司/.test(x.querySelector('h3').textContent));if(i<0)return 'no';const n=__wbNw.sel(i,1);let pub=__wbNw.run(i,'pub');__wbNw.sel(i,0);return n+' | '+String(pub).slice(0,300)});
             console.log('SEL',w,JSON.stringify(sel));
             const t=p.locator('#dv .nwsec').nth(2);if(await t.count())await t.screenshot({path:'../out/sec_'+w+'.png'});
             await ctx.close();

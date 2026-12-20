@@ -2949,6 +2949,7 @@ function nwSecRun(sec,kind){var res=sec.closest('.res')||$('dv'),selIn=MX.on&&MX
  var k=sec.cloneNode(true);Array.prototype.forEach.call(k.querySelectorAll('.nwcpr,.gone'),function(e){e.remove()});Array.prototype.forEach.call(k.querySelectorAll('.mxsel'),function(e){e.classList.remove('mxsel')});
  while(k.firstChild)c.appendChild(k.firstChild);$('dv').appendChild(c);
  try{return kind=='img'?cpCanvas(c):kind=='pub'?cpPub(c):cpSay(c)}finally{c.remove()}}
+window.__wbNw={run:function(i,k){var x=document.querySelectorAll('#dv .nwsec')[i];return x?nwSecRun(x,k):null},sel:function(i,on){var x=document.querySelectorAll('#dv .nwsec')[i],res=x&&x.closest('.res');if(!x)return 0;MX.on=on?1:0;MX.res=on?res:null;var R=mxRows(x);R.forEach(function(r){r.classList.remove('mxsel')});if(on&&R[0])R[0].classList.add('mxsel');return R.length}};
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.nwcpr button[data-nwcp]');if(!b)return;e.preventDefault();e.stopPropagation();var sec=b.closest('.nwsec'),k=b.getAttribute('data-nwcp');if(!sec)return;
  if(k=='img'){var cv;try{cv=nwSecRun(sec,'img')}catch(er){cv=null}if(!cv){cpFlash(b,'圖片複製失敗','一鍵複製內容轉圖片');return}cpImg(cv).then(function(ok){CP_LAST.img=ok;cpFlash(b,ok?'已複製成圖片，可直接貼上':'圖片複製失敗','一鍵複製內容轉圖片')});return}
  if(k=='pub'){var t='';try{t=nwSecRun(sec,'pub')}catch(er){}cpText(t||'').then(function(ok){CP_LAST.txt=ok;cpFlash(b,ok&&t?'已複製發表用文字':'複製失敗','輸出發表用文字')});return}
