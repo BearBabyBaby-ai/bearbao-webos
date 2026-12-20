@@ -15,7 +15,6 @@ function enhance(){
    [['bg-sea.png','pv-bg pv-bg-sea'],['bg-bl.png','pv-bg pv-bg-bl'],['bg-br.png','pv-bg pv-bg-br'],['bg-tr.png','pv-bg pv-bg-tr']]
    .forEach(function(p){var i=img(p[0],p[1]);st.insertBefore(i,st.firstChild)}); });
  /* banner 小熊＋四卡圖示 */
- once(document.querySelector('.clock'),'bear',function(el){el.insertBefore(img('bear.png','pv-bear'),el.firstChild)});
  [['qTide','ic-island.png'],['qFl','ic-plane.png'],['qWx','ic-weather.png'],['qNews','ic-cal.png']].forEach(function(p){
    var e=document.querySelector('#'+p[0]+' .ic img'); if(e&&!e.dataset.pv){e.dataset.pv='1';e.src=ASSETS[p[1]]||p[1]} });
  /* 左上標題 */

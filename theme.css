@@ -416,3 +416,15 @@ tr[data-row="景點"] .hmn{color:#0f6f5f}tr[data-row="廟宇"] .hmn{color:#8a4a5
 /* 日期下拉（元宵路線標題列）淺底深字 */
 #vday,.ph select{background:rgba(255,255,255,.85)!important;color:var(--ink)!important;
  border:1.5px solid rgba(150,115,80,.35)!important;border-radius:999px!important;font-family:inherit;padding:4px 10px}
+
+/* 2026/12/20 Banner 時間區：拿掉熊寶 LOGO、日期與農曆在左、時間在右、字體放大 */
+.banner .clock .pv-bear{display:none!important}
+.banner .clock{gap:18px!important}
+.banner .clock>div:last-child{order:-1}
+.banner .clock .t{font-size:60px!important}
+.banner .clock .d{font-size:22px!important}
+.banner .clock .l{font-size:18px!important;margin-top:4px!important}
+.m .banner .clock{gap:12px!important}
+.m .banner .clock .t{font-size:48px!important}
+.m .banner .clock .d{font-size:19px!important}
+.m .banner .clock .l{font-size:15.5px!important;overflow:visible!important;text-overflow:clip!important}
