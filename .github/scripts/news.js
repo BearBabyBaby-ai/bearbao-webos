@@ -1,7 +1,8 @@
 /* 每天 00:01、12:01（台灣時間）由 GitHub 自動執行：讀各來源最新消息，產出 news/latest.json 給 WebOS「最新消息」讀。
    來源：澎管處最新消息、澎管處首頁輪播、澎湖縣道路挖掘管理系統公告、麥味登最新訊息、Google 我的地圖新店家。
    每個來源只給最新的幾則（發布日期、標題、內容、連結），有效期與「每來源只列最新一則」由 WebOS 判斷。
-   我的地圖只輸出試算表還沒有的店家名稱（不存地圖全部資料）。讀不到的來源保留上一次結果。 */
+   我的地圖只輸出試算表還沒有的店家名稱（不存地圖全部資料）。讀不到的來源保留上一次結果。
+   2026/12/20 新增：公務單位工作表每列的官網與 FB（兩個都有就都讀、只有一個就讀一個；澎湖縣政府只讀 FB；同網址只讀一次），另加澎湖花火節 FB。 */
 const fs=require('fs');
 const OUT='news/latest.json';
 const UA={'user-agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36','accept-language':'zh-TW,zh;q=0.9'};
@@ -49,6 +50,44 @@ async function mymap(){const k=await get('https://www.google.com/maps/d/kml?mid=
    const hit=S.some(s=>s.n&&x&&(s.n==x||s.n.length>=2&&x.indexOf(s.n)>=0||x.length>=2&&s.n.indexOf(x)>=0)||pt&&s.p&&far(pt,s.p)<80);
    if(!hit)L.push({d:'',t:n,k:lay,u:pt?'https://www.google.com/maps/search/?api=1&query='+pt[0]+','+pt[1]:''})}}
  return L}
+
+/* ---- 公務單位官網：首頁與 RSS 找有日期的消息連結 ---- */
+const today=new Date(Date.now()+8*3600e3).toISOString().slice(0,10).replace(/-/g,'/');
+function dAdd(k,n){const d=new Date(k.replace(/\//g,'-')+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10).replace(/-/g,'/')}
+const DRE=/(?:^|[^\d])((?:20\d\d|1[01]\d)\s*[\/\-.年]\s*\d{1,2}\s*[\/\-.月]\s*\d{1,2})(?!\d)/;
+function dOf(s){const m=DRE.exec(s||'');if(!m)return'';const v=m[1].replace(/\s/g,'').split(/[\/\-.年月]/).map(Number);let y=v[0];if(y<1000)y+=1911;if(v[1]<1||v[1]>12||v[2]<1||v[2]>31)return'';return dk(y,v[1],v[2])}
+const NAV=/^(更多|more|詳全文|閱讀更多|首頁|回首頁|上一頁|下一頁|下一則|上一則|網站導覽|english|rss)/i;
+async function siteNews(url){const h=await get(url),L=[],seen={};
+ const rss=/<link[^>]+type=["']application\/(?:rss|atom)\+xml["'][^>]*href=["']([^"']+)["']/i.exec(h);
+ if(rss){try{const x=await get(abs(rss[1],url));const re=/<(item|entry)\b[\s\S]*?<\/\1>/g;let m;while((m=re.exec(x))){const it=m[0],t=txt((/<title[^>]*>([\s\S]*?)<\/title>/.exec(it)||[])[1]).replace(/^<!\[CDATA\[|\]\]>$/g,''),l=(/<link[^>]*>([^<]+)<\/link>/.exec(it)||/<link[^>]*href=["']([^"']+)/.exec(it)||[])[1]||'',pd=(/<(?:pubDate|updated|published|dc:date)[^>]*>([^<]+)</.exec(it)||[])[1]||'';let d=dOf(pd);if(!d&&pd){const D=new Date(pd);if(!isNaN(D))d=new Date(D.getTime()+8*3600e3).toISOString().slice(0,10).replace(/-/g,'/')}if(t&&d&&!seen[t]){seen[t]=1;L.push({d,t,u:abs(l.trim(),url),k:'官網'})}}}catch(e){}}
+ const re=/<a\b([^>]*)>([\s\S]*?)<\/a>/gi;let m;
+ while((m=re.exec(h))){const at=m[1],hr=(/href\s*=\s*["']([^"']+)["']/i.exec(at)||[])[1]||'';if(!hr||/^(?:#|javascript:|mailto:|tel:)/i.test(hr))continue;
+  let t=txt(m[2]);const tt=(/title\s*=\s*["']([^"']+)["']/i.exec(at)||[])[1];if((!t||t.length<6)&&tt)t=txt(tt);t=t.replace(DRE,' ').replace(/\s+/g,' ').trim();
+  if(!t||t.length<6||t.length>150||!/[\u4e00-\u9fff]/.test(t)||NAV.test(t))continue;
+  const p=m.index,e=p+m[0].length;let d=dOf(txt(m[2]));
+  if(!d){const bs=Math.max(h.lastIndexOf('<li',p),h.lastIndexOf('<tr',p)),be1=h.indexOf('</li>',e),be2=h.indexOf('</tr>',e),be=Math.min(be1<0?1e9:be1,be2<0?1e9:be2);if(bs>=0&&be<1e9&&be-bs<2500)d=dOf(txt(h.slice(bs,be)))}
+  if(!d){const a=txt(h.slice(e,e+260)).slice(0,60),b=txt(h.slice(Math.max(0,p-260),p)).slice(-40);d=dOf(a)||dOf(b)}
+  if(!d||d>dAdd(today,60)||d<dAdd(today,-400))continue;if(seen[t])continue;seen[t]=1;L.push({d,t,u:abs(hr,url),k:'官網'})}
+ L.sort((x,y)=>x.d<y.d?1:x.d>y.d?-1:0);const R=L.slice(0,5);
+ for(const o of R.slice(0,3)){try{if(!/^https?:/.test(o.u)||/\.(pdf|docx?|xlsx?|odt|zip|jpe?g|png)(\?|$)/i.test(o.u))continue;const t=txt(await get(o.u)),i=t.lastIndexOf(o.t.slice(0,12));o.c=i>=0?t.slice(i,i+600):''}catch(e){}}
+ return R}
+/* ---- FB 粉專：讀 FB 粉專外掛頁面（不用登入）的最近貼文 ---- */
+async function fbNews(url){const u='https://www.facebook.com/plugins/page.php?href='+encodeURIComponent(url)+'&tabs=timeline&width=500&height=2000&small_header=true&adapt_container_width=true&hide_cover=true&show_facepile=false&locale=zh_TW';
+ const h=await get(u),L=[],seen={},re=/data-utime="(\d+)"/g;let m;
+ while((m=re.exec(h))){const d=new Date(+m[1]*1000+8*3600e3).toISOString().slice(0,10).replace(/-/g,'/'),seg=h.slice(m.index,m.index+12000),uc=/class="[^"]*userContent[^"]*"[^>]*>([\s\S]*?)<\/div>\s*<\/div>/.exec(seg)||/<p>([\s\S]*?)<\/p>/.exec(seg);
+  const full=txt(uc?uc[1]:''),t=full.slice(0,60);if(!t||seen[t])continue;seen[t]=1;const lk=(/href="(https:\/\/www\.facebook\.com\/[^"]*\/(?:posts|photos|videos)\/[^"]+)"/.exec(h.slice(Math.max(0,m.index-3000),m.index+200))||[])[1]||url;
+  L.push({d,t:t+(full.length>60?'…':''),c:full.slice(0,600),u:ent(lk).split('?')[0],k:'FB'})}
+ if(!L.length)throw new Error('FB 沒有讀到貼文 len='+h.length);
+ L.sort((x,y)=>x.d<y.d?1:x.d>y.d?-1:0);return L.slice(0,5)}
+async function govList(){const R=csv(await get('https://docs.google.com/spreadsheets/d/'+S1+'/gviz/tq?tqx=out:csv&headers=1&sheet='+encodeURIComponent('公務單位'))),H=R[0]||[],ix=n=>H.findIndex(x=>x.trim()==n);
+ const iN=ix('名稱'),iC=ix('主類別'),iF=ix('FB'),iW=ix('官網'),by={},ord=[];
+ R.slice(1).forEach(r=>{const n=(r[iN]||'').trim();if(!n)return;const cat=(r[iC]||'').trim(),fb=(r[iF]||'').trim(),w=(r[iW]||'').trim();
+  const add=(url,kind)=>{if(!/^https?:\/\//.test(url))return;const key=kind+'|'+url.replace(/^http:/,'https:').replace(/\/$/,'');if(!by[key]){by[key]={url,kind,names:[],cat};ord.push(key)}if(by[key].names.indexOf(n)<0)by[key].names.push(n)};
+  if(fb)add(fb,'fb');if(w&&n!='澎湖縣政府')add(w,'web')});
+ add2('https://www.facebook.com/phfireworks','fb','澎湖花火節','活動');
+ function add2(url,kind,n,cat){const key=kind+'|'+url;if(!by[key]){by[key]={url,kind,names:[n],cat};ord.push(key)}}
+ return ord.map(k=>by[k])}
+async function pool(L,n,fn){let i=0;const W=Array.from({length:n},async()=>{while(i<L.length){const j=i++;await fn(L[j],j)}});await Promise.all(W)}
 (async()=>{let old={};try{old=JSON.parse(fs.readFileSync(OUT,'utf8'))}catch(e){}
  const SRC=[['nsa','澎管處最新消息',nsaNews],['nsab','澎管處首頁輪播',nsaBanner],['pipe','道路公告',pipe],['mwd','麥味登',mwd],['map','我的地圖新店家',mymap]];
  const out={src:{}};

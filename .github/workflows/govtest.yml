@@ -1,0 +1,20 @@
+name: 公務單位來源測試
+on:
+  push:
+    branches: [gov]
+    paths: ['.github/workflows/govtest.yml']
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 讀各來源最新消息
+        env:
+          TZ: Asia/Taipei
+        run: |
+          node .github/scripts/news.js
+          node -e "const j=require('./news/latest.json');for(const k in j.src){const s=j.src[k];console.log('SRC',k,'|',s.name,'|',s.cat||'',s.items.length);s.items.slice(0,3).forEach(o=>console.log('   ',o.d,'|',o.k,'|',o.t.slice(0,50),'|',(o.u||'').slice(0,90)))}"
+          ls -la news/latest.json
