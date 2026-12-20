@@ -1414,7 +1414,7 @@ html:not(.m) #dv .res .nwpage table.nw-src td.w{width:46%}
 #dv table.wg.wx3 th{background:#f5e6cc!important;color:#2b2113!important}
 #dv table.wg.wx3 td.gi{background:var(--k)!important;color:#fff!important;width:12%}
 #dv table.wg.wx3 td{background:var(--b)!important;color:#2d2b28!important}
-#dv table.wg.wx3 td.hot{background:var(--k)!important;color:#fff!important}
+#dv table.wg.wx3 th,#dv table.wg.wx3 td{border:2px solid #ecdcbf!important;font-size:15px}#dv table.wg.wx3 .nw{white-space:nowrap}#dv table.wg.wx3 td.hot{background:#ffb59e!important;color:#7a1f10!important}#dv table.wg.wx3 tr:nth-child(7) td.hot{background:#ffd27a!important;color:#5c3500!important}
 html.m #dv .wx3m table.wg.wx3{margin-bottom:10px!important;font-size:14px!important}html.m #dv table.wg.wx3 td.gi{width:24%}html.m #dv table.wg.wx3 td,html.m #dv table.wg.wx3 th{padding:6px 2px!important}
 #dv .wx3c{display:grid;grid-template-columns:1fr;gap:10px}
 #dv .wx3card{border:2px solid #ecdcbf;border-radius:14px;overflow:hidden;background:#fffaf0}
@@ -2327,9 +2327,9 @@ function wx3Val(r){var bf=wxNum(r.bf),wh=wxNum(r.wh);return[
  {h:'<span class="wi">'+wxEmo(r.wx)+'</span><br>'+esc(r.wx)},
  {h:r.temp!=null?r.temp+'°C':'—'},{h:r.at!=null?r.at+'°C':'—'},{h:r.rh||'—'},
  {h:r.pop==null||r.pop===''?'—':typeof r.pop==='number'?r.pop+'%':r.pop,hot:wxRainPct(r)>=50},
- {h:(r.bf?r.bf+' 級<br>':'')+esc(r.wd||'')+(r.ws?'<br>'+r.ws+' m/s':''),hot:bf!=null&&bf>=7},
- {h:(r.cs!==''&&r.cs!=null?r.cs+' m/s<br>':'')+esc(r.cd||'')||'—'},
- {h:(r.wh?r.wh+' 公尺<br>':'')+esc(r.wr||'')||'—',hot:wh!=null&&wh>=2.5}]}
+ {h:(r.bf?'<span class="nw">'+r.bf+' 級</span><br>':'')+'<span class="nw">'+esc(r.wd||'')+'</span>'+(r.ws?'<br><span class="nw">'+r.ws+' m/s</span>':''),hot:bf!=null&&bf>=7},
+ {h:(r.cs!==''&&r.cs!=null?'<span class="nw">'+r.cs+' m/s</span><br>':'')+esc(r.cd||'')||'—'},
+ {h:(r.wh?'<span class="nw">'+r.wh+' 公尺</span><br>':'')+esc(r.wr||'')||'—',hot:wh!=null&&wh>=2.5}]}
 function wxTable(R){if(!R.length)return'<div class="hint">這一天沒有逐時預報</div>';var P=wx3Pick(R),V=P.map(wx3Val);
  var tb=function(P,V){return'<table class="wg wx3" data-mf="1"><tr><th class="gi">項目</th>'+P.map(function(r){return'<th>'+r.t+'</th>'}).join('')+'</tr>'+WX3.map(function(c,i){return'<tr style="--k:'+c[1]+';--b:'+c[2]+'"><td class="gi">'+c[0]+'</td>'+V.map(function(v){return'<td'+(v[i].hot?' class="hot"':'')+'>'+v[i].h+'</td>'}).join('')+'</tr>'}).join('')+'</table>'};
  if(MOB){var h='';for(var k=0;k<P.length;k+=4)h+=tb(P.slice(k,k+4),V.slice(k,k+4));return'<div class="wgc wx3m">'+h+'</div>'}
