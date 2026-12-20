@@ -1,0 +1,365 @@
+/* 熊寶WebOS 全站主題：澎湖海島夢幻奶油風＋圓體（jf open 粉圓 / Huninn）
+   使用者 2026/12/20 確認首頁圓體版並指定全站全部改。只換外觀，不改功能/資料邏輯。 */
+:root{
+ --ink:#4a2f1d; --ink2:#6b4a2f; --mut:#8a7460; --teal:#12836f; --teal-d:#0f6f5f;
+ --cream:rgba(255,252,242,.94); --line:rgba(150,115,80,.18);
+ --serif:"Noto Serif TC","Noto Serif CJK TC","PMingLiU",serif;
+}
+html,body{background:#d9efe8!important}
+.stage{font-family:var(--serif)!important;color:var(--ink);
+ background-color:#d9efe8!important;
+ background-image:
+  radial-gradient(circle at 18% 8%,rgba(255,255,255,.85),transparent 34%),
+  radial-gradient(circle at 85% 90%,rgba(255,236,200,.55),transparent 40%),
+  linear-gradient(160deg,#e8f6ef 0%,#cfeee6 38%,#e6f3e4 72%,#f7ecd4 100%)!important}
+.pv-bg{position:absolute;pointer-events:none;z-index:0}
+.pv-bg-sea{left:372px;top:-46px;width:292px;opacity:.92;
+ -webkit-mask-image:radial-gradient(ellipse 72% 72% at 50% 42%,#000 52%,transparent 98%);
+ mask-image:radial-gradient(ellipse 72% 72% at 50% 42%,#000 52%,transparent 98%)}
+.pv-bg-bl{left:-52px;bottom:-58px;width:168px;opacity:.95;
+ -webkit-mask-image:radial-gradient(ellipse 78% 78% at 38% 62%,#000 45%,transparent 96%);
+ mask-image:radial-gradient(ellipse 78% 78% at 38% 62%,#000 45%,transparent 96%)}
+.pv-bg-br{right:-24px;bottom:-96px;width:424px;opacity:.95;
+ -webkit-mask-image:radial-gradient(ellipse 76% 80% at 62% 66%,#000 42%,transparent 96%);
+ mask-image:radial-gradient(ellipse 76% 80% at 62% 66%,#000 42%,transparent 96%)}
+.pv-bg-tr{right:-58px;top:-24px;width:148px;opacity:.9;
+ -webkit-mask-image:radial-gradient(ellipse 72% 72% at 62% 38%,#000 45%,transparent 96%);
+ mask-image:radial-gradient(ellipse 72% 72% at 62% 38%,#000 45%,transparent 96%)}
+/* ---------- banner：透明，左小熊＋大時間，右四卡 ---------- */
+.banner{background:transparent!important;box-shadow:none!important;overflow:visible!important;padding:0 2px!important;gap:14px!important}
+.banner:before,.banner:after{display:none!important}
+.clock{min-width:360px!important;gap:10px!important;color:var(--ink)!important}
+.pv-bear{width:94px;height:92px;object-fit:contain;flex:none;margin:-14px -6px -10px -12px;filter:drop-shadow(0 6px 10px rgba(120,80,40,.25))}
+.clock .t{font-family:var(--serif);font-size:50px!important;color:var(--ink)!important;text-shadow:none!important;letter-spacing:1px!important}
+.clock>div:last-child{background:transparent!important;padding:0!important}
+.clock .d{font-size:17px!important;color:var(--ink)!important}
+.clock .l{font-size:14.5px!important;color:var(--mut)!important}
+.quick{gap:14px!important}
+.q{height:92px!important;border-radius:24px!important;background:var(--cream)!important;
+ border:1px solid rgba(255,255,255,.95);box-shadow:0 10px 26px rgba(90,130,110,.20),inset 0 1px 0 #fff!important;padding:0 16px!important;gap:12px!important}
+.q:after{content:"›";margin-left:auto;color:#b39a7d;font-size:20px;align-self:flex-start;margin-top:12px}
+.q .ic{width:58px!important;height:58px!important;border-radius:16px!important;background:transparent!important;box-shadow:none!important;overflow:visible!important}
+.q .ic img{object-fit:contain!important}
+.q .k{font-size:14px!important;color:var(--ink2)!important;letter-spacing:.14em!important}
+.q .v{font-size:23px!important;color:var(--ink)!important;font-family:var(--serif)}
+.q .s{font-size:13px!important;color:var(--mut)!important}
+#qTide .k{color:#0f7a68!important}#qFl .k{color:#3d6b9e!important}#qWx .k{color:#b06a1e!important}#qNews .k{color:#5d7d2a!important}
+/* ---------- 面板：奶油白玻璃擬態 ---------- */
+.pn{background:var(--cream)!important;background-image:none!important;border:1px solid rgba(255,255,255,.95);
+ border-radius:26px!important;box-shadow:0 14px 34px rgba(90,130,110,.20),inset 0 1px 0 #fff!important;color:var(--ink)}
+.p1,.p4,.p5{padding-top:10px!important}.p3{padding-top:8px!important}
+.pv-hd{display:flex;align-items:center;gap:8px;padding:4px 18px 10px;position:sticky;top:0;z-index:3}
+.pv-hd-ic{width:26px;height:26px;object-fit:contain}
+.pv-hd-t{font-size:20px;color:var(--ink);letter-spacing:.06em}
+.pv-hd-more{margin-left:auto;font-size:13px;color:var(--mut)}
+.pv-star{color:#e8a317;font-size:17px}
+/* ---------- 左上近期活動：逐筆依類別文字分色 ---------- */
+#ul .ri.ev{height:33px!important;margin:0 14px!important;padding:0 4px!important;background:transparent!important;
+ border-bottom:1px solid var(--line);border-radius:0!important;box-shadow:none!important;gap:8px!important}
+#ul .ri.ev:last-child{border-bottom:0}
+#ul .ri.ev:before{content:"";width:7px;height:7px;border-radius:50%;flex:none;background:currentColor}
+#ul .ri.ev .rd{width:auto!important;min-width:60px;font-size:14.5px!important}
+#ul .ri.ev .rt{font-size:14.5px!important}
+#ul .ri.ev.c-rm{color:#12836f}#ul .ri.ev.c-rm .rd{color:#12836f!important}#ul .ri.ev.c-rm .rt{color:#0f5f52!important}
+#ul .ri.ev.c-hd{color:#7a8c2f}#ul .ri.ev.c-hd .rd{color:#6d7f24!important}#ul .ri.ev.c-hd .rt{color:#4f5d1e!important}
+#ul .ri.ev.c-memorial{color:#8a6a3b}#ul .ri.ev.c-memorial .rd{color:#8a6a3b!important}#ul .ri.ev.c-memorial .rt{color:#6b4f27!important}
+#ul .ri.ev.c-christmas{color:#b04a3a}#ul .ri.ev.c-christmas .rd{color:#b04a3a!important}#ul .ri.ev.c-christmas .rt{color:#8a3527!important}
+#ul .ri.ev.c-newyear{color:#12836f}#ul .ri.ev.c-newyear .rd{color:#12836f!important}#ul .ri.ev.c-newyear .rt{color:#0f5f52!important}
+#ul .ri.ev.c-tk{color:#b06a1e}#ul .ri.ev.c-tk .rd{color:#b06a1e!important}#ul .ri.ev.c-tk .rt{color:#8a5410!important}
+#ul .ri.ev.c-bd{color:#c2506e}#ul .ri.ev.c-bd .rd{color:#c2506e!important}#ul .ri.ev.c-bd .rt{color:#9c3a55!important}
+#ul .ri.ev.c-ac{color:#7a5aa0}#ul .ri.ev.c-ac .rd{color:#7a5aa0!important}#ul .ri.ev.c-ac .rt{color:#5d4380!important}
+#ul .ri.ev.c-nt{color:#c26a2a}#ul .ri.ev.c-nt .rd{color:#c26a2a!important}#ul .ri.ev.c-nt .rt{color:#9c5219!important}
+/* ---------- 左下選單 ---------- */
+.items{gap:8px!important;padding:2px 14px 0!important}
+.item{height:52px!important;border-radius:18px!important;background:rgba(255,255,255,.55)!important;
+ border:1px solid rgba(255,255,255,.9);box-shadow:0 4px 12px rgba(120,95,60,.10)!important;padding:0 14px!important;gap:12px!important}
+.item .e{width:40px!important;height:40px!important;border-radius:12px!important;background:transparent!important;box-shadow:none!important;overflow:visible!important}
+.item .e img{object-fit:contain!important}
+.item .n{font-size:18px!important;text-shadow:none!important;letter-spacing:.1em!important}
+.item:after{color:#b39a7d!important}
+.item[data-i="0"] .n{color:#9c5a17}.item[data-i="1"] .n{color:#0f6f5f}.item[data-i="2"] .n{color:#2f639e}
+.item[data-i="3"] .n{color:#b03a3a}.item[data-i="4"] .n{color:#6a4a9e}.item[data-i="5"] .n{color:#0e7d94}
+.item[data-i="6"] .n{color:#8a6a14}
+/* ---------- 中央顯示區 ---------- */
+.ph{color:var(--ink)!important;font-size:21px!important;height:48px!important;padding:0 20px!important;border-bottom:1px solid var(--line)}
+.ph i{display:none!important}
+#vt{letter-spacing:.08em}
+.vcontext{font-size:16.5px!important;gap:.7em!important;margin-left:26px}
+.vcontext .vc-date{color:#0f6f5f!important}.vcontext .vc-lunar{color:#5d7d2a!important}
+.vcontext .vc-rise{color:#b06a1e!important}.vcontext .vc-set{color:#8a5a7a!important}
+.vcontext .vc-sep{color:#c9b294!important}
+#dv{top:48px!important;scrollbar-color:rgba(18,131,111,.4) transparent}
+.hmtab{border-spacing:0!important}
+.hmtab th{display:none!important}
+.hmtab td{padding:6px 14px!important;text-align:left!important;border-bottom:1px solid var(--line);vertical-align:middle}
+.hmtab tr:last-child td{border-bottom:0}
+.hmtab td.hmk{background:transparent!important;color:var(--ink)!important;text-align:left!important;
+ font-size:17.5px!important;width:178px!important;white-space:nowrap;border-radius:0!important}
+.hmtab td.hmv{background:transparent!important;color:var(--ink2)!important;border-radius:0!important;font-size:15.5px}
+.hmtab td.hmv:after{content:"›";float:right;color:#b39a7d;font-size:18px;margin-left:10px}
+.pv-rowic{width:36px;height:36px;object-fit:contain;vertical-align:middle;margin-right:10px}
+.pv-rowname{vertical-align:middle;letter-spacing:.05em}
+.hmhint{display:none!important}
+.hmn{color:var(--ink2)}
+tr[data-row="潮汐"] .hmn{color:#2f639e}tr[data-row="免稅卡"] .hmn{color:#6a4a9e}
+tr[data-row="元宵相關"] .hmn{color:#b03a3a}tr[data-row="美食小吃"] .hmn{color:#9c6a14}
+tr[data-row="景點"] .hmn{color:#0f6f5f}tr[data-row="廟宇"] .hmn{color:#8a4a5a}
+.pv-in{color:#1e7d46;font-weight:600}.pv-out{color:#b03a2e;font-weight:600}.pv-cnt{color:#8a6a3b}
+/* 重要資訊提醒：每一筆依子類別分色（標籤/標題/日期/倒數成套） */
+.hml{gap:4px!important}
+.hmi{border-radius:14px!important;background:transparent!important}
+.hmi>span{padding:4px 10px!important}
+.hmi .hmt{min-width:86px!important;justify-content:center;border-radius:999px;font-size:13.5px!important}
+.hmi .hmx{font-size:15.5px!important}
+.hmi .hmd{font-size:14px!important}
+.hmi .hmcd{font-size:14.5px!important;font-weight:600}
+.hmi[data-cat="一般"]{background:rgba(190,235,220,.45)!important}
+.hmi[data-cat="一般"] .hmt{background:#cdeee2!important;color:#0f6f5f!important}
+.hmi[data-cat="一般"] .hmx{color:#0f5f52!important}.hmi[data-cat="一般"] .hmd{color:#5d8a7d!important}.hmi[data-cat="一般"] .hmcd{color:#12836f!important}
+.hmi[data-cat="搶票"]{background:rgba(252,228,200,.65)!important}
+.hmi[data-cat="搶票"] .hmt{background:#fbe3c2!important;color:#b45a12!important}
+.hmi[data-cat="搶票"] .hmx{color:#8a4a10!important}.hmi[data-cat="搶票"] .hmd{color:#a97a4a!important}.hmi[data-cat="搶票"] .hmcd{color:#c26a1a!important}
+.hmi[data-cat="節日"]{background:rgba(238,244,205,.6)!important}
+.hmi[data-cat="節日"] .hmt{background:#eef3c8!important;color:#6d7f24!important}
+.hmi[data-cat="節日"] .hmx{color:#4f5d1e!important}.hmi[data-cat="節日"] .hmd{color:#8a9455!important}.hmi[data-cat="節日"] .hmcd{color:#6d7f24!important}
+.hmi[data-cat="生日"]{background:rgba(250,220,228,.6)!important}
+.hmi[data-cat="生日"] .hmt{background:#f9dbe4!important;color:#b03a5e!important}
+.hmi[data-cat="生日"] .hmx{color:#8a2c49!important}.hmi[data-cat="生日"] .hmd{color:#b07a8d!important}.hmi[data-cat="生日"] .hmcd{color:#c2506e!important}
+.hmi[data-cat="繳費"] .hmt{background:#f6ead9!important;color:#854d0e!important}.hmi[data-cat="繳費"] .hmx{color:#6b3f0a!important}.hmi[data-cat="繳費"] .hmcd{color:#a16207!important}
+.hmi[data-cat="證件"] .hmt{background:#ece4ff!important;color:#5f3dc4!important}.hmi[data-cat="證件"] .hmx{color:#4a2f9e!important}.hmi[data-cat="證件"] .hmcd{color:#6741d9!important}
+.hmi[data-cat="保險"] .hmt{background:#dcf5f7!important;color:#0b7285!important}.hmi[data-cat="保險"] .hmx{color:#095a6a!important}.hmi[data-cat="保險"] .hmcd{color:#0c8599!important}
+.hmi[data-cat="保養"] .hmt{background:#dcebfb!important;color:#1864ab!important}.hmi[data-cat="保養"] .hmx{color:#144f87!important}.hmi[data-cat="保養"] .hmcd{color:#1971c2!important}
+.hmi[data-cat="稅務"] .hmt{background:#eaf6d7!important;color:#4c7a0d!important}.hmi[data-cat="稅務"] .hmx{color:#3d620a!important}.hmi[data-cat="稅務"] .hmcd{color:#5c940d!important}
+.hmi[data-cat="醫療"] .hmt{background:#fde0e0!important;color:#b02a2a!important}.hmi[data-cat="醫療"] .hmx{color:#8a1f1f!important}.hmi[data-cat="醫療"] .hmcd{color:#c92a2a!important}
+.hmi[data-cat="預約"] .hmt{background:#e3f6e5!important;color:#237a38!important}.hmi[data-cat="預約"] .hmx{color:#1b5e2b!important}.hmi[data-cat="預約"] .hmcd{color:#2f9e44!important}
+.hmi[data-cat="其他"] .hmt{background:#e9ecef!important;color:#495057!important}.hmi[data-cat="其他"] .hmx{color:#3a4046!important}.hmi[data-cat="其他"] .hmcd{color:#5c666f!important}
+/* 潮汐各狀態：粉彩膠囊＋同色系文字 */
+.hmtab .hmevs{gap:6px 8px!important}
+.hmtab .hmev{border-radius:999px!important;font-size:14.5px!important;line-height:23px!important;background:rgba(255,255,255,.5)}
+.hmtab .hmek{padding:2px 14px!important;border-radius:999px}
+.hmtab .hmet{padding:2px 12px!important;color:var(--ink)!important;background:transparent!important}
+.hmev[data-ev="乾潮"] .hmek{background:#d8ecfa!important;color:#1c5d99!important}.hmev[data-ev="乾潮"] .hmet{color:#1c5d99!important}
+.hmev[data-ev="緩慢合海"] .hmek{background:#e6def8!important;color:#5f3dc4!important}.hmev[data-ev="緩慢合海"] .hmet{color:#5f3dc4!important}
+.hmev[data-ev="滿潮"] .hmek{background:#f8d7d2!important;color:#a83a32!important}.hmev[data-ev="滿潮"] .hmet{color:#a83a32!important}
+.hmev[data-ev="緩慢分海"] .hmek{background:#cdeee2!important;color:#0f6f5f!important}.hmev[data-ev="緩慢分海"] .hmet{color:#0f6f5f!important}
+/* ---------- 輸入框 ---------- */
+.inp{background:var(--cream)!important;border:1px solid rgba(255,255,255,.95)!important;
+ box-shadow:0 14px 34px rgba(90,130,110,.20),inset 0 1px 0 #fff!important}
+.inp img{width:56px!important;height:54px!important;border-radius:0!important;object-fit:contain!important;box-shadow:none!important;animation:none!important}
+.inp input{color:var(--ink)!important;font-family:var(--serif);font-size:18px!important}
+.inp input::placeholder{color:#a68d70!important}
+.inp .mic{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.6);cursor:pointer;flex:none}
+.inp .mic svg rect{fill:#8a5a34}.inp .mic svg path{stroke:#8a5a34}
+.inp .btn{background:linear-gradient(100deg,#bfe9dc,#8fd8c4)!important;color:#0f5f52!important;
+ box-shadow:0 6px 16px rgba(18,131,111,.28)!important;font-family:var(--serif)}
+/* ---------- 月曆 ---------- */
+.cal{padding:2px 14px 0!important}
+.cnav{height:32px!important}
+.cb{background:rgba(255,255,255,.65)!important;color:#8a6a4a!important;border:1px solid var(--line)}
+.cm{font-size:20px!important;color:var(--ink)!important;letter-spacing:.08em}
+.cw span{color:var(--ink2)!important;font-size:14.5px!important}
+.cw span:first-child{color:#b04a3a!important}.cw span:nth-child(5),.cw span:nth-child(6){color:#12836f!important}
+.cw span:last-child{color:#b06a1e!important}
+.cg div .cd{color:var(--ink)!important;font-size:15.5px!important}
+.cg .o .cd{color:#b8a88f!important}
+.cg .ci span.c-lun{color:#9a8468!important}
+.cg .ci span.c-hd{color:#12836f!important}.cg .ci span.c-lf{color:#b06a1e!important}
+.cg .ci span.c-st{color:#0f7a68!important}.cg .ci span.c-bd{color:#c2506e!important}
+.cg .ci span.c-tk{color:#c26a1a!important}.cg .ci span.c-ac{color:#7a5aa0!important}.cg .ci span.c-rm{color:#12836f!important}
+.cg .sl{background:#2fae97!important;box-shadow:0 6px 14px rgba(18,131,111,.35)!important;border-radius:14px!important}
+.cg .sl .cd{color:#fff!important}.cg .sl .ci span{color:#eafff8!important}
+.cg .td{box-shadow:inset 0 0 0 2px #2fae97!important}
+.csel{color:#12836f!important;font-size:13.5px!important;margin-top:6px!important}
+/* ---------- 右下當日資訊：逐列依類別分色 ---------- */
+#dl .di{height:58px!important;margin:0 14px!important;padding:0 4px!important;background:transparent!important;
+ border-bottom:1px solid var(--line);border-radius:0!important;gap:10px!important}
+#dl .di:last-child{border-bottom:0}
+#dl .di:after{content:"›";color:#b39a7d;font-size:18px}
+.pv-dayic{width:40px;height:40px;object-fit:contain;flex:none}
+#dl .di .dk{background:transparent!important;color:var(--ink)!important;font-size:16.5px!important;padding:0!important;min-width:74px}
+#dl .di .dtm{display:none!important}
+#dl .di .dtx{font-size:14.5px!important;text-align:right;color:var(--ink2)!important}
+#dl .di[data-cat="摩西分海"] .dk{color:#0f6f5f!important}#dl .di[data-cat="摩西分海"] .dtx{color:#12836f!important}
+#dl .di[data-cat="潮汐"] .dk{color:#1c5d99!important}#dl .di[data-cat="潮汐"] .dtx{color:#2f639e!important}
+#dl .di[data-cat="日出"] .dk{color:#b06a1e!important}#dl .di[data-cat="日出"] .dtx{color:#9c5a17!important}
+#dl .di[data-cat="天氣"] .dk{color:#4a5d8a!important}#dl .di[data-cat="天氣"] .dtx{color:#4a5d8a!important}
+#dl .di[data-cat="航班"] .dk{color:#6a4a9e!important}#dl .di[data-cat="航班"] .dtx{color:#6a4a9e!important}
+.none{color:var(--mut)!important}
+
+/* 蓋掉原 CSS 中央置中規則，照參考圖靠左 */
+#dv .hmtab .hmi{justify-content:flex-start!important;text-align:left!important}
+#dv .hmtab .hmi>span{justify-content:flex-start!important;text-align:left!important}
+#dv .hmtab .hmi .hmt{justify-content:center!important;text-align:center!important}
+#dv .hmtab .hmi .hmx{flex:1!important;text-align:left!important}
+#dv .hmtab .hmi .hmcd{margin-left:auto!important}
+
+#dv .hmtab td{text-align:left!important}
+#dv .res{padding:2px 18px 8px!important}
+
+/* v2 修訂：顯示區 元宵/美食/景點/廟宇 四欄配置（只改這一處版面） */
+.hmtab tr.pv-four td{padding:14px 14px 16px!important;border-bottom:0!important}
+.hmtab tr.pv-four td:after{content:none!important}
+.pv-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.pv-col{border-radius:20px;padding:13px 8px 10px;text-align:center;cursor:pointer;
+ border:1px solid rgba(255,255,255,.95);box-shadow:0 6px 16px rgba(120,95,60,.12),inset 0 1px 0 #fff;
+ display:flex;flex-direction:column;align-items:center;gap:5px}
+.pv-col .pv-rowic{width:48px;height:48px;object-fit:contain;margin:0}
+.pv-col .pv-rowname{font-size:19px;letter-spacing:.14em;line-height:1.25}
+.pv-col .hmn{font-size:14px;line-height:1.3}
+.pv-col .pv-go{font-size:15px;line-height:1;opacity:.55}
+.pv-col[data-row="元宵相關"]{background:rgba(252,224,218,.78)}
+.pv-col[data-row="元宵相關"] .pv-rowname{color:#a83232}
+.pv-col[data-row="元宵相關"] .hmn,.pv-col[data-row="元宵相關"] .pv-go{color:#b03a3a}
+.pv-col[data-row="美食小吃"]{background:rgba(252,238,203,.85)}
+.pv-col[data-row="美食小吃"] .pv-rowname{color:#8f5f10}
+.pv-col[data-row="美食小吃"] .hmn,.pv-col[data-row="美食小吃"] .pv-go{color:#9c6a14}
+.pv-col[data-row="景點"]{background:rgba(203,238,224,.75)}
+.pv-col[data-row="景點"] .pv-rowname{color:#0b6353}
+.pv-col[data-row="景點"] .hmn,.pv-col[data-row="景點"] .pv-go{color:#0f6f5f}
+.pv-col[data-row="廟宇"]{background:rgba(248,222,230,.8)}
+.pv-col[data-row="廟宇"] .pv-rowname{color:#7c3d4e}
+.pv-col[data-row="廟宇"] .hmn,.pv-col[data-row="廟宇"] .pv-go{color:#8a4a5a}
+/* 四欄省下的高度均勻分配給顯示區其餘列，避免底部大片空白 */
+.hmtab td{padding-top:9px!important;padding-bottom:9px!important}
+.hmi>span{padding-top:6px!important;padding-bottom:6px!important}
+.hmtab .hmev{line-height:26px!important}
+
+/* 版本1 圓體版：jf open 粉圓 2.0（justfont，SIL OFL 1.1） */
+/* 字體：jf open 粉圓，Google Fonts 以 Huninn 名稱提供（OFL），index.html 已載入 */
+:root{--serif:"Huninn","jf open 粉圓","Noto Sans TC","Microsoft JhengHei",sans-serif}
+.stage,.stage input,.stage button{font-family:var(--serif)!important;font-weight:400!important}
+.clock .t{font-size:50px!important;letter-spacing:2px!important}
+.q .v{font-size:21px!important}
+.q .k{letter-spacing:.08em!important}
+.item .n{letter-spacing:.04em!important}
+#vt{letter-spacing:.04em!important}
+.cm{letter-spacing:.04em!important}
+.pv-col .pv-rowname{letter-spacing:.08em}
+.hmi .hmcd{font-weight:400!important}
+.q .s{font-size:12px!important}
+.clock .d{font-size:16px!important}.clock .l{font-size:13.5px!important}
+#ul .ri.ev .rt{font-size:13.5px!important}#ul .ri.ev .rd{font-size:13.5px!important;min-width:54px}
+#dl .di .dtx{font-size:13.5px!important}#dl .di .dk{min-width:66px}
+.vcontext{font-size:15.5px!important}
+
+/* 全站示意圖主題覆寫（圓體版延伸）：奶油玻璃＋粉彩分色，只覆寫外觀。
+   深色 inline 底色/白字由 preview-all.js 轉粉彩底深字（保留原色系區分）。 */
+:root{--ink:#4a2f1d;--ink2:#6b4a2f;--mut:#8a7460;--teal:#12836f;--line:rgba(150,115,80,.20)}
+/* 中央顯示區通用 */
+#dv{color:var(--ink);scrollbar-color:rgba(18,131,111,.45) transparent}
+#dv .res{color:var(--ink)}
+#dv h2,#dv h3,#dv h4{color:var(--ink)!important;letter-spacing:.04em}
+#dv p,#dv li,#dv label,#dv .note,#dv .hint,#dv .empty,#dv .none{color:var(--ink2)}
+#dv .hint,#dv .note{color:var(--mut)}
+#dv a{color:var(--teal)!important}
+#dv small{color:var(--mut)}
+.ph .tag{background:rgba(190,235,220,.65)!important;color:#0f5f52!important;border:1px solid rgba(255,255,255,.9)}
+#vx{color:#8a6a4a!important}
+/* 表格：表頭粉彩青綠、第一欄與其餘欄區分、操作欄完整 */
+#dv table{color:var(--ink)}
+#dv table th{background:#cdeee2!important;color:#0f5f52!important;border-bottom:2px solid rgba(18,131,111,.35)!important;
+ font-weight:400;padding:9px 12px;white-space:nowrap}
+#dv table td{color:var(--ink);border-bottom:1px solid var(--line)}
+#dv table.it td:first-child{font-weight:400}
+#dv table tr:hover td{filter:brightness(1.03)}
+/* 按鈕：粉彩膠囊，依功能分色 */
+#dv button,.acts button,.itact button{font-family:inherit;border-radius:999px!important;
+ background:rgba(255,255,255,.75)!important;color:var(--ink2)!important;
+ border:1.5px solid rgba(150,115,80,.35)!important;box-shadow:0 3px 10px rgba(120,95,60,.12)!important;cursor:pointer}
+#dv button.pri,.acts button.pri{background:linear-gradient(100deg,#bfe9dc,#8fd8c4)!important;color:#0f5f52!important;border-color:rgba(255,255,255,.95)!important}
+#dv button.danger,#dv button.del,#dv .delbtn{background:#f8d7d2!important;color:#a83a32!important;border-color:rgba(255,255,255,.95)!important}
+#dv button.on,#dv .tab.on,#dv .chip.on{background:#2fae97!important;color:#fff!important;border-color:#2fae97!important}
+#dv button:disabled{opacity:.45}
+/* 輸入元件 */
+#dv input,#dv select,#dv textarea{background:rgba(255,255,255,.85)!important;color:var(--ink)!important;
+ border:1.5px solid rgba(150,115,80,.35)!important;border-radius:14px!important;font-family:inherit}
+#dv input::placeholder,#dv textarea::placeholder{color:#a68d70!important}
+#dv input[type=checkbox],#dv input[type=radio]{accent-color:#12836f}
+/* 卡片/區塊 */
+#dv .card{background:rgba(255,252,242,.92)!important;color:var(--ink)!important;border:1px solid rgba(255,255,255,.95)!important;
+ border-radius:22px!important;box-shadow:0 10px 26px rgba(90,130,110,.16),inset 0 1px 0 #fff!important}
+#dv .card .t{color:var(--ink)!important}
+#dv .card .m{color:var(--ink2)!important}
+/* 分頁籤 */
+#dv .tabs,#dv .tabbar,#dv .ftabs{gap:8px}
+#dv .tab,#dv .ftab{border-radius:999px!important;background:rgba(255,255,255,.65)!important;color:var(--ink2)!important;
+ border:1.5px solid rgba(150,115,80,.30)!important}
+#dv .tab.on,#dv .ftab.on{background:#2fae97!important;color:#fff!important}
+/* 彈窗/小視窗 */
+.tdpop,.lpop,.alpop,.fvpop,.wpop,.gvo,.shpop{background:rgba(255,252,242,.97)!important;color:var(--ink)!important;
+ border:1px solid rgba(255,255,255,.95)!important;border-radius:24px!important;
+ box-shadow:0 22px 54px rgba(90,110,90,.30),inset 0 1px 0 #fff!important}
+.tdpop h3,.lpop h3,.alpop h3,.fvpop h3{color:var(--ink)!important}
+#dv iframe{border-radius:20px;border:1px solid rgba(255,255,255,.9)}
+/* 左選單第8格相簿（桌面原本隱藏，維持不變；僅補色以防顯示時不一致） */
+.item[data-i="7"] .n{color:#9c5a2e}
+/* 捲軸 */
+#dv::-webkit-scrollbar{width:8px}#dv::-webkit-scrollbar-thumb{background:rgba(18,131,111,.4);border-radius:4px}
+
+/* ---------- 全站模組/子畫面補強 ---------- */
+#dv .mod{color:var(--ink)}
+#dv .mod h2,#dv .mod h3{color:var(--ink)!important}
+#dv .kpi,#dv .kp,#dv .stat,#dv .box,#dv .panel{background:rgba(255,252,242,.9)!important;color:var(--ink)!important;
+ border:1px solid rgba(255,255,255,.95)!important;border-radius:20px!important;box-shadow:0 8px 22px rgba(90,130,110,.14)!important}
+#dv .leaflet-container{border-radius:20px;font-family:inherit}
+#dv .leaflet-popup-content-wrapper{background:rgba(255,252,242,.97);color:var(--ink);border-radius:18px}
+#dv .leaflet-popup-tip{background:rgba(255,252,242,.97)}
+/* 檔案總管/雲端/相簿列 */
+#dv .clrow,#dv .frow,#dv .alrow{border-bottom:1px solid var(--line);color:var(--ink)}
+#dv .clrow:hover,#dv .frow:hover{background:rgba(205,238,226,.45)!important}
+/* 手機版面：主題尺寸收斂，不破版 */
+.m .clock{min-width:0!important}
+.m .pv-bear{width:64px;height:62px;margin:-6px -2px -4px -6px}
+.m .q{height:auto!important}
+.m .q:after{display:none}
+.m .item{height:52px!important}
+.m .hmtab td.hmk{width:118px!important;font-size:15.5px!important;white-space:normal}
+.m .pv-grid{grid-template-columns:repeat(2,1fr)}
+.m .pv-bg-sea{left:40%;width:200px}
+.m .pv-bg-br{width:240px}
+.m #dl .di{height:auto!important;min-height:52px;padding-top:6px!important;padding-bottom:6px!important}
+.m .vcontext{margin-left:8px}
+#dv .home-pick-btn{background:transparent!important;border:0!important;box-shadow:none!important;color:inherit!important;font-size:16px}
+.m .banner{background:var(--cream)!important;border:1px solid rgba(255,255,255,.95);box-shadow:0 14px 34px rgba(90,130,110,.20),inset 0 1px 0 #fff!important}
+.m .pv-bg-sea{opacity:.35}
+.m .q .ic{width:34px!important;height:34px!important}
+.m .q{gap:4px 8px!important;padding:10px 12px!important}
+.m .clock .t{font-size:42px!important}
+/* 進行報價模組：變數整組換奶油色票 */
+#dv #pqx{color-scheme:light;--bg:rgba(255,255,255,.55);--card:rgba(255,252,242,.92);--ink:#4a2f1d;--mute:#8a7460;
+ --line:rgba(150,115,80,.30);--sea:#12836f;--sea-soft:rgba(190,235,220,.55);--hd:#0f6f5f;--coral:#c26a1a;--coral-soft:rgba(252,228,200,.65);
+ font-family:"Huninn","jf open 粉圓","Noto Sans TC",sans-serif}
+#dv #pqx .pqh{background:linear-gradient(100deg,#cdeee2,#fbe3c2)!important;color:#4a2f1d!important;border-radius:20px}
+#dv #pqx .pqh p{color:#6b4a2f!important;opacity:1}
+#dv #pqx input[type=checkbox]{accent-color:#12836f}
+/* 地圖/元宵/電影空面板與側欄 */
+#dv .mbox,#dv .mside,#dv .rlist{background:rgba(255,252,242,.85)!important;color:var(--ink)!important;border-radius:20px}
+#dv .chips .chip,#dv .tbar .chip{border-radius:999px}
+#dv #pqx .sec h2 i{background:#2fae97!important;color:#fff!important}
+/* 手機子頁：顯示區不透明，避免首頁透出重疊 */
+.m #dv{background:linear-gradient(180deg,#fdf6e3,#eaf6ee)!important}
+/* 驗證修正批：工具列/相簿/最近新增/鎖屏/船班/狀態色/詳細標籤 */
+#dv .stk,#dv .res>.mxbar{background:rgba(255,250,238,.96)!important;border-radius:16px;box-shadow:0 6px 14px -8px rgba(120,90,50,.35)!important}
+#dv .fmsrc{background:rgba(255,250,238,.9)!important;border:1px solid rgba(150,115,80,.35)!important;border-radius:999px}
+#dv .fmsrc button{color:#6b4a2f!important;background:transparent!important;border-radius:999px!important}
+#dv .fmsrc button[aria-pressed="true"]{background:#2fae97!important;color:#fff!important}
+#dv button.alt{border-radius:14px!important}
+#dv .altc{background:rgba(74,47,29,.55)!important;color:#fff!important}
+#dv .t-new td{background:#fdf3e0!important;color:#4a2f1d!important}
+#dv .t-new tr:nth-child(even) td{background:#e9f5ec!important}
+#dv .t-new td:first-child{background:#5b4632!important;color:#fff!important}
+#dv .t-lk td{background:#fdf3e0!important;color:#4a2f1d!important}
+#dv .t-lk td:first-child{background:#bfe8d8!important;color:#0f5a4a!important}
+.s-fl-in{--c:#a82f0a;--l:#fbe7dd}.s-fl-out{--c:#7c3a06;--l:#fdeed3}
+.s-mt-in{--c:#5b21b6;--l:#ede9fe}.s-mt-out{--c:#831843;--l:#fce7f3}
+#dv .bad{color:#b91c1c!important;font-weight:700}
+#dv .chg{color:#b45309!important;font-weight:700}
+#dv .kt td:first-child{background:#f3e2c2!important;color:#6b3f12!important;font-weight:700}
+#dv[data-cat="food"] .res th{background:#f6c453!important;color:#5b3a08!important}
+#dv[data-cat="spot"] .res th{background:#8fd8c2!important;color:#0b4f3f!important}
+#dv[data-cat="temple"] .res th{background:#f4b8c9!important;color:#6d1430!important}
+#dv[data-cat="food"] .kt td:first-child{background:#fbe3ae!important}
+#dv[data-cat="spot"] .kt td:first-child{background:#c4ecdd!important}
+#dv[data-cat="temple"] .kt td:first-child{background:#fbd3de!important}
+#dv select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%236b4a2f' stroke-width='2'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 12px center!important;padding-right:32px!important}
+#dv button:disabled{opacity:.55;color:#8a7460!important}
