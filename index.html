@@ -1384,11 +1384,11 @@ html.m #ntfbox{right:10px;left:10px;bottom:auto;top:10px;width:auto}
 #dv .res .nwpage table.t-nw tr.s-fl{--l:#fbe7dd}
 #dv .res .nwpage table.t-nw tr.s-mt{--l:#f0e2f7}
 #dv .res .nwpage table.t-nw tr.s-nt{--l:#ffe8d1}
-#dv .tb.t-sh tr.s-q1{--c:#2e7d32;--l:#256428}#dv .tb.t-sh tr.s-q2{--c:#6d7a12;--l:#57620e}#dv .tb.t-sh tr.s-q3{--c:#d84315;--l:#ad3611}#dv .tb.t-sh tr.s-q5{--c:#6a1b9a;--l:#54157b}#dv .tb.t-sh tr.s-q6{--c:#795548;--l:#5d4037}
+#dv .tb.t-sh tr.s-q1{--c:#2e7d32;--l:#256428}#dv .tb.t-sh tr.s-q2{--c:#6d7a12;--l:#57620e}#dv .tb.t-sh tr.s-q3{--c:#d84315;--l:#ad3611}#dv .tb.t-sh tr.s-q5{--c:#6a1b9a;--l:#54157b}#dv .tb.t-sh tr.s-q6{--c:#795548;--l:#5d4037}#dv .tb.t-sh tr.s-g1{--c:#00796b;--l:#005a50}#dv .tb.t-sh tr.s-g2{--c:#b71c1c;--l:#911616}#dv .tb.t-sh tr.s-g3{--c:#a15c00;--l:#7f4900}#dv .tb.t-sh tr.s-g4{--c:#455a64;--l:#36474f}#dv .tb.t-sh tr.s-g5{--c:#8d6e00;--l:#6f5700}#dv .tb.t-sh tr.s-g6{--c:#5b5b5b;--l:#474747}
 html:not(.m) #dv .res .nwpage table.nw-src td:not(.w){white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;padding-left:8px;padding-right:8px}
 html:not(.m) #dv .res .nwpage table.nw-src td.w{width:46%}
 .m #dv .res .nwpage table.tb.mt.t-nw.mr tr>td:first-child:not(:only-child){background:var(--c)!important;color:#fff!important;border-radius:8px;padding:5px 12px!important;margin:0 0 4px}
-#dv .res .nwpage table.t-nw tr.s-q1{--l:#dcefdc}#dv .res .nwpage table.t-nw tr.s-q2{--l:#eef0cf}#dv .res .nwpage table.t-nw tr.s-q3{--l:#fde3d6}#dv .res .nwpage table.t-nw tr.s-q5{--l:#eee2f6}#dv .res .nwpage table.t-nw tr.s-q6{--l:#efe6e0}
+#dv .res .nwpage table.t-nw tr.s-q1{--l:#dcefdc}#dv .res .nwpage table.t-nw tr.s-q2{--l:#eef0cf}#dv .res .nwpage table.t-nw tr.s-q3{--l:#fde3d6}#dv .res .nwpage table.t-nw tr.s-q5{--l:#eee2f6}#dv .res .nwpage table.t-nw tr.s-q6{--l:#efe6e0}#dv .res .nwpage table.t-nw tr.s-g1{--l:#dcefeb}#dv .res .nwpage table.t-nw tr.s-g2{--l:#fbe0dd}#dv .res .nwpage table.t-nw tr.s-g3{--l:#fdeccf}#dv .res .nwpage table.t-nw tr.s-g4{--l:#e2e8eb}#dv .res .nwpage table.t-nw tr.s-g5{--l:#f5edc8}#dv .res .nwpage table.t-nw tr.s-g6{--l:#e8e8e8}
 #dv .res:has(.nwpage)>.mxbar{background:#2d2b28;border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:8px 10px;margin:0 0 10px}
 #dv .res .nwpage .itl.nw-itl .itr{background:var(--l);color:#2a2824;border-radius:12px;padding:10px 12px;margin:0 0 7px}
 #dv .res .nwpage .itl.nw-itl .itr .ith{gap:7px;margin-bottom:5px}
@@ -2963,6 +2963,10 @@ function nwSrcRows(J,t){var R=[],M=[];if(!J||!J.src)return R;
  NWSRC.forEach(function(x){var g=J.src[x[0]];if(!g||!g.items)return;
   if(x[0]=='map'){g.items.forEach(function(o){M.push({src:x[1],c:x[2],d:'',e:'',k:o.k||'',t:o.t||'',u:o.u||'',x:''})});return}
   var L=g.items.map(function(o,i){var r={'標題':o.t,'內容':o.c||'','日期':o.d||''};return{src:x[1],c:x[2],d:normDate(o.d)||'',e:nwEnd(r),k:o.k||'',t:o.t||'',u:o.u||'',x:o.show||'',i:i}}).filter(function(o){return o.t&&o.d&&(!o.e||o.e>=t)}).sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:a.i-b.i});
+  if(L.length)R.push(L[0])});
+ var GC={'縣政府':'s-g1','中央機關':'s-g2','鄉市公所':'s-g3','民意機關':'s-g4','文化展館':'s-g5'};
+ Object.keys(J.src).filter(function(k){return /^(web|fb):/.test(k)}).forEach(function(k){var g=J.src[k];if(!g||!g.items)return;
+  var L=g.items.map(function(o,i){var r={'標題':o.t,'內容':o.c||'','日期':o.d||''};return{src:g.name||'',c:GC[g.cat]||'s-g6',d:normDate(o.d)||'',e:nwEnd(r),k:o.k||'',t:o.t||'',u:o.u||'',x:'',i:i}}).filter(function(o){return o.t&&o.d&&(!o.e||o.e>=t)&&!R.some(function(y){return y.t.slice(0,12)==o.t.slice(0,12)})}).sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:a.i-b.i});
   if(L.length)R.push(L[0])});
  R.sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:0});return R.concat(M)}
 function nwSrcTable(L){var h='<table class="tb t-sh t-nw nw-src"><tr><th>來源</th><th>發布日期</th><th>有效至</th><th>分類</th><th>標題</th></tr>';

@@ -36,7 +36,7 @@ jobs:
           const LS=(sc)=>({ok:true,id:'r',root:'r',scope:sc,path:[{id:'r',name:sc=='gemini'?'2026 gemini':'WebOS'}],complete:true,
             dirs:['圖資上傳','景點','美食','節慶活動紀錄'].map((n,i)=>({id:'d'+i,name:n,dir:true,time:T-i*3600})),
             files:['熊熊日曆.png','2026奎壁山分海.pdf','熊熊日曆大圖.jpg','行程表.xlsx','報價說明.docx','元宵路線.png'].map((n,i)=>({id:'f'+i,name:n,size:120000*(i+1),time:T-i*7200,mime:n.endsWith('png')?'image/png':n.endsWith('jpg')?'image/jpeg':n.endsWith('pdf')?'application/pdf':'application/octet-stream'}))});
-          const VIEWS=[['首頁',null],['天氣','q'],['航班','q'],['分海','q'],['潮汐','q'],['美食','q'],['景點','q'],['廟宇','q'],['店家','q'],['公務單位','q'],['布袋港','q'],['節日','q'],['重要資訊','q'],['最新消息','q'],['搶票','q'],['船班','q'],['油價','q'],['能做什麼','q'],['輸入紀錄','q'],['最近新增','q'],['雲端','q'],['相簿','q'],['這週','q'],['布袋港船票','q'],['地圖','i'],['進行報價','i'],['元宵路線','i'],['電影取景','i'],['收支總覽','f:ov'],['收支發票','f:inv'],['收支明細','f:led'],['油耗','f:fuel'],['日12/20','d:2026/12/20'],['日12/22','d:2026/12/22'],['日12/25','d:2026/12/25'],['日12/28','d:2026/12/28'],['日01/01','d:2027/01/01'],['日01/03','d:2027/01/03']];
+          const VIEWS=[['首頁',null],['天氣','q'],['航班','q'],['分海','q'],['潮汐','q'],['美食','q'],['景點','q'],['廟宇','q'],['店家','q'],['公務單位','q'],['布袋港','q'],['節日','q'],['重要資訊','q'],['最新消息','q'],['搶票','q'],['船班','q'],['油價','q'],['能做什麼','q'],['輸入紀錄','q'],['最近新增','q'],['雲端','q'],['相簿','q'],['這週','q'],['布袋港船票','q'],['地圖','i'],['進行報價','i'],['元宵路線','i'],['電影取景','i'],['收支總覽','f:ov'],['收支發票','f:inv'],['發票選期','fs:11507'],['收支明細','f:led'],['油耗','f:fuel'],['日12/20','d:2026/12/20'],['日12/22','d:2026/12/22'],['日12/25','d:2026/12/25'],['日12/28','d:2026/12/28'],['日01/01','d:2027/01/01'],['日01/03','d:2027/01/03']];
           const b=await chromium.launch();
           let tot=0;
           for(const [w,m] of [[1440,''],[500,'?m=1']]){
@@ -57,6 +57,7 @@ jobs:
                 if(k&&k!='q'){await load()}
                 if(k=='q'){await p.fill('#q',n);await p.press('#q','Enter');await p.waitForTimeout(n=='進行報價'?9000:4500)}
                 else if(k=='i'){await p.locator('.item',{hasText:n}).first().click();await p.waitForTimeout(n=='進行報價'?12000:6000)}
+                else if(k&&k.startsWith('fs:')){await p.evaluate(([F])=>__fin(F,'inv'),[FAKE]);await p.waitForTimeout(1500);await p.selectOption('.fpersel',k.slice(3));await p.waitForTimeout(1500);console.log('PERSEL',w,await p.evaluate(()=>{const s=document.querySelector('.fpersel');return [s&&s.value,[...document.querySelectorAll('#dv .res, #dv')].length,(document.querySelector('#dv').innerText.match(/\d+ 張[^\n]*/)||[''])[0],[...(s?s.options:[])].map(o=>o.textContent).join('/')]}))}
                 else if(k&&k.startsWith('f:')){await p.evaluate(([F,t])=>__fin(F,t),[FAKE,k.slice(2)]);await p.waitForTimeout(1800)}
                 else if(k&&k.startsWith('d:')){const dk=k.slice(2);await p.evaluate(dk=>{const [y,mo,d]=dk.split('/').map(Number);const cs=document.getElementById('cs');for(let i=0;i<3;i++){const cells=[...document.querySelectorAll('#cg>div')];const hit=cells.find(c=>{const t=c.querySelector('.cd');return t&&+t.textContent==d&&((mo==12)!=c.classList.contains('o'))});if(hit){hit.click();return}document.getElementById('cn').click()}},dk);await p.waitForTimeout(1500);
                   const nn=await p.locator('#dl .di').count();console.log('DI',w,n,nn);
@@ -65,7 +66,7 @@ jobs:
                 await p.waitForTimeout(1500);
                 const a=await p.evaluate(()=>__ctrAudit(3.5));tot+=a.bad;
                 console.log('AUDIT',w,n,JSON.stringify(a));
-                if(a.bad||n=='收支發票')await p.screenshot({path:'../out/'+w+'_'+n.replace(/\//g,'-')+'.png'});
+                if(a.bad||/收支發票|發票選期|收支總覽|日01\/01|元宵路線|最新消息/.test(n))await p.screenshot({path:'../out/'+w+'_'+n.replace(/\//g,'-')+'.png'});
               }catch(e){console.log('ERR',w,n,e.message.slice(0,200))}
             }
             await ctx.close();
@@ -81,9 +82,9 @@ jobs:
           python3 -c "
           import glob,base64,io
           from PIL import Image
-          for f in sorted(glob.glob('*.png'))[:40]:
+          for f in sorted(glob.glob('*.png'))[:90]:
             im=Image.open(f).convert('RGB')
-            im.thumbnail((1200,1600));b=io.BytesIO();im.save(b,'JPEG',quality=70)
+            im.thumbnail((1000,1400));b=io.BytesIO();im.save(b,'JPEG',quality=70)
             e=base64.b64encode(b.getvalue()).decode()
             for i in range(0,len(e),4000):print('B64',f,e[i:i+4000])
           "

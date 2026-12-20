@@ -226,7 +226,7 @@ function fix(el){
  if(el.tagName==='TD'&&window.colOf&&colOf(el)===0&&el.closest('#dv'))return;
  var cs=getComputedStyle(el);if(cs.display==='none'||cs.visibility==='hidden')return;
  var col=P(cs.color);if(!col)return;
- var bg=bgOf(el),fg=mix(bg,col,col[3]),k=cr(fg,bg),need=el.closest('.cg .o')?3.2:4.5;
+ var bg=bgOf(el),fg=mix(bg,col,col[3]),k=cr(fg,bg),need=el.closest('.cg .o')?3.6:4.5;
  if(k>=(need<4.5?need:3.5))return;
  var out;
  if(L(bg)<0.18){out=[255,255,255]}
@@ -239,7 +239,7 @@ function fix(el){
  var v=css(out);st.setProperty('color',v,'important');el.setAttribute('data-ctr',st.getPropertyValue('color'));
 }
 function scan(){var all=document.body?document.body.getElementsByTagName('*'):[];for(var i=0;i<all.length;i++){try{fix(all[i])}catch(e){}}}
-var t=null;function queue(){clearTimeout(t);t=setTimeout(scan,400)}
+var t=null,t2=null;function queue(){clearTimeout(t);clearTimeout(t2);t=setTimeout(scan,400);t2=setTimeout(scan,1100)}
 new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var m=ms[i];if(m.type==='childList'||(m.attributeName==='class')){queue();return}}}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 document.addEventListener('DOMContentLoaded',queue);setTimeout(queue,1500);setInterval(queue,3000);
 window.__ctrFix=scan;
