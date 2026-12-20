@@ -7,7 +7,7 @@ const fs=require('fs');
 const OUT='news/latest.json';
 const UA={'user-agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36','accept-language':'zh-TW,zh;q=0.9'};
 const S1='1LOr4_3ugTHvTIi4UIfgVz2atVFh2K32zh7YKrrHxTwk',MID='1MAMRSch4Z3mwk_f0QX1i-37kAMVCIHs';
-async function get(u){const r=await fetch(u,{headers:UA,redirect:'follow'});if(!r.ok)throw new Error(u+' '+r.status);return r.text()}
+async function get(u,n){try{const r=await fetch(u,{headers:UA,redirect:'follow'});if(!r.ok)throw new Error(u+' '+r.status);return r.text()}catch(e){const c=e.cause&&e.cause.code;if((n||0)<2&&/ECONNRESET|UND_ERR_SOCKET|EPIPE/.test(c||'')){await new Promise(r=>setTimeout(r,3000));return get(u,(n||0)+1)}throw e}}
 const ent=s=>String(s||'').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&#(\d+);/g,(m,n)=>String.fromCharCode(+n));
 const txt=s=>ent(String(s||'').replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi,'').replace(/<br\s*\/?>/gi,' ').replace(/<[^>]+>/g,' ')).replace(/\s+/g,' ').trim();
 const p2=n=>('0'+n).slice(-2);
@@ -61,7 +61,7 @@ function siteOf(u){try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){
 const JUNK=/另開|開新視窗|新視窗|標章|請點此|點此連結|無障礙|隱私權|著作權|政府網站資料開放/;
 async function siteNews(url){const h=await get(url),L=[],seen={},base=new URL(url),site=siteOf(url),bpath=/\.[a-z0-9]+$/i.test(base.pathname)?base.pathname.replace(/\/[^\/]*$/,''):base.pathname.replace(/\/$/,'');
  const local=/penghu|^ph|\.ph|mkport/i.test(base.hostname)||/\/(ph|penghu)/i.test(base.pathname);
- const ok=(u,t)=>{const hs=siteOf(u);if(!hs||!(hs==site||hs.endsWith('.'+site)))return false;if(/\/(ph|penghu)/i.test(base.pathname)&&hs==site&&bpath.length>1&&new URL(u).pathname.indexOf(bpath)!=0)return false;if(!local&&!/澎湖|馬公/.test(t))return false;return true};
+ const ok=(u,t)=>{const hs=siteOf(u);if(!hs||!(hs==site||hs.endsWith('.'+site)))return false;if(/\/(ph|penghu)/i.test(base.pathname)&&bpath.length>1&&(new URL(u).hostname!=base.hostname||new URL(u).pathname.indexOf(bpath)!=0))return false;if(!local&&!/澎湖|馬公/.test(t))return false;return true};
  const rss=/<link[^>]+type=["']application\/(?:rss|atom)\+xml["'][^>]*href=["']([^"']+)["']/i.exec(h);
  if(rss){try{const x=await get(abs(rss[1],url));const re=/<(item|entry)\b[\s\S]*?<\/\1>/g;let m;while((m=re.exec(x))){const it=m[0],t=txt((/<title[^>]*>([\s\S]*?)<\/title>/.exec(it)||[])[1]).replace(/^<!\[CDATA\[|\]\]>$/g,''),l=(/<link[^>]*>([^<]+)<\/link>/.exec(it)||/<link[^>]*href=["']([^"']+)/.exec(it)||[])[1]||'',pd=(/<(?:pubDate|updated|published|dc:date)[^>]*>([^<]+)</.exec(it)||[])[1]||'';let d=dOf(pd);if(!d&&pd){const D=new Date(pd);if(!isNaN(D))d=new Date(D.getTime()+8*3600e3).toISOString().slice(0,10).replace(/-/g,'/')}if(t&&d&&!seen[t]&&!JUNK.test(t)&&ok(abs(l.trim(),url),t)){seen[t]=1;L.push({d,t,u:abs(l.trim(),url),k:'官網'})}}}catch(e){}}
  const re=/<a\b([^>]*)>([\s\S]*?)<\/a>/gi;let m;
