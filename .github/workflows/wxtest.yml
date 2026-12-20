@@ -3,7 +3,7 @@ on:
   push:
     branches: [wx3]
     paths: ['.github/workflows/wxtest.yml']
-# r5
+# w2
 jobs:
   test:
     runs-on: ubuntu-latest
