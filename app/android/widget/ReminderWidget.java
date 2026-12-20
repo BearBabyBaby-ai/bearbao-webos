@@ -11,11 +11,11 @@ import android.graphics.Bitmap;
 import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Bundle;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.StyleSpan;
-import android.view.View;
 import android.widget.RemoteViews;
 
 import java.util.Calendar;
@@ -35,6 +35,13 @@ public class ReminderWidget extends AppWidgetProvider {
     public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
         render(context);
         if (WidgetData.needFetch(context) || WidgetData.needSync()) load(context.getApplicationContext(), goAsync());
+    }
+
+    @Override
+    public void onAppWidgetOptionsChanged(Context context, AppWidgetManager manager,
+                                          int id, Bundle options) {
+        // Reapply the collection when the launcher resizes or rotates a widget.
+        render(context);
     }
 
     @Override
@@ -140,91 +147,101 @@ public class ReminderWidget extends AppWidgetProvider {
         return b.toString();
     }
 
+    static Intent destination(String view) {
+        return new Intent().putExtra("xbWidgetView", view);
+    }
+
+    static RemoteViews calendarRow(Context context) {
+        RemoteViews v = new RemoteViews(context.getPackageName(), R.layout.widget_calendar);
+        /* 月曆（與 WebOS／鎖屏同一版型：上日期下彩色多行資訊） */
+        try {
+            org.json.JSONObject cal = null;
+            try { cal = new org.json.JSONObject(WidgetData.memCal == null ? "{}" : WidgetData.memCal); } catch (Exception ignored) {}
+            java.util.Calendar nowCal = java.util.Calendar.getInstance(WidgetData.TPE);
+            Bitmap calBmp = CalDraw.calendarBitmap(910, nowCal.get(java.util.Calendar.YEAR),
+                nowCal.get(java.util.Calendar.MONTH) + 1,
+                cal == null ? null : cal.optJSONObject("marks"), WidgetData.today());
+            v.setImageViewBitmap(R.id.calImg, calBmp);
+        } catch (Throwable ignored) {
+            RemoteViews error = new RemoteViews(context.getPackageName(), R.layout.widget_empty);
+            error.setTextViewText(R.id.empty, "月曆暫時無法顯示，點此開啟");
+            error.setTextColor(R.id.empty, WidgetData.sub(WidgetData.period()));
+            error.setOnClickFillInIntent(R.id.empty, destination("calendar"));
+            return error;
+        }
+        v.setOnClickFillInIntent(R.id.calImg, destination("calendar"));
+
+        return v;
+    }
+
+    static RemoteViews conditionsRow(Context context, int p) {
+        RemoteViews v = new RemoteViews(context.getPackageName(), R.layout.widget_conditions);
+        v.setInt(R.id.tideBox, "setBackgroundResource", TIDE_BG[p]);
+        v.setInt(R.id.wxBox, "setBackgroundResource", WX_BG[p]);
+        String today = "今日（" + WidgetData.monthDay(WidgetData.today()) + "）";
+        /* 今日分海 */
+        v.setTextColor(R.id.tideTitle, WidgetData.text(p));
+        v.setTextViewText(R.id.tideDate, today);
+        v.setTextColor(R.id.tideDate, WidgetData.sub(p));
+        SpannableStringBuilder t = new SpannableStringBuilder();
+        List<List<String>> tide = WidgetData.tide(context);
+        if (tide == null) {
+            append(t, waitText(false), WidgetData.sub(p), false);
+        } else if (tide.get(0).isEmpty() && tide.get(1).isEmpty() && tide.get(2).isEmpty()) {
+            append(t, "今日暫無分海資料", WidgetData.sub(p), false);
+        } else {
+            if (!tide.get(0).isEmpty()) append(t, "緩慢分海 " + join(tide.get(0)), WidgetData.sep(p), true);
+            if (!tide.get(1).isEmpty()) { if (t.length() > 0) t.append("\n"); append(t, "緩慢合海 " + join(tide.get(1)), WidgetData.mer(p), true); }
+            List<String> safe = tide.get(2);
+            for (int i = 0; i < safe.size(); i++) {
+                if (t.length() > 0) t.append("\n");
+                append(t, i == 0 ? "安全通行 " : "　　　　 ", WidgetData.sub(p), false);
+                append(t, safe.get(i), WidgetData.text(p), false);
+            }
+        }
+        v.setTextViewText(R.id.tideBody, t);
+        v.setOnClickFillInIntent(R.id.tideBox, destination("split"));
+
+        /* 今日風浪 */
+        v.setTextViewText(R.id.wxTitle, "🌬️ " + WidgetData.area(context) + "風浪▾");
+        v.setTextColor(R.id.wxTitle, WidgetData.text(p));
+        v.setTextViewText(R.id.wxDate, today);
+        v.setTextColor(R.id.wxDate, WidgetData.sub(p));
+        SpannableStringBuilder w = new SpannableStringBuilder();
+        WidgetData.Weather wx = WidgetData.weather(context);
+        if (wx == null) {
+            append(w, waitText(true), WidgetData.sub(p), false);
+        } else {
+            append(w, wx.icon + " " + wx.sky + " " + wx.temp + "\n", WidgetData.text(p), false);
+            append(w, wx.wind + (wx.rain >= 0 ? "・☔" + wx.rain + "%" : "") + "\n", WidgetData.text(p), false);
+            append(w, wx.wave + "\n", WidgetData.text(p), false);
+            append(w, wx.riskText, WidgetData.risk(wx.riskLevel, p), true);
+        }
+        v.setTextViewText(R.id.wxBody, w);
+        v.setOnClickFillInIntent(R.id.wxBox, destination("wx"));
+        v.setOnClickFillInIntent(R.id.wxTitle, destination("area"));
+        return v;
+    }
+
     static void render(Context context) {
         int[] ids = ids(context);
         if (ids.length == 0) return;
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
         int p = WidgetData.period();
-        String today = "今日（" + WidgetData.monthDay(WidgetData.today()) + "）";
-
         for (int id : ids) {
             RemoteViews v = new RemoteViews(context.getPackageName(), R.layout.reminder_widget);
             v.setInt(R.id.root, "setBackgroundResource", ROOT_BG[p]);
-            v.setInt(R.id.tideBox, "setBackgroundResource", TIDE_BG[p]);
-            v.setInt(R.id.wxBox, "setBackgroundResource", WX_BG[p]);
             v.setTextColor(R.id.head, WidgetData.head(p));
-
-            /* 月曆（與 WebOS／鎖屏同一版型：上日期下彩色多行資訊） */
-            try {
-                org.json.JSONObject cal = null;
-                try { cal = new org.json.JSONObject(WidgetData.memCal == null ? "{}" : WidgetData.memCal); } catch (Exception ignored) {}
-                java.util.Calendar nowCal = java.util.Calendar.getInstance(WidgetData.TPE);
-                Bitmap calBmp = CalDraw.calendarBitmap(910, nowCal.get(java.util.Calendar.YEAR),
-                    nowCal.get(java.util.Calendar.MONTH) + 1,
-                    cal == null ? null : cal.optJSONObject("marks"), WidgetData.today());
-                v.setImageViewBitmap(R.id.calImg, calBmp);
-            } catch (Throwable ignored) {}
-            v.setOnClickPendingIntent(R.id.calImg, openApp(context, "calendar", 5));
-
-            /* 提醒清單：可上下滑動 */
             Intent svc = new Intent(context, ReminderListService.class);
             svc.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id);
-            svc.setData(Uri.parse("webos://widget/" + id + "/" + p));
+            // Stable per-widget identity preserves scrolling during data refreshes.
+            svc.setData(Uri.parse("webos://widget/" + id));
             v.setRemoteAdapter(R.id.list, svc);
-            v.setEmptyView(R.id.list, R.id.empty);
-            List<WidgetData.Item> items = WidgetData.reminders(context);
-            v.setTextViewText(R.id.empty, items == null ? "正在讀取提醒…" : "30 天內沒有提醒");
-            v.setTextColor(R.id.empty, WidgetData.sub(p));
-            int template = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ? PendingIntent.FLAG_MUTABLE : 0);
-            Intent open = new Intent(context, MainActivity.class);
-            open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-            open.putExtra("xbView", "calendar");   /* 點提醒：開到「月曆」分頁 */
-            v.setPendingIntentTemplate(R.id.list, PendingIntent.getActivity(context, 4, open, template));
-
-            /* 今日分海 */
-            v.setTextColor(R.id.tideTitle, WidgetData.text(p));
-            v.setTextViewText(R.id.tideDate, today);
-            v.setTextColor(R.id.tideDate, WidgetData.sub(p));
-            SpannableStringBuilder t = new SpannableStringBuilder();
-            List<List<String>> tide = WidgetData.tide(context);
-            if (tide == null) {
-                append(t, waitText(false), WidgetData.sub(p), false);
-            } else if (tide.get(0).isEmpty() && tide.get(1).isEmpty() && tide.get(2).isEmpty()) {
-                append(t, "今日暫無分海資料", WidgetData.sub(p), false);
-            } else {
-                if (!tide.get(0).isEmpty()) append(t, "緩慢分海 " + join(tide.get(0)), WidgetData.sep(p), true);
-                if (!tide.get(1).isEmpty()) { if (t.length() > 0) t.append("\n"); append(t, "緩慢合海 " + join(tide.get(1)), WidgetData.mer(p), true); }
-                List<String> safe = tide.get(2);
-                for (int i = 0; i < safe.size(); i++) {
-                    if (t.length() > 0) t.append("\n");
-                    append(t, i == 0 ? "安全通行 " : "　　　　 ", WidgetData.sub(p), false);
-                    append(t, safe.get(i), WidgetData.text(p), false);
-                }
-            }
-            v.setTextViewText(R.id.tideBody, t);
-            v.setOnClickPendingIntent(R.id.tideBox, openApp(context, "split", 1));
-
-            /* 今日風浪 */
-            v.setTextViewText(R.id.wxTitle, "🌬️ " + WidgetData.area(context) + "風浪▾");
-            v.setTextColor(R.id.wxTitle, WidgetData.text(p));
-            v.setTextViewText(R.id.wxDate, today);
-            v.setTextColor(R.id.wxDate, WidgetData.sub(p));
-            SpannableStringBuilder w = new SpannableStringBuilder();
-            WidgetData.Weather wx = WidgetData.weather(context);
-            if (wx == null) {
-                append(w, waitText(true), WidgetData.sub(p), false);
-            } else {
-                append(w, wx.icon + " " + wx.sky + " " + wx.temp + "\n", WidgetData.text(p), false);
-                append(w, wx.wind + (wx.rain >= 0 ? "・☔" + wx.rain + "%" : "") + "\n", WidgetData.text(p), false);
-                append(w, wx.wave + "\n", WidgetData.text(p), false);
-                append(w, wx.riskText, WidgetData.risk(wx.riskLevel, p), true);
-            }
-            v.setTextViewText(R.id.wxBody, w);
-            v.setOnClickPendingIntent(R.id.wxBox, openApp(context, "wx", 2));
-            Intent pick = new Intent(context, AreaPickerActivity.class);
-            pick.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-            v.setOnClickPendingIntent(R.id.wxTitle, PendingIntent.getActivity(context, 3, pick, immutable()));
-
+            Intent open = new Intent(context, AreaPickerActivity.class);
+            open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            int flags = PendingIntent.FLAG_UPDATE_CURRENT
+                | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ? PendingIntent.FLAG_MUTABLE : 0);
+            v.setPendingIntentTemplate(R.id.list, PendingIntent.getActivity(context, 4, open, flags));
             v.setOnClickPendingIntent(R.id.headRow, openApp(context, "calendar", 0));
             manager.updateAppWidget(id, v);
         }
@@ -254,3 +271,4 @@ public class ReminderWidget extends AppWidgetProvider {
         }
     }
 }
+

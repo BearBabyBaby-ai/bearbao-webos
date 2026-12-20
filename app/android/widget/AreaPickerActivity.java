@@ -3,6 +3,7 @@ package com.bearbaby.webos;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
+import android.content.Intent;
 import android.os.Bundle;
 
 import java.util.ArrayList;
@@ -13,6 +14,16 @@ public class AreaPickerActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // A collection has one activity PendingIntent; route each row's fill-in intent.
+        String view = getIntent() == null ? null : getIntent().getStringExtra("xbWidgetView");
+        if ("calendar".equals(view) || "split".equals(view) || "wx".equals(view)) {
+            Intent open = new Intent(this, MainActivity.class);
+            open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            open.putExtra("xbView", view);
+            startActivity(open);
+            finish();
+            return;
+        }
         final List<String> keys = new ArrayList<>();
         final List<String> labels = new ArrayList<>();
         boolean auto = WidgetData.autoArea(this);
@@ -40,3 +51,4 @@ public class AreaPickerActivity extends Activity {
             .show();
     }
 }
+

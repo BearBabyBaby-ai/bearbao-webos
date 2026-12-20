@@ -1,0 +1,131 @@
+package com.bearbaby.webos;
+
+import android.content.Context;
+import android.content.res.Configuration;
+import android.graphics.Bitmap;
+import android.graphics.Rect;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.BaseAdapter;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.ListView;
+import android.widget.RemoteViews;
+import android.widget.TextView;
+import androidx.test.ext.junit.runners.AndroidJUnit4;
+import androidx.test.platform.app.InstrumentationRegistry;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import static org.junit.Assert.*;
+
+@RunWith(AndroidJUnit4.class)
+public class WidgetLayoutTest {
+    private Context context(float fontScale) {
+        Context base = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        Configuration c = new Configuration(base.getResources().getConfiguration());
+        c.fontScale = fontScale;
+        return base.createConfigurationContext(c);
+    }
+    private int px(Context c, int dp) {
+        return Math.round(dp * c.getResources().getDisplayMetrics().density);
+    }
+    private void layout(View view, int width, int height) {
+        view.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(Math.max(0, height), height < 0 ? View.MeasureSpec.UNSPECIFIED : View.MeasureSpec.EXACTLY));
+        view.layout(0, 0, view.getMeasuredWidth(), view.getMeasuredHeight());
+    }
+    private void ui(Runnable run) {
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(run);
+    }
+    private void assertTextFits(View root, int id) {
+        TextView t = root.findViewById(id);
+        assertNotNull(t.getLayout());
+        assertEquals(t.getText().length(), t.getLayout().getLineEnd(t.getLayout().getLineCount() - 1));
+        for (int i = 0; i < t.getLayout().getLineCount(); i++) assertEquals(0, t.getLayout().getEllipsisCount(i));
+        assertTrue("text height clipped", t.getHeight() >= t.getLayout().getHeight() + t.getCompoundPaddingTop() + t.getCompoundPaddingBottom());
+        Rect r = new Rect(0, 0, t.getWidth(), t.getHeight());
+        if (root != t) ((ViewGroup) root).offsetDescendantRectToMyCoords(t, r);
+        assertTrue("text below row", r.bottom <= root.getHeight());
+    }
+    @Test public void calendarUsesFullWidthForFourFiveSixWeekMonths() {
+        ui(() -> {
+            Context c = context(1f);
+            for (int month : new int[]{2, 12, 8}) {
+                int year = month == 2 ? 2026 : 2026;
+                Bitmap bitmap = CalDraw.calendarBitmap(910, year, month, null, WidgetData.dayNumber(year, month, 20));
+                for (int widthDp : new int[]{226, 336, 576}) {
+                    RemoteViews rv = new RemoteViews(c.getPackageName(), R.layout.widget_calendar);
+                    rv.setImageViewBitmap(R.id.calImg, bitmap);
+                    ImageView image = (ImageView) rv.apply(c, new FrameLayout(c));
+                    int width = px(c, widthDp);
+                    layout(image, width, -1);
+                    Rect bounds = image.getDrawable().getBounds();
+                    float[] values = new float[9]; image.getImageMatrix().getValues(values);
+                    assertEquals("calendar must fill width", width, bounds.width() * values[0], 2f);
+                    assertEquals("calendar aspect ratio", width * bitmap.getHeight() / (float) bitmap.getWidth(), image.getHeight(), 2f);
+                }
+            }
+        });
+    }
+    @Test public void narrowAndLargeFontRowsKeepAllText() {
+        ui(() -> {
+            for (float scale : new float[]{1f, 1.5f, 2f}) {
+                Context c = context(scale);
+                for (int width : new int[]{226, 336, 576}) {
+                    RemoteViews rv = ReminderWidget.conditionsRow(c, WidgetData.DAY);
+                    rv.setTextViewText(R.id.tideBody, "緩慢分海 10:17\n緩慢合海 04:20、15:47\n安全通行 10:50–14:50\n安全通行 22:50–23:59");
+                    rv.setTextViewText(R.id.wxBody, "多雲時晴 16～19°C\n東北風6級以上、陣風10級、降雨機率80%\n浪高2.5～4.0公尺\n風浪偏強，請留意船班公告與海邊安全");
+                    View row = rv.apply(c, new FrameLayout(c)); layout(row, px(c, width), -1);
+                    for (int id : new int[]{R.id.tideBody, R.id.wxBody, R.id.wxTitle, R.id.tideDate}) assertTextFits(row, id);
+                    RemoteViews reminder = new RemoteViews(c.getPackageName(), R.layout.widget_item);
+                    reminder.setTextViewText(R.id.itemTitle, "重要資訊提醒：這是一筆很長的事項名稱，必須完整換行而且不能省略任何內容");
+                    reminder.setTextViewText(R.id.itemWhen, "12/20（週日）17:30");
+                    View item = reminder.apply(c, new FrameLayout(c)); layout(item, px(c, width), -1);
+                    assertTextFits(item, R.id.itemTitle); assertTextFits(item, R.id.itemWhen);
+                }
+            }
+        });
+    }
+    @Test public void factoryRetainsEmptyLoadingAndEveryReminder() throws Exception {
+        Context c = context(1f);
+        WidgetData.memCal = "{}";
+        WidgetData.memReminders = null;
+        ReminderListService.Factory factory = new ReminderListService.Factory(c);
+        factory.onCreate(); assertEquals(3, factory.getCount());
+        WidgetData.memReminders = "[]"; factory.onDataSetChanged(); assertEquals(3, factory.getCount());
+        JSONArray reminders = new JSONArray();
+        for (int i = 0; i < 20; i++) reminders.put(new JSONObject()
+            .put("提醒日期", WidgetData.dateKey(WidgetData.today())).put("標題", "測試事項" + i).put("類別", "其他"));
+        WidgetData.memReminders = reminders.toString(); factory.onDataSetChanged();
+        assertEquals(22, factory.getCount());
+        assertEquals(R.layout.widget_calendar, factory.getViewAt(0).getLayoutId());
+        assertEquals(R.layout.widget_conditions, factory.getViewAt(21).getLayoutId());
+        assertNull(factory.getViewAt(-1)); assertNull(factory.getViewAt(22));
+        factory.onDestroy(); WidgetData.memReminders = null;
+    }
+    @Test public void shortWidgetCanScrollToLastSectionAfterResize() {
+        ui(() -> {
+            Context c = context(1f); WidgetData.memReminders = "[]"; WidgetData.memCal = "{}";
+            ReminderListService.Factory factory = new ReminderListService.Factory(c); factory.onCreate();
+            View root = new RemoteViews(c.getPackageName(), R.layout.reminder_widget).apply(c, new FrameLayout(c));
+            ListView list = root.findViewById(R.id.list);
+            list.setAdapter(new BaseAdapter() {
+                public int getCount() { return factory.getCount(); }
+                public Object getItem(int p) { return p; }
+                public long getItemId(int p) { return p; }
+                public View getView(int p, View old, ViewGroup parent) { return factory.getViewAt(p).apply(c, parent); }
+            });
+            for (int[] size : new int[][]{{250,160},{360,220},{600,400},{360,160}}) {
+                layout(root, px(c,size[0]), px(c,size[1]));
+                assertTrue("list lost its viewport", list.getHeight() > 0);
+                assertTrue("list outside widget", list.getBottom() <= root.getHeight());
+                list.setSelection(factory.getCount()-1);
+                layout(root, px(c,size[0]), px(c,size[1]));
+                assertEquals("conditions unreachable", factory.getCount()-1, list.getLastVisiblePosition());
+            }
+            factory.onDestroy(); WidgetData.memReminders = null;
+        });
+    }
+}

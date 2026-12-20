@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
-    android:orientation="horizontal"
+    android:orientation="vertical"
     android:paddingLeft="2dp"
     android:paddingTop="4dp"
     android:paddingRight="8dp"
@@ -12,11 +12,8 @@
 
     <TextView
         android:id="@+id/itemTitle"
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:ellipsize="end"
-        android:maxLines="1"
         android:textSize="15.5sp"
         android:textStyle="bold" />
 
@@ -24,8 +21,8 @@
         android:id="@+id/itemWhen"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginLeft="8dp"
-        android:maxLines="1"
+        android:layout_marginTop="2dp"
         android:textSize="14.5sp"
         android:textStyle="bold" />
 </LinearLayout>
+
