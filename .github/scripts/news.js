@@ -57,13 +57,17 @@ function dAdd(k,n){const d=new Date(k.replace(/\//g,'-')+'T00:00:00Z');d.setUTCD
 const DRE=/(?:^|[^\d])((?:20\d\d|1[01]\d)\s*[\/\-.年]\s*\d{1,2}\s*[\/\-.月]\s*\d{1,2})(?!\d)/;
 function dOf(s){const m=DRE.exec(s||'');if(!m)return'';const v=m[1].replace(/\s/g,'').split(/[\/\-.年月]/).map(Number);let y=v[0];if(y<1000)y+=1911;if(v[1]<1||v[1]>12||v[2]<1||v[2]>31)return'';return dk(y,v[1],v[2])}
 const NAV=/^(更多|more|詳全文|閱讀更多|首頁|回首頁|上一頁|下一頁|下一則|上一則|網站導覽|english|rss)/i;
-async function siteNews(url){const h=await get(url),L=[],seen={};
+function siteOf(u){try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return''}}
+const JUNK=/另開|開新視窗|新視窗|標章|請點此|點此連結|無障礙|隱私權|著作權|政府網站資料開放/;
+async function siteNews(url){const h=await get(url),L=[],seen={},base=new URL(url),site=siteOf(url),bpath=base.pathname.replace(/\/[^\/]*$/,'');
+ const local=/penghu|^ph|\.ph|mkport/i.test(base.hostname)||/\/(ph|penghu)/i.test(base.pathname);
+ const ok=(u,t)=>{const hs=siteOf(u);if(!hs||!(hs==site||hs.endsWith('.'+site)))return false;if(/\/(ph|penghu)/i.test(base.pathname)&&hs==site&&bpath.length>1&&new URL(u).pathname.indexOf(bpath)!=0)return false;if(!local&&!/澎湖|馬公/.test(t))return false;return true};
  const rss=/<link[^>]+type=["']application\/(?:rss|atom)\+xml["'][^>]*href=["']([^"']+)["']/i.exec(h);
- if(rss){try{const x=await get(abs(rss[1],url));const re=/<(item|entry)\b[\s\S]*?<\/\1>/g;let m;while((m=re.exec(x))){const it=m[0],t=txt((/<title[^>]*>([\s\S]*?)<\/title>/.exec(it)||[])[1]).replace(/^<!\[CDATA\[|\]\]>$/g,''),l=(/<link[^>]*>([^<]+)<\/link>/.exec(it)||/<link[^>]*href=["']([^"']+)/.exec(it)||[])[1]||'',pd=(/<(?:pubDate|updated|published|dc:date)[^>]*>([^<]+)</.exec(it)||[])[1]||'';let d=dOf(pd);if(!d&&pd){const D=new Date(pd);if(!isNaN(D))d=new Date(D.getTime()+8*3600e3).toISOString().slice(0,10).replace(/-/g,'/')}if(t&&d&&!seen[t]){seen[t]=1;L.push({d,t,u:abs(l.trim(),url),k:'官網'})}}}catch(e){}}
+ if(rss){try{const x=await get(abs(rss[1],url));const re=/<(item|entry)\b[\s\S]*?<\/\1>/g;let m;while((m=re.exec(x))){const it=m[0],t=txt((/<title[^>]*>([\s\S]*?)<\/title>/.exec(it)||[])[1]).replace(/^<!\[CDATA\[|\]\]>$/g,''),l=(/<link[^>]*>([^<]+)<\/link>/.exec(it)||/<link[^>]*href=["']([^"']+)/.exec(it)||[])[1]||'',pd=(/<(?:pubDate|updated|published|dc:date)[^>]*>([^<]+)</.exec(it)||[])[1]||'';let d=dOf(pd);if(!d&&pd){const D=new Date(pd);if(!isNaN(D))d=new Date(D.getTime()+8*3600e3).toISOString().slice(0,10).replace(/-/g,'/')}if(t&&d&&!seen[t]&&!JUNK.test(t)&&ok(abs(l.trim(),url),t)){seen[t]=1;L.push({d,t,u:abs(l.trim(),url),k:'官網'})}}}catch(e){}}
  const re=/<a\b([^>]*)>([\s\S]*?)<\/a>/gi;let m;
  while((m=re.exec(h))){const at=m[1],hr=(/href\s*=\s*["']([^"']+)["']/i.exec(at)||[])[1]||'';if(!hr||/^(?:#|javascript:|mailto:|tel:)/i.test(hr))continue;
-  let t=txt(m[2]);const tt=(/title\s*=\s*["']([^"']+)["']/i.exec(at)||[])[1];if((!t||t.length<6)&&tt)t=txt(tt);t=t.replace(DRE,' ').replace(/\s+/g,' ').trim();
-  if(!t||t.length<6||t.length>150||!/[\u4e00-\u9fff]/.test(t)||NAV.test(t))continue;
+  let t=txt(m[2]);const tt=(/title\s*=\s*["']([^"']+)["']/i.exec(at)||[])[1];if((!t||t.length<6)&&tt)t=txt(tt);t=t.replace(DRE,' ').replace(/[（(]\s*另開新?視窗\s*[)）]|,?另開視窗/g,'').replace(/\s+/g,' ').trim();
+  if(!t||t.length<6||t.length>150||!/[\u4e00-\u9fff]/.test(t)||NAV.test(t)||JUNK.test(t)||!ok(abs(hr,url),t))continue;
   const p=m.index,e=p+m[0].length;let d=dOf(txt(m[2]));
   if(!d){const bs=Math.max(h.lastIndexOf('<li',p),h.lastIndexOf('<tr',p)),be1=h.indexOf('</li>',e),be2=h.indexOf('</tr>',e),be=Math.min(be1<0?1e9:be1,be2<0?1e9:be2);if(bs>=0&&be<1e9&&be-bs<2500)d=dOf(txt(h.slice(bs,be)))}
   if(!d){const a=txt(h.slice(e,e+260)).slice(0,60),b=txt(h.slice(Math.max(0,p-260),p)).slice(-40);d=dOf(a)||dOf(b)}
