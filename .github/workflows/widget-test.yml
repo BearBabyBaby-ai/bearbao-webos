@@ -34,7 +34,10 @@ jobs:
           arch: x86_64
           disable-animations: true
           script: |
-            cd app/android/android && ./gradlew connectedDebugAndroidTest --no-daemon -Pandroid.testInstrumentationRunnerArguments.class=com.bearbaby.webos.WidgetLayoutTest
+            adb install app/android/android/app/build/outputs/apk/debug/app-debug.apk
+            adb install app/android/android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+            adb shell am instrument -w -r -e class com.bearbaby.webos.WidgetLayoutTest com.bearbaby.webos.test/androidx.test.runner.AndroidJUnitRunner | tee widget-test-output.txt
+            grep -q 'OK (4 tests)' widget-test-output.txt
             adb pull /sdcard/Android/data/com.bearbaby.webos/files/widget-tests "$GITHUB_WORKSPACE/widget-shots"
       - uses: actions/upload-artifact@v4
         if: always()
@@ -42,5 +45,4 @@ jobs:
           name: widget-layout-tests
           path: |
             widget-shots/
-            app/android/android/app/build/reports/androidTests/
-            app/android/android/app/build/outputs/androidTest-results/
+            widget-test-output.txt
