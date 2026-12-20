@@ -1409,6 +1409,21 @@ html:not(.m) #dv .res .nwpage table.nw-src td.w{width:46%}
 
 /* 月曆每格只顯示優先最高一項：長名稱縮字一行完整不截斷不斷行（高度寬度顏色照舊） */
 .cg div .ci span{white-space:nowrap;overflow:visible;overflow-wrap:normal;word-break:normal;text-align:center}
+
+#dv table.wg.wx3{table-layout:fixed}
+#dv table.wg.wx3 th{background:#f5e6cc!important;color:#2b2113!important}
+#dv table.wg.wx3 td.gi{background:var(--k)!important;color:#fff!important;width:12%}
+#dv table.wg.wx3 td{background:var(--b)!important;color:#2d2b28!important}
+#dv table.wg.wx3 td.hot{background:var(--k)!important;color:#fff!important}
+html.m #dv .wx3m table.wg.wx3{margin-bottom:10px!important}html.m #dv table.wg.wx3 td.gi{width:22%}
+#dv .wx3c{display:grid;grid-template-columns:1fr;gap:10px}
+#dv .wx3card{border:2px solid #ecdcbf;border-radius:14px;overflow:hidden;background:#fffaf0}
+#dv .wx3t{background:#f5e6cc;color:#2b2113;text-align:center;font-size:18px;padding:6px}
+#dv .wx3r{display:flex;align-items:stretch;border-top:1px solid #fff}
+#dv .wx3r span{flex:0 0 32%;background:var(--k);color:#fff;display:flex;align-items:center;justify-content:center;padding:6px 4px;font-size:15px}
+#dv .wx3r b{flex:1;font-weight:400;background:var(--b);color:#2d2b28;display:flex;align-items:center;justify-content:center;padding:6px 4px;font-size:15px;text-align:center}
+#dv .wx3r.hot b{background:var(--k);color:#fff}
+#dv .wx3r .wi{font-size:18px}
 </style>
 <link rel="stylesheet" href="https://bearbabybaby-ai.github.io/bearbao-webos/theme.css?v=20261220e"></head>
 <body>
@@ -2305,7 +2320,21 @@ function wxTc(t){var c=WX_TEMP[0][1];WX_TEMP.forEach(function(x){if(t>=x[0])c=x[
 
 function wxNum(v){var m=String(v==null?'':v).match(/-?\d+(?:\.\d+)?/);return m?parseFloat(m[0]):null}
 function wxCls(h){return h.replace(/<tr([^>]*)>([\s\S]*?)<\/tr>/g,function(a,at,b){var i=0;return'<tr'+at+'>'+b.replace(/<td(?=[\s>])/g,function(){i++;return'<td class="w'+i+'"'})+'</tr>'})}
-function wxTable(R){if(!R.length)return'<div class="hint">這一天沒有逐時預報</div>';
+/* 2026/12/20 示意：逐時改每 3 小時一欄（今天從現在起），左邊項目、各類別各一色；風 7 級以上、浪 2.5 公尺以上加重色；手機每個時段一張卡片 */
+var WX3=[['天氣','#a0772a','#fff6d6'],['溫度','#c2571b','#ffe6d2'],['體感溫度','#7a4fb5','#f1e6ff'],['相對溼度','#1f8a6e','#dcf2ea'],['降雨機率','#3d6f9e','#e4eef8'],['風','#4f8a1f','#e6f3d8'],['海流','#1b7f8c','#d9f0f3'],['浪','#b8432f','#fde4df']];
+function wx3Pick(R){var o=[];R.forEach(function(r,i){var h=+r.t.slice(0,2);if(i==0||h%3==0)o.push(r)});return o}
+function wx3Val(r){var bf=wxNum(r.bf),wh=wxNum(r.wh);return[
+ {h:'<span class="wi">'+wxEmo(r.wx)+'</span><br>'+esc(r.wx)},
+ {h:r.temp!=null?r.temp+'°C':'—'},{h:r.at!=null?r.at+'°C':'—'},{h:r.rh||'—'},
+ {h:r.pop==null||r.pop===''?'—':typeof r.pop==='number'?r.pop+'%':r.pop,hot:wxRainPct(r)>=50},
+ {h:(r.bf?r.bf+' 級<br>':'')+esc(r.wd||'')+(r.ws?'<br>'+r.ws+' m/s':''),hot:bf!=null&&bf>=7},
+ {h:(r.cs!==''&&r.cs!=null?r.cs+' m/s<br>':'')+esc(r.cd||'')||'—'},
+ {h:(r.wh?r.wh+' 公尺<br>':'')+esc(r.wr||'')||'—',hot:wh!=null&&wh>=2.5}]}
+function wxTable(R){if(!R.length)return'<div class="hint">這一天沒有逐時預報</div>';var P=wx3Pick(R),V=P.map(wx3Val);
+ var tb=function(P,V){return'<table class="wg wx3" data-mf="1"><tr><th class="gi">項目</th>'+P.map(function(r){return'<th>'+r.t+'</th>'}).join('')+'</tr>'+WX3.map(function(c,i){return'<tr style="--k:'+c[1]+';--b:'+c[2]+'"><td class="gi">'+c[0]+'</td>'+V.map(function(v){return'<td'+(v[i].hot?' class="hot"':'')+'>'+v[i].h+'</td>'}).join('')+'</tr>'}).join('')+'</table>'};
+ if(MOB){var h='';for(var k=0;k<P.length;k+=4)h+=tb(P.slice(k,k+4),V.slice(k,k+4));return'<div class="wgc wx3m">'+h+'</div>'}
+ return'<div class="wgc">'+tb(P,V)+'</div>'}
+function wxTableOld(R){if(!R.length)return'<div class="hint">這一天沒有逐時預報</div>';
  return wxCls('<table class="tb t-wxh"><tr><th>時間</th><th>天氣</th><th>溫度</th><th>體感溫度</th><th>相對溼度</th><th>降雨機率</th><th>風級・風向・風速</th><th>流速・流向</th><th>浪高・浪向</th></tr>'+R.map(function(r){
   return'<tr'+(wxRainPct(r)>=50?' class="wx-wet"':'')+'><td>'+r.t+'</td><td>'+esc(r.wx)+'</td><td>'+(r.temp!=null?r.temp+'°C':'—')+'</td><td>'+(r.at!=null?r.at+'°C':'—')+'</td><td>'+(r.rh||'—')+'</td><td>'+(r.pop==null||r.pop===''?'—':typeof r.pop==='number'?r.pop+'%':r.pop)+'</td><td>'+(r.bf?r.bf+' 級 ':'')+esc(r.wd||'')+(r.ws?'<br>'+r.ws+' m/s':'')+'</td><td>'+(r.cs!==''&&r.cs!=null?r.cs+' m/s<br>':'')+esc(r.cd||'')+(r.cs===''&&!r.cd?'—':'')+'</td><td>'+(r.wh?r.wh+' 公尺<br>':'')+esc(r.wr||'')+(!r.wh&&!r.wr?'—':'')+'</td></tr>'}).join('')+'</table>')}
 /* 第一層：今天起 7 天，每天溫度、體感溫度、降雨機率、風級、風速的最高與最低；點一天進第二層（那天每小時） */
