@@ -2933,13 +2933,28 @@ function nwEnd(o){var s=clean(o['標題'])+' '+clean(o['內容']),pd=normDate(o[
 function viewLatest(){Promise.all(['notice','shipnews','special','rem','act'].map(function(k){return rowsOf(k).catch(function(){D[k]=D[k]||[];return[]})})).then(function(){
  try{buildItems()}catch(e){}
  var t=now().key,h='<div class="nwpage"><div class="nwbar"><div class="itact"><button type="button" class="itmod" data-rem-add="'+esc(t)+'">＋ 新增提醒</button></div><span class="nw-note" data-rem-hint="'+esc(t)+'" aria-live="polite">提醒、重要資訊、近期活動可新增、修改、刪除，也可多選批次刪除。</span></div>';
- var L=newsItems();h+='<h3>提醒・重要資訊・近期活動（今天起 30 天）</h3>'+(L.length?itemRows(L,false,true,true):'<div class="hint">30 天內沒有提醒、重要資訊與近期活動</div>');
+ var L=newsItems();h+=L.length?nwSec('提醒・重要資訊・近期活動（今天起 30 天）',itemRows(L,false,true,true)):'<h3>提醒・重要資訊・近期活動（今天起 30 天）</h3><div class="hint">30 天內沒有提醒、重要資訊與近期活動</div>';
  var N=(D.notice||[]).map(function(r){var a=normDate(r['開始日期']),b=normDate(r['結束日期'])||a;return{a:a,b:b&&b<a?a:b,t:clean(r['標題']),c:clean(r['內容']),u:clean(r['連結'])}}).filter(function(x){return x.t&&x.a&&x.b>=t}).sort(function(x,y){return x.a<y.a?-1:x.a>y.a?1:0});
- if(N.length){h+='<h3>公告</h3><table class="tb t-sh t-nw nw-nt"><tr><th>開始</th><th>結束</th><th>標題</th></tr>'+N.map(function(x){return'<tr class="s-nt"><td>'+esc(x.a)+'</td><td>'+esc(x.b)+'</td><td class="w">'+(/^https?:\/\//.test(x.u)?'<a href="'+esc(x.u)+'" target="_blank" rel="noopener">'+esc(x.t)+'</a>':esc(x.t))+(x.c?'<br>'+esc(x.c):'')+'</td></tr>'}).join('')+'</table>'}
+ if(N.length){h+=nwSec('公告','<table class="tb t-sh t-nw nw-nt"><tr><th>開始</th><th>結束</th><th>標題</th></tr>'+N.map(function(x){return'<tr class="s-nt"><td>'+esc(x.a)+'</td><td>'+esc(x.b)+'</td><td class="w">'+(/^https?:\/\//.test(x.u)?'<a href="'+esc(x.u)+'" target="_blank" rel="noopener">'+esc(x.t)+'</a>':esc(x.t))+(x.c?'<br>'+esc(x.c):'')+'</td></tr>'}).join('')+'</table>')}
  var S=(D.shipnews||[]).filter(function(o){if(/綠島|蘭嶼/.test(clean(o['分類'])+clean(o['標題'])))return false;var e=nwEnd(o);o._e=e;return!e||e>=t}).map(function(o,i){o._i=i;return o}).sort(function(a,b){var x=normDate(a['日期'])||'',y=normDate(b['日期'])||'';return x<y?1:x>y?-1:a._i-b._i});
  var seen={};S=S.filter(function(o){var k=clean(o['業者']).replace(/（.*$/,'');if(seen[k])return false;seen[k]=1;return true});
- if(S.length)h+='<h3>船公司最新消息</h3>'+shNewsTable(S,1);
- nwSrc().then(function(J){var R=nwSrcRows(J,t);if(R.length)h+='<h3>其他來源最新消息</h3>'+nwSrcTable(R);show('最新消息',h+'</div>','30 天')})})}
+ if(S.length)h+=nwSec('船公司最新消息',shNewsTable(S,1));
+ nwSrc().then(function(J){var R=nwSrcRows(J,t);if(R.length)h+=nwSec('其他來源最新消息',nwSrcTable(R));show('最新消息',h+'</div>','30 天')})})}
+/* 最新消息每個區塊下方都有「一鍵複製內容轉圖片」「輸出發表用文字」「朗讀」，只處理該區塊的資料（有勾選就只處理該區塊勾選的列）（2026/12/20 他：最新消息內的區塊都要） */
+function nwSec(title,body){return'<section class="nwsec"><h3>'+esc(title)+'</h3>'+body+'<div class="cpr nwcpr"><button type="button" class="cpb cpi" data-nwcp="img">一鍵複製內容轉圖片</button><button type="button" class="cpb cpt" data-nwcp="pub">輸出發表用文字</button><button type="button" class="cpb cps" data-nwcp="say">朗讀</button></div></section>'}
+function nwSecRun(sec,kind){var res=sec.closest('.res')||$('dv'),selIn=MX.on&&MX.res===res&&mxSel(sec).length;
+ if(selIn){var other=mxSel(res).filter(function(r){return!sec.contains(r)});other.forEach(function(r){r.classList.remove('mxsel')});
+  try{return mxClone(res,function(c){return kind=='img'?cpCanvas(c):kind=='pub'?cpPub(c):cpSay(c)})}finally{other.forEach(function(r){r.classList.add('mxsel')})}}
+ var c=document.createElement('div');c.className='res mxtmp';c.style.cssText='position:absolute;left:-99999px;top:0;width:'+res.clientWidth+'px';
+ var k=sec.cloneNode(true);Array.prototype.forEach.call(k.querySelectorAll('.nwcpr,.gone'),function(e){e.remove()});Array.prototype.forEach.call(k.querySelectorAll('.mxsel'),function(e){e.classList.remove('mxsel')});
+ while(k.firstChild)c.appendChild(k.firstChild);$('dv').appendChild(c);
+ try{return kind=='img'?cpCanvas(c):kind=='pub'?cpPub(c):cpSay(c)}finally{c.remove()}}
+window.__wbNw={run:function(i,k){var x=document.querySelectorAll('#dv .nwsec')[i];return x?nwSecRun(x,k):null},sel:function(i,on){var x=document.querySelectorAll('#dv .nwsec')[i],res=x&&x.closest('.res');if(!x)return 0;MX.on=on?1:0;MX.res=on?res:null;var R=mxRows(x);R.forEach(function(r){r.classList.remove('mxsel')});if(on&&R[0])R[0].classList.add('mxsel');return R.length}};
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.nwcpr button[data-nwcp]');if(!b)return;e.preventDefault();e.stopPropagation();var sec=b.closest('.nwsec'),k=b.getAttribute('data-nwcp');if(!sec)return;
+ if(k=='img'){var cv;try{cv=nwSecRun(sec,'img')}catch(er){cv=null}if(!cv){cpFlash(b,'圖片複製失敗','一鍵複製內容轉圖片');return}cpImg(cv).then(function(ok){CP_LAST.img=ok;cpFlash(b,ok?'已複製成圖片，可直接貼上':'圖片複製失敗','一鍵複製內容轉圖片')});return}
+ if(k=='pub'){var t='';try{t=nwSecRun(sec,'pub')}catch(er){}cpText(t||'').then(function(ok){CP_LAST.txt=ok;cpFlash(b,ok&&t?'已複製發表用文字':'複製失敗','輸出發表用文字')});return}
+ if(TTS.on){ttsStop();Array.prototype.forEach.call(document.querySelectorAll('.nwcpr button[data-nwcp="say"]'),function(x){x.textContent='朗讀'});return}
+ var s='';try{s=nwSecRun(sec,'say')}catch(er){}if(s){ttsSay(s,function(){b.textContent='朗讀'},sec.closest('.res'));if(TTS.on)b.textContent='停止朗讀'}},true);
 /* 其他來源最新消息：GitHub 每天 00:01、12:01 讀澎管處最新消息與首頁輪播、道路公告、麥味登、我的地圖新店家，產出 news/latest.json；
    每個來源只列最新發布、還在有效期內的一則（有效期照船公司消息同一套 nwEnd），新的在前；我的地圖列出試算表還沒有的店家 */
 var NWJ=null,NWJt=0,NWSRC=[['nsa','澎管處最新消息','s-q1'],['nsab','澎管處首頁輪播','s-q2'],['pipe','道路公告','s-q3'],['mwd','麥味登','s-q5'],['map','我的地圖新店家','s-q6']];
