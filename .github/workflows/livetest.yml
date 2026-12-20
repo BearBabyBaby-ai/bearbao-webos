@@ -1,0 +1,38 @@
+name: 線上網址實測
+on:
+  push:
+    branches: [ctr]
+    paths: ['.github/workflows/livetest.yml']
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 量測
+        run: |
+          mkdir t out && cd t && npm init -y >/dev/null && npm i playwright@1.49.1 >/dev/null && npx playwright install --with-deps chromium >/dev/null
+          sleep 60
+          cat > r.mjs <<'JS'
+          import {chromium} from 'playwright';
+          const b=await chromium.launch();
+          for(const [w,h,z,m] of [[1920,1080,1,''],[1536,864,1,''],[1440,900,1,''],[1366,768,1,''],[1280,720,1,''],[1100,700,1,''],[1920,1080,1.25,''],[1920,1080,1.5,''],[1536,864,1.25,''],[500,900,1,'?m=1'],[390,844,1,'?m=1']]){
+            const ctx=await b.newContext({viewport:{width:Math.round(w/z),height:Math.round(h/z)},deviceScaleFactor:z,timezoneId:'Asia/Taipei'});
+            const p=await ctx.newPage();
+            await p.goto('https://bearbabybaby-ai.github.io/bearbao-webos/'+m+(m?'&':'?')+'nc='+Date.now());await p.waitForTimeout(9000);
+            const r=await p.evaluate(()=>{const c=document.querySelector('.clock'),s=document.querySelector('.pv-bg-sea'),R=e=>e?e.getBoundingClientRect():null;const t=R(c.querySelector('.t')),d=R(c.querySelector('.d')),l=R(c.querySelector('.l'));return {css:[...document.querySelectorAll('link[rel=stylesheet]')].map(x=>x.href).filter(x=>/theme/.test(x)),fs:getComputedStyle(c.querySelector('.t')).fontSize,right:Math.round(Math.max(t.right,d.right,l.right)),sea:s?Math.round(s.getBoundingClientRect().left):null,bear:!!c.querySelector('.pv-bear')}});
+            console.log('LIVE',w,h,z,m,JSON.stringify(r),r.sea!=null&&!m?(r.right<r.sea?'OK':'越界'):'');
+            await p.screenshot({path:'../out/'+w+'x'+h+'_'+z+(m?'_m':'')+'.png',clip:{x:0,y:0,width:Math.round(w/z),height:m?260:Math.round(160)}});
+            await ctx.close()}
+          await b.close();
+          JS
+          node r.mjs
+          cd ../out && pip install -q pillow && python3 -c "
+          import glob,base64,io
+          from PIL import Image
+          for f in sorted(glob.glob('*.png')):
+            im=Image.open(f).convert('RGB');b=io.BytesIO();im.save(b,'JPEG',quality=75)
+            e=base64.b64encode(b.getvalue()).decode()
+            for i in range(0,len(e),4000):print('B64',f,e[i:i+4000])
+          "
