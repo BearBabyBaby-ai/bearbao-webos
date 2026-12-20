@@ -348,8 +348,8 @@ final class WidgetData {
                 }
                 return new JSONObject();
             });
-            ready.submit(() -> new JSONObject().put("fc", new JSONObject(get(String.format(Locale.ROOT, "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&timezone=Asia%%2FTaipei&wind_speed_unit=ms&forecast_days=1"
-                + "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant", a[0], a[1])))));
+            ready.submit(() -> new JSONObject().put("fc", new JSONObject(get(String.format(Locale.ROOT, "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&timezone=Asia%%2FTaipei&wind_speed_unit=ms&forecast_days=2"
+                + "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant&hourly=temperature_2m", a[0], a[1])))));
             ready.submit(() -> new JSONObject().put("ma", new JSONObject(get(String.format(Locale.ROOT, "https://marine-api.open-meteo.com/v1/marine?latitude=%.2f&longitude=%.2f&timezone=Asia%%2FTaipei&forecast_days=1&daily=wave_height_max", a[2], a[3])))));
             long until = android.os.SystemClock.elapsedRealtime() + 8000;
             for (int n = 0; n < 4; n++) {

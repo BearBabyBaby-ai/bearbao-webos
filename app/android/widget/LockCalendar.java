@@ -64,6 +64,8 @@ final class LockCalendar {
             public void run() {
                 try {
                     boolean changed = BgSync.run(app);
+                    /* 鎖屏天氣：每 3 小時氣溫與今日風浪，沒抓過或過期就抓一次（只放記憶體） */
+                    if (enabled(app)) { try { if (WidgetData.needFetch(app)) WidgetData.fetchWeather(app); } catch (Throwable ignored) {} }
                     if (WidgetData.memCal != null) refresh(app, false);
                     if (changed) ReminderWidget.render(app);
                 } catch (Throwable ignored) {}
@@ -135,7 +137,7 @@ final class LockCalendar {
         SharedPreferences p = WidgetData.prefs(c);
         int[] wh = screenSize(c);
         int[] ym = shownMonth();
-        String sig = "cal-v6|" + TextUtils.join(",", nextTide()) + "|" + String.valueOf(WidgetData.memWx).hashCode() + "|" + WidgetData.dateKey(WidgetData.today()) + "|" + ym[0] + ym[1] + "|" + wh[0] + "x" + wh[1] + "|" + bgFile(c).lastModified()
+        String sig = "cal-v7|" + (Calendar.getInstance(WidgetData.TPE).get(Calendar.HOUR_OF_DAY) / 3) + "|" + TextUtils.join(",", nextTide()) + "|" + String.valueOf(WidgetData.memWx).hashCode() + "|" + WidgetData.dateKey(WidgetData.today()) + "|" + ym[0] + ym[1] + "|" + wh[0] + "x" + wh[1] + "|" + bgFile(c).lastModified()
             + "|" + String.valueOf(WidgetData.memCal).hashCode() + "|" + String.valueOf(WidgetData.memTide).hashCode();
         schedule(c);
         if (!force && sig.equals(p.getString("xb.lockSig", ""))) return true;
@@ -291,6 +293,17 @@ final class LockCalendar {
             cv.drawRoundRect(new RectF(x + sz * (0.26f + k * 0.34f), y + sz * (0.52f + r * 0.2f), x + sz * (0.40f + k * 0.34f), y + sz * (0.62f + r * 0.2f)), 2 * s, 2 * s, f);
     }
 
+    /** 逐時氣溫（Open-Meteo，與天氣同一份資料，只在記憶體） */
+    static java.util.Map<String, Double> hourlyTemps() {
+        java.util.Map<String, Double> m = new java.util.HashMap<>();
+        try {
+            JSONObject hr = new JSONObject(WidgetData.memWx).getJSONObject("fc").getJSONObject("hourly");
+            JSONArray t = hr.getJSONArray("time"), v = hr.getJSONArray("temperature_2m");
+            for (int i = 0; i < t.length() && i < v.length(); i++) if (!v.isNull(i)) m.put(t.getString(i), v.getDouble(i));
+        } catch (Exception ignored) {}
+        return m;
+    }
+
     /** 格內一行字：縮字放得下就整行，放不下截斷加… */
     private static void drawCellLine(Canvas cv, String str, float cx, float y, float maxW, float size, int color, float s) {
         TextPaint t = text(size, color, false);
@@ -351,16 +364,31 @@ final class LockCalendar {
         cv.drawCircle(78 * s, wt + 62 * s, 15 * s, cl);
         cv.drawText("天氣", 136 * s, wt + 90 * s, text(44 * s, INK, true));
         TextPaint rt = text(26 * s, MID, false); rt.setTextAlign(Paint.Align.RIGHT);
-        cv.drawText("每 3 小時 ・ 示意", R - 52 * s, wt + 84 * s, rt);
-        String[] hrs = {"00", "03", "06", "09", "12", "15", "18", "21"};
+        cv.drawText("每 3 小時", R - 52 * s, wt + 84 * s, rt);
+        /* 今天 00、03…21 時氣溫（同一地區、同一天的預報才用） */
+        String[] temps = new String[8];
+        try {
+            if (WidgetData.weather(c) != null) {
+                JSONArray ht = new JSONObject(WidgetData.memWx).getJSONObject("fc").getJSONObject("hourly").getJSONArray("temperature_2m");
+                for (int i = 0; i < 8; i++) if (ht.length() > i * 3 && !ht.isNull(i * 3)) temps[i] = Math.round(ht.getDouble(i * 3)) + "°C";
+            }
+        } catch (Exception ignored) {}
+        /* 從現在所在的 3 小時時段開始，往後 8 格（跨午夜接明天） */
+        Calendar slot = Calendar.getInstance(WidgetData.TPE);
+        slot.set(Calendar.HOUR_OF_DAY, slot.get(Calendar.HOUR_OF_DAY) / 3 * 3);
+        slot.set(Calendar.MINUTE, 0); slot.set(Calendar.SECOND, 0); slot.set(Calendar.MILLISECOND, 0);
+        java.util.Map<String, Double> hourly = hourlyTemps();
         float colW = (R - L - 40 * s) / 8f;
         for (int i = 0; i < 8; i++) {
             float cx = L + 20 * s + colW * (i + 0.5f);
+            String key = String.format(Locale.ROOT, "%04d-%02d-%02dT%02d:00", slot.get(Calendar.YEAR), slot.get(Calendar.MONTH) + 1, slot.get(Calendar.DAY_OF_MONTH), slot.get(Calendar.HOUR_OF_DAY));
             TextPaint a = text(31 * s, INK, true); a.setTextAlign(Paint.Align.CENTER);
-            cv.drawText(hrs[i] + ":00", cx, wt + 162 * s, a);
-            TextPaint b = text(29 * s, SOFT, false); b.setTextAlign(Paint.Align.CENTER);
-            cv.drawText("— °C", cx, wt + 224 * s, b);
+            cv.drawText(String.format(Locale.ROOT, "%02d:00", slot.get(Calendar.HOUR_OF_DAY)), cx, wt + 162 * s, a);
+            Double tv = hourly.get(key);
+            TextPaint b = text(29 * s, tv == null ? SOFT : MID, false); b.setTextAlign(Paint.Align.CENTER);
+            cv.drawText(tv == null ? "— °C" : Math.round(tv) + "°C", cx, wt + 224 * s, b);
             if (i < 7) cv.drawRect(L + 20 * s + colW * (i + 1) - 1, wt + 128 * s, L + 20 * s + colW * (i + 1) + 1, wt + 238 * s, fill(LINE));
+            slot.add(Calendar.HOUR_OF_DAY, 3);
         }
         cv.drawRect(68 * s, wt + 259 * s, w - 68 * s, wt + 261 * s, fill(LINE));
         WidgetData.Weather wx = WidgetData.weather(c);
@@ -403,18 +431,19 @@ final class LockCalendar {
         calIcon(cv, nl + 47 * s, mt + 48 * s, 40 * s, s);
         cv.drawText("最新消息", nl + 127 * s, mt + 92 * s, text(44 * s, INK, true));
         if (!ups.isEmpty()) {
-            cv.drawCircle(R - 70 * s, mt + 77 * s, 32 * s, fill(ORG));
-            TextPaint nb = text(35 * s, Color.WHITE, false); nb.setTextAlign(Paint.Align.CENTER);
-            cv.drawText(String.valueOf(ups.size()), R - 70 * s, mt + 89 * s, nb);
+            /* 最新消息：標題右邊放日期標籤（紅字），下一行放事項；不顯示筆數 */
             JSONObject f = ups.get(0);
             long diff = dayOf(f.optString("d")) - today;
             String rel = diff == 0 ? "今天 " : diff == 1 ? "明天 " : diff == 2 ? "後天 " : "";
             String tag = rel + md(f.optString("d")) + (f.optString("tm").isEmpty() ? "" : " " + f.optString("tm"));
-            TextPaint tg = text(31 * s, TAGFG, true);
+            float tx0 = nl + 127 * s + text(44 * s, INK, true).measureText("最新消息") + 22 * s;
+            float tsz = 31 * s;
+            TextPaint tg = text(tsz, TAGFG, true);
+            while (tsz > 18 * s && tg.measureText(tag) + 32 * s > R - 30 * s - tx0) { tsz -= 0.5f * s; tg.setTextSize(tsz); }
             float tw = tg.measureText(tag) + 32 * s;
-            cv.drawRoundRect(new RectF(nl + 43 * s, mt + 133 * s, nl + 43 * s + tw, mt + 185 * s), 14 * s, 14 * s, fill(TAGBG));
-            cv.drawText(tag, nl + 59 * s, mt + 170 * s, tg);
-            fitText(cv, clean(f.optString("n")), nl + 43 * s, mt + 241 * s, 46 * s, R - nl - 80 * s, INK, true, Paint.Align.LEFT);
+            cv.drawRoundRect(new RectF(tx0, mt + 50 * s, tx0 + tw, mt + 102 * s), 14 * s, 14 * s, fill(TAGBG));
+            cv.drawText(tag, tx0 + 16 * s, mt + 87 * s, tg);
+            fitText(cv, clean(f.optString("n")), nl + 43 * s, mt + 205 * s, 46 * s, R - nl - 80 * s, INK, true, Paint.Align.LEFT);
         } else {
             cv.drawText(cal == null || list == null ? "正在讀取…" : "近期沒有提醒或活動", nl + 43 * s, mt + 200 * s, text(34 * s, MID, false));
         }
