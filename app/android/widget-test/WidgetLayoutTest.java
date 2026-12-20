@@ -3,6 +3,9 @@ package com.bearbaby.webos;
 import android.content.Context;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import java.io.File;
+import java.io.FileOutputStream;
 import android.graphics.Rect;
 import android.view.View;
 import android.view.ViewGroup;
@@ -39,6 +42,16 @@ public class WidgetLayoutTest {
     private void ui(Runnable run) {
         InstrumentationRegistry.getInstrumentation().runOnMainSync(run);
     }
+    private void saveView(Context context, View view, String name) {
+        File dir = new File(context.getExternalFilesDir(null), "widget-tests");
+        dir.mkdirs();
+        Bitmap image = Bitmap.createBitmap(view.getWidth(), view.getHeight(), Bitmap.Config.ARGB_8888);
+        view.draw(new Canvas(image));
+        try (FileOutputStream out = new FileOutputStream(new File(dir, name + ".png"))) {
+            image.compress(Bitmap.CompressFormat.PNG, 100, out);
+        } catch (Exception e) { throw new AssertionError(e); }
+        image.recycle();
+    }
     private void assertTextFits(View root, int id) {
         TextView t = root.findViewById(id);
         assertNotNull(t.getLayout());
@@ -53,7 +66,7 @@ public class WidgetLayoutTest {
         ui(() -> {
             Context c = context(1f);
             for (int month : new int[]{2, 12, 8}) {
-                int year = month == 2 ? 2026 : 2026;
+                int year = 2026;
                 Bitmap bitmap = CalDraw.calendarBitmap(910, year, month, null, WidgetData.dayNumber(year, month, 20));
                 for (int widthDp : new int[]{226, 336, 576}) {
                     RemoteViews rv = new RemoteViews(c.getPackageName(), R.layout.widget_calendar);
@@ -61,6 +74,7 @@ public class WidgetLayoutTest {
                     ImageView image = (ImageView) rv.apply(c, new FrameLayout(c));
                     int width = px(c, widthDp);
                     layout(image, width, -1);
+                    if (month == 12 && widthDp == 336) saveView(c, image, "calendar-336dp");
                     Rect bounds = image.getDrawable().getBounds();
                     float[] values = new float[9]; image.getImageMatrix().getValues(values);
                     assertEquals("calendar must fill width", width, bounds.width() * values[0], 2f);
@@ -78,6 +92,7 @@ public class WidgetLayoutTest {
                     rv.setTextViewText(R.id.tideBody, "緩慢分海 10:17\n緩慢合海 04:20、15:47\n安全通行 10:50–14:50\n安全通行 22:50–23:59");
                     rv.setTextViewText(R.id.wxBody, "多雲時晴 16～19°C\n東北風6級以上、陣風10級、降雨機率80%\n浪高2.5～4.0公尺\n風浪偏強，請留意船班公告與海邊安全");
                     View row = rv.apply(c, new FrameLayout(c)); layout(row, px(c, width), -1);
+                    if (width == 336 && scale == 1f) saveView(c, row, "conditions-336dp");
                     for (int id : new int[]{R.id.tideBody, R.id.wxBody, R.id.wxTitle, R.id.tideDate}) assertTextFits(row, id);
                     RemoteViews reminder = new RemoteViews(c.getPackageName(), R.layout.widget_item);
                     reminder.setTextViewText(R.id.itemTitle, "重要資訊提醒：這是一筆很長的事項名稱，必須完整換行而且不能省略任何內容");
@@ -121,8 +136,10 @@ public class WidgetLayoutTest {
                 layout(root, px(c,size[0]), px(c,size[1]));
                 assertTrue("list lost its viewport", list.getHeight() > 0);
                 assertTrue("list outside widget", list.getBottom() <= root.getHeight());
+                if (size[0] == 360 && size[1] == 220) saveView(c, root, "widget-top-360x220");
                 list.setSelection(factory.getCount()-1);
                 layout(root, px(c,size[0]), px(c,size[1]));
+                if (size[0] == 360 && size[1] == 220) saveView(c, root, "widget-bottom-360x220");
                 assertEquals("conditions unreachable", factory.getCount()-1, list.getLastVisiblePosition());
             }
             factory.onDestroy(); WidgetData.memReminders = null;

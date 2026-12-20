@@ -33,11 +33,14 @@ jobs:
           target: google_apis
           arch: x86_64
           disable-animations: true
-          script: cd app/android/android && ./gradlew connectedDebugAndroidTest --no-daemon
+          script: |
+            cd app/android/android && ./gradlew connectedDebugAndroidTest --no-daemon -Pandroid.testInstrumentationRunnerArguments.class=com.bearbaby.webos.WidgetLayoutTest
+            adb pull /sdcard/Android/data/com.bearbaby.webos/files/widget-tests "$GITHUB_WORKSPACE/widget-shots"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: widget-layout-tests
           path: |
+            widget-shots/
             app/android/android/app/build/reports/androidTests/
             app/android/android/app/build/outputs/androidTest-results/

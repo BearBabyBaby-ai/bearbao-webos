@@ -34,7 +34,7 @@ public class ReminderWidget extends AppWidgetProvider {
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
         render(context);
-        if (WidgetData.needFetch(context) || WidgetData.needSync()) load(context.getApplicationContext(), goAsync());
+        if (WidgetData.needFetch(context) || (WidgetData.needSync() || WidgetData.memReminders == null)) load(context.getApplicationContext(), goAsync());
     }
 
     @Override
@@ -42,6 +42,8 @@ public class ReminderWidget extends AppWidgetProvider {
                                           int id, Bundle options) {
         // Reapply the collection when the launcher resizes or rotates a widget.
         render(context);
+        if (WidgetData.needFetch(context) || (WidgetData.needSync() || WidgetData.memReminders == null))
+            load(context.getApplicationContext(), goAsync());
     }
 
     @Override
@@ -58,7 +60,7 @@ public class ReminderWidget extends AppWidgetProvider {
         final Context app = context.getApplicationContext();
         if (ids(app).length == 0) return;
         render(app);
-        if (WidgetData.needSync() || WidgetData.needFetch(app)) load(app, null);
+        if ((WidgetData.needSync() || WidgetData.memReminders == null) || WidgetData.needFetch(app)) load(app, null);
     }
 
     /* 風浪與分海／提醒同時讀（直接讀雲端，不存手機），各自讀到就先畫上去；讀不到就排時間自動再試 */
@@ -82,7 +84,7 @@ public class ReminderWidget extends AppWidgetProvider {
                     render(app);
                     if (wx != null) { try { wx.join(8500); } catch (InterruptedException e) { Thread.currentThread().interrupt(); } }
                     WidgetData.Weather forecast = WidgetData.weather(app);
-                    boolean miss = WidgetData.memTide == null || forecast == null || !forecast.hasForecast || !forecast.hasWave;
+                    boolean miss = WidgetData.memTide == null || WidgetData.memReminders == null || forecast == null || !forecast.hasForecast || !forecast.hasWave;
                     if (miss) retry(app); else tries = 0;
                     render(app);
                 } catch (Throwable ignored) {
