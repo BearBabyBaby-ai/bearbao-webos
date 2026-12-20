@@ -117,6 +117,7 @@ function parseColor(s){
  var m=s.match(/^#([0-9a-f]{6})$/i);if(m){var n=parseInt(m[1],16);return[n>>16&255,n>>8&255,n&255,1]}
  m=s.match(/^#([0-9a-f]{3})$/i);if(m)return m[1].split('').map(function(c){return parseInt(c+c,16)}).concat([1]);
  m=s.match(/^rgba?\(([^)]+)\)$/i);if(m){var p=m[1].split(',').map(function(x){return parseFloat(x)});return[p[0],p[1],p[2],p.length>3?p[3]:1]}
+ m=s.match(/^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?\)$/i);if(m)return[+m[1]*255,+m[2]*255,+m[3]*255,m[4]!=null?+m[4]:1]
  return null;
 }
 function lum(c){return (0.2126*c[0]+0.7152*c[1]+0.0722*c[2])/255}
@@ -156,7 +157,7 @@ window.__pvScan=queue;
 /* computed style 掃描：CSS class 的深底/淺字也轉粉彩（inline 轉換涵蓋不到的部分） */
 (function(){
 'use strict';
-function parse(s){var m=String(s||'').match(/rgba?\(([^)]+)\)/);if(!m)return null;var p=m[1].split(',').map(parseFloat);return[p[0],p[1],p[2],p.length>3?p[3]:1]}
+function parse(s){s=String(s||'');var m=s.match(/color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?\)/);if(m)return[+m[1]*255,+m[2]*255,+m[3]*255,m[4]!=null?+m[4]:1];m=s.match(/rgba?\(([^)]+)\)/);if(!m)return null;var p=m[1].split(',').map(parseFloat);return[p[0],p[1],p[2],p.length>3?p[3]:1]}
 function lum(c){return(0.2126*c[0]+0.7152*c[1]+0.0722*c[2])/255}
 function css(c){return'rgb('+c.slice(0,3).map(function(x){return Math.round(x)}).join(',')+')'}
 function tint(c,f){return c.slice(0,3).map(function(x){return x+(255-x)*f})}
@@ -167,10 +168,10 @@ function scan(){
  var dv=document.getElementById('dv');if(!dv)return;
  dv.querySelectorAll('.t-new td:first-child').forEach(function(el){el.style.setProperty('background-color','#5b4632','important');el.style.setProperty('color','#fff','important')});
  dv.querySelectorAll('*').forEach(function(el){
-  if((el.closest('.hmtab')&&!el.closest('.home-pick'))||el.closest('.leaflet-container')||el.classList.contains('on')||el.classList.contains('sel')||el.classList.contains('sl')||el.tagName==='CANVAS'||el.tagName==='IMG'||el.tagName==='SVG')return;
+  if((el.closest('.hmtab')&&!el.closest('.home-pick'))||el.closest('.leaflet-container')||el.classList.contains('on')||el.classList.contains('sel')||el.classList.contains('sl')||el.matches('.rs2 i,.lkd,.gth i,.cp.gl i')||el.tagName==='CANVAS'||el.tagName==='IMG'||el.tagName==='SVG')return;
   var cs=getComputedStyle(el),bg=parse(cs.backgroundColor),col=parse(cs.color);
   /* 深底區塊（工具列/標題列等）轉粉彩；表格第一欄深底白字保留（規格） */
-  var grad=cs.backgroundImage&&cs.backgroundImage!=='none'?cs.backgroundImage.match(/rgba?\([^)]+\)/g):null;
+  var grad=cs.backgroundImage&&cs.backgroundImage!=='none'?cs.backgroundImage.match(/color\(srgb[^)]+\)|rgba?\([^)]+\)/g):null;
   if(grad&&grad.length){var gc=parse(grad[0]);if(gc&&lum(gc)<0.42&&!(el.tagName==='TD'&&colOf(el)===0)){el.style.setProperty('background-image','none','important');el.style.setProperty('background-color',css(tint(gc,0.84)),'important');if(col&&lum(col)>0.7)el.style.setProperty('color',css(deep(gc)),'important');bg=parse(getComputedStyle(el).backgroundColor);col=parse(getComputedStyle(el).color)}}
   if(bg&&bg[3]>0.05&&lum(bg)<(el.tagName==='TH'?0.62:0.42)&&!(el.tagName==='TD'&&colOf(el)===0)){
     el.style.setProperty('background-color',css(tint(bg,0.86)),'important');
@@ -187,4 +188,17 @@ function scan(){
 var t=null;function queue(){clearTimeout(t);t=setTimeout(scan,250)}
 new MutationObserver(queue).observe(document.documentElement,{childList:true,subtree:true});
 setInterval(queue,1500);queue();
+})();
+
+/* 2026/12/20 實機修正：最新消息表格手機橫向捲動容器（欄寬固定、不斷字） */
+(function(){
+'use strict';
+function wrap(){
+ document.querySelectorAll('#dv .nwpage table.tb.t-sh.t-nw').forEach(function(tb){
+  if(tb.parentNode&&tb.parentNode.classList.contains('pv-tscroll'))return;
+  var d=document.createElement('div');d.className='pv-tscroll';
+  tb.parentNode.insertBefore(d,tb);d.appendChild(tb);
+ });
+}
+wrap();setInterval(wrap,600);
 })();
