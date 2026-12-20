@@ -238,7 +238,7 @@ function fix(el){
  var v=css(out);st.setProperty('color',v,'important');el.setAttribute('data-ctr',st.getPropertyValue('color'));
 }
 function scan(){var all=document.body?document.body.getElementsByTagName('*'):[];for(var i=0;i<all.length;i++){try{fix(all[i])}catch(e){}}}
-var t=null,t2=null;function queue(){clearTimeout(t);clearTimeout(t2);t=setTimeout(scan,400);t2=setTimeout(scan,1100)}
+var t=null;function queue(){if(t)return;t=setTimeout(function(){t=null;scan();setTimeout(scan,700)},300)}
 new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var m=ms[i];if(m.type==='childList'||(m.attributeName==='class')){queue();return}}}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 document.addEventListener('DOMContentLoaded',queue);setTimeout(queue,1500);setInterval(queue,3000);
 window.__ctrFix=scan;
