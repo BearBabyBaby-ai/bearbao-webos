@@ -99,7 +99,7 @@ async function pool(L,n,fn){let i=0;const W=Array.from({length:n},async()=>{whil
   try{const L=g.kind=='fb'?await fbNews(g.url):await siteNews(g.url);
    if(isNsa&&g.kind=='fb'&&out.src.nsa){const S=out.src.nsa.items,has=t=>S.some(x=>x.t.slice(0,12)==t.slice(0,12));L.forEach(o=>{if(!has(o.t))S.push(o)});S.sort((x,y)=>x.d<y.d?1:x.d>y.d?-1:0);console.log('GOV',g.kind,nm,L.length,'併入澎管處');return}
    out.src[key]={name:nm,cat:g.cat,kind:g.kind,items:L};console.log('GOV',g.kind,nm,L.length,L[0]?L[0].d+' '+L[0].t.slice(0,30):'')}
-  catch(e){console.log('GOV讀不到',g.kind,nm,String(e).slice(0,140));if(old.src&&old.src[key])out.src[key]=old.src[key]}});
+  catch(e){console.log('GOV讀不到',g.kind,nm,String(e).slice(0,140),e.cause?(e.cause.code||'')+' '+String(e.cause.message||'').slice(0,80):'');if(old.src&&old.src[key])out.src[key]=old.src[key]}});
  const same=JSON.stringify(out.src)===JSON.stringify(old.src||{});
  out.at=same&&old.at?old.at:new Date(Date.now()+8*3600e3).toISOString().slice(0,16).replace('T',' ');
  fs.mkdirSync('news',{recursive:true});fs.writeFileSync(OUT,JSON.stringify(out))})();
