@@ -140,30 +140,6 @@ final class CalDraw {
         cv.drawText(b, cx, mid + fs2 * 0.92f, tp);
     }
 
-    /** 小工具用：指定寬高，格子高度自動撐滿（月曆填滿小工具寬度） */
-    static Bitmap calendarBitmap(int w, int h, int year, int month, JSONObject marks, long today) {
-        float s = w / 910f;
-        float pad = 12 * s, gap = 6 * s, headH = 44 * s, weekH = 44 * s;
-        GregorianCalendar g = new GregorianCalendar(TimeZone.getTimeZone("UTC"));
-        g.clear(); g.set(year, month - 1, 1);
-        int lead = g.get(Calendar.DAY_OF_WEEK) - 1;
-        int rows = (lead + g.getActualMaximum(Calendar.DAY_OF_MONTH) + 6) / 7;
-        float cellH = Math.max(56 * s, (h - pad * 2 - headH - weekH - gap * (rows - 1)) / rows);
-        int H = (int) Math.max(h, pad * 2 + headH + weekH + rows * (cellH + gap) - gap);
-        Bitmap out = Bitmap.createBitmap(w, H, Bitmap.Config.ARGB_8888);
-        Canvas cv = new Canvas(out);
-        TextPaint title = text(38 * s, col("#075985", Color.BLUE), true);
-        cv.drawText("國曆 " + year + " 年 " + month + " 月", w / 2f, pad + 34 * s, title);
-        String[] wk = {"日", "一", "二", "三", "四", "五", "六"};
-        float cellW = (w - pad * 2 - gap * 6) / 7f;
-        for (int i = 0; i < 7; i++) {
-            TextPaint t = text(25 * s, col(i == 0 || i == 6 ? "#DC2626" : "#334155", Color.BLACK), true);
-            cv.drawText(wk[i], pad + i * (cellW + gap) + cellW / 2f, pad + headH + 26 * s, t);
-        }
-        grid(cv, pad, pad + headH + weekH, w - pad * 2, cellH, gap, s, year, month, marks, today);
-        return out;
-    }
-
     /** 小工具用整張月曆圖（標題＋星期列＋格） */
     static Bitmap calendarBitmap(int w, int year, int month, JSONObject marks, long today) {
         float s = w / 910f;

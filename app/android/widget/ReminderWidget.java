@@ -32,11 +32,6 @@ public class ReminderWidget extends AppWidgetProvider {
     private static volatile int tries = 0;
 
     @Override
-    public void onAppWidgetOptionsChanged(Context context, AppWidgetManager manager, int id, android.os.Bundle options) {
-        render(context);
-    }
-
-    @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
         render(context);
         if (WidgetData.needFetch(context) || WidgetData.needSync()) load(context.getApplicationContext(), goAsync());
@@ -164,15 +159,7 @@ public class ReminderWidget extends AppWidgetProvider {
                 org.json.JSONObject cal = null;
                 try { cal = new org.json.JSONObject(WidgetData.memCal == null ? "{}" : WidgetData.memCal); } catch (Exception ignored) {}
                 java.util.Calendar nowCal = java.util.Calendar.getInstance(WidgetData.TPE);
-                /* 月曆區由版面分配（排在標題與下方分海、風浪之間，下方兩塊永遠完整），
-                   這裡只依小工具大小估月曆區的長寬比來畫，讓月曆盡量填滿寬度；估不準時也只會縮小、不會撐爆 */
-                android.os.Bundle op = manager.getAppWidgetOptions(id);
-                int wDp = op == null ? 0 : op.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);
-                int hDp = op == null ? 0 : op.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0);
-                int calWDp = Math.max(200, (wDp > 0 ? wDp : 360) - 24);
-                int calHDp = hDp > 0 ? Math.max(110, Math.round((hDp - 19 - 27 - 4 - 110) * 0.75f)) : 190;
-                int bw = 910, bh = Math.round(bw * calHDp / (float) calWDp);
-                Bitmap calBmp = CalDraw.calendarBitmap(bw, bh, nowCal.get(java.util.Calendar.YEAR),
+                Bitmap calBmp = CalDraw.calendarBitmap(910, nowCal.get(java.util.Calendar.YEAR),
                     nowCal.get(java.util.Calendar.MONTH) + 1,
                     cal == null ? null : cal.optJSONObject("marks"), WidgetData.today());
                 v.setImageViewBitmap(R.id.calImg, calBmp);
