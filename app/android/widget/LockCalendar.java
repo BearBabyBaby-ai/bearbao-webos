@@ -323,6 +323,9 @@ final class LockCalendar {
         Paint bgp = new Paint();
         bgp.setShader(new android.graphics.LinearGradient(0, 0, w, h, new int[]{0xFFFDF8F1, 0xFFFCF4EA, 0xFFFCE9D6}, new float[]{0f, 0.6f, 1f}, android.graphics.Shader.TileMode.CLAMP));
         cv.drawRect(0, 0, w, h, bgp);
+        /* OPPO 鎖屏會把桌布放大約 1.1 倍並裁掉四邊：內容整體縮到 1/1.1 置中，放大後剛好完整 */
+        cv.save();
+        cv.scale(1f / 1.1f, 1f / 1.1f, w / 2f, h / 2f);
 
         float s = w / 1152f;
         float L = 25 * s, R = w - 24 * s;
@@ -520,6 +523,7 @@ final class LockCalendar {
         } else {
             cv.drawText(cal == null || list == null ? "正在讀取…" : "近期沒有提醒或活動", 102 * s, fy, text(30 * s, MID, false));
         }
+        cv.restore();
         return out;
     }
 }
