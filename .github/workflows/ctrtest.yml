@@ -1,0 +1,89 @@
+name: 對比度徹查
+on:
+  push:
+    branches: [ctr]
+    paths: ['.github/workflows/ctrtest.yml']
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 安裝瀏覽器
+        run: |
+          mkdir t && cd t && npm init -y >/dev/null && npm i playwright@1.49.1 >/dev/null && npx playwright install --with-deps chromium >/dev/null
+      - name: 量測
+        env:
+          FIXOFF: ${{ vars.FIXOFF }}
+        run: |
+          mkdir out
+          python3 -c "
+          s=open('index.html',encoding='utf-8').read();a='function finOpen(){';assert s.count(a)==1
+          s=s.replace(a,'window.__fin=function(F,t){FIN=F;FS.tab=t;if(!MODS.fin||!MODS.fin.el.isConnected){for(var i=0;i<SYS.length;i++)if(SYS[i][0]==\\'收支\\'){openSys(i);break}}FIN=F;FS.tab=t;finRender(MODS.fin.el);return 1};'+a)
+          open('t.html','w',encoding='utf-8').write(s)"
+          (python3 -m http.server 8765 >/dev/null 2>&1 &) ; sleep 2
+          cd t && cat > r.mjs <<'JS'
+          import {chromium} from 'playwright';
+          import fs from 'fs';
+          const AUD=fs.readFileSync('../.github/test/audit.js','utf8');
+          const FAKE={ledger:[{ID:'L1',日期:'2026/12/16',收支:'支出',類別:'其他',項目:'轉現金',金額:'5015',付款方式:'',備註:'手續費15'},{ID:'L3',日期:'2026/12/15',收支:'支出',類別:'餐飲日用',項目:'午餐',金額:'130',付款方式:'現金'},{ID:'L4',日期:'2026/12/05',收支:'收入',類別:'薪資',項目:'薪資',金額:'15000',付款方式:'轉帳'}],
+            invoices:[{期別:'115/09-10',發票號碼:'AB12345678',購買日期:'2026/10/03',資料來源:'全聯',金額:'320',兌獎狀態:'未中獎',類別:'餐飲日用'},{期別:'115/07-08',發票號碼:'CD22345678',購買日期:'2026/08/12',資料來源:'7-11',金額:'85',兌獎狀態:'中獎',中獎獎別:'六獎',中獎金額:'200',類別:'餐飲日用'},{期別:'115/05-06',發票號碼:'EF32345678',購買日期:'2026/05/20',資料來源:'中油',金額:'500',兌獎狀態:'已入帳',類別:'交通'},{期別:'114/05-06',發票號碼:'GH42345678',購買日期:'2025/06/02',資料來源:'全家',金額:'60',兌獎狀態:'未中獎',類別:'餐飲日用'}],winning:[],
+            fuel:[{日期:'2026/12/10',車輛:'機車',里程數:'12000',行駛里程:'150',油品:'95',公升:'4',金額:'120',油耗:'37.5'},{日期:'2026/12/01',車輛:'汽車',里程數:'52000',行駛里程:'300',油品:'95',公升:'20',金額:'600',油耗:'15'}],
+            oil:[{生效日期:'2026/12/15',"92無鉛":'27.6','95無鉛':'29.1','98無鉛':'31.1','超級柴油':'25.9'}],time:'測試'};
+          const T=Date.now()/1000|0;
+          const LS=(sc)=>({ok:true,id:'r',root:'r',scope:sc,path:[{id:'r',name:sc=='gemini'?'2026 gemini':'WebOS'}],complete:true,
+            dirs:['圖資上傳','景點','美食','節慶活動紀錄'].map((n,i)=>({id:'d'+i,name:n,dir:true,time:T-i*3600})),
+            files:['熊熊日曆.png','2026奎壁山分海.pdf','熊熊日曆大圖.jpg','行程表.xlsx','報價說明.docx','元宵路線.png'].map((n,i)=>({id:'f'+i,name:n,size:120000*(i+1),time:T-i*7200,mime:n.endsWith('png')?'image/png':n.endsWith('jpg')?'image/jpeg':n.endsWith('pdf')?'application/pdf':'application/octet-stream'}))});
+          const VIEWS=[['首頁',null],['天氣','q'],['航班','q'],['分海','q'],['潮汐','q'],['美食','q'],['景點','q'],['廟宇','q'],['店家','q'],['公務單位','q'],['布袋港','q'],['節日','q'],['重要資訊','q'],['最新消息','q'],['搶票','q'],['船班','q'],['油價','q'],['能做什麼','q'],['輸入紀錄','q'],['最近新增','q'],['雲端','q'],['相簿','q'],['這週','q'],['布袋港船票','q'],['地圖','i'],['進行報價','i'],['元宵路線','i'],['電影取景','i'],['收支總覽','f:ov'],['收支發票','f:inv'],['收支明細','f:led'],['油耗','f:fuel'],['日12/20','d:2026/12/20'],['日12/22','d:2026/12/22'],['日12/25','d:2026/12/25'],['日12/28','d:2026/12/28'],['日01/01','d:2027/01/01'],['日01/03','d:2027/01/03']];
+          const b=await chromium.launch();
+          let tot=0;
+          for(const [w,m] of [[1440,''],[500,'?m=1']]){
+            const ctx=await b.newContext({viewport:{width:w,height:900},timezoneId:'Asia/Taipei'});
+            await ctx.addInitScript(()=>{try{localStorage.setItem('wb.pw','testpw')}catch(e){}});
+            await ctx.addInitScript(AUD);
+            await ctx.route(/theme\.(css|js)(\?|$)/,async r=>{const css=r.request().url().includes('.css');r.fulfill({status:200,contentType:css?'text/css':'application/javascript',body:fs.readFileSync(css?'../theme.css':'../theme.js','utf8')})});
+            await ctx.route(/script\.google\.com/,async r=>{const u=r.request().url();if(u.includes('AKfycbxIX'))return r.continue();
+              if(u.includes('AKfycbxSqv')){let o={};try{o=JSON.parse(r.request().postData()||'{}')}catch(e){}
+                const body=o.op=='ls'||o.op=='readls'?LS(o.scope||'webos'):{ok:true,t:{}};return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(body)})}
+              return r.abort()});
+            const p=await ctx.newPage();
+            p.on('pageerror',e=>console.log('PAGEERR',w,e.message));
+            const load=async()=>{await p.goto('http://localhost:8765/t.html'+m);await p.waitForTimeout(9000)};
+            await load();
+            for(const [n,k] of VIEWS){
+              try{
+                if(k&&k!='q'){await load()}
+                if(k=='q'){await p.fill('#q',n);await p.press('#q','Enter');await p.waitForTimeout(n=='進行報價'?9000:4500)}
+                else if(k=='i'){await p.locator('.item',{hasText:n}).first().click();await p.waitForTimeout(n=='進行報價'?12000:6000)}
+                else if(k&&k.startsWith('f:')){await p.evaluate(([F,t])=>__fin(F,t),[FAKE,k.slice(2)]);await p.waitForTimeout(1800)}
+                else if(k&&k.startsWith('d:')){const dk=k.slice(2);await p.evaluate(dk=>{const [y,mo,d]=dk.split('/').map(Number);const cs=document.getElementById('cs');for(let i=0;i<3;i++){const cells=[...document.querySelectorAll('#cg>div')];const hit=cells.find(c=>{const t=c.querySelector('.cd');return t&&+t.textContent==d&&((mo==12)!=c.classList.contains('o'))});if(hit){hit.click();return}document.getElementById('cn').click()}},dk);await p.waitForTimeout(1500);
+                  const nn=await p.locator('#dl .di').count();console.log('DI',w,n,nn);
+                  for(let j=0;j<nn;j++){try{await p.locator('#dl .di').nth(j).click({force:true});await p.waitForTimeout(1800);const a=await p.evaluate(()=>__ctrAudit(3));tot+=a.bad;console.log('AUDIT',w,n+'#'+j,JSON.stringify(a));if(a.bad)await p.screenshot({path:'../out/'+w+'_'+n.replace(/\//g,'-')+'_'+j+'.png'});if(w<800){await p.goBack().catch(()=>{});await p.waitForTimeout(800)}}catch(e){console.log('DIERR',e.message.slice(0,100))}}
+                  continue}
+                await p.waitForTimeout(1500);
+                const a=await p.evaluate(()=>__ctrAudit(3));tot+=a.bad;
+                console.log('AUDIT',w,n,JSON.stringify(a));
+                if(a.bad||n=='收支發票')await p.screenshot({path:'../out/'+w+'_'+n.replace(/\//g,'-')+'.png'});
+              }catch(e){console.log('ERR',w,n,e.message.slice(0,200))}
+            }
+            await ctx.close();
+          }
+          console.log('TOTAL',tot);
+          await b.close();
+          JS
+          node r.mjs
+      - name: 印出截圖
+        run: |
+          cd out
+          pip install -q pillow
+          python3 -c "
+          import glob,base64,io
+          from PIL import Image
+          for f in sorted(glob.glob('*.png'))[:40]:
+            im=Image.open(f).convert('RGB')
+            im.thumbnail((1200,1600));b=io.BytesIO();im.save(b,'JPEG',quality=70)
+            e=base64.b64encode(b.getvalue()).decode()
+            for i in range(0,len(e),4000):print('B64',f,e[i:i+4000])
+          "

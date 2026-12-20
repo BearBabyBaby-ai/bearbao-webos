@@ -3527,7 +3527,7 @@ function finOv(){var k=now().key,m=k.slice(0,7),led=fLed(),inM=led.filter(functi
 function stTag(s){var st=s['兌獎狀態']||'未開獎',c={'中獎':'#fa5252','已入帳':'#1fbf98','未中獎':'#6b7a99','逾期':'#c7891f'}[st]||'#f0b429';return'<span class="tgx" style="background:'+c+'">'+(st==='中獎'?esc(s['中獎獎別'])+' '+money(s['中獎金額']):esc(st))+'</span>'}
 function finInv(){var all=fInv(),pers=[];all.forEach(function(s){if(s['期別']&&pers.indexOf(s['期別'])<0)pers.push(s['期別'])});pers.sort().reverse();if(FS.per&&pers.indexOf(FS.per)<0)FS.per='';
  var L=all.filter(function(s){var st=s['兌獎狀態']||'未開獎';return(!FS.per||s['期別']===FS.per)&&(!FS.invF||(FS.invF==='win'?(st==='中獎'||st==='已入帳'):(st==='未開獎'||st==='待更新號碼')))});
- var h='<div class="frow"><div class="chips">'+[['','全部期別']].concat(pers.map(function(p){return[p,periodLabel(p)]})).map(function(x){return'<span class="cp'+(FS.per===x[0]?' on':'')+'" data-per="'+esc(x[0])+'">'+esc(x[1])+'</span>'}).join('')+'</div></div>';
+ var h='<div class="frow"><select class="fpersel" data-persel aria-label="期別">'+[['','全部期別']].concat(pers.map(function(p){return[p,periodLabel(p)]})).map(function(x){return'<option value="'+esc(x[0])+'"'+(FS.per===x[0]?' selected':'')+'>'+esc(x[1])+'</option>'}).join('')+'</select></div>';
  h+='<div class="frow"><div class="chips">'+[['','全部'],['win','中獎'],['wait','未開獎']].map(function(x){return'<span class="cp'+(FS.invF===x[0]?' on':'')+'" data-invf="'+x[0]+'">'+x[1]+'</span>'}).join('')+'</div><span class="fsum">'+L.length+' 張・$'+money(L.reduce(function(s,x){return s+numOf(x['金額'])},0))+'</span></div>';
  return h+(L.length?L.map(function(s){return'<div class="li" style="--c:'+(s['兌獎狀態']==='中獎'?'#fa5252':catLite(s['類別']))+'"><div class="lm"><b class="tipx">'+esc(s['資料來源']||'未知店家')+'・'+esc(s['發票號碼'])+'</b><small>'+esc(normDate(s['購買日期']))+'・'+esc(periodLabel(s['期別']))+'</small><div><span class="tgx" style="background:#57534c">'+esc(s['類別']||'其他')+'</span>'+stTag(s)+'</div></div><div class="la xo">$'+money(s['金額'])+'</div></div>'}).join(''):'<div class="none">沒有發票</div>')}
 function finLed(){var m=FS.m||now().key.slice(0,7),all=fLed().filter(function(l){return mKey(l['日期'])===m}),L=all.filter(function(l){return!FS.type||l['收支']===FS.type});
@@ -3560,6 +3560,7 @@ function finLoad(){var el=MODS.fin.el,b=el.querySelector('.mbody');
  if(FIN)finRender(el);else b.innerHTML='<div class="none load">讀取中</div>';
  finCall('bootstrap',{}).then(function(d){FIN=d;finRender(el)}).catch(function(e){if(!FIN)b.innerHTML='<div class="none">'+esc(errText(e,'讀取失敗，請稍後再試'))+'</div>';if(!CONN.pw){PEND={pw:1,run:finLoad};pwMode(true)}})}
 function finOpen(){mount('fin',function(el){el.innerHTML='<div class="mbar"></div><div class="mbody sc"></div>';
+ el.addEventListener('change',function(e){var t=e.target;if(t&&t.matches&&t.matches('[data-persel]')){FS.per=t.value;finRender(el)}});
  el.addEventListener('click',function(e){var t=e.target.closest('[data-tab],[data-per],[data-invf],[data-lt],[data-mv],[data-day],[data-car],[data-lmod],[data-ledit]');if(!t)return;var d=t.dataset;
   if(d.lmod!=null){FS.edit=!FS.edit;finRender(el);return}
   if(d.ledit!=null){var l0=LEDROWS[+d.ledit];if(l0){LEDMOD=l0;remInput(normDate(l0['日期']).slice(5)+(l0['項目']||l0['類別'])+numOf(l0['金額']))}return}
