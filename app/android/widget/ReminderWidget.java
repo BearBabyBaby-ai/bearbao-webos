@@ -32,6 +32,11 @@ public class ReminderWidget extends AppWidgetProvider {
     private static volatile int tries = 0;
 
     @Override
+    public void onAppWidgetOptionsChanged(Context context, AppWidgetManager manager, int id, android.os.Bundle options) {
+        render(context);
+    }
+
+    @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
         render(context);
         if (WidgetData.needFetch(context) || WidgetData.needSync()) load(context.getApplicationContext(), goAsync());
@@ -159,7 +164,17 @@ public class ReminderWidget extends AppWidgetProvider {
                 org.json.JSONObject cal = null;
                 try { cal = new org.json.JSONObject(WidgetData.memCal == null ? "{}" : WidgetData.memCal); } catch (Exception ignored) {}
                 java.util.Calendar nowCal = java.util.Calendar.getInstance(WidgetData.TPE);
-                Bitmap calBmp = CalDraw.calendarBitmap(910, nowCal.get(java.util.Calendar.YEAR),
+                /* 依小工具實際大小算月曆高度：月曆填滿寬度，下方分海、風浪永遠完整顯示（不被切掉） */
+                android.os.Bundle op = manager.getAppWidgetOptions(id);
+                int wDp = op == null ? 0 : op.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);
+                int hDp = op == null ? 0 : op.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0);
+                int calWDp = Math.max(200, (wDp > 0 ? wDp : 360) - 24);
+                int calHDp = 190;
+                if (hDp > 0) calHDp = Math.max(120, hDp - 19 - 27 - 4 - 8 - 110);
+                if (Build.VERSION.SDK_INT >= 31) v.setViewLayoutHeight(R.id.calImg, calHDp, android.util.TypedValue.COMPLEX_UNIT_DIP);
+                else calHDp = 190;
+                int bw = 910, bh = Math.round(bw * calHDp / (float) calWDp);
+                Bitmap calBmp = CalDraw.calendarBitmap(bw, bh, nowCal.get(java.util.Calendar.YEAR),
                     nowCal.get(java.util.Calendar.MONTH) + 1,
                     cal == null ? null : cal.optJSONObject("marks"), WidgetData.today());
                 v.setImageViewBitmap(R.id.calImg, calBmp);
