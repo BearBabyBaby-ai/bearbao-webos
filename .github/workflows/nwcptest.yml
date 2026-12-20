@@ -1,0 +1,59 @@
+name: 最新消息區塊按鈕測試
+on:
+  push:
+    branches: [cp3]
+    paths: ['.github/workflows/nwcptest.yml']
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 安裝瀏覽器
+        run: |
+          mkdir t && cd t && npm init -y >/dev/null && npm i playwright@1.49.1 >/dev/null && npx playwright install --with-deps chromium >/dev/null
+      - name: 測試
+        run: |
+          mkdir out
+          (python3 -m http.server 8765 >/dev/null 2>&1 &) ; sleep 2
+          cd t && cat > r.mjs <<'JS'
+          import {chromium} from 'playwright';
+          import fs from 'fs';
+          const NJ=fs.readFileSync('../news/latest.json','utf8');
+          const b=await chromium.launch();
+          for(const [w,m] of [[1440,''],[500,'?m=1']]){
+            const ctx=await b.newContext({viewport:{width:w,height:900},timezoneId:'Asia/Taipei'});
+            await ctx.route(/news\/latest\.json/,r=>r.fulfill({status:200,contentType:'application/json',body:NJ}));
+            await ctx.route(/theme\.(css|js)/,async r=>{const f=r.request().url().includes('.css')?'../theme.css':'../theme.js';r.fulfill({status:200,contentType:f.endsWith('css')?'text/css':'application/javascript',body:fs.readFileSync(f,'utf8')})});
+            await ctx.route(/script\.google\.com/,async r=>{const u=r.request().url();if(u.includes('AKfycbxIX'))return r.continue();return r.fulfill({status:200,contentType:'application/json',body:'{"ok":true,"t":{}}'})});
+            const p=await ctx.newPage();
+            p.on('pageerror',e=>console.log('PAGEERR',w,e.message));
+            await p.goto('http://localhost:8765/index.html'+m);await p.waitForTimeout(9000);
+            await p.fill('#q','最新消息');await p.press('#q','Enter');await p.waitForTimeout(8000);
+            const info=await p.evaluate(()=>{const S=[...document.querySelectorAll('#dv .nwsec')];return {n:S.length,whole:document.querySelectorAll('#dv .res > .cpr').length,secs:S.map((s,i)=>{const h=s.querySelector('h3').textContent;let pub='',say='',img=0;try{pub=nwSecRun(s,'pub')}catch(e){pub='ERR '+e.message}try{say=nwSecRun(s,'say')}catch(e){say='ERR '+e.message}try{const c=nwSecRun(s,'img');img=c?c.width+'x'+c.height:0;if(c)window['__img'+i]=c.toDataURL('image/png')}catch(e){img='ERR '+e.message}return {h,btn:s.querySelectorAll('.nwcpr button').length,img,pub:String(pub).slice(0,300),say:String(say).slice(0,200)}})}});
+            console.log('INFO',w,JSON.stringify(info));
+            for(let i=0;i<info.n;i++){const d=await p.evaluate(i=>window['__img'+i]||'',i);if(d)fs.writeFileSync('../out/img'+i+'_'+w+'.png',Buffer.from(d.split(',')[1],'base64'))}
+            /* 勾選測試：船公司區塊只勾第一列 */
+            const sel=await p.evaluate(()=>{const s=[...document.querySelectorAll('#dv .nwsec')].find(x=>/船公司/.test(x.querySelector('h3').textContent));if(!s)return 'no';const res=s.closest('.res');MX.on=1;MX.res=res;mxMark(res,1);const R=mxRows(s);R.forEach(r=>r.classList.remove('mxsel'));if(R[0])R[0].classList.add('mxsel');let pub=nwSecRun(s,'pub');MX.on=0;return String(pub).slice(0,300)});
+            console.log('SEL',w,JSON.stringify(sel));
+            const t=p.locator('#dv .nwsec').nth(2);if(await t.count())await t.screenshot({path:'../out/sec_'+w+'.png'});
+            await ctx.close();
+          }
+          await b.close();
+          JS
+          node r.mjs
+      - name: 印出截圖
+        run: |
+          cd out
+          pip install -q pillow
+          python3 -c "
+          import glob,base64,io
+          from PIL import Image
+          for f in sorted(glob.glob('*.png')):
+            im=Image.open(f).convert('RGB')
+            im.thumbnail((1400,4000));b=io.BytesIO();im.save(b,'JPEG',quality=78)
+            e=base64.b64encode(b.getvalue()).decode()
+            for i in range(0,len(e),4000):print('B64',f,e[i:i+4000])
+          "
