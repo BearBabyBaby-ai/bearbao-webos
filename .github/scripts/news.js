@@ -92,6 +92,14 @@ async function pool(L,n,fn){let i=0;const W=Array.from({length:n},async()=>{whil
  const SRC=[['nsa','澎管處最新消息',nsaNews],['nsab','澎管處首頁輪播',nsaBanner],['pipe','道路公告',pipe],['mwd','麥味登',mwd],['map','我的地圖新店家',mymap]];
  const out={src:{}};
  for(const [id,name,fn] of SRC){try{const L=await fn();out.src[id]={name:name,items:L};console.log(name,L.length,L[0]?L[0].d+' '+L[0].t:'')}catch(e){console.log(name,'讀不到',String(e));if(old.src&&old.src[id])out.src[id]=old.src[id]}}
+ /* 公務單位：澎管處官網已由上面兩個來源處理（含遊客中心頁），澎管處 FB 併入「澎管處最新消息」 */
+ let G=[];try{G=await govList();console.log('公務單位網址',G.length)}catch(e){console.log('公務單位清單讀不到',String(e))}
+ await pool(G,6,async(g)=>{const nm=g.names.join('、'),isNsa=/penghu-nsa\.gov\.tw/.test(g.url),key=(g.kind=='fb'?'fb:':'web:')+g.url.replace(/^https?:\/\//,'').replace(/\/$/,'');
+  if(isNsa&&g.kind=='web')return;
+  try{const L=g.kind=='fb'?await fbNews(g.url):await siteNews(g.url);
+   if(isNsa&&g.kind=='fb'&&out.src.nsa){const S=out.src.nsa.items,has=t=>S.some(x=>x.t.slice(0,12)==t.slice(0,12));L.forEach(o=>{if(!has(o.t))S.push(o)});S.sort((x,y)=>x.d<y.d?1:x.d>y.d?-1:0);console.log('GOV',g.kind,nm,L.length,'併入澎管處');return}
+   out.src[key]={name:nm,cat:g.cat,kind:g.kind,items:L};console.log('GOV',g.kind,nm,L.length,L[0]?L[0].d+' '+L[0].t.slice(0,30):'')}
+  catch(e){console.log('GOV讀不到',g.kind,nm,String(e).slice(0,140));if(old.src&&old.src[key])out.src[key]=old.src[key]}});
  const same=JSON.stringify(out.src)===JSON.stringify(old.src||{});
  out.at=same&&old.at?old.at:new Date(Date.now()+8*3600e3).toISOString().slice(0,16).replace('T',' ');
  fs.mkdirSync('news',{recursive:true});fs.writeFileSync(OUT,JSON.stringify(out))})();
