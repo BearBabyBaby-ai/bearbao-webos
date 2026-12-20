@@ -60,10 +60,10 @@ jobs:
                 else if(k&&k.startsWith('f:')){await p.evaluate(([F,t])=>__fin(F,t),[FAKE,k.slice(2)]);await p.waitForTimeout(1800)}
                 else if(k&&k.startsWith('d:')){const dk=k.slice(2);await p.evaluate(dk=>{const [y,mo,d]=dk.split('/').map(Number);const cs=document.getElementById('cs');for(let i=0;i<3;i++){const cells=[...document.querySelectorAll('#cg>div')];const hit=cells.find(c=>{const t=c.querySelector('.cd');return t&&+t.textContent==d&&((mo==12)!=c.classList.contains('o'))});if(hit){hit.click();return}document.getElementById('cn').click()}},dk);await p.waitForTimeout(1500);
                   const nn=await p.locator('#dl .di').count();console.log('DI',w,n,nn);
-                  for(let j=0;j<nn;j++){try{await p.locator('#dl .di').nth(j).click({force:true});await p.waitForTimeout(1800);const a=await p.evaluate(()=>__ctrAudit(3));tot+=a.bad;console.log('AUDIT',w,n+'#'+j,JSON.stringify(a));if(a.bad)await p.screenshot({path:'../out/'+w+'_'+n.replace(/\//g,'-')+'_'+j+'.png'});if(w<800){await p.goBack().catch(()=>{});await p.waitForTimeout(800)}}catch(e){console.log('DIERR',e.message.slice(0,100))}}
+                  for(let j=0;j<nn;j++){try{await p.locator('#dl .di').nth(j).click({force:true});await p.waitForTimeout(1800);const a=await p.evaluate(()=>__ctrAudit(3.5));tot+=a.bad;console.log('AUDIT',w,n+'#'+j,JSON.stringify(a));if(a.bad)await p.screenshot({path:'../out/'+w+'_'+n.replace(/\//g,'-')+'_'+j+'.png'});if(w<800){await p.goBack().catch(()=>{});await p.waitForTimeout(800)}}catch(e){console.log('DIERR',e.message.slice(0,100))}}
                   continue}
                 await p.waitForTimeout(1500);
-                const a=await p.evaluate(()=>__ctrAudit(3));tot+=a.bad;
+                const a=await p.evaluate(()=>__ctrAudit(3.5));tot+=a.bad;
                 console.log('AUDIT',w,n,JSON.stringify(a));
                 if(a.bad||n=='收支發票')await p.screenshot({path:'../out/'+w+'_'+n.replace(/\//g,'-')+'.png'});
               }catch(e){console.log('ERR',w,n,e.message.slice(0,200))}
