@@ -428,3 +428,7 @@ tr[data-row="景點"] .hmn{color:#0f6f5f}tr[data-row="廟宇"] .hmn{color:#8a4a5
 .m .banner .clock .t{font-size:48px!important}
 .m .banner .clock .d{font-size:19px!important}
 .m .banner .clock .l{font-size:15.5px!important;overflow:visible!important;text-overflow:clip!important}
+.banner .clock{min-width:390px!important}
+.m .banner .clock{min-width:0!important}
+/* 收支分頁選中按鈕：深青字（原白字在青綠底看不清；按鈕有顏色漸變動畫，固定寫在樣式） */
+.mbar .tab.on{color:#10302a!important}

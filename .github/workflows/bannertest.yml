@@ -3,7 +3,7 @@ on:
   push:
     branches: [ctr]
     paths: ['.github/workflows/bannertest.yml']
-# r2
+# r3
 jobs:
   test:
     runs-on: ubuntu-latest
