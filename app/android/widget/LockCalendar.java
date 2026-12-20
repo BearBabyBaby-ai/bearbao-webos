@@ -294,11 +294,11 @@ final class LockCalendar {
     }
 
     /** 逐時氣溫（Open-Meteo，與天氣同一份資料，只在記憶體） */
-    static java.util.Map<String, Double> hourlyTemps() {
+    static java.util.Map<String, Double> hourlyTemps(String field) {
         java.util.Map<String, Double> m = new java.util.HashMap<>();
         try {
             JSONObject hr = new JSONObject(WidgetData.memWx).getJSONObject("fc").getJSONObject("hourly");
-            JSONArray t = hr.getJSONArray("time"), v = hr.getJSONArray("temperature_2m");
+            JSONArray t = hr.getJSONArray("time"), v = hr.getJSONArray(field);
             for (int i = 0; i < t.length() && i < v.length(); i++) if (!v.isNull(i)) m.put(t.getString(i), v.getDouble(i));
         } catch (Exception ignored) {}
         return m;
@@ -343,8 +343,8 @@ final class LockCalendar {
         int days = g.getActualMaximum(Calendar.DAY_OF_MONTH);
         int rows = 6;
         float bottomKeep = 332 * s;                       /* 底部指紋、相機區 */
-        float extra = Math.max(0, h - bottomKeep - 1716 * s - (rows - 5) * 86 * s);
-        float gapX = extra * 0.11f;                       /* 卡片間距各加一點，其餘給月曆格 */
+        float extra = Math.max(0, h - bottomKeep - 1683 * s - (rows - 5) * 86 * s);
+        float gapX = extra * 0.02f;                       /* 卡片間距只加一點，其餘給月曆格 */
         float rowH = 86 * s + (extra - gapX * 4) / rows;
 
         /* 頂部：日期、農曆 */
@@ -356,8 +356,8 @@ final class LockCalendar {
         cv.drawText(lunarText(today), 30 * s, y0 + 149 * s, text(34 * s, MID, false));
 
         /* 天氣卡 */
-        float wt = y0 + 228 * s + gapX;
-        card(cv, L, wt, R, wt + 376 * s, 40 * s, s);
+        float wt = y0 + 200 * s + gapX;
+        card(cv, L, wt, R, wt + 410 * s, 40 * s, s);
         cv.drawCircle(114 * s, wt + 58 * s, 17 * s, fill(0xFFF0B45E));
         Paint cl = fill(0xFFEFE4D8);
         cv.drawRoundRect(new RectF(52 * s, wt + 62 * s, 108 * s, wt + 88 * s), 13 * s, 13 * s, cl);
@@ -377,7 +377,7 @@ final class LockCalendar {
         Calendar slot = Calendar.getInstance(WidgetData.TPE);
         slot.set(Calendar.HOUR_OF_DAY, slot.get(Calendar.HOUR_OF_DAY) / 3 * 3);
         slot.set(Calendar.MINUTE, 0); slot.set(Calendar.SECOND, 0); slot.set(Calendar.MILLISECOND, 0);
-        java.util.Map<String, Double> hourly = hourlyTemps();
+        java.util.Map<String, Double> hourly = hourlyTemps("temperature_2m"), feels = hourlyTemps("apparent_temperature");
         float colW = (R - L - 40 * s) / 8f;
         for (int i = 0; i < 8; i++) {
             float cx = L + 20 * s + colW * (i + 0.5f);
@@ -386,11 +386,14 @@ final class LockCalendar {
             cv.drawText(String.format(Locale.ROOT, "%02d:00", slot.get(Calendar.HOUR_OF_DAY)), cx, wt + 162 * s, a);
             Double tv = hourly.get(key);
             TextPaint b = text(29 * s, tv == null ? SOFT : MID, false); b.setTextAlign(Paint.Align.CENTER);
-            cv.drawText(tv == null ? "— °C" : Math.round(tv) + "°C", cx, wt + 224 * s, b);
-            if (i < 7) cv.drawRect(L + 20 * s + colW * (i + 1) - 1, wt + 128 * s, L + 20 * s + colW * (i + 1) + 1, wt + 238 * s, fill(LINE));
+            cv.drawText(tv == null ? "— °C" : Math.round(tv) + "°C", cx, wt + 220 * s, b);
+            Double fv = feels.get(key);
+            TextPaint fp = text(23 * s, SOFT, false); fp.setTextAlign(Paint.Align.CENTER);
+            cv.drawText("體感 " + (fv == null ? "—" : Math.round(fv) + "°"), cx, wt + 262 * s, fp);
+            if (i < 7) cv.drawRect(L + 20 * s + colW * (i + 1) - 1, wt + 128 * s, L + 20 * s + colW * (i + 1) + 1, wt + 274 * s, fill(LINE));
             slot.add(Calendar.HOUR_OF_DAY, 3);
         }
-        cv.drawRect(68 * s, wt + 259 * s, w - 68 * s, wt + 261 * s, fill(LINE));
+        cv.drawRect(68 * s, wt + 293 * s, w - 68 * s, wt + 295 * s, fill(LINE));
         WidgetData.Weather wx = WidgetData.weather(c);
         String wline;
         if (wx == null) wline = "正在讀取天氣…";
@@ -402,10 +405,10 @@ final class LockCalendar {
             if (wx.hasWave && wx.wave != null && !wx.wave.isEmpty()) ps.add("浪高 " + wx.wave.replace("浪高", "").trim());
             wline = TextUtils.join(" ・ ", ps);
         }
-        fitText(cv, wline, 72 * s, wt + 319 * s, 32 * s, R - L - 90 * s, MID, false, Paint.Align.LEFT);
+        fitText(cv, wline, 72 * s, wt + 353 * s, 32 * s, R - L - 90 * s, MID, false, Paint.Align.LEFT);
 
         /* 奎壁山、最新消息 */
-        float mt = wt + 417 * s + gapX, mb = mt + 279 * s, midX = w / 2f;
+        float mt = wt + 432 * s + gapX, mb = mt + 279 * s, midX = w / 2f;
         card(cv, L, mt, midX - 18 * s, mb, 40 * s, s);
         RectF ic = new RectF(68 * s, mt + 51 * s, 140 * s, mt + 119 * s);
         cv.drawRoundRect(ic, 18 * s, 18 * s, fill(0xFFE8DCC4));
@@ -443,13 +446,21 @@ final class LockCalendar {
             float tw = tg.measureText(tag) + 32 * s;
             cv.drawRoundRect(new RectF(tx0, mt + 50 * s, tx0 + tw, mt + 102 * s), 14 * s, 14 * s, fill(TAGBG));
             cv.drawText(tag, tx0 + 16 * s, mt + 87 * s, tg);
-            fitText(cv, clean(f.optString("n")), nl + 43 * s, mt + 205 * s, 46 * s, R - nl - 80 * s, INK, true, Paint.Align.LEFT);
+            /* 同一天一筆以上：全部列出，依筆數自動縮小字體放進卡片 */
+            List<String> same = new ArrayList<>();
+            for (JSONObject u : ups) if (u.optString("d").equals(f.optString("d"))) same.add(clean(u.optString("n")) + (u == f || u.optString("tm").isEmpty() ? "" : " " + u.optString("tm")));
+            float areaTop = mt + 120 * s, areaBot = mb - 26 * s;
+            float fs = Math.min(46 * s, (areaBot - areaTop) / (same.size() * 1.22f));
+            for (int k = 0; k < same.size(); k++) {
+                float base = areaTop + (areaBot - areaTop - same.size() * fs * 1.22f) / 2f + fs * 1.22f * k + fs;
+                fitText(cv, same.get(k), nl + 43 * s, base, fs, R - nl - 80 * s, INK, true, Paint.Align.LEFT);
+            }
         } else {
             cv.drawText(cal == null || list == null ? "正在讀取…" : "近期沒有提醒或活動", nl + 43 * s, mt + 200 * s, text(34 * s, MID, false));
         }
 
         /* 月曆 */
-        float ct = mb + 42 * s + gapX;
+        float ct = mb + 22 * s + gapX;
         float gridTop = ct + 110 * s + 55 * s;           /* 星期列下方 */
         float footTop = gridTop + rows * rowH + 18 * s;
         float cb = footTop + 92 * s;
