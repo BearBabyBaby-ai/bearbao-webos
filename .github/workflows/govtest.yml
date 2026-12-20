@@ -18,4 +18,4 @@ jobs:
           node .github/scripts/news.js
           node -e "const j=require('./news/latest.json');for(const k in j.src){const s=j.src[k];console.log('SRC',k,'|',s.name,'|',s.cat||'',s.items.length);s.items.slice(0,3).forEach(o=>console.log('   ',o.d,'|',o.k,'|',o.t.slice(0,50),'|',(o.u||'').slice(0,90)))}"
           ls -la news/latest.json
-# r3
+# r4

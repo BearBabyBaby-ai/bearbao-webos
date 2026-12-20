@@ -59,7 +59,7 @@ function dOf(s){const m=DRE.exec(s||'');if(!m)return'';const v=m[1].replace(/\s/
 const NAV=/^(更多|more|詳全文|閱讀更多|首頁|回首頁|上一頁|下一頁|下一則|上一則|網站導覽|english|rss)/i;
 function siteOf(u){try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return''}}
 const JUNK=/另開|開新視窗|新視窗|標章|請點此|點此連結|無障礙|隱私權|著作權|政府網站資料開放/;
-async function siteNews(url){const h=await get(url),L=[],seen={},base=new URL(url),site=siteOf(url),bpath=base.pathname.replace(/\/[^\/]*$/,'');
+async function siteNews(url){const h=await get(url),L=[],seen={},base=new URL(url),site=siteOf(url),bpath=/\.[a-z0-9]+$/i.test(base.pathname)?base.pathname.replace(/\/[^\/]*$/,''):base.pathname.replace(/\/$/,'');
  const local=/penghu|^ph|\.ph|mkport/i.test(base.hostname)||/\/(ph|penghu)/i.test(base.pathname);
  const ok=(u,t)=>{const hs=siteOf(u);if(!hs||!(hs==site||hs.endsWith('.'+site)))return false;if(/\/(ph|penghu)/i.test(base.pathname)&&hs==site&&bpath.length>1&&new URL(u).pathname.indexOf(bpath)!=0)return false;if(!local&&!/澎湖|馬公/.test(t))return false;return true};
  const rss=/<link[^>]+type=["']application\/(?:rss|atom)\+xml["'][^>]*href=["']([^"']+)["']/i.exec(h);
