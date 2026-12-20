@@ -3,7 +3,7 @@ on:
   push:
     branches: [ctr]
     paths: ['.github/workflows/bannertest.yml']
-# r4
+# r5
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -37,10 +37,10 @@ jobs:
           const LS=(sc)=>({ok:true,id:'r',root:'r',scope:sc,path:[{id:'r',name:sc=='gemini'?'2026 gemini':'WebOS'}],complete:true,
             dirs:['圖資上傳','景點','美食','節慶活動紀錄'].map((n,i)=>({id:'d'+i,name:n,dir:true,time:T-i*3600})),
             files:['熊熊日曆.png','2026奎壁山分海.pdf','熊熊日曆大圖.jpg','行程表.xlsx','報價說明.docx','元宵路線.png'].map((n,i)=>({id:'f'+i,name:n,size:120000*(i+1),time:T-i*7200,mime:n.endsWith('png')?'image/png':n.endsWith('jpg')?'image/jpeg':n.endsWith('pdf')?'application/pdf':'application/octet-stream'}))});
-          const VIEWS=[['首頁',null],['收支發票','f:inv'],['發票選期','fs:11507']];
+          const VIEWS=[['首頁',null]];
           const b=await chromium.launch();
           let tot=0;
-          for(const [w,m] of [[1440,''],[1280,''],[1920,''],[500,'?m=1'],[390,'?m=1']]){
+          for(const [w,m] of [[1440,''],[1280,''],[1920,''],[1366,''],[1536,''],[500,'?m=1'],[390,'?m=1']]){
             const ctx=await b.newContext({viewport:{width:w,height:900},timezoneId:'Asia/Taipei'});
             await ctx.addInitScript(()=>{try{localStorage.setItem('wb.pw','testpw')}catch(e){}});
             await ctx.addInitScript(AUD);
@@ -67,7 +67,7 @@ jobs:
                 await p.waitForTimeout(1500);
                 const a=await p.evaluate(()=>__ctrAudit(3.5));tot+=a.bad;
                 console.log('AUDIT',w,n,JSON.stringify(a));
-                console.log('CLOCK',w,n,JSON.stringify(await p.evaluate(()=>{const c=document.querySelector('.clock');const R=e=>{const r=e.getBoundingClientRect();return [Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)]};return {clock:R(c),t:R(c.querySelector('.t')),d:R(c.querySelector('.d')),l:R(c.querySelector('.l')),dOver:c.querySelector('.d').scrollWidth>c.querySelector('.d').clientWidth,lOver:c.querySelector('.l').scrollWidth>c.querySelector('.l').clientWidth,q:R(document.querySelector('.quick')),bear:!!c.querySelector('.pv-bear')}})))
+                console.log('CLOCK',w,n,JSON.stringify(await p.evaluate(()=>{const c=document.querySelector('.clock');const R=e=>{const r=e.getBoundingClientRect();return [Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)]};return {clock:R(c),t:R(c.querySelector('.t')),d:R(c.querySelector('.d')),l:R(c.querySelector('.l')),dOver:c.querySelector('.d').scrollWidth>c.querySelector('.d').clientWidth,lOver:c.querySelector('.l').scrollWidth>c.querySelector('.l').clientWidth,q:R(document.querySelector('.quick')),bear:!!c.querySelector('.pv-bear'),sea:(document.querySelector('.pv-bg-sea')?R(document.querySelector('.pv-bg-sea')):null),right:Math.round(Math.max(c.querySelector('.t').getBoundingClientRect().right,c.querySelector('.d').getBoundingClientRect().right))}})))
                 await p.screenshot({path:'../out/'+w+'_banner_'+n+'.png',clip:{x:0,y:0,width:w,height:w<800?260:140}});
                 if(n=='最新消息')console.log('NWROWS',w,JSON.stringify(await p.evaluate(()=>[...document.querySelectorAll('.nw-src tr')].map(r=>r.className+' '+r.innerText.replace(/\s+/g,' ').slice(0,90)))));
                 if(true)await p.screenshot({path:'../out/'+w+'_'+n.replace(/\//g,'-')+'.png'});
