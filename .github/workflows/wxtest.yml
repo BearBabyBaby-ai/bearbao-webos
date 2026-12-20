@@ -3,7 +3,7 @@ on:
   push:
     branches: [wx3]
     paths: ['.github/workflows/wxtest.yml']
-# w3
+# w4
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -69,7 +69,7 @@ jobs:
                 console.log('AUDIT',w,n,JSON.stringify(a));
                 console.log('CLOCK',w,n,JSON.stringify(await p.evaluate(()=>{const c=document.querySelector('.clock');const R=e=>{const r=e.getBoundingClientRect();return [Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)]};return {clock:R(c),t:R(c.querySelector('.t')),d:R(c.querySelector('.d')),l:R(c.querySelector('.l')),dOver:c.querySelector('.d').scrollWidth>c.querySelector('.d').clientWidth,lOver:c.querySelector('.l').scrollWidth>c.querySelector('.l').clientWidth,q:R(document.querySelector('.quick')),bear:!!c.querySelector('.pv-bear'),sea:(document.querySelector('.pv-bg-sea')?R(document.querySelector('.pv-bg-sea')):null),right:Math.round(Math.max(c.querySelector('.t').getBoundingClientRect().right,c.querySelector('.d').getBoundingClientRect().right))}})))
                 console.log('WXTXT',w,n,JSON.stringify(await p.evaluate(()=>{const d=document.querySelector('#dv');return [document.getElementById('vt').textContent,d.querySelectorAll('table.wx3').length,d.innerText.slice(0,300)]})));
-                await p.screenshot({path:'../out/'+w+'_full_'+n+'.png',fullPage:true});
+                await p.screenshot({path:'../out/'+w+'_full_'+n+'.png',fullPage:true});if(await p.locator('#dv .wgc').count())await p.locator('#dv .wgc').first().screenshot({path:'../out/'+w+'_tb_'+n+'.png'});
                 if(n=='最新消息')console.log('NWROWS',w,JSON.stringify(await p.evaluate(()=>[...document.querySelectorAll('.nw-src tr')].map(r=>r.className+' '+r.innerText.replace(/\s+/g,' ').slice(0,90)))));
                 if(true)await p.screenshot({path:'../out/'+w+'_'+n.replace(/\//g,'-')+'.png'});
               }catch(e){console.log('ERR',w,n,e.message.slice(0,200))}
