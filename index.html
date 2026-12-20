@@ -344,7 +344,7 @@ td{padding:11px 14px;white-space:nowrap;font-weight:400}
 .lm b{font-weight:400;font-size:15px;color:#fff}
 .lm small{color:#a9c0d0;font-size:13px}
 .la{flex:0 0 auto;font-size:16px;white-space:nowrap}
-.la.tr{color:#c9b5ff}
+.la.tr{color:#c9b5ff}.li.sm .la{color:var(--c)}
 .xo{color:#ffa98a}.xi{color:#5fe0c0}
 .tgx{display:inline-block;font-size:12px;color:#fff;border-radius:10px;padding:1px 9px;margin:3px 5px 0 0;white-space:nowrap}
 .dy{margin-bottom:8px}
@@ -2549,6 +2549,15 @@ function seaGrid(from){var tk=now().key,nm=now().hm,K=[];for(var i=0;i<3;i++){va
 /* 表格分色：滿潮紅、乾潮藍、收入綠、支出橘 */
 function tdc(st){return/滿潮/.test(st)?'r-hi':'r-lo'}
 function ldc(v){return v==='收入'?'r-in':v==='轉帳'?'r-tr':'r-out'}
+/* 收支、發票依類別分色：每個類別一個明顯不同的顏色（收入綠、轉帳紫）；表格整列深底白字，清單左邊色條與金額用同色亮色 */
+var LCAT={'餐飲日用':'#b4400e','加油':'#8a6d00','交通':'#00796b','居家':'#37474f','其他':'#b71c1c','手續費':'#6d6d6d','旅遊支出-交通':'#827717','旅遊支出-住宿':'#795548','旅遊支出-吃食':'#8e24aa'},LCAT_X=['#4e6e1a','#a0522d','#00695c','#5d4037','#9e2a2b','#616161'],LCAT_IN='#256629',LCAT_TR='#6a3fb0';
+function hexMix(h,t,p){var a=parseInt(h.slice(1),16),b=parseInt(t.slice(1),16),f=function(sh){var x=(a>>sh)&255,y=(b>>sh)&255;return Math.round(x+(y-x)*p)};return'#'+((1<<24)|(f(16)<<16)|(f(8)<<8)|f(0)).toString(16).slice(1)}
+function catHex(cat){cat=String(cat||'其他').trim()||'其他';if(LCAT[cat])return LCAT[cat];var n=0;for(var i=0;i<cat.length;i++)n=(n*31+cat.charCodeAt(i))>>>0;return LCAT_X[n%LCAT_X.length]}
+function ledHex(l){var S=ledShow(l);return S.tr?LCAT_TR:l['收支']==='收入'?LCAT_IN:catHex(l['類別'])}
+function ledRowSty(l){var c=ledHex(l);return' style="--c:'+c+';--l:'+hexMix(c,'#000000',.2)+'"'}
+var LCAT_B={'餐飲日用':'#ff8f3a','加油':'#ffd43b','交通':'#38d9a9','居家':'#c9a27e','其他':'#ff5c5c','手續費':'#e9ecef','旅遊支出-交通':'#c0eb75','旅遊支出-住宿':'#66d9e8','旅遊支出-吃食':'#da77f2'},LCAT_BX=['#a9e34b','#ffc078','#63e6be','#ffe066','#ff8787','#dee2e6'];
+function catLite(cat){cat=String(cat||'其他').trim()||'其他';if(LCAT_B[cat])return LCAT_B[cat];var i=LCAT_X.indexOf(catHex(cat));return LCAT_BX[i<0?0:i]}
+function ledLite(l){var S=ledShow(l);return S.tr?'#b79cff':l['收支']==='收入'?'#3dd9b5':catLite(l['類別'])}
 /* 轉現金（存款 → 現金）顯示成轉帳：金額寫現金拿到多少，不寫成支出 */
 function ledShow(l){if(isCashT(l)){var t=numOf(l['金額']),f=feeOf(l);return{tr:true,kind:'轉帳',amt:'$'+money(t-f),sub:'存款 → 現金'+(f?'（舊紀錄：存款扣 $'+money(t)+'，含手續費 $'+f+'）':'')}}
  var isIn=l['收支']==='收入';return{tr:false,kind:l['收支'],amt:(isIn?'+':'-')+'$'+money(l['金額']),sub:''}}
@@ -2577,7 +2586,7 @@ function dayOverview(from,days,home){var to=addDays(from,days-1),h='',n=0,sec=fu
  var tk=now().key;if(!home&&tk>=from&&tk<=to){var F=flights(),all=F.A;if(all.length){var B=all.filter(function(x){return bad(x.rm)});
   sec('今日航班','<div class="hint">抵達 '+F.A.length+' 班'+(B.length?'，延誤或取消 '+B.length+' 班：':'，都正常。')+'</div>'+(B.length?flTable(B,'抵達'):'').replace(/^<div class="hint">沒有資料<\/div>/,''))}}
  var LL=ledIn(from,to);if(LL&&LL.length){var si=0,so=0;LL.forEach(function(l){var a=ledAmt(l);if(l['收支']==='收入')si+=a;else so+=a});
-  sec('收支','<div class="hint">收入 '+si.toLocaleString()+' 元、支出 '+so.toLocaleString()+' 元</div><table class="tb t-led"><tr><th>日期</th><th>收支</th><th>項目</th><th>金額</th>'+(home?'':'<th class="cdel"></th>')+'</tr>'+LL.map(function(l){var S=ledShow(l);return'<tr class="'+ldc(S.kind)+'"><td>'+dlab(normDate(l['日期']))+'</td><td>'+esc(S.kind)+'</td><td class="w">'+esc(l['項目'])+(S.tr?'（'+esc(S.sub)+'）':'')+'</td><td>'+(S.tr?S.amt:esc(l['金額']))+'</td>'+(home?'':'<td class="cdel">'+xdBtn(xdReg({t:'led',l:l}))+'</td>')+'</tr>'}).join('')+'</table>')}
+  sec('收支','<div class="hint">收入 '+si.toLocaleString()+' 元、支出 '+so.toLocaleString()+' 元</div><table class="tb t-led"><tr><th>日期</th><th>收支</th><th>項目</th><th>金額</th>'+(home?'':'<th class="cdel"></th>')+'</tr>'+LL.map(function(l){var S=ledShow(l);return'<tr class="lc"'+ledRowSty(l)+'><td>'+dlab(normDate(l['日期']))+'</td><td>'+esc(S.kind)+'</td><td class="w">'+esc(l['項目'])+(S.tr?'（'+esc(S.sub)+'）':'')+'</td><td>'+(S.tr?S.amt:esc(l['金額']))+'</td>'+(home?'':'<td class="cdel">'+xdBtn(xdReg({t:'led',l:l}))+'</td>')+'</tr>'}).join('')+'</table>')}
  if(!n){var lastT=tideRows().map(function(x){return x.date}).sort().pop()||'';h='<div class="hint">'+(BOOT>0?'資料讀取中…':'這段日期目前沒有任何資料')+(lastT&&from>lastT?'（摩西分海資料到 '+lastT+'，天氣只有未來 7 天）':'')+'</div>'}
  return(days==1?'<h3 class="dh">'+dlab(from)+'</h3>':'<h3 class="dh">'+dlab(from)+'～'+dlab(to)+'</h3>')+h}
 function viewDay(from,days){var h=dayOverview(from,days);if(days==1){show('顯示區',h.replace(/^<h3 class="dh">[^<]*<\/h3>/,''),'');dateHead(from)}else show('日期資訊',h,'')}
@@ -3282,7 +3291,7 @@ function ledgerItems(L){var st=(FIN&&FIN.settings)||{},exp=st.expense||[],inc=st
   out.push({'收支':type,'日期':key,'金額':String(amt),'類別':cat,'項目':item,'付款方式':pay,'備註':''});
   if(fee&&fee.amt>0)out.push({'收支':'支出','日期':key,'金額':String(fee.amt),'類別':'手續費','項目':'手續費','付款方式':fee.pay,'備註':fee.note})});
  return out}
-function ledTable(V,dl){return'<table class="tb t-led"><tr><th>日期</th><th>收支</th><th>項目</th><th>金額</th><th>類別</th><th>付款方式</th>'+(dl?'<th class="cdel"></th>':'')+'</tr>'+V.map(function(v){var S=ledShow(v);return'<tr class="'+ldc(S.kind)+'"><td>'+dlab(v['日期'])+'</td><td>'+S.kind+'</td><td class="w">'+esc(v['項目'])+(S.tr?'（'+esc(S.sub)+'）':v['備註']?'（'+esc(v['備註'])+'）':'')+'</td><td>'+(S.tr?S.amt:'$'+money(v['金額']))+'</td><td>'+esc(v['類別'])+'</td><td>'+esc(v['付款方式']||'—')+'</td>'+(dl?'<td class="cdel">'+xdBtn(xdReg({t:'led',l:v}))+'</td>':'')+'</tr>'}).join('')+'</table>'}
+function ledTable(V,dl){return'<table class="tb t-led"><tr><th>日期</th><th>收支</th><th>項目</th><th>金額</th><th>類別</th><th>付款方式</th>'+(dl?'<th class="cdel"></th>':'')+'</tr>'+V.map(function(v){var S=ledShow(v);return'<tr class="lc"'+ledRowSty(v)+'><td>'+dlab(v['日期'])+'</td><td>'+S.kind+'</td><td class="w">'+esc(v['項目'])+(S.tr?'（'+esc(S.sub)+'）':v['備註']?'（'+esc(v['備註'])+'）':'')+'</td><td>'+(S.tr?S.amt:'$'+money(v['金額']))+'</td><td>'+esc(v['類別'])+'</td><td>'+esc(v['付款方式']||'—')+'</td>'+(dl?'<td class="cdel">'+xdBtn(xdReg({t:'led',l:v}))+'</td>':'')+'</tr>'}).join('')+'</table>'}
 function saveLedger(L){var pre='<table class="tb t-led"><tr><th>日期</th><th>項目</th><th>金額</th></tr>'+L.map(function(x){return'<tr><td>'+dlab(x.key)+'</td><td class="w">'+esc(x.item)+'</td><td>$'+money(x.amt)+'</td></tr>'}).join('')+'</table>';
  needPw('記帳','<h3>要記的帳</h3>'+pre,function(){show('記帳','<h3>記帳中…</h3>'+pre,'');
   (FIN?Promise.resolve(FIN):finCall('bootstrap',{}).then(function(d){FIN=d;return d}).catch(function(e){if(!CONN.pw)throw e;return null})).then(function(){
@@ -3504,7 +3513,7 @@ function finInv(){var all=fInv(),pers=[];all.forEach(function(s){if(s['期別']&
  var L=all.filter(function(s){var st=s['兌獎狀態']||'未開獎';return(!FS.per||s['期別']===FS.per)&&(!FS.invF||(FS.invF==='win'?(st==='中獎'||st==='已入帳'):(st==='未開獎'||st==='待更新號碼')))});
  var h='<div class="frow"><div class="chips">'+[['','全部期別']].concat(pers.map(function(p){return[p,periodLabel(p)]})).map(function(x){return'<span class="cp'+(FS.per===x[0]?' on':'')+'" data-per="'+esc(x[0])+'">'+esc(x[1])+'</span>'}).join('')+'</div></div>';
  h+='<div class="frow"><div class="chips">'+[['','全部'],['win','中獎'],['wait','未開獎']].map(function(x){return'<span class="cp'+(FS.invF===x[0]?' on':'')+'" data-invf="'+x[0]+'">'+x[1]+'</span>'}).join('')+'</div><span class="fsum">'+L.length+' 張・$'+money(L.reduce(function(s,x){return s+numOf(x['金額'])},0))+'</span></div>';
- return h+(L.length?L.map(function(s){return'<div class="li" style="--c:'+(s['兌獎狀態']==='中獎'?'#fa5252':s['類別']==='加油'?'#5aa9ff':'#ffa94d')+'"><div class="lm"><b class="tipx">'+esc(s['資料來源']||'未知店家')+'・'+esc(s['發票號碼'])+'</b><small>'+esc(normDate(s['購買日期']))+'・'+esc(periodLabel(s['期別']))+'</small><div><span class="tgx" style="background:#3b5568">'+esc(s['類別']||'其他')+'</span>'+stTag(s)+'</div></div><div class="la xo">$'+money(s['金額'])+'</div></div>'}).join(''):'<div class="none">沒有發票</div>')}
+ return h+(L.length?L.map(function(s){return'<div class="li" style="--c:'+(s['兌獎狀態']==='中獎'?'#fa5252':catLite(s['類別']))+'"><div class="lm"><b class="tipx">'+esc(s['資料來源']||'未知店家')+'・'+esc(s['發票號碼'])+'</b><small>'+esc(normDate(s['購買日期']))+'・'+esc(periodLabel(s['期別']))+'</small><div><span class="tgx" style="background:#3b5568">'+esc(s['類別']||'其他')+'</span>'+stTag(s)+'</div></div><div class="la xo">$'+money(s['金額'])+'</div></div>'}).join(''):'<div class="none">沒有發票</div>')}
 function finLed(){var m=FS.m||now().key.slice(0,7),all=fLed().filter(function(l){return mKey(l['日期'])===m}),L=all.filter(function(l){return!FS.type||l['收支']===FS.type});
  var out=all.filter(function(l){return l['收支']!=='收入'}).reduce(function(s,l){return s+ledAmt(l)},0),inc=all.filter(function(l){return l['收支']==='收入'}).reduce(function(s,l){return s+ledAmt(l)},0);
  LEDROWS=[];var h='<div class="frow"><span class="mn"><span class="cb2" data-mv="-1">‹</span><b>'+m.replace('/',' 年 ')+' 月</b><span class="cb2" data-mv="1">›</span></span><div class="chips">'+[['','全部'],['支出','支出'],['收入','收入']].map(function(x){return'<span class="cp'+(FS.type===x[0]?' on':'')+'" data-lt="'+x[0]+'">'+x[1]+'</span>'}).join('')+'<span class="cp'+(FS.edit?' on':'')+'" data-lmod="1">修改</span></div></div>';
@@ -3513,7 +3522,7 @@ function finLed(){var m=FS.m||now().key.slice(0,7),all=fLed().filter(function(l)
  var ks=Object.keys(days).sort().reverse();if(!ks.length)return h+'<div class="none">這個月還沒有紀錄</div>';
  return h+ks.map(function(k){var R=days[k],o=R.filter(function(l){return l['收支']!=='收入'}).reduce(function(s,l){return s+ledAmt(l)},0),i=R.filter(function(l){return l['收支']==='收入'}).reduce(function(s,l){return s+ledAmt(l)},0),op=FS.open[k];
   return'<div class="dy'+(op?' op':'')+'"><div class="dh" data-day="'+k+'"><b>'+k.slice(5)+'（'+W[wdOf(k)]+'）</b><span class="xo">支出 $'+money(o)+'</span><span class="xi">收入 $'+money(i)+'</span><em>'+R.length+' 筆</em><i>'+(op?'▴':'▾')+'</i></div>'+(op?R.map(function(l){var isIn=l['收支']==='收入',sus=String(l['備註']||'').indexOf(SUS)>=0,S=ledShow(l);
-   LEDROWS.push(l);return'<div class="li sm'+(sus?' sus':'')+'" style="--c:'+(S.tr?'#b79cff':isIn?'#3dd9b5':'#ff8f5a')+'"><div class="lm"><b class="tipx">'+esc(l['項目']||l['類別'])+'</b><small class="tipx">'+(S.tr?esc(S.sub):esc([l['類別'],l['付款方式'],l['來源']&&l['來源']!=='手動'?'來自'+l['來源']:''].filter(Boolean).join('・'))+(l['備註']?'・'+esc(l['備註']):''))+'</small></div><div class="la '+(S.tr?'tr':isIn?'in':'out')+'">'+S.amt+'</div>'+(FS.edit?'<button type="button" class="itmod" data-ledit="'+(LEDROWS.length-1)+'">修改</button>':'')+'</div>'}).join(''):'')+'</div>'}).join('')}
+   LEDROWS.push(l);return'<div class="li sm'+(sus?' sus':'')+'" style="--c:'+ledLite(l)+'"><div class="lm"><b class="tipx">'+esc(l['項目']||l['類別'])+'</b><small class="tipx">'+(S.tr?esc(S.sub):esc([l['類別'],l['付款方式'],l['來源']&&l['來源']!=='手動'?'來自'+l['來源']:''].filter(Boolean).join('・'))+(l['備註']?'・'+esc(l['備註']):''))+'</small></div><div class="la '+(S.tr?'tr':isIn?'in':'out')+'">'+S.amt+'</div>'+(FS.edit?'<button type="button" class="itmod" data-ledit="'+(LEDROWS.length-1)+'">修改</button>':'')+'</div>'}).join(''):'')+'</div>'}).join('')}
 function finFuel(){var all=(fD().fuel||[]).slice().sort(function(a,b){return numOf(b['里程數'])-numOf(a['里程數'])}),cars=[];all.forEach(function(f){if(f['車輛']&&cars.indexOf(f['車輛'])<0)cars.push(f['車輛'])});if(FS.car&&cars.indexOf(FS.car)<0)FS.car='';
  var L=all.filter(function(f){return!FS.car||f['車輛']===FS.car}),eff=L.filter(function(f){return numOf(f['油耗'])>0}),dist=L.reduce(function(s,f){return s+numOf(f['行駛里程'])},0),lit=eff.reduce(function(s,f){return s+numOf(f['公升'])},0);
  var avg=lit?eff.reduce(function(s,f){return s+numOf(f['行駛里程'])},0)/lit:0,pk=dist?L.filter(function(f){return numOf(f['行駛里程'])}).reduce(function(s,f){return s+numOf(f['金額'])},0)/dist:0,m=now().key.slice(0,7),mc=L.filter(function(f){return mKey(f['日期'])===m}).reduce(function(s,f){return s+numOf(f['金額'])},0);
