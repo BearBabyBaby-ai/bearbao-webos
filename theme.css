@@ -471,3 +471,11 @@ html:not(.m) .q:after{display:none}
 .hmtab .hmet{padding:2px 5px!important}
 /* 手機子頁輸入列後面的底條跟著改淺色（原本留著深色） */
 .m.mo body:after{background:#eaf6ee!important}
+
+/* ---------- 2026/12/21 選日期後的「當天」列：跟重要資訊提醒同一套樣式 ---------- */
+#dv .hmtab .hmdi{gap:0;padding:0;border-top:0!important;flex-wrap:nowrap}
+#dv .hmtab .hmdi .hmd{margin-left:auto}
+.hmi[data-cat="提醒"]{background:rgba(190,235,220,.45)!important}.hmi[data-cat="提醒"] .hmt{background:#cdeee2!important;color:#0f6f5f!important}.hmi[data-cat="提醒"] .hmx{color:#0f5f52!important}.hmi[data-cat="提醒"] .hmd{color:#5d8a7d!important}
+.hmi[data-cat="活動"]{background:rgba(236,228,255,.6)!important}.hmi[data-cat="活動"] .hmt{background:#e6def8!important;color:#5f3dc4!important}.hmi[data-cat="活動"] .hmx{color:#4a2f9e!important}.hmi[data-cat="活動"] .hmd{color:#7a68a8!important}
+.hmi[data-cat="公告"]{background:rgba(255,232,209,.6)!important}.hmi[data-cat="公告"] .hmt{background:#ffe0c4!important;color:#a8430c!important}.hmi[data-cat="公告"] .hmx{color:#86360a!important}.hmi[data-cat="公告"] .hmd{color:#a9754f!important}
+.hmi[data-cat="元宵"]{background:rgba(251,239,213,.7)!important}.hmi[data-cat="元宵"] .hmt{background:#f5e2b8!important;color:#7a4e00!important}.hmi[data-cat="元宵"] .hmx{color:#634000!important}.hmi[data-cat="元宵"] .hmd{color:#94784a!important}

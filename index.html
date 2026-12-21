@@ -71,9 +71,9 @@ table{width:calc(100% - 36px);margin:4px 18px 0;border-collapse:separate;border-
 td{padding:11px 14px;white-space:nowrap;font-weight:400}
 .note{margin:6px 18px 0;font-size:13px;color:#c7c1b8}
 /* input */
-/* 電腦端首頁三欄寬 左1：顯示區3.1：右1.5（使用者 2026/12/21 指定）；左右邊界 24、欄距 16 */
+/* 電腦端首頁三欄寬 左1：顯示區3.4：右1.2（使用者 2026/12/21 指定）；左右邊界 24、欄距 16 */
 .stage{--U:calc((var(--W,1440px) - 80px)/5.6)}
-.inp{left:calc(var(--U) + 40px);top:800px;width:calc(var(--U)*3.1);height:76px;border-radius:40px;border:2px solid transparent;
+.inp{left:calc(var(--U) + 40px);top:800px;width:calc(var(--U)*3.4);height:76px;border-radius:40px;border:2px solid transparent;
  background:linear-gradient(#292724,#292724) padding-box,linear-gradient(90deg,#3dd9b5,#f0b429,#b79cff,#ffc857) border-box;
  box-shadow:0 10px 26px rgba(70,120,240,.28);display:flex;align-items:center;gap:14px;padding:0 10px 0 10px;transition:box-shadow .15s}
 .inp:focus-within{box-shadow:0 0 0 5px rgba(90,169,255,.18),0 10px 26px rgba(70,120,240,.32)}
@@ -1412,7 +1412,7 @@ html:not(.m) #dv .res .nwpage table.nw-src td.w{width:46%}
 /* 月曆每格只顯示優先最高一項：長名稱縮字一行完整不截斷不斷行（高度寬度顏色照舊） */
 .cg div .ci span{white-space:nowrap;overflow:visible;overflow-wrap:normal;word-break:normal;text-align:center}
 </style>
-<link rel="stylesheet" href="https://bearbabybaby-ai.github.io/bearbao-webos/theme.css?v=20261221a"></head>
+<link rel="stylesheet" href="https://bearbabybaby-ai.github.io/bearbao-webos/theme.css?v=20261221b"></head>
 <body>
 <div class="fit" id="f"><div class="stage" id="s">
 
@@ -1436,14 +1436,14 @@ html:not(.m) #dv .res .nwpage table.nw-src td.w{width:46%}
  <div class="items" id="it"></div>
 </div>
 
-<div class="abs pn p2" style="left:calc(var(--U) + 40px);top:142px;width:calc(var(--U)*3.1);height:642px">
+<div class="abs pn p2" style="left:calc(var(--U) + 40px);top:142px;width:calc(var(--U)*3.4);height:642px">
  <div class="ph"><i style="background:#f0b429"><img src="img/pet.jpg" alt=""></i><span id="vt">顯示區</span><span id="vcontext" class="vcontext" hidden></span><select id="vday" hidden aria-label="元宵日期"></select><span class="tag" id="vtag"></span><button class="x" id="vx" hidden>返回</button></div>
  <div id="dv"></div>
 </div>
 
 <form class="abs inp" id="qf" autocomplete="off"><img src="img/pet.jpg" alt=""><input id="q" placeholder="跟熊寶說…（查詢或輸入）"><button class="mic" id="qmic" type="button" hidden aria-label="語音輸入"><svg viewBox="0 0 24 24" width="24" height="24"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="#fff"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button><button class="btn" type="submit">送出</button></form>
 
-<div class="abs pn p3" style="left:calc(var(--U)*4.1 + 56px);top:132px;width:calc(var(--U)*1.5);height:366px">
+<div class="abs pn p3" style="left:calc(var(--U)*4.4 + 56px);top:132px;width:calc(var(--U)*1.2);height:366px">
  <div class="cal">
   <div class="cnav"><div class="cb" id="cp">‹</div><div class="cm" id="cm"></div><div class="cb" id="cn">›</div></div>
   <div class="cw"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
@@ -1451,7 +1451,7 @@ html:not(.m) #dv .res .nwpage table.nw-src td.w{width:46%}
   <div class="csel" id="cs"></div>
  </div>
 </div>
-<div class="abs pn p5" style="left:calc(var(--U)*4.1 + 56px);top:502px;width:calc(var(--U)*1.5);height:374px;overflow-y:auto">
+<div class="abs pn p5" style="left:calc(var(--U)*4.4 + 56px);top:502px;width:calc(var(--U)*1.2);height:374px;overflow-y:auto">
  <span id="dt" hidden></span>
  <div id="dl"></div>
 </div>
@@ -1651,8 +1651,8 @@ function cal(){var t=now();$('cm').textContent=Y+' 年 '+(M+1)+' 月';
   if(k==t.key)e.className+=' td';if(y==SY&&m==SM&&d==SD)e.className+=' sl';if(BYDAY[k])e.className+=' dot';
   (function(y,m,d){e.onclick=function(){if(!(MODE=='day'&&y==SY&&m==SM&&d==SD))vDay();SY=y;SM=m;SD=d;SEL=-1;Y=y;M=m;MODE='day';cal()}})(y,m,d);g.appendChild(e)}
  calFit();$('cs').textContent='已選 '+dlab(selKey());showDay()}
-/* 手機 APP 字級最小 8px，長節日名稱縮不下去會被格子切掉：改成 8px 再橫向壓進格子，一行完整 */
-function calFit(){Array.prototype.forEach.call(document.querySelectorAll('#cg .ci span'),function(e){e.style.transform='';if(!MOB)return;var w=e.clientWidth,t=e.scrollWidth;if(w&&t>w){e.style.transformOrigin='0 50%';e.style.transform='scaleX('+(w/(t+1)).toFixed(3)+')'}})}
+/* 手機 APP 與部分瀏覽器有最小字級，長節日名稱縮不下去會被格子切掉：橫向壓進格子，一行完整 */
+function calFit(){Array.prototype.forEach.call(document.querySelectorAll('#cg .ci span'),function(e){e.style.transform='';var w=e.clientWidth,t=e.scrollWidth;if(w&&t>w){e.style.transformOrigin='0 50%';e.style.transform='scaleX('+(w/(t+1)).toFixed(3)+')'}})}
 if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',calFit);window.addEventListener('resize',function(){setTimeout(calFit,60)});
 $('cp').onclick=function(){M--;if(M<0){M=11;Y--}cal()};
 $('cn').onclick=function(){M++;if(M>11){M=0;Y++}cal()};
@@ -1683,7 +1683,7 @@ function remList(k,manage){var to=addDays(k,30),L=[];(D.rem||[]).forEach(functio
   if(IS_WEB&&!manage&&(c=='生日紀念'||/生日/.test(name)))return;var d=remNext(r,k);if(!d||d<k||d>to)return;L.push({d:d,t:fmtTime(r['時間']),c:RMC[c]?c:(/生日/.test(name)?'生日紀念':'一般'),x:name,id:clean(r['ID']),rp:clean(r['重複'])})});
  return L.sort(function(a,b){return(a.d+(isHM(a.t)?a.t:'')).localeCompare(b.d+(isHM(b.t)?b.t:''))})}
 function remCd(k,d){var n=Math.round((Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8))-Date.UTC(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8)))/864e5);return n===0?'當天':n<0?(-n)+' 天前':n+' 天後'}
-function hmRem(k,omitDay,manage){var L=remList(k,manage),tk=k;if(omitDay){var today=BYDAY[k]||[];L=L.filter(function(x){return x.d!==k||!today.some(function(it){return it.date===x.d&&normT(it.title)===normT(x.x)&&(it.time||'')===(x.t||'')})})}if(!L.length)return'<span class="hmn">'+(BOOT>0?'讀取中…':'30 天內沒有提醒')+'</span>';
+function hmRem(k,omitDay,manage){var L=remList(k,manage),tk=k,n0=L.length;if(omitDay){var today=BYDAY[k]||[];L=L.filter(function(x){return x.d!==k||!today.some(function(it){return it.date===x.d&&normT(it.title)===normT(x.x)&&(it.time||'')===(x.t||'')})})}if(!L.length)return'<span class="hmn">'+(BOOT>0?'讀取中…':n0?'除了當天，30 天內沒有其他提醒':'30 天內沒有提醒')+'</span>';
  return'<div class="hml"'+(manage?' data-mx-list="rem"':'')+'>'+L.map(function(x){var c=RMC[x.c],tone=omitDay&&!manage?[c[2],c[3]]:deepDataPair(c[2]);return'<div class="hmi"'+(manage?' data-mx-row':'')+' style="--c:'+tone[0]+';--l:'+tone[1]+'"><span class="hmt">'+c[0]+' '+c[1]+'</span><span class="hmx">'+esc(x.x)+'</span><span class="hmd">'+x.d.slice(5)+'（'+W[wdOf(x.d)]+'）'+(isHM(x.t)&&x.t!='09:00'?' '+x.t:'')+'</span><span class="hmcd">'+remCd(tk,x.d)+'</span>'+(manage&&x.id?'<button type="button" class="itmod hmrem-action" data-rem-edit="'+esc(x.id)+'" data-rem-date="'+esc(x.d)+'">變更</button>':'')+'</div>'}).join('')+'</div>'}
 var HMF=0;
 /* 在既有提醒清單操作，沿用底部輸入框及原本的雲端提醒寫入。 */
@@ -1728,7 +1728,7 @@ function hmSea(k){var R=tideRows().filter(function(x){return x.date==k}),E=[],se
 function hmTide(k){return'<span class="hmn">'+TPL.join('、')+'　點進去選區域</span>'}
 function hmSun(k){var r=tideRows().filter(function(x){return x.date==k&&(x.rise||x.set)})[0];if(!r)return'<span class="hmn">沒有資料</span>';return'<span class="hmn">日出 '+(r.rise||'—')+'　日沒 '+(r.set||'—')+'</span>'}
 /* 選的那一天有提醒、節日、活動、搶票、生日等，第一列「當天」列出來，點一筆看詳細資料；其他大類別照常列 */
-function hmDay(k,name){var L=BYDAY[k]||[];if(!L.length)return'';return hmRow('day',name,L.map(function(r,i){var c=CATC[r.cat]||CATC['提醒'],lb=r.cat;if(r.row){var c0=clean(r.row['類別'])||'一般',rc=RMC[c0]||RMC[/生日/.test(r.title)?'生日紀念':'一般'];c=[rc[2]];lb=rc[0]+' '+rc[1]}return'<div class="hmdi" data-di="'+i+'"><span class="hmtg" style="background:'+c[0]+'">'+esc(lb)+'</span><span class="hmdt">'+(isHM(r.time)?r.time:'整天')+'</span><span class="hmdn">'+esc(r.title)+'</span></div>'}).join(''),0)}
+function hmDay(k,name){var L=BYDAY[k]||[];if(!L.length)return'';return hmRow('day',name,'<div class="hml">'+L.map(function(r,i){var c=CATC[r.cat]||CATC['提醒'],lb=r.cat;if(r.row){var c0=clean(r.row['類別'])||'一般',rc=RMC[c0]||RMC[/生日/.test(r.title)?'生日紀念':'一般'];c=[rc[2],rc[3]];lb=rc[0]+' '+rc[1]}else lb=({'生日':'🎂','搶票':'🎫','節日':'🎉','活動':'📅','公告':'📣','元宵':'🏮'}[lb]||'🔔')+' '+lb;return'<div class="hmi hmdi" data-di="'+i+'" style="--c:'+c[0]+';--l:'+(c[1]||'#e2e7fb')+'"><span class="hmt">'+esc(lb)+'</span><span class="hmx">'+esc(r.title)+'</span><span class="hmd">'+(isHM(r.time)?r.time:'整天')+'</span></div>'}).join('')+'</div>',0)}
 /* 首頁項目名稱、順序及顯示開關，由既有工作表決定；這裡只登記各入口原有的行為。 */
 var HOME_ROWS={
  day:function(k,n){return hmDay(k,n)},
@@ -6158,5 +6158,5 @@ function moreGo(v){var s=String(v||'').replace(/\s+/g,'');
  show('能做什麼',canHtml(),'')}
 })();
 </script>
-<script src="https://bearbabybaby-ai.github.io/bearbao-webos/theme.js?v=20261221a"></script></body>
+<script src="https://bearbabybaby-ai.github.io/bearbao-webos/theme.js?v=20261221b"></script></body>
 </html>

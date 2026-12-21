@@ -8,7 +8,7 @@ var A='';var ASSETS=window.__THEME_ASSETS||{};
 function img(src,cls){var i=document.createElement('img');i.src=ASSETS[src]||(A+src);i.className=cls;i.alt='';return i}
 function once(el,key,fn){if(!el||el.dataset[key])return;el.dataset[key]='1';fn(el)}
 var MENU={'相簿':'day-wave.png','收支':'menu-wallet.png','地圖':'menu-map.png','進行報價':'menu-calc.png','元宵路線':'menu-lantern.png','電影取景':'menu-movie.png','澎湖之旅':'menu-boat.png','檔案總管':'menu-file.png'};
-var CEN={'重要資訊提醒':'cen-bell.png','收支':'cen-wallet.png','奎壁山摩西分海':'cen-island.png','潮汐':'cen-wave.png','免稅卡':'cen-card.png','元宵相關':'cen-lantern.png','美食小吃':'cen-food.png','景點':'cen-pin.png','廟宇':'cen-temple.png'};
+var CEN={'當天':'ic-cal.png','重要資訊提醒':'cen-bell.png','收支':'cen-wallet.png','奎壁山摩西分海':'cen-island.png','潮汐':'cen-wave.png','免稅卡':'cen-card.png','元宵相關':'cen-lantern.png','美食小吃':'cen-food.png','景點':'cen-pin.png','廟宇':'cen-temple.png'};
 var DAY={'摩西分海':'day-island.png','潮汐':'day-wave.png','日出':'day-sun.png','天氣':'day-cloud.png','航班':'day-plane.png'};
 function enhance(){
  once(document.querySelector('.stage'),'bg',function(st){
