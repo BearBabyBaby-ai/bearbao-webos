@@ -2265,7 +2265,7 @@ function flTable(L,dir){if(!L.length)return'<div class="hint">沒有資料</div>
 var FPER=null;
 /* 講了航空公司（立榮、華信、德安）就只列那家 */
 var FAIR=null;
-function viewFlights(c,dir){var F=flights(),per=FPER,air=FAIR,f=function(L){return L.filter(function(x){var v=x.chg||x.act||x.sch;return(!c||x.city.indexOf(c)>=0)&&(!per||isHM(v)&&v>=per[0]&&v<=per[1])&&(!air||String(x.air||'').indexOf(air)>=0)})},h='';FPER=null;FAIR=null;
+function viewFlights(c,dir){var F=flights(),per=FPER,air=FAIR,f=function(L){return L.filter(function(x){var v=x.chg||x.act||x.sch;return(!c||x.city.indexOf(c)>=0)&&(!per||isHM(v)&&v>=per[0]&&v<=per[1])&&(!air||String(x.air||'').indexOf(air)>=0)})},h='<div class="hint"><span class="chip" data-q="候補資訊">候補資訊</span></div>';FPER=null;FAIR=null;
  if(dir!='起飛'){FLF={c:c||'',p:per?per[0]+'-'+per[1]:'',air:air||'',L:f(F.A),all:F.A};h+='<h3>抵達澎湖</h3>'+flfBar()+'<div class="flbody">'+flfBody()+'</div>'}if(dir=='起飛')h+='<h3>從澎湖出發</h3>'+flTable(f(F.P),'起飛');show('航班',h,'今日'+(c?'・'+c:'')+(air?'・'+air:''))}
 /* 抵達澎湖篩選：起飛地點、時段（依表定到達） */
 var FLF=null,FLP=[['','全部時段'],['06:00-11:59','06:00-11:59'],['12:00-16:59','12:00-16:59'],['17:00-22:00','17:00-22:00']];
@@ -2807,6 +2807,7 @@ function ask(raw,driveQuery){var q=raw.trim();if(!q){$('vx').onclick();return}
  if(isZhuyin(q)){show('查詢結果','<div class="hint">看起來輸入法沒有切到中文，請切換後再打一次</div>');return}
  if(has(/集章|蓋章|集點|章數|幾個章/)){viewStamp(q);return}
  var SHQ=shipIntent(qI,P);
+ var SBQ=!SHQ&&standbyAsk(q,P);if(SBQ){viewStandby(cty,SBQ.air);return}
  if(!SHQ&&has(/機位|座位|有位|空位|候補|訂位|剩幾位|還有位|(?:航班|班機|飛機|機票|飛)[^，,。]*(?:位置|位子)/)){viewSeat(seatArgs(q,P));return}
  if(modWants(q,P)){modAsk(P,q);return}
  if(delWants(q)&&!/怎麼|如何|為什麼|為啥|能不能刪|可以刪嗎/.test(q)){delAsk(P,q);return}
@@ -3357,6 +3358,40 @@ function ledQuery(from,days,typ,tk,avg){var to=addDays(from,days-1),lab=days==1?
  if(!CONN.pw){show('收支','<div class="hint">要看收支，請在下方輸入框輸入連線密碼後按送出。</div>',head);PEND={pw:1,run:function(){ledQuery(from,days,typ,tk)}};pwMode(true);return}
  if(FIN){run();return}show('收支','<div class="hint">讀取中…</div>',head);
  finCall('bootstrap',{}).then(function(d){FIN=d;run()}).catch(function(e){show('收支','<div class="hint">'+esc(errText(e,'讀取失敗，請稍後再試'))+'</div>',head);if(!CONN.pw){PEND={pw:1,run:function(){ledQuery(from,days,typ,tk)}};pwMode(true)}})}
+
+/* ---------- 候補資訊：澎湖機場今天現場候補（現場等待、叫號、登記候補、後續班次），跟查機位（某天還有沒有位子）分開 ----------
+   資料、欄位、後續班次數規則照澎湖航空站候補資訊-美化版本；開著時每 2 分鐘自動更新 */
+var SB_URL='https://script.google.com/macros/s/AKfycbxibV45Nq7ptEGfirCKcbaj1Fru0WrM5X1AvSviLcrJ7AXyCa-FTUNywbTmTkcw5qIa/exec';
+var SB_AIR=[['B7','立榮'],['AE','華信'],['St','星宇'],['DA','德安']],SBT=null,SBN=0;
+function standbyAsk(q,P){if(!/候補|後補|候位|叫號|叫到|補位|現場(?:等待|等候|排隊)|(?:機場|飛機).{0,8}(?:排隊|等幾|多少人|幾個人|很多人|人多|人很多)/.test(q))return null;
+ if(/機位|座位|位子|位置|有位|空位|剩幾位|訂位|訂票|提醒|記得|記住|刪|修改|改成|船/.test(q))return null;
+ if(P.key&&(P.key!=now().key||P.days>1))return null;
+ var m=q.match(/立榮|華信|德安|星宇/);return{air:m?m[0]:''}}
+function sbMin(t){var m=String(t==null?'':t).trim().match(/^(\d{1,2}):(\d{2})/);return m?+m[1]*60+(+m[2]):NaN}
+function sbKey(n){return String(n==null?'':n).trim().replace('台','臺')}
+function sbAir(f){var c=String(f.Flight||'').trim().toUpperCase(),i;for(i=0;i<SB_AIR.length;i++)if(c.indexOf(SB_AIR[i][0].toUpperCase())===0)return SB_AIR[i][1];return String(f.AirCompany||'').replace('航空','').trim()}
+function sbHtml(d,c,air){var tp=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date()),n=sbMin(tp)%1440,info=d.info||{},dbl={},lists={},cnt=Object.create(null),R='',G='',F=[],DC={'臺北':'#c0303f','臺中':'#b85a08','嘉義':'#806000','臺南':'#6a4a9e','高雄':'#0d766f'};
+ var tone=function(a){var i=cnt[a]||0;cnt[a]=i+1;return flCol({air:a},i)},V=function(v){return'<td>'+esc(v==null||v===''?'—':v)+'</td>'};
+ (info.Doubles||[]).forEach(function(x){dbl[sbKey(x.DestinationsName)]=x.Count});
+ Object.keys(d.lists||{}).forEach(function(k){if(Array.isArray(d.lists[k]))lists[sbKey(k)]=d.lists[k].filter(function(f){return sbMin(f.Time)>=n})});
+ var D=d.details.filter(function(x){return!c||sbKey(x.DestinationName).indexOf(sbKey(c))>=0});
+ D.forEach(function(x){var k=sbKey(x.DestinationName),L=lists[k],any=!air||SB_AIR.some(function(a){return a[1]==air&&x['Is'+a[0]]});
+  if(any)G+='<tr style="--l:'+tableRowShade(DC[k]||'#455a64',0)+'"><td>'+esc(k)+'</td>'+V(x.Count)+V(dbl[k])+V(x.HasWait)+'</tr>';
+  SB_AIR.forEach(function(a){if(!x['Is'+a[0]]||air&&a[1]!=air)return;
+   var nx=L?L.filter(function(f){return sbAir(f)==a[1]&&sbMin(f.Time)-n>90}).length:x[a[0]+'NextFlightCount'];
+   R+='<tr style="'+tone(a[1])+'"><td>'+a[1]+'</td><td>'+esc(k)+'</td>'+V(x[a[0]+'NowBoarderNumber'])+V(x[a[0]+'WaitNumber'])+V(nx)+'</tr>'});
+  (L||[]).forEach(function(f){if(!air||sbAir(f)==air)F.push(f)})});
+ F.sort(function(a,b){return sbMin(a.Time)-sbMin(b.Time)});cnt=Object.create(null);
+ return'<h3>'+(c?sbKey(c)+'　現場等待 '+esc(D.reduce(function(m,x){return m+(+x.Count||0)},0))+' 人':'現場等待人數　'+esc(info.All==null?'—':info.All)+' 人')+'　更新 '+tp+'</h3>'+
+  (R?'<table class="tb t-fl t-fa2"><tr><th>目的地</th><th>現場等待人數</th><th>候補並訂位人數</th><th>補上人數</th></tr>'+G+'</table><h3>航空公司</h3><table class="tb t-fl t-fa2"><tr><th>航空公司</th><th>目的地</th><th>目前叫號</th><th>登記候補人數</th><th>後續班次數</th></tr>'+R+'</table>':'<div class="hint">沒有資料</div>')+
+  '<h3>班次明細</h3>'+(F.length?'<table class="tb t-fl t-fa2"><tr><th>航空公司</th><th>班次</th><th>目的地</th><th>起飛時間</th><th>補上人數</th></tr>'+F.map(function(f){var a=sbAir(f);return'<tr style="'+tone(a)+'"><td>'+esc(a)+'</td>'+V(f.Flight)+V(sbKey(f.DestinationName))+V(f.Time)+V(f.BoardNumber)+'</tr>'}).join('')+'</table>':'<div class="hint">今日已無後續班次</div>')+
+  '<div class="hint">登記候補人數：當日尚未補上或保留中且未過號<br>後續班次數：1.5 小時內有班次起飛時，只計超過 1.5 小時的班次；否則依班次明細中尚未起飛的班次計算<br>後續航班不等於實際尚未起飛航班</div>'}
+function viewStandby(c,air){clearTimeout(SBT);var id=++SBN,first=true;
+ show('候補資訊','<div class="sbpage" data-sb="'+id+'"><div class="hint">讀取中…</div></div>','今日'+(c?'・'+sbKey(c):'')+(air?'・'+air:''));
+ var put=function(h){var b=document.querySelector('#dv .sbpage[data-sb="'+id+'"]');if(!b)return;b.innerHTML=h;var r=b.closest('.res'),o=r&&r.querySelector('.cpr');if(o)o.remove();if(MOB)mFit($('dv'));try{cpRow()}catch(e){}try{mxBar()}catch(e){}};
+ (function load(){if(id!=SBN)return;var on=document.querySelector('#dv .sbpage[data-sb="'+id+'"]'),go=function(){if(id==SBN)SBT=setTimeout(load,120000)};
+  if(!first&&(!on||document.querySelector('#dv input[type=checkbox]:checked'))){go();return}
+  getJ(SB_URL+'?_='+Date.now(),40000).then(function(d){if(!d||!Array.isArray(d.details)||!d.info)throw 0;put(sbHtml(d,c,air));first=false}).catch(function(){if(first)put('<div class="hint">資料讀取失敗，稍後自動重試</div>')}).then(go)})()}
 
 /* ---------- 輸入欄：查機位（例：明天台北到澎湖還有位嗎 2人、後天回台中有位子嗎） ---------- */
 var SEAT_URL='https://script.google.com/macros/s/AKfycbwEl9v8HBc5eFZUDz8t9-zm5MQyj5W8nKheXkytVJJo_Gx10DhfIw64mOfp4HK0lYIV/exec';
