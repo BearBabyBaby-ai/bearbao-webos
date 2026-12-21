@@ -479,3 +479,15 @@ html:not(.m) .q:after{display:none}
 .hmi[data-cat="活動"]{background:rgba(236,228,255,.6)!important}.hmi[data-cat="活動"] .hmt{background:#e6def8!important;color:#5f3dc4!important}.hmi[data-cat="活動"] .hmx{color:#4a2f9e!important}.hmi[data-cat="活動"] .hmd{color:#7a68a8!important}
 .hmi[data-cat="公告"]{background:rgba(255,232,209,.6)!important}.hmi[data-cat="公告"] .hmt{background:#ffe0c4!important;color:#a8430c!important}.hmi[data-cat="公告"] .hmx{color:#86360a!important}.hmi[data-cat="公告"] .hmd{color:#a9754f!important}
 .hmi[data-cat="元宵"]{background:rgba(251,239,213,.7)!important}.hmi[data-cat="元宵"] .hmt{background:#f5e2b8!important;color:#7a4e00!important}.hmi[data-cat="元宵"] .hmx{color:#634000!important}.hmi[data-cat="元宵"] .hmd{color:#94784a!important}
+
+/* ---------- 2026/12/21 摩西分海資訊卡（電腦端）：維持雙欄，縮字與間距讓第二欄時間留在卡片內 ---------- */
+html:not(.m) .tdgrid:not(.tdone) .tdev{grid-template-columns:auto 1fr auto auto;gap:4px;padding:5px 4px}
+html:not(.m) .tdgrid:not(.tdone) .tdev .tdk{font-size:12px;padding:1px 3px;letter-spacing:0}
+html:not(.m) .tdgrid:not(.tdone) .tdev .tdv{font-size:14px;letter-spacing:0}
+/* 卡片每一組內容左右置中（使用者 2026/12/21） */
+.tdgrid .tdh,.tdgrid .tdsun,.tdgrid .tdsf{justify-content:center;text-align:center}
+.tdgrid .tdr{grid-template-columns:repeat(3,minmax(0,1fr))!important;padding:3px 4px!important;text-align:center}
+.tdgrid .tdr .tdk{justify-self:center}
+.tdgrid .tdev{justify-content:center}
+html:not(.m) .tdgrid:not(.tdone) .tdev{grid-template-columns:repeat(4,auto);column-gap:5px}
+.m .tdgrid:not(.tdone) .tdev{grid-template-columns:auto auto!important;column-gap:14px}
