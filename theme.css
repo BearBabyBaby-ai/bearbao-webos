@@ -496,3 +496,15 @@ html:not(.m) #dv .home-config-table{margin:0!important}
 html:not(.m) #it{gap:6px!important}
 html:not(.m) #it .item{height:42px!important}
 html:not(.m) #ul .ri.ev{height:40px!important}
+/* 重要資訊提醒清單（電腦端）：日期時間、倒數各自固定欄寬，上下對齊 */
+html:not(.m) #dv .hmi:has(.hmcd) .hmd{flex:0 0 150px!important;margin-left:auto!important}
+html:not(.m) #dv .hmi:has(.hmcd) .hmcd{flex:0 0 76px!important;margin-left:0!important;justify-content:center!important}
+/* 首頁：箭頭不另佔一行，提醒多一筆時底部四張卡仍完整 */
+html:not(.m) #dv .home-config-table td.hmv:has(.hml,.hmevs){position:relative}
+html:not(.m) #dv .home-config-table td.hmv:has(.hml,.hmevs):after{position:absolute;right:1px;top:50%;transform:translateY(-50%);float:none;margin:0}
+html:not(.m) #dv .home-config-table .hmi:has(.hmcd) .hmd{flex-basis:142px!important;padding-left:6px!important;padding-right:4px!important}
+html:not(.m) #dv .home-config-table .hmi:has(.hmcd) .hmcd{flex-basis:70px!important;padding-left:4px!important;padding-right:4px!important}
+/* 收支明細：每筆右側刪除鈕 */
+#dv .mod-fin .li .rdel{flex:none;height:30px;padding:0 14px;border-radius:15px;border:1px solid #f0c3ad;background:#fff1ea;color:#a8430c;font:inherit;font-size:14px;line-height:28px;white-space:nowrap;cursor:pointer}
+#dv .mod-fin .li .rdel:disabled{opacity:.6;cursor:default}
+#dv .mod-fin .li .rdok,#dv .mod-fin .li .rdm{flex:none;font-size:14px;color:#a8430c}
