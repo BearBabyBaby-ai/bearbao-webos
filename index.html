@@ -1410,7 +1410,7 @@ html:not(.m) #dv .res .nwpage table.nw-src td.w{width:46%}
 /* 月曆每格只顯示優先最高一項：長名稱縮字一行完整不截斷不斷行（高度寬度顏色照舊） */
 .cg div .ci span{white-space:nowrap;overflow:visible;overflow-wrap:normal;word-break:normal;text-align:center}
 </style>
-<link rel="stylesheet" href="https://bearbabybaby-ai.github.io/bearbao-webos/theme.css?v=20261220f"></head>
+<link rel="stylesheet" href="https://bearbabybaby-ai.github.io/bearbao-webos/theme.css?v=20261221a"></head>
 <body>
 <div class="fit" id="f"><div class="stage" id="s">
 
@@ -1645,10 +1645,13 @@ function cal(){var t=now();$('cm').textContent=Y+' 年 '+(M+1)+' 月';
  var g=$('cg');g.innerHTML='';var f1=new Date(Y,M,1).getDay(),dn=new Date(Y,M+1,0).getDate(),pd=new Date(Y,M,0).getDate();
  for(var i=0;i<42;i++){var e=document.createElement('div'),d=i-f1+1,y=Y,m=M;
   if(d<1){d=pd+d;m=M-1;e.className='o'}else if(d>dn){d=d-dn;m=M+1;e.className='o'}
-  var dt=new Date(y,m,d);y=dt.getFullYear();m=dt.getMonth();var k=y+'/'+p2(m+1)+'/'+p2(d),cl=calLab(k);e.innerHTML='<span class="cd">'+d+'</span>'+(cl?'<span class="ci '+cl.c+'">'+cl.lines.map(function(x){var n=x.s.length,fs=n<=3?10.5:n==4?8.2:n==5?6.8:n==6?5.8:n==7?5:n==8?4.4:4;return'<span class="'+x.c+'" style="font-size:'+fs+'px;letter-spacing:-.5px">'+esc(x.s)+'</span>'}).join('')+'</span>':'');if(cl){e.title=cl.t;e.className+=' lb'}
+  var dt=new Date(y,m,d);y=dt.getFullYear();m=dt.getMonth();var k=y+'/'+p2(m+1)+'/'+p2(d),cl=calLab(k);e.innerHTML='<span class="cd">'+d+'</span>'+(cl?'<span class="ci '+cl.c+'">'+cl.lines.map(function(x){var n=x.s.length,fs=n<=3?10.5:n==4?8.2:n==5?6.8:n==6?5.8:n==7?5:n==8?4.4:4;if(MOB&&fs<8)fs=8;return'<span class="'+x.c+'" style="font-size:'+fs+'px;letter-spacing:-.5px">'+esc(x.s)+'</span>'}).join('')+'</span>':'');if(cl){e.title=cl.t;e.className+=' lb'}
   if(k==t.key)e.className+=' td';if(y==SY&&m==SM&&d==SD)e.className+=' sl';if(BYDAY[k])e.className+=' dot';
   (function(y,m,d){e.onclick=function(){if(!(MODE=='day'&&y==SY&&m==SM&&d==SD))vDay();SY=y;SM=m;SD=d;SEL=-1;Y=y;M=m;MODE='day';cal()}})(y,m,d);g.appendChild(e)}
- $('cs').textContent='已選 '+dlab(selKey());showDay()}
+ calFit();$('cs').textContent='已選 '+dlab(selKey());showDay()}
+/* 手機 APP 字級最小 8px，長節日名稱縮不下去會被格子切掉：改成 8px 再橫向壓進格子，一行完整 */
+function calFit(){Array.prototype.forEach.call(document.querySelectorAll('#cg .ci span'),function(e){e.style.transform='';if(!MOB)return;var w=e.clientWidth,t=e.scrollWidth;if(w&&t>w){e.style.transformOrigin='0 50%';e.style.transform='scaleX('+(w/(t+1)).toFixed(3)+')'}})}
+if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',calFit);window.addEventListener('resize',function(){setTimeout(calFit,60)});
 $('cp').onclick=function(){M--;if(M<0){M=11;Y--}cal()};
 $('cn').onclick=function(){M++;if(M>11){M=0;Y++}cal()};
 function showDay(){var k=selKey();$('dt').textContent=dlab(k);
@@ -2075,7 +2078,7 @@ function flights(){var A=(D.arr||[]).slice(2).filter(function(r){return clean(r[
 function done(rm){return/已到|已飛|Arrived|Departed|取消|Cancel/i.test(rm)}
 function bad(rm){return/延|取消|Delay|Cancel/i.test(rm)}
 /* 上方快速資訊：文字超過框寬就逐級縮小字體（電腦版；手機版本來就換行） */
-function qFit(){if(MOB||document.documentElement.classList.contains('m')||document.body.classList.contains('m'))return;['qTv','qFv','qWv','qNv','qTs','qFs','qWs','qNs'].forEach(function(id){var e=$(id);if(!e)return;e.style.fontSize='';var f=parseFloat(getComputedStyle(e).fontSize)||20,lo=/s$/.test(id)?10:14;while(e.scrollWidth>e.clientWidth+1&&f>lo){f-=1;e.style.fontSize=f+'px'}})}
+function qFit(){if(MOB||document.documentElement.classList.contains('m')||document.body.classList.contains('m'))return;['qTv','qFv','qWv','qNv','qTs','qFs','qWs','qNs'].forEach(function(id){var e=$(id);if(!e)return;e.style.fontSize='';var f=parseFloat(getComputedStyle(e).fontSize)||20,lo=/s$/.test(id)?10:14;while(e.scrollWidth>e.clientWidth+1&&f>lo){f-=1;e.style.setProperty('font-size',f+'px','important')}})}
 (function(){var q=document.querySelector('.quick'),t=0,run=function(){clearTimeout(t);t=setTimeout(qFit,30)};if(q&&window.MutationObserver)new MutationObserver(run).observe(q,{childList:true,characterData:true,subtree:true});window.addEventListener('resize',run);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(run);run()})();
 function renderFlChip(){var F=flights(),all=F.A;if(!all.length){$('qFv').textContent='無資料';$('qFs').textContent='';return}
  var t=now(),nx=null;all.filter(function(x){return!done(x.rm)}).forEach(function(x){var tm=x.chg||x.act||x.sch;if(isHM(tm)&&tm>=t.hm&&(!nx||tm<nx.tm))nx={tm:tm,x:x}});
@@ -6153,5 +6156,5 @@ function moreGo(v){var s=String(v||'').replace(/\s+/g,'');
  show('能做什麼',canHtml(),'')}
 })();
 </script>
-<script src="https://bearbabybaby-ai.github.io/bearbao-webos/theme.js?v=20261220f"></script></body>
+<script src="https://bearbabybaby-ai.github.io/bearbao-webos/theme.js?v=20261221a"></script></body>
 </html>

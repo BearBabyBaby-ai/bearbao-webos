@@ -432,3 +432,42 @@ tr[data-row="景點"] .hmn{color:#0f6f5f}tr[data-row="廟宇"] .hmn{color:#8a4a5
 .m .banner .clock{min-width:0!important}
 /* 收支分頁選中按鈕：深青字（原白字在青綠底看不清；按鈕有顏色漸變動畫，固定寫在樣式） */
 #dv button.on,#dv .tab.on,#dv .chip.on,#dv .ftab.on,#dv .mbar .tab.on{color:#10302a!important}
+
+/* ---------- 2026/12/21 手機首頁修正 ---------- */
+/* 背景裝飾圖超出右邊，把整頁撐寬（送出鈕、選單被切）又露出方形邊：手機不顯示 */
+.m .pv-bg{display:none!important}
+/* 標題列固定在上方時要有底色，清單捲動才不會跟標題疊字 */
+.pv-hd{background:#fffcf2}
+.m .p1,.m .p5{padding-top:0!important}
+.m .pv-hd{padding-top:12px}
+/* 時間日期與四張小卡離開外框圓角，字級回到原本手機大小，一行放得下 */
+.m .banner{padding:14px 12px 12px!important;gap:12px!important}
+.m .banner .clock .t{font-size:44px!important}
+.m .banner .clock .d{font-size:18px!important}
+.m .banner .clock .l{font-size:14px!important}
+.m .quick{gap:8px!important}
+.m .q .v{font-size:16px!important}
+.m .q{align-content:start}
+.m .p5 .pv-hd{border-radius:26px 26px 0 0}
+.m .q{padding:9px 9px 10px!important}
+.m .q .k{letter-spacing:.04em!important}
+/* 選單兩欄等寬，不超出右邊 */
+.m .items{grid-template-columns:repeat(2,minmax(0,1fr))!important;padding:0 12px!important}
+.m .item{min-width:0;padding:0 10px!important;gap:8px!important}
+.m .item .e{width:34px!important;height:34px!important;flex:none}
+.m .item .n{font-size:16px!important;white-space:nowrap}
+/* 輸入列不透出後面的字，圖與字級回到原本手機大小 */
+.m .inp{background:#fffcf2!important}
+.m .inp img{width:42px!important;height:42px!important}
+.m .inp input{font-size:16px!important}
+
+/* 電腦端：四張小卡文字、分海時刻改版後被切掉，恢復完整顯示 */
+html:not(.m) .q{padding:0 10px!important;gap:8px!important}
+html:not(.m) .q .ic{width:48px!important;height:48px!important}
+html:not(.m) .q:after{display:none}
+.hmtab .hmevs{gap:6px 5px!important}
+.hmtab .hmev{font-size:14px!important}
+.hmtab .hmek{padding:2px 7px!important}
+.hmtab .hmet{padding:2px 5px!important}
+/* 手機子頁輸入列後面的底條跟著改淺色（原本留著深色） */
+.m.mo body:after{background:#eaf6ee!important}
