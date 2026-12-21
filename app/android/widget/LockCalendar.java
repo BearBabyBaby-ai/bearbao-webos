@@ -14,7 +14,6 @@ import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.Typeface;
-import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Build;
 import android.text.TextPaint;
@@ -135,12 +134,16 @@ final class LockCalendar {
         SharedPreferences p = WidgetData.prefs(c);
         int[] wh = screenSize(c);
         int[] ym = shownMonth();
-        String sig = "cal-v5|" + WidgetData.dateKey(WidgetData.today()) + "|" + ym[0] + ym[1] + "|" + wh[0] + "x" + wh[1] + "|" + bgFile(c).lastModified()
-            + "|" + String.valueOf(WidgetData.memCal).hashCode() + "|" + String.valueOf(WidgetData.memTide).hashCode();
+        long now = System.currentTimeMillis();
+        LockWeather.request(c, now);
+        LockWeather.Line weather = LockWeather.line(c, now);
+        String sig = "cal-v6|" + WidgetData.dateKey(WidgetData.today()) + "|" + ym[0] + ym[1] + "|" + wh[0] + "x" + wh[1] + "|" + bgFile(c).lastModified()
+            + "|" + String.valueOf(WidgetData.memCal).hashCode() + "|" + String.valueOf(WidgetData.memTide).hashCode()
+            + "|" + weather.red + "|" + weather.text + "|" + java.util.Arrays.hashCode(weather.temperatures);
         schedule(c);
         if (!force && sig.equals(p.getString("xb.lockSig", ""))) return true;
         try {
-            Bitmap bmp = draw(c, wh[0], wh[1], ym[0], ym[1]);
+            Bitmap bmp = draw(c, wh[0], wh[1], ym[0], ym[1], weather);
             if (Build.VERSION.SDK_INT >= 24) WallpaperManager.getInstance(c).setBitmap(bmp, null, true, WallpaperManager.FLAG_LOCK);
             bmp.recycle();
             p.edit().putString("xb.lockSig", sig).apply();
@@ -192,139 +195,187 @@ final class LockCalendar {
         return p;
     }
 
-    private static final class Line {
-        final List<String> parts = new ArrayList<>();
-        final List<Integer> colors = new ArrayList<>();
-        final List<Boolean> bolds = new ArrayList<>();
-        Line add(String s, int c, boolean b) { parts.add(s); colors.add(c); bolds.add(b); return this; }
+    static Bitmap draw(Context c, int w, int h, int year, int month) {
+        return draw(c, w, h, year, month, LockWeather.line(c, System.currentTimeMillis()));
     }
 
-    static Bitmap draw(Context c, int w, int h, int year, int month) {
+    private static Bitmap draw(Context c, int w, int h, int year, int month, LockWeather.Line weather) {
         Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         Canvas cv = new Canvas(out);
-        cv.drawColor(Color.parseColor("#DDE7EE"));
+        cv.drawColor(Color.parseColor("#FBF2E7"));
         Bitmap bg = BitmapFactory.decodeFile(bgFile(c).getAbsolutePath());
         if (bg != null) {
             float sc = Math.max(w / (float) bg.getWidth(), h / (float) bg.getHeight());
             Matrix m = new Matrix();
-            m.postScale(sc, sc);
+            m.setScale(sc, sc);
             m.postTranslate((w - bg.getWidth() * sc) / 2f, (h - bg.getHeight() * sc) / 2f);
-            cv.drawBitmap(bg, m, new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG));
+            cv.drawBitmap(bg, m, fill(Color.WHITE));
             bg.recycle();
         }
-        float s = w / 910f;
-        float L = 41 * s, RX = w - 41 * s, cardW = RX - L;
-        float top = h * 0.3727f;
 
-        /* 資料 */
-        JSONObject cal = null;
-        try { cal = new JSONObject(WidgetData.memCal == null ? "{}" : WidgetData.memCal); } catch (Exception ignored) {}
+        float s = Math.min(w / 576f, h / 1024f), gap = 10 * s;
+        float left = 14 * s, right = w - left, wide = right - left;
+        float dateTop = h * .253f, weatherTop = dateTop + 72 * s;
+        float weatherHeight = 132 * s, cardsTop = weatherTop + weatherHeight + gap;
+        float cardsHeight = 85 * s, calendarTop = cardsTop + cardsHeight + gap;
+        float calendarBottom = h * .891f;
+        int ink = Color.parseColor("#4B3525"), muted = Color.parseColor("#795E49");
+        int red = Color.parseColor("#B91C1C");
+
+        // The live clock, navigation, and unlock controls stay with Android, not the bitmap.
+        Calendar local = Calendar.getInstance(WidgetData.TPE);
+        long today = WidgetData.today();
+        String[] weekdays = {"日", "一", "二", "三", "四", "五", "六"};
+        String date = WidgetData.dateKey(today).replace('-', '/');
+        card(cv, left, dateTop, right, dateTop + 65 * s, 15 * s);
+        TextPaint datePaint = text(43 * s, ink, true);
+        cv.drawText(date, left + 10 * s, dateTop + 39 * s, datePaint);
+        float afterDate = left + 18 * s + datePaint.measureText(date);
+        fit(cv, "(週" + weekdays[local.get(Calendar.DAY_OF_WEEK) - 1] + ")",
+            afterDate, dateTop + 39 * s, right - afterDate - 8 * s, 21 * s, ink, false);
+        fit(cv, lunarHeader(today), left + 10 * s, dateTop + 60 * s, wide - 20 * s, 21 * s, muted, false);
+
+        card(cv, left, weatherTop, right, weatherTop + weatherHeight, 21 * s);
+        fit(cv, "天氣", left + 15 * s, weatherTop + 30 * s, 100 * s, 23 * s, ink, true);
+        TextPaint every = text(14 * s, muted, false);
+        every.setTextAlign(Paint.Align.RIGHT);
+        cv.drawText("每 3 小時", right - 15 * s, weatherTop + 29 * s, every);
+        float unit = (wide - 22 * s) / 8f;
+        for (int i = 0; i < 8; i++) {
+            float center = left + 11 * s + (i + .5f) * unit;
+            center(cv, String.format(Locale.ROOT, "%02d:00", i * 3), center, weatherTop + 59 * s, 15 * s, ink, true);
+            center(cv, weather.temperatures[i] == null ? "— °C" : weather.temperatures[i], center,
+                weatherTop + 84 * s, 15 * s, muted, false);
+            if (i < 7) rule(cv, center + unit / 2f, weatherTop + 45 * s, center + unit / 2f, weatherTop + 87 * s, s);
+        }
+        rule(cv, left + 14 * s, weatherTop + 95 * s, right - 14 * s, weatherTop + 95 * s, s);
+        fit(cv, weather.text, left + 15 * s, weatherTop + 118 * s, wide - 30 * s, 17 * s,
+            weather.red ? red : muted, weather.red);
+
+        JSONObject cal = object(WidgetData.memCal);
         JSONObject marks = cal == null ? null : cal.optJSONObject("marks");
         JSONArray list = cal == null ? null : cal.optJSONArray("list");
-        long today = WidgetData.today();
-        String todayKey = WidgetData.dateKey(today);
+        List<JSONObject> upcoming = upcoming(list, WidgetData.dateKey(today));
 
-        /* 月曆格子 */
-        long first = WidgetData.dayNumber(year, month, 1);
+        float half = (wide - gap) / 2f, rightCard = left + half + gap;
+        card(cv, left, cardsTop, left + half, cardsTop + cardsHeight, 18 * s);
+        card(cv, rightCard, cardsTop, right, cardsTop + cardsHeight, 18 * s);
+        fit(cv, "奎壁山", left + 13 * s, cardsTop + 30 * s, half - 26 * s, 23 * s, ink, true);
+        String hm = separation(today, local, false);
+        if (hm.isEmpty() && WidgetData.memTide != null) {
+            fit(cv, "超過分海時段", left + 90 * s, cardsTop + 29 * s, half - 103 * s, 14 * s, muted, false);
+            String tomorrow = separation(today + 1, local, true);
+            if (!tomorrow.isEmpty()) hm = "明天 " + tomorrow;
+        }
+        if (!hm.isEmpty()) fit(cv, (hm.startsWith("明天 ") ? "明天 緩慢分海 " + hm.substring(3) : "緩慢分海 " + hm),
+            left + 13 * s, cardsTop + 61 * s, half - 26 * s, 19 * s, ink, true);
+
+        fit(cv, "最新消息", rightCard + 13 * s, cardsTop + 30 * s, half - 54 * s, 22 * s, ink, true);
+        if (!upcoming.isEmpty()) {
+            cv.drawCircle(right - 23 * s, cardsTop + 24 * s, 13 * s, fill(Color.parseColor("#DA794E")));
+            center(cv, String.valueOf(upcoming.size()), right - 23 * s, cardsTop + 29 * s, 14 * s, Color.WHITE, false);
+            JSONObject firstItem = upcoming.get(0);
+            fit(cv, labelDate(firstItem), rightCard + 13 * s, cardsTop + 53 * s, half - 26 * s, 14 * s, muted, false);
+            fit(cv, firstItem.optString("n"), rightCard + 13 * s, cardsTop + 75 * s, half - 26 * s, 18 * s, ink, true);
+        } else {
+            fit(cv, "暫無消息", rightCard + 13 * s, cardsTop + 62 * s, half - 26 * s, 16 * s, muted, false);
+        }
+
         GregorianCalendar g = new GregorianCalendar(TimeZone.getTimeZone("UTC"));
         g.clear();
         g.set(year, month - 1, 1);
-        int lead = g.get(Calendar.DAY_OF_WEEK) - 1;   /* 週日開始 */
-        int days = g.getActualMaximum(Calendar.DAY_OF_MONTH);
-        int rows = (lead + days + 6) / 7;
-        float pad = 20 * s, gap = 5 * s, cellH = 118 * s, headH = 54 * s, weekH = 36 * s;
-        float cellW = (cardW - pad * 2 - gap * 6) / 7f;
-        float cardH = pad + headH + 10 * s + weekH + rows * (cellH + gap) - gap + 18 * s;
-        cv.drawRoundRect(new RectF(L, top, RX, top + cardH), 40 * s, 40 * s, fill(Color.argb(205, 255, 255, 255)));
-
-        /* 標題列 */
-        float hx = L + pad, hy = top + pad;
-        try {
-            Drawable icon = c.getResources().getDrawable(R.mipmap.ic_launcher, null);
-            icon.setBounds((int) hx, (int) (hy + 5 * s), (int) (hx + 44 * s), (int) (hy + 49 * s));
-            icon.draw(cv);
-        } catch (Exception ignored) {}
-        TextPaint title = text(38 * s, col("#075985", Color.BLUE), true);
-        title.setTextAlign(Paint.Align.CENTER);
-        cv.drawText(String.format(Locale.ROOT, "國曆 %d 年 %d 月", year, month), w / 2f, hy + 41 * s, title);
-        TextPaint mine = text(24 * s, col("#475569", Color.DKGRAY), true);
-        mine.setTextAlign(Paint.Align.RIGHT);
-        cv.drawText("熊寶專屬", RX - pad, hy + 38 * s, mine);
-
-        /* 星期 */
-        float wy = hy + headH + 10 * s;
-        String[] wk = {"日", "一", "二", "三", "四", "五", "六"};
-        for (int i = 0; i < 7; i++) {
-            TextPaint t = text(25 * s, col(i == 0 || i == 6 ? "#DC2626" : "#334155", Color.BLACK), true);
-            t.setTextAlign(Paint.Align.CENTER);
-            cv.drawText(wk[i], L + pad + i * (cellW + gap) + cellW / 2f, wy + 27 * s, t);
+        int rows = (g.get(Calendar.DAY_OF_WEEK) - 1 + g.getActualMaximum(Calendar.DAY_OF_MONTH) + 6) / 7;
+        card(cv, left, calendarTop, right, calendarBottom, 21 * s);
+        fit(cv, String.format(Locale.ROOT, "%d年%d月", year, month), left + 15 * s, calendarTop + 29 * s,
+            wide - 30 * s, 22 * s, ink, true);
+        rule(cv, left, calendarTop + 40 * s, right, calendarTop + 40 * s, s);
+        float inset = 9 * s, cellGap = 2 * s, gridW = wide - 2 * inset;
+        float cellW = (gridW - 6 * cellGap) / 7f;
+        for (int i = 0; i < weekdays.length; i++) {
+            float x = left + inset + i * (cellW + cellGap) + cellW / 2;
+            center(cv, weekdays[i], x, calendarTop + 60 * s, 15 * s, i == 0 || i == 6 ? red : muted, false);
         }
-
-        /* 日期格：上日期、下多行資訊（原配色）（與 WebOS／小工具同一版型） */
-        float gy = wy + weekH;
-        CalDraw.grid(cv, L + pad, gy, cardW - pad * 2, cellH, gap, s, year, month, marks, today);
-
-        /* 下方兩塊：今日分海、近期提醒・活動 */
-        float py = top + cardH + 17 * s, pw = (cardW - 16 * s) / 2f, lh = 37.5f * s, ip = 18 * s;
-        String todayMD = "今日（" + WidgetData.monthDay(today) + "）";
-
-        List<Line> tideLines = new ArrayList<>();
-        List<List<String>> tide = WidgetData.tide(c);
-        int grey = col("#374151", Color.DKGRAY), ink = col("#111827", Color.BLACK);
-        if (tide == null) tideLines.add(new Line().add("正在讀取…", grey, false));
-        else if (tide.get(0).isEmpty() && tide.get(1).isEmpty() && tide.get(2).isEmpty()) tideLines.add(new Line().add("今日暫無分海資料", grey, false));
-        else {
-            if (!tide.get(0).isEmpty()) tideLines.add(new Line().add("緩慢分海 " + TextUtils.join("、", tide.get(0)), col("#115E59", ink), true));
-            if (!tide.get(1).isEmpty()) tideLines.add(new Line().add("緩慢合海 " + TextUtils.join("、", tide.get(1)), col("#92400E", ink), true));
-            List<String> safe = tide.get(2);
-            for (int i = 0; i < safe.size(); i++) tideLines.add(new Line().add(i == 0 ? "安全通行 " : "　　　　 ", grey, false).add(safe.get(i), ink, false));
-        }
-
-        List<Line> listLines = new ArrayList<>();
-        if (list != null) {
-            for (int i = 0; i < list.length() && listLines.size() < 4; i++) {
-                JSONObject it = list.optJSONObject(i);
-                if (it == null || it.optString("d").compareTo(todayKey) < 0) continue;
-                String titleText = it.optString("n");
-                if (titleText.contains("測試用") || titleText.contains("勿當真") || titleText.startsWith("🎉 ") || "節日".equals(it.optString("k"))) continue;
-                String d = it.optString("d");
-                String md = d.length() >= 10 ? d.substring(5, 7) + "/" + d.substring(8, 10) : d;
-                String tm = it.optString("tm");
-                listLines.add(new Line().add(md + " " + it.optString("n") + (tm.isEmpty() ? "" : " " + tm), col(it.optString("c"), ink), true));
+        float gridTop = calendarTop + 67 * s, footer = calendarBottom - 31 * s;
+        float cellH = (footer - gridTop - 4 * s - (rows - 1) * cellGap) / rows;
+        CalDraw.grid(cv, left + inset, gridTop, gridW, cellH, cellGap, s * .62f, year, month, marks, today);
+        rule(cv, left, footer, right, footer, s);
+        if (!upcoming.isEmpty()) {
+            StringBuilder next = new StringBuilder("下一個：");
+            for (int i = 0; i < Math.min(2, upcoming.size()); i++) {
+                JSONObject item = upcoming.get(i);
+                if (i > 0) next.append("・");
+                next.append(labelDate(item)).append(" ").append(item.optString("n"));
             }
+            fit(cv, next.toString(), left + 14 * s, calendarBottom - 10 * s, wide - 28 * s, 14 * s, muted, false);
         }
-        if (listLines.isEmpty()) listLines.add(new Line().add(cal == null || list == null ? "正在讀取…" : "近期沒有提醒或活動", grey, false));
-
-        int n = Math.max(4, Math.max(tideLines.size(), listLines.size()));
-        float ph = 16 * s + 36 * s + n * lh + 14 * s;
-        drawPanel(cv, s, L, py, pw, ph, col("#E1F3EF", Color.WHITE), 235, "🌊 奎壁山分海", todayMD, tideLines, lh, ip);
-        drawPanel(cv, s, L + pw + 16 * s, py, pw, ph, Color.WHITE, 224, "📋 近期提醒・活動", null, listLines, lh, ip);
         return out;
     }
 
-    private static void drawPanel(Canvas cv, float s, float x, float y, float w, float h, int bg, int alpha, String title, String right, List<Line> lines, float lh, float ip) {
-        cv.drawRoundRect(new RectF(x, y, x + w, y + h), 32 * s, 32 * s, fill(Color.argb(alpha, Color.red(bg), Color.green(bg), Color.blue(bg))));
-        TextPaint tp = text(27 * s, Color.parseColor("#111827"), true);
-        float by = y + 16 * s + 28 * s;
-        cv.drawText(title, x + ip, by, tp);
-        if (right != null) {
-            TextPaint rp = text(21 * s, Color.parseColor("#475569"), false);
-            rp.setTextAlign(Paint.Align.RIGHT);
-            cv.drawText(right, x + w - ip, by, rp);
+    private static JSONObject object(String json) {
+        if (json == null) return null;
+        try { return new JSONObject(json); } catch (Exception ignored) { return null; }
+    }
+
+    private static List<JSONObject> upcoming(JSONArray list, String today) {
+        List<JSONObject> out = new ArrayList<>();
+        for (int i = 0; list != null && i < list.length(); i++) {
+            JSONObject it = list.optJSONObject(i);
+            if (it == null || it.optString("d").compareTo(today) < 0) continue;
+            String name = it.optString("n");
+            if (name.isEmpty() || name.contains("測試用") || name.contains("勿當真") || "節日".equals(it.optString("k"))) continue;
+            out.add(it);
         }
-        float ly = by + 8 * s + lh - 8 * s;
-        float maxW = w - ip * 2;
-        for (Line ln : lines) {
-            float lx = x + ip;
-            for (int i = 0; i < ln.parts.size(); i++) {
-                float pfs = 25 * s;
-                TextPaint t = text(pfs, ln.colors.get(i), ln.bolds.get(i));
-                String str = ln.parts.get(i);
-                while (pfs > 15 * s && t.measureText(str) > Math.max(0, x + ip + maxW - lx)) { pfs -= 0.5f * s; t.setTextSize(pfs); }
-                cv.drawText(str, lx, ly, t);
-                lx += t.measureText(str);
-            }
-            ly += lh;
+        out.sort((a, b) -> (a.optString("d") + a.optString("tm")).compareTo(b.optString("d") + b.optString("tm")));
+        return out;
+    }
+
+    private static String labelDate(JSONObject item) {
+        String day = item.optString("d"), clock = item.optString("tm");
+        return (day.length() >= 10 ? day.substring(5, 10).replace('-', '/') : day)
+            + (clock.isEmpty() ? "" : " " + clock);
+    }
+
+    private static String separation(long day, Calendar now, boolean allowPast) {
+        JSONObject tide = object(WidgetData.memTide);
+        JSONObject record = tide == null ? null : tide.optJSONObject(WidgetData.dateKey(day));
+        JSONArray sep = record == null ? null : record.optJSONArray("sep");
+        String currentTime = String.format(Locale.ROOT, "%02d:%02d",
+            now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE));
+        String first = "";
+        for (int i = 0; sep != null && i < sep.length(); i++) {
+            String time = sep.optString(i);
+            if (!time.matches("[0-9]{2}:[0-9]{2}") || (!allowPast && time.compareTo(currentTime) < 0)) continue;
+            if (first.isEmpty() || time.compareTo(first) < 0) first = time;
         }
+        return first;
+    }
+
+    private static String lunarHeader(long today) {
+        int[] md = Lunar.monthDay(today);
+        if (md == null) return "農曆";
+        String[] months = {"", "正", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二"};
+        return "農曆" + (md[0] < 0 ? "閏" : "") + months[Math.abs(md[0])] + "月"
+            + (md[1] == 1 ? "初一" : Lunar.labelFull(today));
+    }
+
+    private static void card(Canvas cv, float l, float t, float r, float b, float radius) {
+        cv.drawRoundRect(new RectF(l, t, r, b), radius, radius, fill(Color.parseColor("#FFFAF2")));
+    }
+
+    private static void rule(Canvas cv, float x, float y, float endX, float endY, float scale) {
+        Paint paint = fill(Color.parseColor("#EADBCB"));
+        paint.setStrokeWidth(Math.max(1f, scale));
+        cv.drawLine(x, y, endX, endY, paint);
+    }
+
+    private static void center(Canvas cv, String value, float x, float y, float size, int color, boolean bold) {
+        TextPaint p = text(size, color, bold);
+        p.setTextAlign(Paint.Align.CENTER);
+        cv.drawText(value, x, y, p);
+    }
+
+    private static void fit(Canvas cv, String value, float x, float y, float width, float size, int color, boolean bold) {
+        TextPaint p = text(size, color, bold);
+        cv.drawText(TextUtils.ellipsize(value, p, Math.max(0, width), TextUtils.TruncateAt.END).toString(), x, y, p);
     }
 }
