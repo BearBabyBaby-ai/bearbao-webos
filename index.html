@@ -71,7 +71,9 @@ table{width:calc(100% - 36px);margin:4px 18px 0;border-collapse:separate;border-
 td{padding:11px 14px;white-space:nowrap;font-weight:400}
 .note{margin:6px 18px 0;font-size:13px;color:#c7c1b8}
 /* input */
-.inp{left:348px;top:800px;width:calc(var(--W,1440px) - 696px);height:76px;border-radius:40px;border:2px solid transparent;
+/* 電腦端首頁三欄寬 左1：顯示區3.1：右1.5（使用者 2026/12/21 指定）；左右邊界 24、欄距 16 */
+.stage{--U:calc((var(--W,1440px) - 80px)/5.6)}
+.inp{left:calc(var(--U) + 40px);top:800px;width:calc(var(--U)*3.1);height:76px;border-radius:40px;border:2px solid transparent;
  background:linear-gradient(#292724,#292724) padding-box,linear-gradient(90deg,#3dd9b5,#f0b429,#b79cff,#ffc857) border-box;
  box-shadow:0 10px 26px rgba(70,120,240,.28);display:flex;align-items:center;gap:14px;padding:0 10px 0 10px;transition:box-shadow .15s}
 .inp:focus-within{box-shadow:0 0 0 5px rgba(90,169,255,.18),0 10px 26px rgba(70,120,240,.32)}
@@ -1427,21 +1429,21 @@ html:not(.m) #dv .res .nwpage table.nw-src td.w{width:46%}
  </div>
 </div>
 
-<div class="abs pn p1" id="pNews" title="最新消息" style="left:24px;top:142px;width:308px;height:290px;overflow-y:auto;cursor:pointer">
+<div class="abs pn p1" id="pNews" title="最新消息" style="left:24px;top:142px;width:var(--U);height:290px;overflow-y:auto;cursor:pointer">
  <div id="ul"><div class="none load">讀取中</div></div>
 </div>
-<div class="abs pn p4" style="left:24px;top:444px;width:308px;height:432px">
+<div class="abs pn p4" style="left:24px;top:444px;width:var(--U);height:432px">
  <div class="items" id="it"></div>
 </div>
 
-<div class="abs pn p2" style="left:348px;top:142px;width:calc(var(--W,1440px) - 696px);height:642px">
+<div class="abs pn p2" style="left:calc(var(--U) + 40px);top:142px;width:calc(var(--U)*3.1);height:642px">
  <div class="ph"><i style="background:#f0b429"><img src="img/pet.jpg" alt=""></i><span id="vt">顯示區</span><span id="vcontext" class="vcontext" hidden></span><select id="vday" hidden aria-label="元宵日期"></select><span class="tag" id="vtag"></span><button class="x" id="vx" hidden>返回</button></div>
  <div id="dv"></div>
 </div>
 
 <form class="abs inp" id="qf" autocomplete="off"><img src="img/pet.jpg" alt=""><input id="q" placeholder="跟熊寶說…（查詢或輸入）"><button class="mic" id="qmic" type="button" hidden aria-label="語音輸入"><svg viewBox="0 0 24 24" width="24" height="24"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="#fff"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button><button class="btn" type="submit">送出</button></form>
 
-<div class="abs pn p3" style="left:calc(var(--W,1440px) - 332px);top:132px;width:308px;height:366px">
+<div class="abs pn p3" style="left:calc(var(--U)*4.1 + 56px);top:132px;width:calc(var(--U)*1.5);height:366px">
  <div class="cal">
   <div class="cnav"><div class="cb" id="cp">‹</div><div class="cm" id="cm"></div><div class="cb" id="cn">›</div></div>
   <div class="cw"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
@@ -1449,7 +1451,7 @@ html:not(.m) #dv .res .nwpage table.nw-src td.w{width:46%}
   <div class="csel" id="cs"></div>
  </div>
 </div>
-<div class="abs pn p5" style="left:calc(var(--W,1440px) - 332px);top:502px;width:308px;height:374px;overflow-y:auto">
+<div class="abs pn p5" style="left:calc(var(--U)*4.1 + 56px);top:502px;width:calc(var(--U)*1.5);height:374px;overflow-y:auto">
  <span id="dt" hidden></span>
  <div id="dl"></div>
 </div>
