@@ -4671,10 +4671,10 @@ function templeEventContent(o){
  return [body,note]
 }
 function templeInfoRows(o){
- var date=templeEventDate(o),raw=function(x){return cv(x)||'未提供'};
- var r=[['區域',raw(areaOf(o))],['廟名',raw(o['廟宇名稱'])],['主祀',raw(o['主祀'])],['地址',raw(o['地址'])],['電話',raw(o['電話'])],['元宵活動日期',date||'—']];
- if(date){var pair=templeEventContent(o);r.push(['活動主題',raw(o['元宵主題'])],['活動時間',raw(o['元宵活動時間'])],['活動內容',pair[0]||'未提供'],['注意事項',pair[1]||'未提供'])}
- r.push(['參加政府單位活動',raw(o['參加政府單位活動(澎管處、文化局)'])],['廟宇史蹟',raw(o['廟宇史蹟'])],['傳說',raw(o['傳說'])]);return r
+ var date=templeEventDate(o),raw=cv;
+ var r=[['區域',raw(areaOf(o))],['廟名',raw(o['廟宇名稱'])],['主祀',raw(o['主祀'])],['地址',raw(o['地址'])],['電話',raw(o['電話'])],['元宵活動日期',date]];
+ if(date){var pair=templeEventContent(o);r.push(['活動主題',raw(o['元宵主題'])],['活動時間',raw(o['元宵活動時間'])],['活動內容',pair[0]],['注意事項',pair[1]])}
+ r.push(['參加政府單位活動',raw(o['參加政府單位活動(澎管處、文化局)'])],['廟宇史蹟',raw(o['廟宇史蹟'])],['傳說',raw(o['傳說'])]);return r.filter(function(x){return cv(x[1])})
 }
 function detRows(ty,o){var f=[['區域',areaOf(o)]];
  if(ty=='美食')f=f.concat([['店名',o['名稱']],['類別',o['類別']||o['主類別']],['代表餐食',o['代表餐食／服務']],['推薦菜色',o['推薦菜色／行程']],['營業時間',o['營業時間']],['電話',o['電話']],['地址',o['地址']]]);
