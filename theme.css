@@ -490,3 +490,9 @@ html:not(.m) .tdgrid .tdr{grid-template-columns:repeat(3,minmax(0,1fr))!importan
 html:not(.m) .tdgrid .tdr .tdk{justify-self:center}
 html:not(.m) .tdgrid .tdev{justify-content:center}
 html:not(.m) .tdgrid:not(.tdone) .tdev{grid-template-columns:repeat(4,auto);column-gap:5px}
+
+/* ---------- 2026/12/21 電腦端首頁：月曆在左上、近期活動在右上，顯示區內容左右留白一致（手機端不動） ---------- */
+html:not(.m) #dv .home-config-table{margin:0!important}
+html:not(.m) #it{gap:6px!important}
+html:not(.m) #it .item{height:42px!important}
+html:not(.m) #ul .ri.ev{height:40px!important}
