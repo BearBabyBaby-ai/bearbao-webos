@@ -484,10 +484,9 @@ html:not(.m) .q:after{display:none}
 html:not(.m) .tdgrid:not(.tdone) .tdev{grid-template-columns:auto 1fr auto auto;gap:4px;padding:5px 4px}
 html:not(.m) .tdgrid:not(.tdone) .tdev .tdk{font-size:12px;padding:1px 3px;letter-spacing:0}
 html:not(.m) .tdgrid:not(.tdone) .tdev .tdv{font-size:14px;letter-spacing:0}
-/* 卡片每一組內容左右置中（使用者 2026/12/21） */
-.tdgrid .tdh,.tdgrid .tdsun,.tdgrid .tdsf{justify-content:center;text-align:center}
-.tdgrid .tdr{grid-template-columns:repeat(3,minmax(0,1fr))!important;padding:3px 4px!important;text-align:center}
-.tdgrid .tdr .tdk{justify-self:center}
-.tdgrid .tdev{justify-content:center}
+/* 卡片每一組內容左右置中（使用者 2026/12/21；只限電腦端，手機端不動） */
+html:not(.m) .tdgrid .tdh,html:not(.m) .tdgrid .tdsun,html:not(.m) .tdgrid .tdsf{justify-content:center;text-align:center}
+html:not(.m) .tdgrid .tdr{grid-template-columns:repeat(3,minmax(0,1fr))!important;padding:3px 4px!important;text-align:center}
+html:not(.m) .tdgrid .tdr .tdk{justify-self:center}
+html:not(.m) .tdgrid .tdev{justify-content:center}
 html:not(.m) .tdgrid:not(.tdone) .tdev{grid-template-columns:repeat(4,auto);column-gap:5px}
-.m .tdgrid:not(.tdone) .tdev{grid-template-columns:auto auto!important;column-gap:14px}
