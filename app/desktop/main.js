@@ -12,21 +12,42 @@ if (process.platform === 'win32') app.setAppUserModelId('com.bearbaby.webos');
 let win = null;
 const RAW = 'https://raw.githubusercontent.com/BearBabyBaby-ai/bearbao-webos/main/';
 
-/* 首頁線上更新：每次開啟先抓 GitHub 上最新版首頁存到程式資料夾再開；抓不到（離線）就開內建版本 */
-async function latestPage() {
-  const local = path.join(__dirname, 'www', 'app.html');
+/* 首頁線上更新：每次開啟先抓 GitHub 上最新版首頁存到程式資料夾再開；抓不到（離線）就先開內建版本，
+   之後在背景每隔一段時間再抓，抓到最新版就自動換成最新首頁（開機自動執行時網路還沒好也不會一直停在舊版） */
+let usingLocal = false;
+async function fetchLatest() {
+  const ctl = new AbortController();
+  /* 10 秒內連不上才算失敗；已經開始下載就等它下載完（最多 90 秒） */
+  let t = setTimeout(() => ctl.abort(), 10000);
   try {
-    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 8000);
     const r = await net.fetch(RAW + 'index.html?t=' + Date.now(), { cache: 'no-store', signal: ctl.signal });
-    clearTimeout(t);
+    clearTimeout(t); t = setTimeout(() => ctl.abort(), 90000);
     if (!r.ok) throw 0;
     let h = await r.text();
+    clearTimeout(t);
     if (h.indexOf('熊寶') < 0 || h.indexOf('</html>') < 0) throw 0;
     h = h.replace(/<head>/i, '<head><base href="' + RAW + '">');
     const f = path.join(app.getPath('userData'), 'latest.html');
     await fsp.writeFile(f, h, 'utf8');
     return f;
-  } catch (e) { return local; }
+  } catch (e) { clearTimeout(t); return null; }
+}
+async function latestPage() {
+  const f = await fetchLatest();
+  if (f) { usingLocal = false; return f; }
+  usingLocal = true;
+  return path.join(__dirname, 'www', 'app.html');
+}
+/* 開的是內建版時：背景重抓最新首頁，抓到就換上（前 20 次每 15 秒，之後每 60 秒） */
+function retryLatest() {
+  let n = 0;
+  const tick = async () => {
+    if (!usingLocal || !win || win.isDestroyed()) return;
+    const f = await fetchLatest();
+    if (f && win && !win.isDestroyed()) { usingLocal = false; win.loadFile(f); return; }
+    n++; setTimeout(tick, n < 20 ? 15000 : 60000);
+  };
+  setTimeout(tick, 15000);
 }
 
 async function create() {
@@ -44,6 +65,7 @@ async function create() {
     return { action: 'deny' };
   });
   win.loadFile(await latestPage());
+  if (usingLocal) retryLatest();
 }
 
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
