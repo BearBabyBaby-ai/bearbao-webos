@@ -6000,7 +6000,7 @@ function lyBind(){if(LY.bound)return;LY.bound=1;
   else if(k=='style'){LY.cur.style=b.value;b.style.height='auto';b.style.height=(b.scrollHeight+2)+'px'}});
  document.addEventListener('change',function(e){var b=e.target;if(!b||!b.closest||!b.closest('.lyres')||!LY.cur||b.getAttribute('data-ly')!='pick')return;
   var v=b.value,p=LY_PRE.filter(function(x){return x[0]==v})[0];LY.pick=v;LY.cur.style=v=='orig'?LY.orig:v=='mix'?LY.mix:p[2]+LY_TAIL;lyView()})}
-setTimeout(function(){try{document.documentElement.classList.add('m','mo');VNEW='new';LY.song={song:'測試歌',n:2,latest:{id:'x',time:Date.now()}};LY.cur=lyParse("《測試歌》\n溫暖的流行抒情，男聲主唱，鋼琴與木吉他伴奏，節奏中慢。\n\n[主歌 - 溫柔低吟，木吉他分解和弦慢慢鋪陳，帶出懷念的心情]\n小時候總愛追著海風跑\n長大以後才懂　回家的路有多遠\n\n[導歌 - 輕快熱鬧，加入鑼鼓與嗩吶，節奏逐漸推高]\n夜裡的燈火　照亮整條老街\n把願望寫在紙上　把思念留在海邊\n\n[副歌 - 深情唱出思念，鋼琴與弦樂一起推到最高點，男女合唱]\n海啊　有一盞燈在等你\n把心事放在浪花裡　把名字刻在礁石的最深處\n路再遠　也要回到這裡");LY.orig=LY.cur.style;show('測試歌',lyEditHtml(),'');document.querySelector('#dv .res').classList.add('lyres');lyBind();lyGrow();}catch(e){document.title='ERR '+e}},2500)
+setTimeout(function(){try{document.documentElement.classList.add('m','mo');VNEW='new';LY.song={song:'測試歌',n:2,latest:{id:'x',time:Date.now()}};LY.cur=lyParse("《測試歌》\n溫暖的流行抒情，男聲主唱，鋼琴與木吉他伴奏，節奏中慢。\n\n[主歌 - 呢喃輕語，只有原聲吉他與人聲，帶著懷念慢慢唱出來，尾音拉長再收住，第二句稍微加強情緒]\n小時候總愛追著海風跑\n長大以後才懂　回家的路有多遠\n\n[導歌 - 輕快熱鬧，加入鑼鼓與嗩吶，節奏逐漸推高]\n夜裡的燈火　照亮整條老街\n把願望寫在紙上　把思念留在海邊\n\n[副歌 - 深情唱出思念，鋼琴與弦樂一起推到最高點，男女合唱]\n海啊　有一盞燈在等你\n把心事放在浪花裡　把名字刻在礁石的最深處\n路再遠　也要回到這裡");LY.orig=LY.cur.style;show('測試歌',lyEditHtml(),'');document.querySelector('#dv .res').classList.add('lyres');lyBind();lyGrow();}catch(e){document.title='ERR '+e}},2500)
 function lyClick(k,b){
  if(k=='open'){lyOpen(b.getAttribute('data-s'));return}
  if(!LY.cur)return;
