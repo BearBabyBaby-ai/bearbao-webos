@@ -558,7 +558,7 @@ html.m,html.m body{height:auto;min-height:100%}
 .m .items{grid-template-columns:1fr 1fr;gap:8px;padding:0 12px}
 .m .item[data-i="6"]{display:none}
 .m .item[data-i="7"]{display:flex}
-.m .item[data-i="8"]{display:flex}
+.m.wbapp .item[data-i="8"]{display:flex}
 .m .item .n{font-size:16px;letter-spacing:.04em}
 .m .item:hover{transform:none}
 .m .ri{margin:0 10px 6px}
@@ -1656,6 +1656,8 @@ function buildItems(){var L=[],t=now();
 /* ---------- 左上：近期活動・重要資訊（今天起 30 天，同名只列下一次；生日加 🎂） ---------- */
 /* 網路版（瀏覽器開 GitHub 網頁）近期活動不列生日；電腦程式、APP 照常 */
 var IS_WEB=/^https?:$/.test(location.protocol)&&!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&!window.bosfs&&!window.Capacitor;
+/* 手機 APP 本身（歌詞只在手機 APP 顯示，網頁版、電腦程式都不顯示） */
+var IS_APP=!!(window.Capacitor&&(!window.Capacitor.isNativePlatform||window.Capacitor.isNativePlatform()));try{document.documentElement.classList.toggle('wbapp',IS_APP)}catch(e){}
 function upcomingTone(it){
  var cc={'生日':'c-bd','搶票':'c-tk','節日':'c-hd','活動':'c-ac','公告':'c-nt'}[it.cat]||'c-rm',n=normT(it.title);
  if(it.cat==='節日'){
@@ -5993,7 +5995,7 @@ function lyClick(k,b){
  if(k=='save'){lySave();return}}
 function lyStart(want){lyBind();LY.song=null;LY.cur=null;LY.msg='';LY.busy=0;LY.f=-1;LY.want=want||'';lyView(true);lyLoad()}
 /* 手機輸入框：講到歌詞就打開；有講歌名就直接讀那首的最後版本 */
-function lyWant(v){if(!MOB)return null;var s=String(v||'').replace(/\s+/g,'');
+function lyWant(v){if(!MOB||!IS_APP)return null;var s=String(v||'').replace(/\s+/g,'');
  var m=/^(?:我要|我想|幫我|請|麻煩)?(?:打開|開啟|開|看|看看|進|進入|編輯|修改|改|讀取|讀|查|找)?(?:一下)?(.{0,20}?)(?:的)?歌詞(?:編輯|修改|來改|來看)?(?:一下)?$/.exec(s);
  if(!m)return null;var k=lyKey(String(m[1]||'').replace(/^(?:我們的|我的|全部的?|所有的?)/,''));return/^(?:我|我們|全部|所有|這些|那些)$/.test(k)?'':k}
 /* 手機首頁「歌詞」項目：點了直接開歌詞清單，返回鍵回首頁 */
