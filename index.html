@@ -1411,6 +1411,21 @@ html:not(.m) #dv .res .nwpage table.nw-src td.w{width:46%}
 
 /* 月曆每格只顯示優先最高一項：長名稱縮字一行完整不截斷不斷行（高度寬度顏色照舊） */
 .cg div .ci span{white-space:nowrap;overflow:visible;overflow-wrap:normal;word-break:normal;text-align:center}
+
+/* 2026/12/29 手機端航班卡片（只改手機）：照航班表規格，航空公司關鍵格深底白字、整張卡同色淺底，各航空公司明顯不同色；欄位排成三欄對齊，文字上下左右置中 */
+.m #dv table.tb.t-fl.mt.mr tr[data-air]{--fk:#546e7a;--ft:#e9eef0;--fb:#c3cfd4}
+.m #dv table.tb.t-fl.mt.mr tr[data-air="華信"]{--fk:#5e35b1;--ft:#efe9f9;--fb:#cdbdee}
+.m #dv table.tb.t-fl.mt.mr tr[data-air="立榮"]{--fk:#2e7d32;--ft:#e5f3e2;--fb:#b6d9b1}
+.m #dv table.tb.t-fl.mt.mr tr[data-air="德安"]{--fk:#bf5b12;--ft:#fcecdf;--fb:#f0c7a3}
+.m #dv table.tb.t-fl.mt.mr:not(.it) tr[data-air]:not(.mg){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 10px;padding:8px;border-radius:14px;background:var(--ft)!important;border:1.5px solid var(--fb);box-shadow:none}
+.m #dv table.tb.t-fl.mt.mr:not(.it) tr[data-air] td{display:flex!important;flex-direction:column;align-items:center;justify-content:center;text-align:center;margin:0;padding:5px 2px!important;border:0!important;border-radius:9px;background:rgba(255,255,255,.62)!important;color:#3a2a1c!important;font-size:14.5px;font-weight:400;line-height:1.3;white-space:nowrap!important;word-break:keep-all!important;min-width:0;filter:none!important}
+.m #dv table.tb.t-fl.mt.mr:not(.it) tr[data-air] td:before{content:attr(data-l)!important;display:block;margin:0 0 1px;color:var(--fk)!important;font-size:11.5px;line-height:1.25;opacity:.85;white-space:nowrap}
+.m #dv table.tb.t-fl.mt.mr:not(.it) tr[data-air] td:first-child{grid-column:1/-1;flex-direction:row;background:var(--fk)!important;color:#fff!important;font-size:16px;padding:6px 10px!important;letter-spacing:.08em}
+.m #dv table.tb.t-fl.mt.mr:not(.it) tr[data-air] td:first-child:before{content:none!important}
+.m #dv table.tb.t-fl.mt.mr:not(.it) tr[data-air] td:last-child{grid-column:1/-1}
+.m #dv table.tb.t-fl.mt.mr:not(.it) tr[data-air] td.chg{color:#b34700!important;text-decoration:none}
+.m #dv table.tb.t-fl.mt.mr:not(.it) tr[data-air] td.bad{color:#c62828!important;text-decoration:none}
+.m #dv table.tb.t-fl.mt.mr:not(.it) tr[data-air].hl{box-shadow:inset 0 0 0 2px var(--fk)}
 </style>
 <link rel="stylesheet" href="https://bearbabybaby-ai.github.io/bearbao-webos/theme.css?v=20261221g"></head>
 <body>
@@ -2133,11 +2148,11 @@ function mFit(box){if(!box)return;Array.prototype.forEach.call(box.querySelector
 if(R.length<2)return;var hs=R[0].querySelectorAll('th');if(!hs.length||hs.length!==R[0].cells.length)return;var n=hs.length,i;for(i=1;i<R.length;i++)if(R[i].cells.length!==n||R[i].querySelector('[colspan],[rowspan]'))return;
  var V=[];for(i=1;i<R.length;i++)V.push(R[i].cells[0].textContent.trim());var D=V.filter(function(x,k){return V.indexOf(x)===k});
  var runs=V.filter(function(x,k){return!k||x!==V[k-1]}).length;
- if(n>=3&&D.length<V.length&&runs===D.length&&D.every(function(x){return x})){var pv=t.previousElementSibling,pt=pv?pv.textContent:'',one=D.length==1&&pt.indexOf(D[0])>=0,last=null,rows=Array.prototype.slice.call(R,1);
+ if(n>=3&&!t.classList.contains('t-fl')&&D.length<V.length&&runs===D.length&&D.every(function(x){return x})){var pv=t.previousElementSibling,pt=pv?pv.textContent:'',one=D.length==1&&pt.indexOf(D[0])>=0,last=null,rows=Array.prototype.slice.call(R,1);
   R[0].deleteCell(0);rows.forEach(function(r,k){if(V[k]!==last&&!one){var g=document.createElement('tr');g.className='mg';var c=document.createElement('td');c.colSpan=n-1;c.textContent=V[k];g.appendChild(c);r.parentNode.insertBefore(g,r)}last=V[k];r.deleteCell(0)});n--}
  var L=Array.prototype.map.call(R[0].cells,function(e){return e.textContent.trim()});
  Array.prototype.forEach.call(R,function(r,k){if(!k||r.className=='mg')return;Array.prototype.forEach.call(r.cells,function(c,x){c.setAttribute('data-l',L[x]||'')})});
- R[0].classList.add('mh');t.setAttribute('data-mf','1');t.classList.add('mt');var chk=function(){var p=t.parentNode,ov=function(){if(!p)return false;var cs=getComputedStyle(p),pr=p.getBoundingClientRect(),dr=$('dv').getBoundingClientRect(),R=Math.min(pr.right-(parseFloat(cs.paddingRight)||0),dr.right,window.innerWidth);return t.getBoundingClientRect().right>R+1||t.scrollWidth>t.getBoundingClientRect().width+1||mSq(t)};if(!ov())return;t.classList.add('ms');if(ov())t.classList.add('mr')};t.__chk=chk;chk();if(window.requestAnimationFrame)requestAnimationFrame(chk);setTimeout(chk,350);setTimeout(chk,1200)})}
+ R[0].classList.add('mh');t.setAttribute('data-mf','1');t.classList.add('mt');if(t.classList.contains('t-fl'))t.classList.add('ms','mr');var chk=function(){var p=t.parentNode,ov=function(){if(!p)return false;var cs=getComputedStyle(p),pr=p.getBoundingClientRect(),dr=$('dv').getBoundingClientRect(),R=Math.min(pr.right-(parseFloat(cs.paddingRight)||0),dr.right,window.innerWidth);return t.getBoundingClientRect().right>R+1||t.scrollWidth>t.getBoundingClientRect().width+1||mSq(t)};if(!ov())return;t.classList.add('ms');if(ov())t.classList.add('mr')};t.__chk=chk;chk();if(window.requestAnimationFrame)requestAnimationFrame(chk);setTimeout(chk,350);setTimeout(chk,1200)})}
 /* 手機：標題列變高（日期、元宵日期下拉換行）時，顯示區跟著往下，不被蓋住 */
 (function(){var ph=document.getElementById('vt'),dv=document.getElementById('dv');ph=ph&&ph.parentNode;if(!ph||!dv)return;var f=function(){if(!MOB){dv.style.top='';return}var h=ph.offsetHeight;dv.style.top=h>52?h+'px':''};if(window.ResizeObserver)new ResizeObserver(f).observe(ph);window.addEventListener('resize',f);f()})();
 document.addEventListener('click',function(){if(!MOB)return;setTimeout(function(){Array.prototype.forEach.call(document.querySelectorAll('#dv table.mt'),function(t){if(t.__chk)t.__chk()})},80)},true);
@@ -2266,9 +2281,9 @@ function flCell(v,cls){return'<td'+(cls&&v?' class="'+cls+'"':'')+'>'+esc(v||'�
 function flTable(L,dir){if(!L.length)return'<div class="hint">沒有資料</div>';
  var h,counts=Object.create(null),tone=function(x){var k=flGroup(x),i=counts[k]||0;counts[k]=i+1;return flCol(x,i)};
  if(dir=='抵達'){h='<table class="tb t-fl t-fa2"><tr><th>航空公司</th><th>班次</th><th>來自</th><th>機型</th><th>表定<br>起飛</th><th>異動後<br>起飛</th><th>實際<br>起飛</th><th>表定<br>到達</th><th>異動後<br>預計抵達</th><th>預估／實際<br>到達</th><th>備註</th></tr>';
-  L.forEach(function(x){h+='<tr style="'+tone(x)+'"><td>'+esc(x.air)+'</td><td>'+esc(x.no)+'</td><td>'+esc(x.city)+'</td>'+flCell(x.type)+flCell(x.sdep)+flCell(x.cdep,'chg')+flCell(x.adep)+flCell(x.sch)+flCell(x.chg,'chg')+flCell(x.act)+'<td'+(bad(x.rm)?' class="bad"':'')+'>'+esc(x.rm.replace(/[A-Za-z]+/g,'').replace(/\s*[,，]\s*/g,'，').replace(/^，|，$/g,'').trim()||'—')+'</td></tr>'})}
+  L.forEach(function(x){h+='<tr style="'+tone(x)+'" data-air="'+esc(flGroup(x))+'"><td>'+esc(x.air)+'</td><td>'+esc(x.no)+'</td><td>'+esc(x.city)+'</td>'+flCell(x.type)+flCell(x.sdep)+flCell(x.cdep,'chg')+flCell(x.adep)+flCell(x.sch)+flCell(x.chg,'chg')+flCell(x.act)+'<td'+(bad(x.rm)?' class="bad"':'')+'>'+esc(x.rm.replace(/[A-Za-z]+/g,'').replace(/\s*[,，]\s*/g,'，').replace(/^，|，$/g,'').trim()||'—')+'</td></tr>'})}
  else{h='<table class="tb t-fl t-fd2"><tr><th>航空公司</th><th>班次</th><th>目的地</th><th>機型</th><th>表定<br>起飛</th><th>預估／實際<br>起飛</th><th>備註</th><th>登機門</th></tr>';
-  L.forEach(function(x){h+='<tr style="'+tone(x)+'"><td>'+esc(x.air)+'</td><td>'+esc(x.no)+'</td><td>'+esc(x.city)+'</td>'+flCell(x.type)+flCell(x.sch)+flCell(x.act)+'<td'+(bad(x.rm)?' class="bad"':'')+'>'+esc(x.rm.replace(/[A-Za-z]+/g,'').replace(/\s*[,，]\s*/g,'，').replace(/^，|，$/g,'').trim()||'—')+'</td>'+flCell(x.gate)+'</tr>'})}
+  L.forEach(function(x){h+='<tr style="'+tone(x)+'" data-air="'+esc(flGroup(x))+'"><td>'+esc(x.air)+'</td><td>'+esc(x.no)+'</td><td>'+esc(x.city)+'</td>'+flCell(x.type)+flCell(x.sch)+flCell(x.act)+'<td'+(bad(x.rm)?' class="bad"':'')+'>'+esc(x.rm.replace(/[A-Za-z]+/g,'').replace(/\s*[,，]\s*/g,'，').replace(/^，|，$/g,'').trim()||'—')+'</td>'+flCell(x.gate)+'</tr>'})}
  return h+'</table>'}
 var FPER=null;
 /* 講了航空公司（立榮、華信、德安）就只列那家 */
