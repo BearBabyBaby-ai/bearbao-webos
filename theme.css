@@ -293,6 +293,7 @@ tr[data-row="景點"] .hmn{color:#0f6f5f}tr[data-row="廟宇"] .hmn{color:#8a4a5
 #dv iframe{border-radius:20px;border:1px solid rgba(255,255,255,.9)}
 /* 左選單第8格相簿（桌面原本隱藏，維持不變；僅補色以防顯示時不一致） */
 .item[data-i="7"] .n{color:#9c5a2e}
+.item[data-i="8"] .n{color:#3d7a2a}
 /* 捲軸 */
 #dv::-webkit-scrollbar{width:8px}#dv::-webkit-scrollbar-thumb{background:rgba(18,131,111,.4);border-radius:4px}
 

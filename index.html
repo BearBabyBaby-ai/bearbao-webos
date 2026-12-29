@@ -62,6 +62,7 @@ html,body{height:100%;background:#191816;font-family:"Huninn","jf open 粉圓","
 .item .n{font-size:18px;font-weight:400;white-space:nowrap;letter-spacing:.08em;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 .item:after{content:"›";margin-left:auto;margin-right:6px;font-size:22px;font-weight:400;opacity:.8}
 .item[data-i="7"]{display:none}
+.item[data-i="8"]{display:none}
 /* list */
 .row{display:flex;align-items:center;gap:12px;padding:9px 18px;font-size:15px}
 .row .tm{width:56px;font-size:16px;color:#5fe0c0;font-weight:400;white-space:nowrap}
@@ -557,6 +558,7 @@ html.m,html.m body{height:auto;min-height:100%}
 .m .items{grid-template-columns:1fr 1fr;gap:8px;padding:0 12px}
 .m .item[data-i="6"]{display:none}
 .m .item[data-i="7"]{display:flex}
+.m .item[data-i="8"]{display:flex}
 .m .item .n{font-size:16px;letter-spacing:.04em}
 .m .item:hover{transform:none}
 .m .ri{margin:0 10px 6px}
@@ -1426,8 +1428,41 @@ html:not(.m) #dv .res .nwpage table.nw-src td.w{width:46%}
 .m #dv table.tb.t-fl.mt.mr:not(.it) tr[data-air] td.chg{color:#b34700!important;text-decoration:none}
 .m #dv table.tb.t-fl.mt.mr:not(.it) tr[data-air] td.bad{color:#c62828!important;text-decoration:none}
 .m #dv table.tb.t-fl.mt.mr:not(.it) tr[data-air].hl{box-shadow:inset 0 0 0 2px var(--fk)}
+/* 歌詞（手機端） */
+#dv .lyw{display:flex;flex-direction:column;gap:10px;padding:12px 14px 0;color:#4a2f1d}
+#dv .lysong{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:16px;border:1.5px solid #9ac5c2!important;background:#e0ebe4!important;color:#4a2f1d!important;font-family:inherit;text-align:left;cursor:pointer;box-shadow:none!important}
+#dv .lyno{flex:none;width:30px;height:30px;border-radius:9px;background:#0c5e58;color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px}
+#dv .lysm{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+#dv .lyst{font-size:18px;letter-spacing:.04em;color:#4a2f1d}
+#dv .lyss{font-size:13px;color:#2f6e66}
+#dv .lycnt{flex:none;padding:3px 10px;border-radius:999px;background:#fff;color:#0c5e58;font-size:13px;white-space:nowrap}
+#dv .lyar{flex:none;font-size:20px;color:#6f9e98}
+#dv .lyinfo{padding:12px 14px;border-radius:16px;background:#e7d8be;display:flex;flex-direction:column;gap:3px}
+#dv .lyit{font-size:20px;letter-spacing:.04em;color:#744d07}
+#dv .lyis{font-size:13px;color:#7a5a24}
+#dv .lystyle{padding:12px;border-radius:16px;background:#fdfbf1;border:1.5px solid #e7d8be;display:flex;flex-direction:column;gap:10px}
+#dv .lyrow{display:flex;align-items:center;gap:10px}
+#dv .lytag{flex:none;padding:3px 12px;border-radius:8px;background:#e7d8be;color:#7a5a24;font-size:14px;white-space:nowrap}
+#dv select.lysel{flex:1;min-width:0;height:38px!important;min-height:38px!important;padding:0 34px 0 14px!important;border-radius:999px!important;border:1px solid rgba(150,115,80,.3)!important;background-color:#fffffd!important;color:#4a2f1d!important;font-family:inherit;font-size:15px!important}
+#dv select.lysel option{background:#fffffd!important;color:#4a2f1d!important}
+#dv .lystx{width:100%;box-sizing:border-box;resize:none;overflow:hidden;border:1px solid rgba(150,115,80,.18);border-radius:14px;padding:10px 12px;background:#fff;font-family:inherit;font-size:14px;line-height:1.75;color:#6b4a2f;text-align:center}
+#dv .lychips{display:flex;flex-wrap:wrap;gap:8px}
+#dv button.lychip{height:34px;padding:0 14px;border-radius:999px;border:1.5px solid var(--c)!important;background:var(--t)!important;color:var(--c)!important;font-family:inherit;font-size:14px;white-space:nowrap;cursor:pointer;box-shadow:none!important}
+#dv button.lychip.on{background:var(--c)!important;color:#fff!important}
+#dv .lysec{padding:12px;border-radius:16px;background:var(--t);border:1.5px solid var(--b);display:flex;flex-direction:column;gap:8px}
+#dv .lyshd{display:flex;align-items:center;gap:10px}
+#dv .lysno{flex:none;width:30px;height:30px;border-radius:50%;background:#fff;border:2px solid var(--b);color:var(--c);display:flex;align-items:center;justify-content:center;font-size:15px}
+#dv .lystag{flex:none;padding:3px 12px;border-radius:8px;background:var(--c);color:#fff;font-size:14px;white-space:nowrap}
+#dv .lynote{flex:1;min-width:0;height:32px;box-sizing:border-box;border:0;border-radius:10px;padding:0 10px;background:rgba(255,255,255,.7);font-family:inherit;font-size:13px;color:var(--c)}
+#dv .lytx{width:100%;box-sizing:border-box;resize:none;overflow:hidden;border:0;border-radius:12px;padding:10px 8px;background:#fff;font-family:inherit;font-size:16px;line-height:1.9;color:#4a2f1d;text-align:center}
+#dv .lytx:focus,#dv .lystx:focus,#dv .lynote:focus{outline:2px solid #2fae97;outline-offset:1px}
+#dv .lybar{position:sticky;bottom:0;z-index:2;margin:4px -14px 0;padding:10px 14px 12px;background:linear-gradient(180deg,rgba(248,250,240,0),rgba(242,248,240,.96) 26%);display:flex;flex-direction:column;gap:6px}
+#dv .lybtns{display:flex;gap:10px}
+#dv button.lybtn{flex:1;min-height:46px;border-radius:999px;border:1px solid rgba(150,115,80,.3)!important;background:#fffefc!important;color:#6b4a2f!important;font-family:inherit;font-size:15px;white-space:nowrap;cursor:pointer;box-shadow:none!important}
+#dv button.lybtn.lysave{border-color:rgba(255,255,255,.95)!important;background:linear-gradient(100deg,#bfe9dc,#8fd8c4)!important;color:#0f5f52!important}
+#dv .lymsg{text-align:center;font-size:13px;color:#8a7460}
 </style>
-<link rel="stylesheet" href="https://bearbabybaby-ai.github.io/bearbao-webos/theme.css?v=20261221g"></head>
+<link rel="stylesheet" href="https://bearbabybaby-ai.github.io/bearbao-webos/theme.css?v=20261229a"></head>
 <body>
 <div class="fit" id="f"><div class="stage" id="s">
 
@@ -2067,8 +2102,8 @@ function goHome(){if(typeof ttsLeave=='function')ttsLeave();leaveDutyInput();VH=
 var SYS=[['收支','#f08c2e','https://bearbabybaby-ai.github.io/bearbao/#finance'],['地圖','#17b384','https://bearbabybaby-ai.github.io/bearbao/#map'],
  ['進行報價','#2f8ce6','https://bearbabybaby-ai.github.io/penghu-quote/'],['元宵路線','#ef5a5a','https://bearbabybaby-ai.github.io/Lantern-Festival/'],
  ['電影取景','#8d68ee','https://bearbabybaby-ai.github.io/penghu-film/'],['澎湖之旅','#14a9c2','https://bearbabybaby-ai.github.io/penghu-bear-journey/'],
- ['檔案總管','#c9971c','fm'],['相簿','#a8693a','album']];
-var ICO={'收支':'helper','地圖':'map','進行報價':'gemini','元宵路線':'lantern','電影取景':'camera','澎湖之旅':'boat','檔案總管':'webos','相簿':'wave'};
+ ['檔案總管','#c9971c','fm'],['相簿','#a8693a','album'],['歌詞','#3d7a2a','lyrics']];
+var ICO={'收支':'helper','地圖':'map','進行報價':'gemini','元宵路線':'lantern','電影取景':'camera','澎湖之旅':'boat','檔案總管':'webos','相簿':'wave','歌詞':'helper'};
 $('it').innerHTML=SYS.map(function(x,i){return'<div class="item" data-i="'+i+'" style="background:'+x[1]+'"><div class="e"><img src="img/bear/'+(ICO[x[0]]||'wave')+'.png" alt=""></div><div class="n">'+x[0]+'</div></div>'}).join('');
 Array.prototype.forEach.call($('it').querySelectorAll('.item'),function(e){e.onclick=function(){openSys(+e.getAttribute('data-i'))}});
 function openSys(i){if(typeof ttsLeave=='function')ttsLeave();VH=[];VNEW=0;var x=SYS[i];MODE='sys';Array.prototype.forEach.call(document.querySelectorAll('.item'),function(e){e.classList.toggle('on',+e.getAttribute('data-i')==i)});
@@ -3089,6 +3124,7 @@ $('qf').onsubmit=function(e){e.preventDefault();var v=$('q').value;if(typeof his
  if(upWant(v)){PEND=null;$('q').value='';VNEW='new';upStart();VNEW=0;return}
  if(cloudWant(v)){PEND=null;$('q').value='';VNEW='new';cloudStart(/上傳|傳/.test(v));VNEW=0;return}
  if(albumWant(v)){PEND=null;$('q').value='';VNEW='new';albumStart(alCatOf(v));VNEW=0;return}
+ var lyw=lyWant(v);if(lyw!==null){PEND=null;$('q').value='';VNEW='new';lyStart(lyw);VNEW=0;return}
  if(typeof moreWant=='function'&&moreWant(v)){PEND=null;$('q').value='';VNEW='new';moreGo(v);VNEW=0;return}
  if(pwCand(v)){PEND=null;$('q').value='';VNEW='new';pwTry(v);VNEW=0;return}
  PEND=null;$('q').value='';VNEW='new';if(BOOT>0&&v.trim()){AQ=v;show('查詢結果','<div class="hint">資料還在讀取，讀完馬上查「'+esc(v.trim())+'」…</div>','');return}ask(v);VNEW=0};
@@ -5550,7 +5586,7 @@ function upSend(){var W=UP.L.filter(function(x){return!x.done});if(!W.length)ret
 var CL={cur:'',d:null,open:'',edit:'',del:'',mode:null,ups:[],msg:'',busy:0,bound:0,seq:0};
 var CL_CH=8388608;
 function cloudWant(v){var s=String(v||'').replace(/\s+/g,'');return/^(?:打開|開啟|開|看|進|我的|到)?(?:webos)?(?:雲端|雲端硬碟|雲端檔案|雲端資料夾|google雲端|谷歌雲端|雲端空間)(?:檔案|資料夾)?$/i.test(s)||/^(?:我要|幫我|要)?(?:上傳|傳)(?:檔案|文件)(?:到雲端|上雲端)?$/.test(s)||/^(?:檔案|文件)上傳$/.test(s)||/^webos(?:資料夾|檔案)$/i.test(s)}
-function gasCall(o,readMs){o.pw=CONN.pw;var read=/^(?:ls|readls|thumbs|img|raw|ftext|doc|album)$/.test(o.op||''),mutation=/^(?:mkdir|rename|trash|ftrash|copy|move|fcopy|fmove|docsave)$/.test(o.op||'');return (read?gasJSON(o,readMs||(/^(?:img|raw)$/.test(o.op)?45000:15000)):mutation?gasJSON(o,35000).catch(function(){var e=new Error('雲端未回傳操作結果，請先重新整理確認，不要直接重送。');e.unconfirmed=true;throw e}):fetch(GAS_DRIVE,{method:'POST',body:JSON.stringify(o),redirect:'follow'}).then(function(r){return r.json()})).then(function(j){
+function gasCall(o,readMs){o.pw=CONN.pw;var read=/^(?:ls|readls|thumbs|img|raw|ftext|doc|album|lyrics|lyget)$/.test(o.op||''),mutation=/^(?:mkdir|rename|trash|ftrash|copy|move|fcopy|fmove|docsave|lysave)$/.test(o.op||'');return (read?gasJSON(o,readMs||(/^(?:img|raw)$/.test(o.op)?45000:15000)):mutation?gasJSON(o,35000).catch(function(){var e=new Error('雲端未回傳操作結果，請先重新整理確認，不要直接重送。');e.unconfirmed=true;throw e}):fetch(GAS_DRIVE,{method:'POST',body:JSON.stringify(o),redirect:'follow'}).then(function(r){return r.json()})).then(function(j){
  if(!j||!j.ok){if(j&&/密碼/.test(j.err||'')){try{CONN.pw=localStorage.getItem('wb.pw')||CONN.pw}catch(_){}var e=new Error('連線密碼不對');e.pw=1;throw e}var er=new Error(j&&j.err&&/[一-鿿]/.test(j.err)?j.err:'雲端連線失敗，請稍後再試');if(j&&j.big)er.big=1;throw er}pwKeep(true);
  /* 雲端程式還是舊版時，不認得的動作會回搜尋結果，不能當成成功 */
  if(o.op&&o.op!='ls'&&!(o.op=='readls'&&j.readOnly===true&&j.scope==='gemini')&&j.files!==undefined)throw new Error('雲端程式還沒更新，請把新版雲端程式貼上並重新部署後再試');return j})}
@@ -5871,6 +5907,97 @@ function alClick(k,b){var x=AL.v>=0?AL.V[AL.v]:null;
 function albumStart(cat){alBind();AL.sel=null;AL.map=0;AL.mapObj=null;AL.v=-1;AL.cat=cat||'';AL.pick=0;AL.msg='';AL.shr=null;AL.vmsg='';AL.del=0;AL.busy=0;alView(true);alLoad()}
 /* 手機首頁「相簿」項目：點了直接開相簿，返回鍵回首頁 */
 NATIVE['相簿']=function(){VNEW='new';albumStart('');VNEW=0};
+/* ---------------- 歌詞（手機端）：讀雲端 Surge 資料夾每首歌的最後版本，修改後另存新版本，原本的版本不動 ---------------- */
+/* 歌曲清單與歌詞只放在這次開著的記憶裡，不存裝置 */
+var LY={L:null,song:null,cur:null,orig:'',msg:'',busy:0,seq:0,bound:0,f:-1,pick:'orig',mix:'',want:''};
+var LY_KIND=[['最後副歌','#744d07','#f6ead3','#cfa865'],['副歌','#5b21b6','#efe7fb','#b9a2e8'],['主歌','#901c13','#fdead3','#e8a317'],['導歌','#0c5e58','#e0ebe4','#9ac5c2'],['預副歌','#0c5e58','#e0ebe4','#9ac5c2'],
+ ['橋段','#3f5583','#e3e8f2','#a9b6d3'],['尾聲','#4f5a52','#e7e9e4','#b9c0b8'],['前奏','#5d6b1f','#eef1dc','#b8c27a'],['間奏','#5d6b1f','#eef1dc','#b8c27a']];
+var LY_DEF=['#6b4a2f','#f3ece2','#cdb89c'];
+var LY_TAIL='依每段標示的唱法演唱，只唱以下歌詞。';
+var LY_PRE=[['p1','搭配一・流行對唱','華語流行抒情，深情思念，男女對唱，鋼琴、弦樂、輕鼓組，副歌加入合唱。'],['p2','搭配二・台灣民謠','台灣民謠，溫暖懷舊，男聲，月琴、二胡、原聲吉他，帶一點廟會鑼鼓。'],['p3','搭配三・電影配樂','電影配樂感抒情，壯闊感人，女聲，鋼琴、管弦樂，最後副歌大合唱。']];
+var LY_PART=[['華語抒情民謠','華語流行抒情','台灣民謠','電影配樂感抒情','輕搖滾抒情'],['溫暖懷舊','深情思念','明亮輕快','壯闊感人'],['女聲','男聲','男女對唱','女聲加童聲合唱'],
+ ['原聲吉他、鋼琴、弦樂','月琴、二胡、原聲吉他','鋼琴、管弦樂','電吉他、鼓組、貝斯、鋼琴'],['帶一點廟會鑼鼓','加入海浪聲','加入南管樂器','副歌加入合唱']];
+function lyKind(n){n=String(n||'');for(var i=0;i<LY_KIND.length;i++)if(n.indexOf(LY_KIND[i][0])===0)return LY_KIND[i].slice(1);return LY_DEF}
+function lyTime(ms){var d=new Date(ms);return d.getFullYear()+'/'+p2(d.getMonth()+1)+'/'+p2(d.getDate())+'（'+'日一二三四五六'.charAt(d.getDay())+'）'+p2(d.getHours())+':'+p2(d.getMinutes())}
+function lyKey(s){return String(s||'').replace(/[\s・･·．.、，,「」『』《》〈〉_\-—–]/g,'')}
+/* 歌詞文字：開頭是歌名《》與風格，[段名 - 唱法] 或 【段名】 分段；段內空行照留 */
+function lyParse(t){var L=String(t||'').replace(/\r/g,'').split('\n'),head=[],secs=[],cur=null,br='[';
+ L.forEach(function(s){var x=s.replace(/[\s\u00a0]+$/,'').replace(/^[\s\u00a0]+/,''),m=/^\[(.+)\]$/.exec(x)||/^【(.+)】$/.exec(x);
+  if(m){br=x.charAt(0)=='【'?'【':'[';var a=m[1].split(/\s+-\s+/);cur={name:a[0].trim(),note:a.slice(1).join(' - ').trim(),text:[]};secs.push(cur);return}
+  if(cur)cur.text.push(x);else head.push(x)});
+ var title='',tf=false,st=[];head.forEach(function(x){if(!x)return;if(!title&&/^《.+》$/.test(x)){title=x;if(!st.length)tf=true;return}st.push(x)});
+ if(!secs.length){secs=[{name:'歌詞',note:'',text:st}];st=[]}
+ secs.forEach(function(c){var a=c.text;while(a.length&&!a[a.length-1])a.pop();while(a.length&&!a[0])a.shift();c.text=a.join('\n')});
+ return{title:title,style:st.join('\n'),tf:tf,br:br,secs:secs}}
+function lyBuild(d){var o=[],S=String(d.style||'').trim(),T=d.title;
+ if(d.tf){if(T)o.push(T,'');if(S)o.push(S,'')}else{if(S)o.push(S,'');if(T)o.push(T,'')}
+ d.secs.forEach(function(c){var h=String(c.name||'').trim()+(String(c.note||'').trim()?' - '+String(c.note).trim():'');o.push(d.br=='【'?'【'+h+'】':'['+h+']',String(c.text||'').replace(/\s+$/,''),'')});
+ return o.join('\n').replace(/\n+$/,'')+'\n'}
+function lyLines(t){return String(t||'').split('\n').filter(function(x){return x.trim()}).length}
+function lyRows(t){return Math.max(2,String(t||'').split('\n').length)}
+function lySongs(){return(LY.L||[]).slice().sort(function(a,b){return(a.latest.time-b.latest.time)||String(a.song).localeCompare(String(b.song),'zh-Hant')})}
+function lyListHtml(){var h='<div class="lyw">';
+ if(LY.msg)h+='<div class="hint">'+esc(LY.msg)+'</div>';
+ if(!LY.L)return h+'</div>';
+ var S=lySongs();if(!S.length)return h+'<div class="hint">雲端還沒有歌詞。</div></div>';
+ S.forEach(function(s,i){h+='<button class="lysong" data-ly="open" data-s="'+esc(s.song)+'"><span class="lyno">'+(i+1)+'</span><span class="lysm"><span class="lyst">'+esc(s.song)+'</span><span class="lyss">最後版本 第 '+s.n+' 版・'+esc(lyTime(s.latest.time))+'</span></span><span class="lycnt">共 '+s.n+' 版</span><span class="lyar" aria-hidden="true">›</span></button>'});
+ return h+'</div>'}
+function lyEditHtml(){var s=LY.song,d=LY.cur,h='<div class="lyw lyed">';
+ h+='<div class="lyinfo"><div class="lyit">'+esc(s.song)+'</div><div class="lyis">已讀取最後版本 第 '+s.n+' 版・'+esc(lyTime(s.latest.time))+'</div>'+(d?'<div class="lyis">共 '+d.secs.length+' 段・'+d.secs.reduce(function(a,c){return a+lyLines(c.text)},0)+' 句</div>':'')+'</div>';
+ if(!d)return h+(LY.msg?'<div class="hint">'+esc(LY.msg)+'</div>':'')+'</div>';
+ var op='<option value="orig"'+(LY.pick=='orig'?' selected':'')+'>原本風格</option>'+LY_PRE.map(function(p){return'<option value="'+p[0]+'"'+(LY.pick==p[0]?' selected':'')+'>'+esc(p[1])+'</option>'}).join('')+(LY.mix?'<option value="mix"'+(LY.pick=='mix'?' selected':'')+'>重新搭配</option>':'');
+ h+='<div class="lystyle"><div class="lyrow"><span class="lytag">風格</span><select class="lysel" data-ly="pick" aria-label="選擇風格">'+op+'</select></div><textarea class="lystx" data-ly="style" aria-label="風格內容" rows="'+Math.max(2,Math.ceil(String(d.style).length/22))+'">'+esc(d.style)+'</textarea></div>';
+ h+='<div class="lychips"><button class="lychip'+(LY.f<0?' on':'')+'" data-ly="f" data-i="-1" style="--c:#6b4a2f;--t:#f3ece2">全部</button>'+d.secs.map(function(c,i){var k=lyKind(c.name);return'<button class="lychip'+(LY.f==i?' on':'')+'" data-ly="f" data-i="'+i+'" style="--c:'+k[0]+';--t:'+k[1]+'">'+esc(c.name)+'</button>'}).join('')+'</div>';
+ d.secs.forEach(function(c,i){if(LY.f>=0&&LY.f!=i)return;var k=lyKind(c.name);
+  h+='<div class="lysec" style="--c:'+k[0]+';--t:'+k[1]+';--b:'+k[2]+'"><div class="lyshd"><span class="lysno">'+(i+1)+'</span><span class="lystag">'+esc(c.name)+'</span><input class="lynote" data-ly="note" data-i="'+i+'" value="'+esc(c.note)+'" placeholder="唱法" aria-label="'+esc(c.name)+' 唱法"></div>'+
+   '<textarea class="lytx" data-ly="text" data-i="'+i+'" rows="'+lyRows(c.text)+'" aria-label="'+esc(c.name)+' 歌詞">'+esc(c.text)+'</textarea></div>'});
+ h+='<div class="lybar"><div class="lybtns"><button class="lybtn" data-ly="mix"'+(LY.busy?' disabled':'')+'>一鍵重新搭配</button><button class="lybtn lysave" data-ly="save"'+(LY.busy?' disabled':'')+'>'+(LY.busy?'另存中…':'另存新版本')+'</button></div>'+
+  '<div class="lymsg">'+esc(LY.msg||('另存成第 '+(s.n+1)+' 版，原本的版本保留不動'))+'</div></div>';
+ return h+'</div>'}
+function lyOn(){return MODE=='q'&&!!document.querySelector('#dv .res.lyres')}
+function lyView(force){var t=LY.song?LY.song.song:'歌詞',html=LY.song?lyEditHtml():lyListHtml(),r=document.querySelector('#dv .res.lyres');
+ if(r&&lyOn()){$('vt').textContent=t;r.innerHTML=html;lyGrow();return}
+ if(!force)return;show(t,html,'');var x=document.querySelector('#dv .res');if(x)x.classList.add('lyres');lyBind();lyGrow()}
+function lyGrow(){Array.prototype.forEach.call(document.querySelectorAll('#dv .lyres textarea'),function(a){a.style.height='auto';a.style.height=(a.scrollHeight+2)+'px'})}
+function lyPw(msg,run){LY.busy=0;LY.msg=msg;lyView();PEND={pw:1,run:function(){LY.msg='';run()}};pwMode(true)}
+function lyErr(e,run){if(e&&e.pw){lyPw('連線密碼不對，請在下方輸入框重新輸入後按送出',run);return}LY.busy=0;LY.msg=errText(e,'雲端連線失敗，請稍後再試');lyView()}
+function lyLoad(){if(!CONN.pw){lyPw('請在下方輸入框輸入連線密碼後按送出，就會打開歌詞',lyLoad);return}
+ var my=++LY.seq;LY.msg='讀取中…';lyView();
+ gasCall({op:'lyrics'}).then(function(j){if(my!=LY.seq||!lyOn())return;LY.L=j.songs||[];LY.msg='';
+  var w=LY.want;LY.want='';if(w){var hit=lySongs().filter(function(s){var k=lyKey(s.song);return k&&(w.indexOf(k)>=0||k.indexOf(w)>=0)})[0];if(hit){lyOpen(hit.song);return}LY.msg='找不到「'+w+'」的歌詞，下面是雲端全部的歌詞'}
+  lyView()}).catch(function(e){if(my!=LY.seq||!lyOn())return;lyErr(e,lyLoad)})}
+function lyOpen(name){var s=(LY.L||[]).filter(function(x){return x.song==name})[0];if(!s)return;
+ vLevel({f:function(){LY.song=null;LY.cur=null;LY.msg='';LY.busy=0;++LY.seq;lyView();var d=$('dv');if(d)d.scrollTop=0}});
+ LY.song=s;LY.cur=null;LY.f=-1;LY.pick='orig';LY.mix='';LY.busy=0;LY.msg='讀取最後版本中…';lyView();var d=$('dv');if(d)d.scrollTop=0;lyGet()}
+function lyGet(){var s=LY.song;if(!s)return;var my=++LY.seq;
+ gasCall({op:'lyget',id:s.latest.id}).then(function(j){if(my!=LY.seq||!lyOn()||LY.song!==s)return;LY.cur=lyParse(j.text);LY.orig=LY.cur.style;LY.msg='';lyView()})
+ .catch(function(e){if(my!=LY.seq||!lyOn())return;lyErr(e,lyGet)})}
+function lySave(){var s=LY.song,d=LY.cur;if(!s||!d||LY.busy)return;LY.busy=1;LY.msg='另存中…';lyView();var my=++LY.seq;
+ gasCall({op:'lysave',song:s.song,base:s.latest.id,text:lyBuild(d)}).then(function(j){LY.busy=0;if(!j.latest)throw new Error('雲端程式還沒更新，請把新版雲端程式貼上並重新部署後再試');
+  s.n=j.n;s.latest=j.latest;(LY.L||[]).forEach(function(x){if(x.song==s.song){x.n=j.n;x.latest=j.latest}});LY.orig=d.style;LY.pick='orig';LY.mix='';
+  LY.msg='已另存第 '+j.n+' 版，原本的版本保留不動';if(my==LY.seq&&lyOn())lyView()})
+ .catch(function(e){LY.busy=0;if(e&&e.unconfirmed){LY.msg=e.message;if(lyOn())lyView();return}lyErr(e,lySave)})}
+function lyBind(){if(LY.bound)return;LY.bound=1;
+ document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-ly]');if(!b||!b.closest('.lyres')||b.tagName=='SELECT'||b.tagName=='TEXTAREA'||b.tagName=='INPUT')return;e.stopPropagation();lyClick(b.getAttribute('data-ly'),b)});
+ document.addEventListener('input',function(e){var b=e.target;if(!b||!b.closest||!b.closest('.lyres')||!LY.cur)return;var k=b.getAttribute('data-ly'),i=+b.getAttribute('data-i');
+  if(k=='text'&&LY.cur.secs[i]){LY.cur.secs[i].text=b.value;b.style.height='auto';b.style.height=(b.scrollHeight+2)+'px'}
+  else if(k=='note'&&LY.cur.secs[i])LY.cur.secs[i].note=b.value;
+  else if(k=='style'){LY.cur.style=b.value;b.style.height='auto';b.style.height=(b.scrollHeight+2)+'px'}});
+ document.addEventListener('change',function(e){var b=e.target;if(!b||!b.closest||!b.closest('.lyres')||!LY.cur||b.getAttribute('data-ly')!='pick')return;
+  var v=b.value,p=LY_PRE.filter(function(x){return x[0]==v})[0];LY.pick=v;LY.cur.style=v=='orig'?LY.orig:v=='mix'?LY.mix:p[2]+LY_TAIL;lyView()})}
+function lyClick(k,b){
+ if(k=='open'){lyOpen(b.getAttribute('data-s'));return}
+ if(!LY.cur)return;
+ if(k=='f'){LY.f=+b.getAttribute('data-i');lyView();return}
+ if(k=='mix'){var pk=function(a){return a[Math.floor(Math.random()*a.length)]},t;do{t=LY_PART.map(pk).join('，')+'。'+LY_TAIL}while(t==LY.cur.style&&Math.random()<.9);LY.mix=t;LY.pick='mix';LY.cur.style=t;lyView();return}
+ if(k=='save'){lySave();return}}
+function lyStart(want){lyBind();LY.song=null;LY.cur=null;LY.msg='';LY.busy=0;LY.f=-1;LY.want=want||'';lyView(true);lyLoad()}
+/* 手機輸入框：講到歌詞就打開；有講歌名就直接讀那首的最後版本 */
+function lyWant(v){if(!MOB)return null;var s=String(v||'').replace(/\s+/g,'');
+ var m=/^(?:我要|我想|幫我|請|麻煩)?(?:打開|開啟|開|看|看看|進|進入|編輯|修改|改|讀取|讀|查|找)?(?:一下)?(.{0,20}?)(?:的)?歌詞(?:編輯|修改|來改|來看)?(?:一下)?$/.exec(s);
+ if(!m)return null;var k=lyKey(String(m[1]||'').replace(/^(?:我們的|我的|全部的?|所有的?)/,''));return/^(?:我|我們|全部|所有|這些|那些)$/.test(k)?'':k}
+/* 手機首頁「歌詞」項目：點了直接開歌詞清單，返回鍵回首頁 */
+NATIVE['歌詞']=function(){VNEW='new';lyStart('');VNEW=0};
 
 /* 複製、搬到其他類別：搬移時行程試算表那一筆的類別跟著改；複製的另外記一筆 */
 function alMvBar(){var M=AL.mv,X=(AL.L||[]).filter(function(z){return M.ids.indexOf(z.id)>=0}),cur={};X.forEach(function(z){cur[z.cat]=1});var C=UP_CATS.filter(function(c){return M.op=='copy'||!(Object.keys(cur).length==1&&cur[c])});
@@ -6217,5 +6344,5 @@ function moreGo(v){var s=String(v||'').replace(/\s+/g,'');
  show('能做什麼',canHtml(),'')}
 })();
 </script>
-<script src="https://bearbabybaby-ai.github.io/bearbao-webos/theme.js?v=20261221g"></script></body>
+<script src="https://bearbabybaby-ai.github.io/bearbao-webos/theme.js?v=20261229a"></script></body>
 </html>
