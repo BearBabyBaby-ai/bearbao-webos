@@ -2692,7 +2692,9 @@ function dateItems(from,days){var to=addDays(from,days-1),tk=now().key,one=days=
  var LT=(D.temple||[]).filter(function(o){var d=expandDates(o['元宵活動日期範圍(YYYY/MM/DD-YYYY/MM/DD)']);return d.length&&d[0]<=to&&d[d.length-1]>=from});
  if(LT.length){LT=byArea(LT);add('元宵活動','參加元宵的廟宇 '+LT.length+' 間','#a14732',function(){show('元宵活動','<h3>'+lab+' 參加元宵的廟宇（'+LT.length+' 間）</h3>'+areaTable('廟宇',LT,['區域','廟名','主祀','元宵日期'],function(o){return[cv(o['廟宇名稱']),cv(o['主祀']),cv(o['元宵活動日期範圍(YYYY/MM/DD-YYYY/MM/DD)'])]}),'')})}
  if(!C.length){show('日期資訊','<div class="hint">'+lab+(BOOT>0?' 資料讀取中…':' 目前沒有任何資料')+'</div>','');return}
- homePick('日期資訊','date',lab+' 有這些資料，點要看的那一項',C,function(n,i){F[i]()})}
+ /* 第一層：跟顯示區的項目表同一種呈現（項目｜內容），點一列看那一項 */
+ show('日期資訊','<span class="nocp" hidden></span><h3>'+esc(lab)+' 有這些資料，點要看的那一項</h3><table class="hmtab dtitems" data-mf="1"><tbody>'+C.map(function(x,i){var lt='rgb('+[1,3,5].map(function(at){return Math.round(255*.85+parseInt(x[2].slice(at,at+2),16)*.15)}).join(',')+')';return'<tr class="hmr hmc" data-dt="'+i+'"><td class="hmk" style="background:'+x[2]+'">'+esc(x[0])+'</td><td class="hmv" style="background:'+lt+'"><span class="hmn">'+esc(x[1])+'</span></td></tr>'}).join('')+'</tbody></table>','');
+ var t=$('dv').querySelector('.dtitems');if(t)t.onclick=function(e){var r=e.target.closest('tr[data-dt]');if(r&&F[+r.getAttribute('data-dt')])F[+r.getAttribute('data-dt')]()}}
 /* 某地點一段日期的潮汐（奎壁山用分海資料，其他地點用 30 天潮汐預報） */
 function tideRange(p,from,to){var lab=from==to?dlab(from):dlab(from)+'～'+dlab(to),tt=p+' 潮汐';
  if(p=='奎壁山'){show(tt,'<h3>'+lab+'</h3>'+(tideIn(from,to).length?tideCards(from,tideSpan(from,to)):'<div class="hint">這段日期沒有潮汐資料</div>'),'潮汐');return}
@@ -6398,5 +6400,5 @@ function moreGo(v){var s=String(v||'').replace(/\s+/g,'');
  show('能做什麼',canHtml(),'')}
 })();
 </script>
-<script src="https://bearbabybaby-ai.github.io/bearbao-webos/theme.js?v=20261229a"></script></body>
+<script src="https://bearbabybaby-ai.github.io/bearbao-webos/theme.js?v=20270101a"></script></body>
 </html>
