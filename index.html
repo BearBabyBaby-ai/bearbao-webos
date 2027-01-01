@@ -2661,6 +2661,45 @@ function dayOverview(from,days,home){var to=addDays(from,days-1),h='',n=0,sec=fu
  if(!n){var lastT=tideRows().map(function(x){return x.date}).sort().pop()||'';h='<div class="hint">'+(BOOT>0?'資料讀取中…':'這段日期目前沒有任何資料')+(lastT&&from>lastT?'（摩西分海資料到 '+lastT+'，天氣只有未來 7 天）':'')+'</div>'}
  return(days==1?'<h3 class="dh">'+dlab(from)+'</h3>':'<h3 class="dh">'+dlab(from)+'～'+dlab(to)+'</h3>')+h}
 function viewDay(from,days){var h=dayOverview(from,days);if(days==1){show('顯示區',h.replace(/^<h3 class="dh">[^<]*<\/h3>/,''),'');dateHead(from)}else show('日期資訊',h,'')}
+/* ---------- 輸入日期或日期區段：先列這段日期有資料的項目（照熊寶桌寵的日期總覽），點一項再出二級項目（航線、潮汐地點、天氣地點）或該項資訊；
+   結果頁下方有「一鍵複製內容轉圖片」「輸出發表用文字」，項目選單不加（2027/01/01 他：列出資料項目後點擊出現二級項目或資訊） ---------- */
+function dateItems(from,days){var to=addDays(from,days-1),tk=now().key,one=days==1,lab=one?dlab(from):dlab(from)+'～'+dlab(to),C=[],F=[];
+ var add=function(name,desc,col,fn){C.push([name,desc,col]);F.push(fn)},md=function(k){return k.slice(5)},cnt=function(n){return n>=days?'每天都有':n+' 天有資料'};
+ /* 提醒・活動（月曆、節日、搶票、活動；網頁版不列生日） */
+ var L=itemsIn(from,days,[],null);if(L.length)add('提醒・活動',L.map(function(x){return(one?'':md(x.date)+' ')+(isHM(x.time)?x.time+' ':'')+x.title}).join('、'),'#d9480f',function(){show('提醒・活動','<h3>'+lab+'</h3>'+itemRows(L),'')});
+ /* 航班：已經過去的日子不能查，去程從今天起；日期區段另列回程 */
+ if(to>=tk){var go=from<tk?tk:from,CT=['松山','台中','嘉義','台南','高雄'],CD={松山:'TSA',台中:'RMQ',嘉義:'CYI',台南:'TNN',高雄:'KHH'},rt=to>go;
+  add('航班',(rt?'去程 '+md(go)+'、回程 '+md(to):md(go))+'：'+CT.join('、')+(rt?' ⇄ ':' → ')+'澎湖','#364fc7',function(){var R=[],G=[];
+   if(go<=tk&&tk<=to){R.push(['今天抵達航班','即時動態']);G.push(function(){viewFlights()})}
+   CT.forEach(function(c){R.push([c+' → 澎湖','去程 '+md(go)+' 查機位']);G.push(function(){viewSeat({date:go,city:CD[c],dir:'in',n:1})})});
+   if(rt)CT.forEach(function(c){R.push(['澎湖 → '+c,'回程 '+md(to)+' 查機位']);G.push(function(){viewSeat({date:to,city:CD[c],dir:'out',n:1})})});
+   homePick('航班','flight',lab+' 航班，點要查詢的航線',R,function(n,i){G[i]()})});
+  add('免稅卡','離境 '+md(to)+'：輸入航班、離境時間產生免稅卡','#6741d9',function(){var q=$('q');DCL.prefill='免稅卡 '+md(to);q.value=DCL.prefill+' ';q.focus();try{q.setSelectionRange(q.value.length,q.value.length)}catch(er){}dcLive()})}
+ /* 奎壁山摩西分海 */
+ var TI=tideIn(from,to),tdays={};TI.forEach(function(x){if(isHM(x.sep)||isHM(x.mer)||x.safe||x.rise||isHM(x.time))tdays[x.date]=1});var tn=Object.keys(tdays).length;
+ if(tn){var ev=[];if(one)TI.forEach(function(x){if(isHM(x.sep))ev.push({t:x.sep,n:'緩慢分海'});if(isHM(x.mer))ev.push({t:x.mer,n:'緩慢合海'})});
+  ev=ev.filter(function(e,i){return ev.findIndex(function(f){return f.t==e.t&&f.n==e.n})==i}).sort(function(a,b){return a.t.localeCompare(b.t)});
+  add('奎壁山摩西分海',one?(ev.map(function(e){return e.n+' '+e.t}).join('、')||'日出日沒、滿潮乾潮、安全通行'):'緩慢分海、緩慢合海、滿潮乾潮、安全通行（'+cnt(tn)+'）','#2f9e44',function(){show('奎壁山摩西分海','<h3>'+lab+'</h3>'+tideCards(from,days),'奎壁山')})}
+ /* 潮汐：奎壁山、馬公、西嶼、白沙、七美，點一個地點再看那個地點的潮汐 */
+ if(tn||from<=addDays(tk,30)&&to>=tk)add('潮汐',TPL.join('、'),'#0c8599',function(){homePick('潮汐','tide',lab+' 潮汐，點要查詢的地點',TPL.map(function(name){return[name,name==='奎壁山'?'含緩慢分海、合海':'潮汐預報']}),function(name){tideRange(name,from,to)})});
+ /* 天氣：只有今天起 8 天；點一個地點再看那個地點的天氣 */
+ var we=addDays(tk,7);if(from<=we&&to>=tk){var wf=from<tk?tk:from,wt=to>we?we:to,wn=tideSpan(wf,wt);
+  add('天氣',WXT.map(function(x){return x[0]}).join('、')+(one?'':'（'+cnt(wn)+'）'),'#a77b00',function(){homePick('天氣','wx',lab+' 天氣，點要查詢的地點',WXT.map(function(x){return[x[0],one?'逐時天氣':md(wf)+(wf==wt?'':'～'+md(wt))+' 每日天氣']}),function(name){if(one)wxPage(from,name);else wxDays(name,wf,wt)})})}
+ /* 收支（輸入連線密碼後） */
+ var LL=ledIn(from,to);if(LL&&LL.length){var si=0,so=0;LL.forEach(function(l){var a=ledAmt(l);if(l['收支']==='收入')si+=a;else so+=a});
+  add('收支','收入 '+si.toLocaleString()+' 元、支出 '+so.toLocaleString()+' 元，共 '+LL.length+' 筆','#c92a2a',function(){show('收支','<h3>'+lab+'</h3><div class="hint">收入 '+si.toLocaleString()+' 元、支出 '+so.toLocaleString()+' 元</div><table class="tb t-led"><tr><th>日期</th><th>收支</th><th>項目</th><th>金額</th><th class="cdel"></th></tr>'+LL.map(function(l){var S=ledShow(l);return'<tr class="lc"'+ledRowSty(l)+'><td>'+dlab(normDate(l['日期']))+'</td><td>'+esc(S.kind)+'</td><td class="w">'+esc(l['項目'])+(S.tr?'（'+esc(S.sub)+'）':'')+'</td><td>'+(S.tr?S.amt:esc(l['金額']))+'</td><td class="cdel">'+xdBtn(xdReg({t:'led',l:l}))+'</td></tr>'}).join('')+'</table>','')})}
+ /* 元宵活動：元宵活動日期範圍碰到這段日期的廟宇 */
+ var LT=(D.temple||[]).filter(function(o){var d=expandDates(o['元宵活動日期範圍(YYYY/MM/DD-YYYY/MM/DD)']);return d.length&&d[0]<=to&&d[d.length-1]>=from});
+ if(LT.length){LT=byArea(LT);add('元宵活動','參加元宵的廟宇 '+LT.length+' 間','#a14732',function(){show('元宵活動','<h3>'+lab+' 參加元宵的廟宇（'+LT.length+' 間）</h3>'+areaTable('廟宇',LT,['區域','廟名','主祀','元宵日期'],function(o){return[cv(o['廟宇名稱']),cv(o['主祀']),cv(o['元宵活動日期範圍(YYYY/MM/DD-YYYY/MM/DD)'])]}),'')})}
+ if(!C.length){show('日期資訊','<div class="hint">'+lab+(BOOT>0?' 資料讀取中…':' 目前沒有任何資料')+'</div>','');return}
+ homePick('日期資訊','date',lab+' 有這些資料，點要看的那一項',C,function(n,i){F[i]()})}
+/* 某地點一段日期的潮汐（奎壁山用分海資料，其他地點用 30 天潮汐預報） */
+function tideRange(p,from,to){var lab=from==to?dlab(from):dlab(from)+'～'+dlab(to),tt=p+' 潮汐';
+ if(p=='奎壁山'){show(tt,'<h3>'+lab+'</h3>'+(tideIn(from,to).length?tideCards(from,tideSpan(from,to)):'<div class="hint">這段日期沒有潮汐資料</div>'),'潮汐');return}
+ var draw=function(){var M=TFM[p]||{},ks=Object.keys(M).filter(function(x){return x>=from&&x<=to}).sort();return ks.length?'<h3>'+lab+'</h3><div class="tdgrid">'+ks.map(function(x){return tideCard(x,p)}).join('')+'</div>':'<div class="hint">這段日期沒有 '+p+' 的潮汐資料</div>'};
+ if(TFM[p]){show(tt,draw(),'潮汐');return}
+ show(tt,'<div class="hint">讀取中…</div>','潮汐');
+ (TFC?Promise.resolve(TFC):get('https://docs.google.com/spreadsheets/d/'+S1+'/export?format=csv&gid=776158339&_='+Date.now()).then(csv).then(function(R){TFC=R;return R})).then(function(R){TFM[p]=tfParse(R,p);if($('vt').textContent!=tt)return;var r=$('dv').querySelector('.res');r.innerHTML=draw();if(MOB)mFit($('dv'));try{cpRow();mxBar()}catch(e){}})}
 /* 某類提醒在指定期間沒有時，列出之後最近的幾筆，不顯示「沒有」 */
 function itemsOrNext(from,days,toks,cat,ex){var L=itemsIn(from,days,toks,cat,ex);if(L.length)return itemRows(L,false,cat=='提醒');
  /* 問「活動」但那段日期只有節日等其他資訊：先列出那段日期有的，再列之後最近的活動 */
@@ -2912,7 +2951,7 @@ function ask(raw,driveQuery){var q=raw.trim();if(!q){$('vx').onclick();return}
  var GEN=/資訊|資料|狀況|情況|訊息|消息|行程|安排|事情|事|全部|所有|一整天|整天|概況|總覽|那天|當天|這天|那一天|這一天/g;
  if(P.key&&!isQuestion(q)&&!cat){var title=r.replace(/[，,。]/g,' ').replace(/\s+/g,' ').trim();if(title&&tokens(title.replace(GEN,' ')).length){saveRem(P.key,P.time,title);return}}
  if(P.key||cat||has(/有什麼事|有啥事|行程|安排|近期|最近|接下來/)){var from=P.key||now().key,days=P.key?P.days:90,tk4=cat?[]:tokens(r.replace(/有什麼事|有啥事|近期|最近|接下來/g,' ').replace(GEN,' '));
-  if(P.key&&!cat&&!tk4.length){viewDay(from,days);return}
+  if(P.key&&!cat&&!tk4.length){dateItems(from,days);return}
   if(!(cat||P.key)&&tk4.length&&!itemsIn(from,days+365,tk4,null).length){}else{
   show(cat||'近期資訊',(cat=='提醒'?'<div class="itact"><button type="button" class="itmod" data-rem-add="'+esc(from)+'">＋ 新增提醒</button></div><div class="hint" data-rem-hint="'+esc(from)+'" aria-live="polite"></div>':'')+(days==1?'<h3>'+dlab(from)+'</h3>':'<h3>'+dayWord(from)+'起 '+days+' 天</h3>')+(cat=='節日'?festOrNext(from,days):itemsOrNext(from,days,tk4,cat,cat=='搶票'&&has(/機票|機位|飛/)?/澎湖輪|船/:null)),'');return}}
  /* 其他查詢：先找地點（美食、景點、廟宇、其他店家），找不到才查之後的活動，再找其他資料與雲端檔案 */
