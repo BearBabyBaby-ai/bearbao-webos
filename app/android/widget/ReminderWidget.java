@@ -153,14 +153,47 @@ public class ReminderWidget extends AppWidgetProvider {
         return new Intent().putExtra("xbWidgetView", view);
     }
 
-    static RemoteViews calendarRow(Context context) {
+    /** 小工具目前的內容寬、高（dp，已扣掉外框留白與標題列）；桌面沒提供尺寸時用預設大小 */
+    static float[] contentSize(Context context, int id) {
+        float w = 0, h = 0;
+        try {
+            Bundle o = AppWidgetManager.getInstance(context).getAppWidgetOptions(id);
+            boolean land = context.getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
+            w = o.getInt(land ? AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH : AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH);
+            h = o.getInt(land ? AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT : AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT);
+        } catch (Exception ignored) {}
+        if (w < 100) w = 360;
+        if (h < 100) h = 300;
+        float font = context.getResources().getConfiguration().fontScale;
+        return new float[]{w - 24, h - 9 - Math.max(25, 25 * font) - 4 - 10 - 1};
+    }
+
+    /** 寬度夠時，標題與日期排同一行，省下高度給月曆 */
+    static boolean wide(Context context, float wDp) {
+        return wDp / Math.max(1f, context.getResources().getConfiguration().fontScale) >= 380;
+    }
+
+    /** 量一列實際會佔的高度（dp） */
+    static float rowHeight(Context context, RemoteViews row, float wDp, float fallback) {
+        try {
+            float d = context.getResources().getDisplayMetrics().density;
+            android.view.View v = row.apply(context, new android.widget.FrameLayout(context));
+            v.measure(android.view.View.MeasureSpec.makeMeasureSpec(Math.round(wDp * d), android.view.View.MeasureSpec.EXACTLY),
+                android.view.View.MeasureSpec.makeMeasureSpec(0, android.view.View.MeasureSpec.UNSPECIFIED));
+            return v.getMeasuredHeight() / d;
+        } catch (Throwable e) {
+            return fallback;
+        }
+    }
+
+    static RemoteViews calendarRow(Context context, float wDp, float hDp) {
         RemoteViews v = new RemoteViews(context.getPackageName(), R.layout.widget_calendar);
         /* 月曆（與 WebOS／鎖屏同一版型：上日期下彩色多行資訊） */
         try {
             org.json.JSONObject cal = null;
             try { cal = new org.json.JSONObject(WidgetData.memCal == null ? "{}" : WidgetData.memCal); } catch (Exception ignored) {}
             java.util.Calendar nowCal = java.util.Calendar.getInstance(WidgetData.TPE);
-            Bitmap calBmp = CalDraw.calendarBitmap(910, nowCal.get(java.util.Calendar.YEAR),
+            Bitmap calBmp = CalDraw.calendarBitmap(wDp, hDp, Math.min(context.getResources().getDisplayMetrics().density, 1100f / wDp), nowCal.get(java.util.Calendar.YEAR),
                 nowCal.get(java.util.Calendar.MONTH) + 1,
                 cal == null ? null : cal.optJSONObject("marks"), WidgetData.today());
             v.setImageViewBitmap(R.id.calImg, calBmp);
@@ -176,8 +209,8 @@ public class ReminderWidget extends AppWidgetProvider {
         return v;
     }
 
-    static RemoteViews conditionsRow(Context context, int p) {
-        RemoteViews v = new RemoteViews(context.getPackageName(), R.layout.widget_conditions);
+    static RemoteViews conditionsRow(Context context, int p, boolean wide) {
+        RemoteViews v = new RemoteViews(context.getPackageName(), wide ? R.layout.widget_conditions_wide : R.layout.widget_conditions);
         v.setInt(R.id.tideBox, "setBackgroundResource", TIDE_BG[p]);
         v.setInt(R.id.wxBox, "setBackgroundResource", WX_BG[p]);
         String today = "今日（" + WidgetData.monthDay(WidgetData.today()) + "）";

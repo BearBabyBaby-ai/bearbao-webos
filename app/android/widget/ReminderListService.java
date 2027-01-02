@@ -1,5 +1,6 @@
 package com.bearbaby.webos;
 
+import android.appwidget.AppWidgetManager;
 import android.content.Context;
 import android.content.Intent;
 import android.widget.RemoteViews;
@@ -12,14 +13,16 @@ import java.util.List;
 public class ReminderListService extends RemoteViewsService {
     @Override
     public RemoteViewsFactory onGetViewFactory(Intent intent) {
-        return new Factory(getApplicationContext());
+        return new Factory(getApplicationContext(), intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID));
     }
 
     static class Factory implements RemoteViewsFactory {
         private final Context context;
         private List<RemoteViews> rows = new ArrayList<>();
 
-        Factory(Context context) { this.context = context; }
+        private final int widgetId;
+
+        Factory(Context context, int widgetId) { this.context = context; this.widgetId = widgetId; }
 
         @Override public void onCreate() { onDataSetChanged(); }
 
@@ -28,7 +31,8 @@ public class ReminderListService extends RemoteViewsService {
             // Provider owns fetching/retry. Binding the list must never start another sync.
             List<RemoteViews> next = new ArrayList<>();
             int period = WidgetData.period();
-            next.add(ReminderWidget.calendarRow(context));
+            float[] size = ReminderWidget.contentSize(context, widgetId);
+            boolean wide = ReminderWidget.wide(context, size[0]);
             List<WidgetData.Item> items = WidgetData.reminders(context);
             if (items == null || items.isEmpty()) {
                 RemoteViews v = new RemoteViews(context.getPackageName(), R.layout.widget_empty);
@@ -38,7 +42,7 @@ public class ReminderListService extends RemoteViewsService {
                 next.add(v);
             } else {
                 for (WidgetData.Item it : items) {
-                    RemoteViews v = new RemoteViews(context.getPackageName(), R.layout.widget_item);
+                    RemoteViews v = new RemoteViews(context.getPackageName(), wide ? R.layout.widget_item_wide : R.layout.widget_item);
                     int color = WidgetData.category(it.cat, period);
                     v.setTextViewText(R.id.itemTitle, it.title);
                     v.setTextColor(R.id.itemTitle, color);
@@ -48,7 +52,11 @@ public class ReminderListService extends RemoteViewsService {
                     next.add(v);
                 }
             }
-            next.add(ReminderWidget.conditionsRow(context, period));
+            next.add(ReminderWidget.conditionsRow(context, period, wide));
+            // 月曆用剩下的高度，讓整個小工具不用捲動就看得完；真的放不下才捲動。
+            float left = size[1];
+            for (int i = 0; i < next.size(); i++) left -= ReminderWidget.rowHeight(context, next.get(i), size[0], i == next.size() - 1 ? 110 : 28);
+            next.add(0, ReminderWidget.calendarRow(context, size[0], left));
             rows = next;
         }
 
@@ -58,7 +66,7 @@ public class ReminderListService extends RemoteViewsService {
             return position >= 0 && position < rows.size() ? rows.get(position) : null;
         }
         @Override public RemoteViews getLoadingView() { return null; }
-        @Override public int getViewTypeCount() { return 4; }
+        @Override public int getViewTypeCount() { return 6; }
         @Override public long getItemId(int position) { return position; }
         @Override public boolean hasStableIds() { return false; }
     }

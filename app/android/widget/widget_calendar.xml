@@ -5,4 +5,4 @@
     android:layout_height="wrap_content"
     android:adjustViewBounds="true"
     android:contentDescription="月曆，點選開啟；上下滑動查看提醒與分海風浪"
-    android:scaleType="fitCenter" />
+    android:scaleType="fitXY" />
