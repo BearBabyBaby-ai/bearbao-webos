@@ -96,7 +96,6 @@ function four(){
    if(ic)col.appendChild(ic);
    if(nm)col.appendChild(nm);
    if(sub)col.appendChild(sub);
-   var go=document.createElement('span');go.className='pv-go';go.textContent='›';col.appendChild(go);
    grid.appendChild(col);
  });
  td.appendChild(grid);tr.appendChild(td);
