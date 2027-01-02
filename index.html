@@ -1840,10 +1840,10 @@ var HOME_ROWS={
  card:function(k,n){return hmRow('card',n,'<span class="hmn">輸入航班、離境時間產生免稅卡</span>',1)},
  /* 手機版放在當日資訊最底下，顯示區不重複列 */
  alm:function(k,n){return MOB?'':hmRow('alm',n,almHtml(k),1)},
- festival:function(k,n){return hmRow('festival',n,'<span class="hmn">點選路線</span>',1)},
- food:function(k,n){return hmRow('food',n,'<span class="hmn">點選區域</span>',1)},
- spot:function(k,n){return hmRow('spot',n,'<span class="hmn">點選區域</span>',1)},
- temple:function(k,n){return hmRow('temple',n,'<span class="hmn">點選區域</span>',1)}
+ festival:function(k,n){return hmRow('festival',n,'',1)},
+ food:function(k,n){return hmRow('food',n,'',1)},
+ spot:function(k,n){return hmRow('spot',n,'',1)},
+ temple:function(k,n){return hmRow('temple',n,'',1)}
 };
 var HOME_CFG={list:null,error:false,busy:false,at:0};
 function homeReadConfig(rows){
