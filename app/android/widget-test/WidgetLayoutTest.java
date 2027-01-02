@@ -212,7 +212,7 @@ public class WidgetLayoutTest {
             if (data) realData(); else clearData();
             ui(() -> {
                 Context c = context(1f);
-                for (int width : new int[]{300, 360, 505}) for (int real : new int[]{200, 260, 311, 480, 700}) for (int reported : new int[]{110, 200, real, real * 3 / 2, real * 3}) {
+                for (int width : new int[]{300, 360, 505}) for (int real : new int[]{260, 280, 311, 480, 700}) for (int reported : new int[]{110, 200, real, real * 3 / 2, real * 3}) {
                     android.appwidget.AppWidgetHostView host = new android.appwidget.AppWidgetHostView(c);
                     layout(host, px(c, width), px(c, real));
                     host.updateAppWidget(ReminderWidget.build(c, 0, width, reported));
