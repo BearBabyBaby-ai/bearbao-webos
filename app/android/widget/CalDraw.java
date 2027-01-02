@@ -141,13 +141,16 @@ final class CalDraw {
     }
 
     /** 小工具月曆的最小／最大格高（dp） */
-    private static final float MIN_CELL = 12f, MAX_CELL = 46f, TITLE_H = 15f, WEEK_H = 11f, GAP = 2f;
+    private static final float MIN_CELL = 12f, MAX_CELL = 200f, TITLE_H = 15f, WEEK_H = 11f, GAP = 2f;
 
     private static int weeks(int year, int month) {
         GregorianCalendar g = new GregorianCalendar(TimeZone.getTimeZone("UTC"));
         g.clear(); g.set(year, month - 1, 1);
         return (g.get(Calendar.DAY_OF_WEEK) - 1 + g.getActualMaximum(Calendar.DAY_OF_MONTH) + 6) / 7;
     }
+
+    /** 這個月的月曆最少要多高（dp） */
+    static float minHeight(int year, int month) { return TITLE_H + WEEK_H + weeks(year, month) * (MIN_CELL + GAP); }
 
     /** 小工具用整張月曆圖（標題＋星期列＋格）：寬度一定填滿 wDp，格高依可用高度 hDp 調整；s 是每 dp 幾個像素 */
     static Bitmap calendarBitmap(float wDp, float hDp, float s, int year, int month, JSONObject marks, long today) {

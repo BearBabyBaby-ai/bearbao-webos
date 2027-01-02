@@ -103,22 +103,58 @@ public class WidgetLayoutTest {
             }
         });
     }
-    @Test public void factoryRetainsEmptyLoadingAndEveryReminder() throws Exception {
+    @Test public void remindersAreNotListed() throws Exception {
         Context c = context(1f);
         WidgetData.memCal = "{}";
-        WidgetData.memReminders = null;
-        ReminderListService.Factory factory = new ReminderListService.Factory(c, 0);
-        factory.onCreate(); assertEquals(3, factory.getCount());
-        WidgetData.memReminders = "[]"; factory.onDataSetChanged(); assertEquals(3, factory.getCount());
         JSONArray reminders = new JSONArray();
         for (int i = 0; i < 20; i++) reminders.put(new JSONObject()
             .put("提醒日期", WidgetData.dateKey(WidgetData.today())).put("標題", "測試事項" + i).put("類別", "其他"));
-        WidgetData.memReminders = reminders.toString(); factory.onDataSetChanged();
-        assertEquals(22, factory.getCount());
-        assertEquals(R.layout.widget_calendar, factory.getViewAt(0).getLayoutId());
-        assertEquals(R.layout.widget_conditions, factory.getViewAt(21).getLayoutId());
-        assertNull(factory.getViewAt(-1)); assertNull(factory.getViewAt(22));
-        factory.onDestroy(); WidgetData.memReminders = null;
+        for (String data : new String[]{null, "[]", reminders.toString()}) {
+            WidgetData.memReminders = data;
+            ReminderListService.Factory factory = new ReminderListService.Factory(c, 0);
+            factory.onCreate(); assertEquals(2, factory.getCount());
+            assertEquals(R.layout.widget_calendar, factory.getViewAt(0).getLayoutId());
+            assertEquals(R.layout.widget_conditions, factory.getViewAt(1).getLayoutId());
+            assertNull(factory.getViewAt(-1)); assertNull(factory.getViewAt(2));
+            factory.onDestroy();
+        }
+        WidgetData.memReminders = null; WidgetData.memCal = null;
+    }
+    /* 桌面回報的高度比實際大（OPPO），月曆仍要填滿、分海風浪仍要完整 */
+    @Test public void calendarFillsAndConditionsStayWholeAtRealSize() throws Exception {
+        String month = WidgetData.dateKey(WidgetData.today()).substring(0, 8);
+        WidgetData.memCal = new JSONObject().put("marks", new JSONObject()
+            .put(month + "03", new JSONArray().put(new JSONObject().put("t", "🎂 測試").put("c", "#BE185D").put("r", 0)))).toString();
+        WidgetData.memTide = null;
+        ui(() -> {
+            Context c = context(1f);
+            for (int[] s : new int[][]{{505,358,311},{505,311,311},{505,400,311},{360,420,370},{360,360,360},{360,700,640}}) {
+                android.appwidget.AppWidgetHostView host = new android.appwidget.AppWidgetHostView(c);
+                layout(host, px(c, s[0]), px(c, s[2]));
+                host.updateAppWidget(ReminderWidget.build(c, 0, s[0], s[1]));
+                layout(host, px(c, s[0]), px(c, s[2]));
+                String at = s[0] + "x" + s[2] + " reported " + s[1];
+                View root = host.findViewById(R.id.root);
+                ImageView cal = host.findViewById(R.id.calImg);
+                View conditions = host.findViewById(R.id.conditions);
+                saveView(c, host, "fixed-" + s[0] + "x" + s[2] + "-reported-" + s[1]);
+                assertNotNull("fixed layout expected " + at, conditions);
+                assertNull(host.findViewById(R.id.list));
+                assertEquals("widget filled " + at, px(c, s[2]), root.getHeight());
+                assertEquals("conditions reach bottom " + at, root.getHeight() - root.getPaddingBottom(), conditions.getBottom(), 2);
+                assertTrue("calendar above conditions " + at, cal.getBottom() <= conditions.getTop());
+                for (int id : new int[]{R.id.tideBody, R.id.wxBody}) assertTextFits(conditions, id);
+                float drawn = cal.getDrawable().getIntrinsicWidth() / (float) cal.getDrawable().getIntrinsicHeight();
+                float shown = cal.getWidth() / (float) cal.getHeight();
+                assertEquals("calendar not squashed " + at, 1f, shown / drawn, 0.12f);
+            }
+            android.appwidget.AppWidgetHostView small = new android.appwidget.AppWidgetHostView(c);
+            layout(small, px(c, 360), px(c, 160));
+            small.updateAppWidget(ReminderWidget.build(c, 0, 360, 360));
+            layout(small, px(c, 360), px(c, 160));
+            assertNotNull("short widget scrolls", small.findViewById(R.id.list));
+        });
+        WidgetData.memCal = null;
     }
     @Test public void shortWidgetCanScrollToLastSectionAfterResize() {
         ui(() -> {

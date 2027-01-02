@@ -9,7 +9,7 @@ import android.widget.RemoteViewsService;
 import java.util.ArrayList;
 import java.util.List;
 
-/** One scrollable collection keeps every section reachable at any widget height. */
+/** 小工具太矮時的可捲動版面：月曆、分海風浪（一般大小用 reminder_widget_fixed 固定版面） */
 public class ReminderListService extends RemoteViewsService {
     @Override
     public RemoteViewsFactory onGetViewFactory(Intent intent) {
@@ -31,32 +31,11 @@ public class ReminderListService extends RemoteViewsService {
             // Provider owns fetching/retry. Binding the list must never start another sync.
             List<RemoteViews> next = new ArrayList<>();
             int period = WidgetData.period();
-            float[] size = ReminderWidget.contentSize(context, widgetId);
-            boolean wide = ReminderWidget.wide(context, size[0]);
-            List<WidgetData.Item> items = WidgetData.reminders(context);
-            if (items == null || items.isEmpty()) {
-                RemoteViews v = new RemoteViews(context.getPackageName(), R.layout.widget_empty);
-                v.setTextViewText(R.id.empty, items == null ? "正在讀取提醒…" : "30 天內沒有提醒");
-                v.setTextColor(R.id.empty, WidgetData.sub(period));
-                v.setOnClickFillInIntent(R.id.empty, ReminderWidget.destination("calendar"));
-                next.add(v);
-            } else {
-                for (WidgetData.Item it : items) {
-                    RemoteViews v = new RemoteViews(context.getPackageName(), wide ? R.layout.widget_item_wide : R.layout.widget_item);
-                    int color = WidgetData.category(it.cat, period);
-                    v.setTextViewText(R.id.itemTitle, it.title);
-                    v.setTextColor(R.id.itemTitle, color);
-                    v.setTextViewText(R.id.itemWhen, it.when);
-                    v.setTextColor(R.id.itemWhen, color);
-                    v.setOnClickFillInIntent(R.id.itemRoot, ReminderWidget.destination("calendar"));
-                    next.add(v);
-                }
-            }
-            next.add(ReminderWidget.conditionsRow(context, period, wide));
-            // 月曆用剩下的高度，讓整個小工具不用捲動就看得完；真的放不下才捲動。
-            float left = size[1];
-            for (int i = 0; i < next.size(); i++) left -= ReminderWidget.rowHeight(context, next.get(i), size[0], i == next.size() - 1 ? 110 : 28);
-            next.add(0, ReminderWidget.calendarRow(context, size[0], left));
+            float[] size = ReminderWidget.widgetSize(context, widgetId);
+            size = ReminderWidget.contentSize(context, size[0], size[1]);
+            RemoteViews conditions = ReminderWidget.conditionsRow(context, period, ReminderWidget.wide(context, size[0]));
+            next.add(ReminderWidget.calendarRow(context, size[0], size[1] - ReminderWidget.rowHeight(context, conditions, size[0], 110)));
+            next.add(conditions);
             rows = next;
         }
 

@@ -50,6 +50,14 @@ final class BgSync {
             String t = syncTide();
             if (t != null) { changed |= !t.equals(WidgetData.memTide); WidgetData.memTide = t; WidgetData.tideAt = now; }
         }
+        if (WidgetData.memCal == null) {   /* 剛啟動：生日、節日先標上月曆，不等重要資訊提醒 */
+            String first = buildCal(p);
+            if (first != null) {
+                WidgetData.memCal = first;
+                changed = true;
+                try { ReminderWidget.render(c); } catch (Throwable ignored) {}
+            }
+        }
         if (WidgetData.memReminders == null || now - WidgetData.remAt > REMIND_EVERY) {
             String r = syncReminders("", "");
             if (r != null) { changed |= !r.equals(WidgetData.memReminders); WidgetData.memReminders = r; WidgetData.remAt = now; }
