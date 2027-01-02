@@ -25,6 +25,11 @@ jobs:
           Write-Host "舊版 $($exe.FullName) $($exe.VersionInfo.ProductVersion)"
           Start-Process $exe.FullName
           Start-Sleep 15
+          # 模擬背景殘留：安裝資料夾裡另一個不是主程式名稱的程序，鎖住程式檔
+          Copy-Item "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe" "$($exe.DirectoryName)\residue.exe"
+          $lock = "$($exe.DirectoryName)\resources\app.asar"
+          Start-Process "$($exe.DirectoryName)\residue.exe" -ArgumentList '-NoProfile','-Command',"`$f=[IO.File]::Open('$lock','Open','Read','ReadWrite'); Start-Sleep 900" -WindowStyle Hidden
+          Start-Sleep 5
           $run = @(Get-Process | Where-Object { $_.Path -like "$($exe.DirectoryName)\*" })
           Write-Host "執行中程序 $($run.Count) 個"
           if (-not $run.Count) { throw '舊版沒有在執行，無法重現' }
