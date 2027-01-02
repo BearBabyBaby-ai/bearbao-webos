@@ -515,3 +515,7 @@ html:not(.m) #dv .home-config-table tr:is([data-hm="fin"],[data-hm="alm"]) td{pa
 html:not(.m) #dv .home-config-table tr[data-hm="fin"] .pv-rowic{width:30px;height:30px;margin:0 13px 0 3px}
 html:not(.m) #dv .home-config-table .alm{gap:5px;line-height:1.42}
 html:not(.m) #dv .home-config-table .almk{line-height:22px}
+
+/* 電腦端月曆：長名稱兩行放得進格子，格子高度不變 */
+html:not(.m) .cg div .cd{line-height:15px!important;padding:1px 0 0!important}
+html:not(.m) .cg div .ci{gap:0!important;padding:0 1px 1px!important}

@@ -1483,7 +1483,7 @@ html:not(.m) #dv .res .nwpage table.nw-src td.w{width:46%}
 #dv button.lybtn.lysave{border-color:rgba(255,255,255,.95)!important;background:linear-gradient(100deg,#bfe9dc,#8fd8c4)!important;color:#0f5f52!important}
 #dv .lymsg{text-align:center;font-size:13px;color:#8a7460}
 </style>
-<link rel="stylesheet" href="https://bearbabybaby-ai.github.io/bearbao-webos/theme.css?v=20270102d"></head>
+<link rel="stylesheet" href="https://bearbabybaby-ai.github.io/bearbao-webos/theme.css?v=20270102e"></head>
 <body>
 <div class="fit" id="f"><div class="stage" id="s">
 
@@ -1736,15 +1736,19 @@ function calLab(k){var all=BYDAY[k]||[],L=all.filter(function(x){return(x.cat=='
  lines.sort(function(a,b){return a.r-b.r});lines=lines.slice(0,1);
  if(!lines.length)return null;
  return{lines:lines,c:lines[0].c,t:lines[0].s}}
+/* 月曆格子的名稱：4 個字以內一行，5 個字以上照意思折成兩行（斜線、括號、生日、紀念日、船名），其他從中間折 */
+function calTwo(s){if(s.length<5)return[s];
+ var m=s.match(/^([^\/／（(]+)[\/／（(](.+?)[）)]?$/)||s.match(/^(二二八|澎湖輪)(.+)$/)||s.match(/^(.+)(紀念日|生日)$/);if(m)return[m[1],m[2]];
+ var h=Math.ceil(s.length/2);return[s.slice(0,h),s.slice(h)]}
 function cal(){var t=now();$('cm').textContent=Y+' 年 '+(M+1)+' 月';
  var g=$('cg');g.innerHTML='';var f1=new Date(Y,M,1).getDay(),dn=new Date(Y,M+1,0).getDate(),pd=new Date(Y,M,0).getDate();
  for(var i=0;i<42;i++){var e=document.createElement('div'),d=i-f1+1,y=Y,m=M;
   if(d<1){d=pd+d;m=M-1;e.className='o'}else if(d>dn){d=d-dn;m=M+1;e.className='o'}
-  var dt=new Date(y,m,d);y=dt.getFullYear();m=dt.getMonth();var k=y+'/'+p2(m+1)+'/'+p2(d),cl=calLab(k);e.innerHTML='<span class="cd">'+d+'</span>'+(cl?'<span class="ci '+cl.c+'">'+cl.lines.map(function(x){var n=x.s.length,fs=n<=3?10.5:n==4?8.2:n==5?6.8:n==6?5.8:n==7?5:n==8?4.4:4;if(MOB&&fs<8)fs=8;return'<span class="'+x.c+'" style="font-size:'+fs+'px;letter-spacing:-.5px">'+esc(x.s)+'</span>'}).join('')+'</span>':'');if(cl){e.title=cl.t;e.className+=' lb'}
+  var dt=new Date(y,m,d);y=dt.getFullYear();m=dt.getMonth();var k=y+'/'+p2(m+1)+'/'+p2(d),cl=calLab(k);e.innerHTML='<span class="cd">'+d+'</span>'+(cl?'<span class="ci '+cl.c+'">'+cl.lines.map(function(x){var P=calTwo(x.s),n=Math.max.apply(null,P.map(function(s){return s.length})),fs=MOB?(n<=3?12:n==4?11:n==5?9.5:8):(n<=3?10.5:n==4?9.5:n==5?8:n==6?6.8:6);return P.map(function(s){return'<span class="'+x.c+'" style="font-size:'+fs+'px;letter-spacing:-.5px">'+esc(s)+'</span>'}).join('')}).join('')+'</span>':'');if(cl){e.title=cl.t;e.className+=' lb'}
   if(k==t.key)e.className+=' td';if(y==SY&&m==SM&&d==SD)e.className+=' sl';if(BYDAY[k])e.className+=' dot';
   (function(y,m,d){e.onclick=function(){if(!(MODE=='day'&&y==SY&&m==SM&&d==SD))vDay();SY=y;SM=m;SD=d;SEL=-1;Y=y;M=m;MODE='day';cal()}})(y,m,d);g.appendChild(e)}
  calFit();$('cs').textContent='已選 '+dlab(selKey());showDay()}
-/* 手機 APP 與部分瀏覽器有最小字級，長節日名稱縮不下去會被格子切掉：橫向壓進格子，一行完整 */
+/* 手機 APP 與部分瀏覽器有最小字級，長節日名稱縮不下去會被格子切掉：橫向壓進格子，每一行都完整 */
 function calFit(){Array.prototype.forEach.call(document.querySelectorAll('#cg .ci span'),function(e){e.style.transform='';var w=e.clientWidth,t=e.scrollWidth;if(w&&t>w){e.style.transformOrigin='0 50%';e.style.transform='scaleX('+(w/(t+1)).toFixed(3)+')'}})}
 if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',calFit);window.addEventListener('resize',function(){setTimeout(calFit,60)});
 $('cp').onclick=function(){M--;if(M<0){M=11;Y--}cal()};
