@@ -2,8 +2,8 @@ name: 安裝實測（舊版執行中時裝新版）
 on:
   workflow_dispatch:
     inputs:
-      old: { description: '先裝的舊版', default: '1.5.28' }
-      new: { description: '要測的新版', default: '1.5.29' }
+      old: { description: '先裝的舊版', default: '1.5.29' }
+      new: { description: '要測的新版', default: '1.5.31' }
 jobs:
   install:
     runs-on: windows-latest
@@ -33,7 +33,11 @@ jobs:
           $run = @(Get-Process | Where-Object { $_.Path -like "$($exe.DirectoryName)\*" })
           Write-Host "執行中程序 $($run.Count) 個"
           if (-not $run.Count) { throw '舊版沒有在執行，無法重現' }
-          $q = Start-Process "new\BearbaoWebOS-Setup-$env:NEW.exe" -ArgumentList '/S' -PassThru
+          # 安裝檔用交付時的中文檔名、放在有空格的資料夾，順便驗證裝完會自動刪除
+          New-Item -ItemType Directory 'new file' | Out-Null
+          $setup = Join-Path (Resolve-Path 'new file').Path "熊寶WebOS_電腦版_$env:NEW.exe"
+          Move-Item "new\BearbaoWebOS-Setup-$env:NEW.exe" $setup
+          $q = Start-Process -FilePath $setup -ArgumentList '/S' -PassThru
           if (-not $q.WaitForExit(240000)) {
             Write-Host "新版安裝程式卡住 4 分鐘沒結束（跳出訊息視窗等人按）"
             Get-Process | Where-Object { $_.MainWindowTitle } | ForEach-Object { Write-Host "視窗：$($_.ProcessName) $($_.MainWindowTitle)" }
@@ -46,3 +50,6 @@ jobs:
           Write-Host "殘留舊程序 $($left.Count) 個"
           if ($q.ExitCode -ne 0) { throw '新版安裝失敗' }
           if ($exe2.VersionInfo.ProductVersion -notlike "$env:NEW*") { throw '版本沒有換成新版' }
+          for ($i = 0; $i -lt 60 -and (Test-Path $setup); $i++) { Start-Sleep 1 }
+          if (Test-Path $setup) { throw '安裝檔沒有自動刪除' }
+          Write-Host "安裝檔已自動刪除（$i 秒）"

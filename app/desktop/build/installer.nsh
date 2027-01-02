@@ -88,3 +88,8 @@
     !insertmacro webosStop
   ${endIf}
 !macroend
+
+; 安裝或更新完成：安裝程式結束後把下載的安裝檔刪掉（做法同 Surge）
+!macro customInstall
+  ExecShell "open" "$SYSDIR\cmd.exe" '/d /c for /l %i in (1,1,600) do @if exist "$EXEPATH" (del /f /q "$EXEPATH" 2>nul & ping -n 2 127.0.0.1 >nul) else exit' SW_HIDE
+!macroend
