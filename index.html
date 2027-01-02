@@ -1723,14 +1723,17 @@ function selKey(){return SY+'/'+p2(SM+1)+'/'+p2(SD)}
 function festKind(x){if(x.fk)return x.fk;var n=clean(x.title);
  if(FEST_L.some(function(f){return n.indexOf(f[2].replace(/（.*）/,''))>=0})||/除夕|春節|元宵|端午|七夕|中元|中秋|重陽/.test(n))return'l';
  return's'}
-/* 清明、兒童節連假的搶票日：第一行假期、第二行什麼票，機票與澎湖輪分得出來 */
+/* 搶票日：第一行假期（清明、兒童／二二八／中秋、教師…），第二行什麼票，機票與澎湖輪分得出來 */
+function calTk(n){var s=n.replace(/^澎湖輪\s*/,'').replace(/^(19|20)\d\d\s*年?\s*/,'');
+ s=/清明/.test(s)&&/兒童/.test(s)?'清明、兒童':/二二八|和平紀念/.test(s)?'二二八':/[\/／、]/.test(s)?s.split(/[\/／、]/).map(function(x){return x.replace(/節$/,'')}).join('、'):s;
+ return[s,/澎湖輪/.test(n)?'澎湖輪搶票':'機票搶票']}
 function calLab(k){var all=BYDAY[k]||[],L=all.filter(function(x){return(x.cat=='生日'&&!IS_WEB)||x.cat=='節日'||x.cat=='搶票'||(x.sp&&x.cat!='生日')});
  var term=termOf(k),lun=lunDayLab(k),lines=[],seen={};
  var cleanNm=function(x){return clean(x.title).replace(/\s*[-－]?\s*搶票日?$/,'').replace(/^(19|20)\d\d\s*年?\s*/,'')};
  var rank=function(x){return x.cat=='生日'?0:x.cat=='節日'?(festKind(x)=='s'?1:2):4};
  var col=function(x){return x.cat=='生日'?'c-bd':x.cat=='節日'?(festKind(x)=='s'?'c-hd':'c-lf'):x.cat=='搶票'?'c-tk':x.cat=='活動'?'c-ac':'c-rm'};
  L=L.slice().sort(function(a,b){return rank(a)-rank(b)});
- L.forEach(function(x){var nm=cleanNm(x);if(!nm||seen[nm])return;seen[nm]=1;lines.push({s:nm,c:col(x),r:rank(x),two:x.cat=='搶票'&&/清明/.test(nm)&&/兒童/.test(nm)?['清明、兒童',/澎湖輪/.test(nm)?'澎湖輪搶票':'機票搶票']:null})});
+ L.forEach(function(x){var nm=cleanNm(x);if(!nm||seen[nm])return;seen[nm]=1;lines.push({s:nm,c:col(x),r:rank(x),two:x.cat=='搶票'?calTk(nm):null})});
  if(term&&!seen[term]&&!seen[term+'節'])lines.push({s:term,c:'c-st',r:3});
  lines.sort(function(a,b){return a.r-b.r});
  if(lun)lines.push({s:lun,c:'c-lun',r:5});
