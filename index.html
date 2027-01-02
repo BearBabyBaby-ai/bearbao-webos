@@ -560,7 +560,7 @@ html.m,html.m body{height:auto;min-height:100%}
 .almr{display:grid;grid-template-columns:54px minmax(0,1fr);gap:10px;align-items:start}
 .almk{border-radius:999px;text-align:center;font-size:14px;line-height:24px}
 .almk.k-sh{background:#faeeda;color:#633806}.almk.k-yi{background:#fad9d5;color:#791f1f}.almk.k-ji{background:#dcdfe4;color:#2c2c2c}.almk.k-ch{background:#eee5d2;color:#5a4326}
-.alm .almv{white-space:normal;overflow-wrap:anywhere}
+.alm .almv{white-space:normal;overflow-wrap:anywhere}.alm .almh{white-space:nowrap}
 .alm.full .almv{overflow-wrap:anywhere}
 .hmtab tr[data-hm="alm"] td.hmv{position:relative;padding-right:40px!important}
 .hmtab tr[data-hm="alm"] td.hmv:after{float:none;position:absolute;right:14px;top:50%;transform:translateY(-50%)}
@@ -1599,10 +1599,10 @@ function almOf(key){var a=String(key||'').split('/').map(Number),y=a[0],m=a[1],d
  return{day:G[n%10]+Z[z],hours:Z.split('').filter(function(x,i){return ALMH[z]>>i&1}),yi:W(t[0]),ji:W(t[1]),chong:'鼠牛虎兔龍蛇馬羊猴雞狗豬'[c%12]+'（'+G[c%10]+Z[c%12]+'）',sha:['南','東','北','西'][z%4]}}
 /* 時辰後面加時間區間，起點整點過一分，例 丑(01:01-03:00) */
 function almHr(h){var i='子丑寅卯辰巳午未申酉戌亥'.indexOf(h),f=function(x){return(x<10?'0':'')+x};return i<0?h:h+'('+f((23+2*i)%24)+':01-'+f((1+2*i)%24)+':00)'}
-function almRow(c,name,text){return'<div class="almr"><span class="almk '+c+'">'+name+'</span><span class="almv">'+esc(text)+'</span></div>'}
+function almRow(c,name,text,html){return'<div class="almr"><span class="almk '+c+'">'+name+'</span><span class="almv">'+(html?text:esc(text))+'</span></div>'}
 /* full：宜忌全部列出並加沖煞；首頁那一列只放吉時、宜、忌，放不下的點進去看 */
 function almHtml(k,full){var a=almOf(k);if(!a)return'<span class="hmn">沒有資料</span>';
- return'<div class="alm'+(full?' full':'')+'">'+almRow('k-sh','吉時',a.hours.map(almHr).join('、'))+almRow('k-yi','宜',a.yi.join('、'))+almRow('k-ji','忌',a.ji.join('、'))+(full?almRow('k-ch','沖煞','沖'+a.chong+'、煞'+a.sha+'方'):'')+'</div>'}
+ return'<div class="alm'+(full?' full':'')+'">'+almRow('k-sh','吉時',a.hours.map(function(h){return'<span class="almh">'+esc(almHr(h))+'</span>'}).join('、'),1)+almRow('k-yi','宜',a.yi.join('、'))+almRow('k-ji','忌',a.ji.join('、'))+(full?almRow('k-ch','沖煞','沖'+a.chong+'、煞'+a.sha+'方'):'')+'</div>'}
 function viewAlm(k){show('吉時宜忌','<h3>'+dlab(k)+'　'+lunar(k)+'</h3>'+almHtml(k,1),'')}
 
 /* ---------- 讀資料（直接讀，不存裝置） ---------- */
