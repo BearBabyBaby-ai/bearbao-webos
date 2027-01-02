@@ -33,7 +33,12 @@ jobs:
           $run = @(Get-Process | Where-Object { $_.Path -like "$($exe.DirectoryName)\*" })
           Write-Host "執行中程序 $($run.Count) 個"
           if (-not $run.Count) { throw '舊版沒有在執行，無法重現' }
-          $q = Start-Process "new\BearbaoWebOS-Setup-$env:NEW.exe" -ArgumentList '/S' -Wait -PassThru
+          $q = Start-Process "new\BearbaoWebOS-Setup-$env:NEW.exe" -ArgumentList '/S' -PassThru
+          if (-not $q.WaitForExit(240000)) {
+            Write-Host "新版安裝程式卡住 4 分鐘沒結束（跳出訊息視窗等人按）"
+            Get-Process | Where-Object { $_.MainWindowTitle } | ForEach-Object { Write-Host "視窗：$($_.ProcessName) $($_.MainWindowTitle)" }
+            $q.Kill(); throw '新版安裝卡住'
+          }
           Write-Host "新版安裝結束碼 $($q.ExitCode)"
           $exe2 = Get-Item $exe.FullName
           Write-Host "安裝後版本 $($exe2.VersionInfo.ProductVersion)"
