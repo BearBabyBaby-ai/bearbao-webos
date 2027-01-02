@@ -6,7 +6,7 @@ J=$A/java/com/bearbaby/webos
 R=$A/res
 cp widget/*.java "$J/"
 mkdir -p "$R/layout" "$R/xml" "$R/values" "$R/drawable"
-cp widget/reminder_widget.xml widget/reminder_widget_fixed.xml widget/widget_item.xml widget/widget_calendar.xml widget/widget_empty.xml widget/widget_conditions.xml widget/widget_conditions_wide.xml widget/widget_item_wide.xml "$R/layout/"
+cp widget/reminder_widget_fixed.xml widget/widget_item.xml widget/widget_calendar.xml widget/widget_empty.xml widget/widget_conditions.xml widget/widget_conditions_wide.xml widget/widget_item_wide.xml "$R/layout/"
 cp widget/reminder_widget_info.xml "$R/xml/"
 cp widget/widget_strings.xml "$R/values/"
 shape() { printf '<?xml version="1.0" encoding="utf-8"?>\n<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">\n    <solid android:color="%s" />%s\n    <corners android:radius="%sdp" />\n</shape>\n' "$1" "$2" "$3"; }
@@ -30,7 +30,6 @@ app='''        <receiver android:name=".ReminderWidget" android:exported="false"
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/reminder_widget_info" />
         </receiver>
-        <service android:name=".ReminderListService" android:exported="false" android:permission="android.permission.BIND_REMOTEVIEWS" />
         <receiver android:name=".LockCalReceiver" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

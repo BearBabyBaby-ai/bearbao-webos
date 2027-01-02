@@ -9,10 +9,8 @@ import java.io.FileOutputStream;
 import android.graphics.Rect;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.BaseAdapter;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
-import android.widget.ListView;
 import android.widget.RemoteViews;
 import android.widget.TextView;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -103,23 +101,6 @@ public class WidgetLayoutTest {
             }
         });
     }
-    @Test public void remindersAreNotListed() throws Exception {
-        Context c = context(1f);
-        WidgetData.memCal = "{}";
-        JSONArray reminders = new JSONArray();
-        for (int i = 0; i < 20; i++) reminders.put(new JSONObject()
-            .put("提醒日期", WidgetData.dateKey(WidgetData.today())).put("標題", "測試事項" + i).put("類別", "其他"));
-        for (String data : new String[]{null, "[]", reminders.toString()}) {
-            WidgetData.memReminders = data;
-            ReminderListService.Factory factory = new ReminderListService.Factory(c, 0);
-            factory.onCreate(); assertEquals(2, factory.getCount());
-            assertEquals(R.layout.widget_calendar, factory.getViewAt(0).getLayoutId());
-            assertEquals(R.layout.widget_conditions, factory.getViewAt(1).getLayoutId());
-            assertNull(factory.getViewAt(-1)); assertNull(factory.getViewAt(2));
-            factory.onDestroy();
-        }
-        WidgetData.memReminders = null; WidgetData.memCal = null;
-    }
     /* 桌面回報的高度比實際大（OPPO），月曆仍要填滿、分海風浪仍要完整 */
     @Test public void calendarFillsAndConditionsStayWholeAtRealSize() throws Exception {
         String month = WidgetData.dateKey(WidgetData.today()).substring(0, 8);
@@ -139,7 +120,7 @@ public class WidgetLayoutTest {
                 View conditions = host.findViewById(R.id.conditions);
                 saveView(c, host, "fixed-" + s[0] + "x" + s[2] + "-reported-" + s[1]);
                 assertNotNull("fixed layout expected " + at, conditions);
-                assertNull(host.findViewById(R.id.list));
+                assertCalendarDrawn(host, at);
                 assertEquals("widget filled " + at, px(c, s[2]), root.getHeight());
                 assertEquals("conditions reach bottom " + at, root.getHeight() - root.getPaddingBottom(), conditions.getBottom(), 2);
                 assertTrue("calendar above conditions " + at, cal.getBottom() <= conditions.getTop());
@@ -148,11 +129,6 @@ public class WidgetLayoutTest {
                 float shown = cal.getWidth() / (float) cal.getHeight();
                 assertEquals("calendar not squashed " + at, 1f, shown / drawn, 0.12f);
             }
-            android.appwidget.AppWidgetHostView small = new android.appwidget.AppWidgetHostView(c);
-            layout(small, px(c, 360), px(c, 160));
-            small.updateAppWidget(ReminderWidget.build(c, 0, 360, 360));
-            layout(small, px(c, 360), px(c, 160));
-            assertNotNull("short widget scrolls", small.findViewById(R.id.list));
         });
         WidgetData.memCal = null;
     }
@@ -198,6 +174,7 @@ public class WidgetLayoutTest {
                 layout(host, px(c, 360), px(c, 224));
                 host.updateAppWidget(ReminderWidget.build(c, 0, 360, 240, p));
                 layout(host, px(c, 360), px(c, 224));
+                assertCalendarDrawn(host, "period " + p);
                 saveView(c, host, "color-" + p);
             }
         });
@@ -206,29 +183,71 @@ public class WidgetLayoutTest {
     private static int solid(Context c, int id) {
         return ((android.graphics.drawable.GradientDrawable) c.getDrawable(id)).getColor().getDefaultColor();
     }
-    @Test public void shortWidgetCanScrollToLastSectionAfterResize() {
-        ui(() -> {
-            Context c = context(1f); WidgetData.memReminders = "[]"; WidgetData.memCal = "{}";
-            ReminderListService.Factory factory = new ReminderListService.Factory(c, 0); factory.onCreate();
-            View root = new RemoteViews(c.getPackageName(), R.layout.reminder_widget).apply(c, new FrameLayout(c));
-            ListView list = root.findViewById(R.id.list);
-            list.setAdapter(new BaseAdapter() {
-                public int getCount() { return factory.getCount(); }
-                public Object getItem(int p) { return p; }
-                public long getItemId(int p) { return p; }
-                public View getView(int p, View old, ViewGroup parent) { return factory.getViewAt(p).apply(c, parent); }
+    /* 月曆真的有畫出東西，不是一片空白 */
+    private void assertCalendarDrawn(View root, String at) {
+        ImageView cal = root.findViewById(R.id.calImg);
+        assertNotNull("calendar exists " + at, cal);
+        assertNotNull("calendar has picture " + at, cal.getDrawable());
+        assertTrue("calendar visible " + at + " height " + cal.getHeight(), cal.getHeight() >= px(root.getContext(), 30));
+        Bitmap image = Bitmap.createBitmap(cal.getWidth(), cal.getHeight(), Bitmap.Config.ARGB_8888);
+        cal.draw(new Canvas(image));
+        java.util.Set<Integer> colors = new java.util.HashSet<>();
+        for (int x = 0; x < image.getWidth(); x += 3) for (int y = 0; y < image.getHeight(); y += 3) colors.add(image.getPixel(x, y));
+        image.recycle();
+        assertTrue("calendar not blank " + at, colors.size() > 8);
+    }
+    private void realData() throws Exception {
+        WidgetData.memCal = "{}";
+        WidgetData.memTide = new JSONObject().put(WidgetData.dateKey(WidgetData.today()), new JSONObject()
+            .put("sep", new JSONArray().put("09:44")).put("mer", new JSONArray().put("04:01").put("15:08")).put("safe", new JSONArray().put("10:00-14:30"))).toString();
+    }
+    private void clearData() { WidgetData.memCal = null; WidgetData.memTide = null; }
+
+    /* 任何大小、回報的大小不準、沒有資料，都不可以空白 */
+    @Test public void neverBlankAtAnySize() throws Exception {
+        for (boolean data : new boolean[]{true, false}) {
+            if (data) realData(); else clearData();
+            ui(() -> {
+                Context c = context(1f);
+                for (int width : new int[]{300, 360, 505}) for (int real : new int[]{160, 200, 224, 260, 311, 480, 700}) for (int reported : new int[]{160, real, real * 3 / 2, real * 3}) {
+                    android.appwidget.AppWidgetHostView host = new android.appwidget.AppWidgetHostView(c);
+                    layout(host, px(c, width), px(c, real));
+                    host.updateAppWidget(ReminderWidget.build(c, 0, width, reported));
+                    layout(host, px(c, width), px(c, real));
+                    String at = width + "x" + real + " reported " + reported + " data " + data;
+                    if (data && width != 300 && reported == real && real < 480) saveView(c, host, "color-size-" + width + "x" + real);
+                    assertCalendarDrawn(host, at);
+                    for (int id : new int[]{R.id.tideBody, R.id.wxBody}) {
+                        assertTrue("conditions have text " + at, ((TextView) host.findViewById(id)).length() > 0);
+                        assertTextFits(host.findViewById(R.id.conditions), id);
+                    }
+                }
             });
-            for (int[] size : new int[][]{{250,160},{360,220},{600,400},{360,160}}) {
-                layout(root, px(c,size[0]), px(c,size[1]));
-                assertTrue("list lost its viewport", list.getHeight() > 0);
-                assertTrue("list outside widget", list.getBottom() <= root.getHeight());
-                if (size[0] == 360 && size[1] == 220) saveView(c, root, "widget-top-360x220");
-                list.setSelection(factory.getCount()-1);
-                layout(root, px(c,size[0]), px(c,size[1]));
-                if (size[0] == 360 && size[1] == 220) saveView(c, root, "widget-bottom-360x220");
-                assertEquals("conditions unreachable", factory.getCount()-1, list.getLastVisiblePosition());
+        }
+        clearData();
+    }
+    /* 桌面還沒量好大小、只收一張、改大小時也不可以空白 */
+    @Test public void neverBlankBeforeSizeIsKnownOrAfterResize() throws Exception {
+        realData();
+        ui(() -> {
+            Context c = context(1f);
+            View first = ReminderWidget.build(c, 0, 505, 311).apply(c, new FrameLayout(c));
+            layout(first, px(c, 505), px(c, 311));
+            assertCalendarDrawn(first, "size unknown");
+            assertEquals("full layout when size unknown", View.VISIBLE, first.findViewById(R.id.headRow).getVisibility());
+            for (int h : new int[]{160, 224, 311, 700}) {
+                View one = ReminderWidget.build(c, 505, h, WidgetData.NIGHT, false).apply(c, new FrameLayout(c));
+                layout(one, px(c, 505), px(c, h));
+                assertCalendarDrawn(one, "single " + h);
             }
-            factory.onDestroy(); WidgetData.memReminders = null;
+            android.appwidget.AppWidgetHostView host = new android.appwidget.AppWidgetHostView(c);
+            host.updateAppWidget(ReminderWidget.build(c, 0, 505, 311));
+            for (int h : new int[]{311, 160, 224, 700, 311}) {
+                layout(host, px(c, 505), px(c, h));
+                layout(host, px(c, 505), px(c, h));
+                assertCalendarDrawn(host, "resized " + h);
+            }
         });
+        clearData();
     }
 }

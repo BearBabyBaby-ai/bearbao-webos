@@ -29,7 +29,7 @@
             android:layout_height="wrap_content"
             android:layout_marginLeft="6dp"
             android:text="@string/widget_title"
-            android:textColor="#075985"
+            android:textColor="#0F6B5C"
             android:textSize="16.5sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -48,5 +48,16 @@
         android:id="@+id/conditions"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp" />
+        android:layout_marginTop="6dp">
+
+        <!-- 剛加到桌面、資料還沒畫上去之前 -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:paddingBottom="12dp"
+            android:text="@string/widget_loading"
+            android:textColor="#0F6B5C"
+            android:textSize="13sp" />
+    </FrameLayout>
 </LinearLayout>

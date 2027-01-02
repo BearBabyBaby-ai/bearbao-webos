@@ -153,9 +153,17 @@ final class CalDraw {
     /** 這個月的月曆最少要多高（dp） */
     static float minHeight(int year, int month) { return TITLE_H + WEEK_H + weeks(year, month) * (MIN_CELL + GAP); }
 
+    /** 只畫今天這一週時最少要多高（dp） */
+    static float minWeekHeight() { return TITLE_H + WEEK_H + MIN_CELL + GAP; }
+
     /** 小工具用整張月曆圖（標題＋星期列＋格）：寬度一定填滿 wDp，格高依可用高度 hDp 調整；s 是每 dp 幾個像素 */
     static Bitmap calendarBitmap(float wDp, float hDp, float s, int year, int month, JSONObject marks, long today, int p) {
-        int rows = weeks(year, month);
+        return calendarBitmap(wDp, hDp, s, year, month, marks, today, p, false);
+    }
+
+    /** week＝true 時只畫今天這一週（小工具很矮時用） */
+    static Bitmap calendarBitmap(float wDp, float hDp, float s, int year, int month, JSONObject marks, long today, int p, boolean week) {
+        int rows = week ? 1 : weeks(year, month);
         float cell = (hDp - TITLE_H - WEEK_H - GAP * rows) / rows;
         cell = Math.max(MIN_CELL, Math.min(MAX_CELL, cell));
         int w = Math.round(wDp * s), h = Math.round((TITLE_H + WEEK_H + rows * (cell + GAP)) * s);
@@ -172,9 +180,10 @@ final class CalDraw {
         g.clear(); g.set(year, month - 1, 1);
         int lead = g.get(Calendar.DAY_OF_WEEK) - 1, days = g.getActualMaximum(Calendar.DAY_OF_MONTH);
         long first = WidgetData.dayNumber(year, month, 1);
+        int skip = week ? (int) Math.max(0, today - first + lead) / 7 * 7 : 0;
         for (int i = 0; i < rows * 7; i++) {
             float x = (i % 7) * (cellW + gap), y = (TITLE_H + WEEK_H) * s + (i / 7) * (cellH + gap);
-            int d = i - lead + 1;
+            int d = i + skip - lead + 1;
             RectF box = new RectF(x, y, x + cellW, y + cellH);
             if (d < 1 || d > days) {
                 cv.drawRoundRect(box, 4 * s, 4 * s, fill(WidgetData.blank(p)));

@@ -4,4 +4,5 @@
     <string name="widget_title">熊寶貼心提醒</string>
     <string name="widget_tide">🌊 奎壁山分海</string>
     <string name="widget_desc">桌面顯示月曆、今日分海與風浪</string>
+    <string name="widget_loading">正在讀取月曆、分海、風浪…</string>
 </resources>
