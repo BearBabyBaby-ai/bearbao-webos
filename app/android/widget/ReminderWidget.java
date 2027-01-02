@@ -7,7 +7,6 @@ import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.graphics.Bitmap;
 import android.graphics.Typeface;
 import android.os.Build;
 import android.os.Bundle;
@@ -188,16 +187,35 @@ public class ReminderWidget extends AppWidgetProvider {
         }
     }
 
-    /** 月曆圖；week＝true 只畫這一週。畫不出來回傳 null，分海風浪照常顯示 */
-    private static Bitmap calendar(float wDp, float hDp, float scale, int p, boolean week) {
-        try {
-            org.json.JSONObject cal = null;
-            try { cal = new org.json.JSONObject(WidgetData.memCal == null ? "{}" : WidgetData.memCal); } catch (Exception ignored) {}
-            Calendar now = Calendar.getInstance(WidgetData.TPE);
-            return CalDraw.calendarBitmap(wDp, hDp, scale, now.get(Calendar.YEAR), now.get(Calendar.MONTH) + 1,
-                cal == null ? null : cal.optJSONObject("marks"), WidgetData.today(), p, week);
-        } catch (Throwable e) {
-            return null;
+    private static final int[] DAYS = {R.id.d0, R.id.d1, R.id.d2, R.id.d3, R.id.d4, R.id.d5, R.id.d6};
+    private static final int[] WEEK = {R.id.w0, R.id.w1, R.id.w2, R.id.w3, R.id.w4, R.id.w5, R.id.w6};
+    private static final int[] CELL_BG = {R.drawable.widget_cell_dawn, R.drawable.widget_cell_day, R.drawable.widget_cell_dusk, R.drawable.widget_cell_night};
+    private static final int[] BLANK_BG = {R.drawable.widget_blank_dawn, R.drawable.widget_blank_day, R.drawable.widget_blank_dusk, R.drawable.widget_blank_night};
+    private static final int[] TODAY_BG = {R.drawable.widget_today_dawn, R.drawable.widget_today_day, R.drawable.widget_today_dusk, R.drawable.widget_today_night};
+
+    /** 整個月的月曆：每一週、每一格由版面平均分配高度，不管桌面回報多大都剛好填滿、字不變形。
+     *  wDp、hDp 是預估的一格大小，只影響字的清晰度與標籤放旁邊或下面 */
+    private static void month(Context context, RemoteViews v, int p, float wDp, float hDp) {
+        Calendar now = Calendar.getInstance(WidgetData.TPE);
+        int year = now.get(Calendar.YEAR), month = now.get(Calendar.MONTH) + 1;
+        v.setTextViewText(R.id.calTitle, "國曆 " + year + " 年 " + month + " 月");
+        v.setTextColor(R.id.calTitle, WidgetData.head(p));
+        for (int i = 0; i < 7; i++) v.setTextColor(WEEK[i], i == 0 || i == 6 ? WidgetData.weekend(p) : WidgetData.sub(p));
+        org.json.JSONObject marks = null;
+        try { marks = new org.json.JSONObject(WidgetData.memCal == null ? "{}" : WidgetData.memCal).optJSONObject("marks"); } catch (Exception ignored) {}
+        int lead = CalDraw.lead(year, month), days = CalDraw.days(year, month), rows = CalDraw.weeks(year, month);
+        long first = WidgetData.dayNumber(year, month, 1), today = WidgetData.today();
+        float scale = Math.min(3f, context.getResources().getDisplayMetrics().density);
+        v.removeAllViews(R.id.calRows);
+        for (int r = 0; r < rows; r++) {
+            RemoteViews row = new RemoteViews(context.getPackageName(), R.layout.widget_week);
+            for (int i = 0; i < 7; i++) {
+                int day = r * 7 + i - lead + 1;
+                boolean blank = day < 1 || day > days, isToday = !blank && first + day - 1 == today;
+                row.setInt(DAYS[i], "setBackgroundResource", (blank ? BLANK_BG : isToday ? TODAY_BG : CELL_BG)[p]);
+                if (!blank) row.setImageViewBitmap(DAYS[i], CalDraw.cellBitmap(wDp, hDp, scale, first + day - 1, day, isToday, i == 0 || i == 6, marks, p));
+            }
+            v.addView(R.id.calRows, row);
         }
     }
 
@@ -250,10 +268,6 @@ public class ReminderWidget extends AppWidgetProvider {
         return v;
     }
 
-    /** 各種實際高度各備一張月曆；桌面回報的高度常比實際大，由系統依小工具真正的大小挑合適的那張 */
-    private static final int STEPS = 7;
-    private static final float LOWEST = 0.74f, GAP_DP = 6;
-
     private static RemoteViews shell(Context context, int layout, int p) {
         RemoteViews v = new RemoteViews(context.getPackageName(), layout);
         v.setInt(R.id.root, "setBackgroundResource", ROOT_BG[p]);
@@ -269,23 +283,19 @@ public class ReminderWidget extends AppWidgetProvider {
         return PendingIntent.getActivity(context, code, open, immutable());
     }
 
-    /** 唯一的版面：月曆填滿標題與分海風浪之間的空間，內容全部直接畫好，不靠背景服務載入，所以不會空白 */
-    private static RemoteViews fixed(Context context, int p, boolean wide, Bitmap calendar, boolean head, boolean tight) {
-        RemoteViews v = shell(context, R.layout.reminder_widget_fixed, p);
-        if (!head) v.setViewVisibility(R.id.headRow, android.view.View.GONE);
-        if (calendar != null) v.setImageViewBitmap(R.id.calImg, calendar);
-        v.setOnClickPendingIntent(R.id.calImg, tap(context, "calendar", 11));
+    /** w、h 是桌面回報的大小（dp） */
+    static RemoteViews build(Context context, int id, float w, float h) { return build(context, id, w, h, WidgetData.period()); }
+
+    /** 唯一的版面：標題、整個月、分海風浪。桌面回報的大小常常不準，所以不依它切換版面，只用來估字的大小 */
+    static RemoteViews build(Context context, int id, float w, float h, int p) {
+        float[] size = contentSize(context, w, h);
+        boolean wide = wide(context, size[0]);
         RemoteViews c = conditionsRow(context, p, wide);
-        if (tight) {   /* 最矮時：字縮小、拿掉日期，把高度讓給月曆 */
-            c.setViewVisibility(R.id.tideDate, android.view.View.GONE);
-            c.setViewVisibility(R.id.wxDate, android.view.View.GONE);
-            for (int t : new int[]{R.id.tideTitle, R.id.wxTitle}) c.setTextViewTextSize(t, android.util.TypedValue.COMPLEX_UNIT_SP, 11);
-            for (int t : new int[]{R.id.tideBody, R.id.wxBody}) c.setTextViewTextSize(t, android.util.TypedValue.COMPLEX_UNIT_SP, 10);
-            for (int b : new int[]{R.id.tideBox, R.id.wxBox}) {
-                int d = Math.round(context.getResources().getDisplayMetrics().density);
-                c.setViewPadding(b, 7 * d, 3 * d, 5 * d, 3 * d);
-            }
-        }
+        float under = rowHeight(context, c, size[0], 110) + 6, rows = 6;
+        float cell = Math.max(18, Math.min(60, (size[1] - under - 32) / rows - 2));
+        RemoteViews v = shell(context, R.layout.reminder_widget_fixed, p);
+        month(context, v, p, size[0] / 7 - 2, cell);
+        v.setOnClickPendingIntent(R.id.cal, tap(context, "calendar", 11));
         c.setOnClickPendingIntent(R.id.tideBox, tap(context, "split", 12));
         c.setOnClickPendingIntent(R.id.wxBox, tap(context, "wx", 13));
         c.setOnClickPendingIntent(R.id.wxTitle, tap(context, "area", 14));
@@ -294,78 +304,13 @@ public class ReminderWidget extends AppWidgetProvider {
         return v;
     }
 
-    /** 沒有標題列時，月曆與分海風浪以外佔的高度（dp） */
-    private static final float BARE = 9 + 4 + 10 + 1;
-
-    /** 一種高度的畫法：key 是小工具至少要多高才用，cal 是月曆高 */
-    private static final class Plan {
-        final float key, cal; final boolean head, week, tight;
-        Plan(float key, float cal, boolean head, boolean week, boolean tight) { this.key = key; this.cal = cal; this.head = head; this.week = week; this.tight = tight; }
-    }
-
-    /** 放得下就標題＋整月；矮一點拿掉標題；再矮只畫這一週；最矮時分海風浪的字縮小。分海風浪每一種都有 */
-    private static List<Plan> plans(Context context, float w, float h, float under, float least, boolean sized) {
-        List<Plan> out = new java.util.ArrayList<>();
-        float full = h - contentSize(context, w, h)[1] + under + least;   /* 標題＋整月最少要的總高 */
-        List<Float> totals = new java.util.ArrayList<>();
-        float low = Math.max(full, h * LOWEST);
-        if (sized && h > full) {
-            for (int i = 0; i < STEPS; i++) totals.add(low + (h - low) * i / (STEPS - 1));
-            if (low > full * 1.02f) { totals.add(full); totals.add((float) Math.sqrt(full * low)); }   /* 桌面回報得比實際大很多時 */
-        } else if (sized || h >= full) totals.add(Math.max(full, h));
-        for (float t : totals) out.add(new Plan(t, contentSize(context, w, t)[1] - under, true, false, false));
-        float bare = BARE + under + least, week = CalDraw.minWeekHeight();
-        if (sized || (out.isEmpty() && h >= bare)) out.add(new Plan(bare, least, false, false, false));
-        if (sized) out.add(new Plan(BARE + under + week * 1.6f, week * 1.6f, false, true, false));
-        if (sized || out.isEmpty()) out.add(new Plan(Math.min(100, BARE + under + week), week, false, true, true));
-        return out;
-    }
-
-    /** w、h 是桌面回報的大小（dp） */
-    static RemoteViews build(Context context, int id, float w, float h) { return build(context, id, w, h, WidgetData.period()); }
-
-    static RemoteViews build(Context context, int id, float w, float h, int p) {
-        return build(context, w, h, p, Build.VERSION.SDK_INT >= Build.VERSION_CODES.S);
-    }
-
-    /** sized＝true：各種高度各備一張，由系統依小工具真正的大小挑；false：只依回報的大小畫一張 */
-    static RemoteViews build(Context context, float w, float h, int p, boolean sized) {
-        float cw = contentSize(context, w, h)[0], area = 0;
-        boolean wide = wide(context, cw);
-        float under = rowHeight(context, conditionsRow(context, p, wide), cw, 110) + GAP_DP;
-        Calendar now = Calendar.getInstance(WidgetData.TPE);
-        List<Plan> plans = plans(context, w, h, under, CalDraw.minHeight(now.get(Calendar.YEAR), now.get(Calendar.MONTH) + 1), sized);
-        for (Plan a : plans) area += cw * a.cal;
-        /* 系統限制一個小工具的圖片總量（螢幕的 1.5 倍），留一點餘裕 */
-        android.util.DisplayMetrics dm = context.getResources().getDisplayMetrics();
-        float scale = Math.min(dm.density, (float) Math.sqrt(1.2f * dm.widthPixels * dm.heightPixels / area));
-        if (!sized) {
-            Plan a = plans.get(0);
-            return fixed(context, p, wide, calendar(cw, a.cal, scale, p, a.week), a.head, a.tight);
-        }
-        java.util.Map<android.util.SizeF, RemoteViews> views = new java.util.HashMap<>();
-        Plan main = null; Bitmap mainCal = null;
-        for (Plan a : plans) {
-            Bitmap cal = calendar(cw, a.cal, scale, p, a.week);
-            views.put(new android.util.SizeF(100, a.key), fixed(context, p, wide, cal, a.head, a.tight));
-            if (a.key <= h && (main == null || a.key > main.key)) { main = a; mainCal = cal; }
-        }
-        /* 桌面還不知道大小時系統會拿最小的這一張：給它正常大小的完整畫面 */
-        if (main != null) views.put(new android.util.SizeF(1, 1), fixed(context, p, wide, mainCal, main.head, main.tight));
-        return new RemoteViews(views);
-    }
-
     static void render(Context context) {
         int[] ids = ids(context);
         if (ids.length == 0) return;
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
         for (int id : ids) {
             float[] size = widgetSize(context, id);
-            try {
-                manager.updateAppWidget(id, build(context, id, size[0], size[1]));
-            } catch (Throwable e) {   /* 系統不收多張時，只送一張 */
-                try { manager.updateAppWidget(id, build(context, size[0], size[1], WidgetData.period(), false)); } catch (Throwable ignored) {}
-            }
+            try { manager.updateAppWidget(id, build(context, id, size[0], size[1])); } catch (RuntimeException ignored) {}
         }
         scheduleNext(context, ids);
     }

@@ -141,65 +141,33 @@ final class CalDraw {
         cv.drawText(b, cx, mid + fs2 * 0.92f, tp);
     }
 
-    /** 小工具月曆的最小／最大格高（dp） */
-    private static final float MIN_CELL = 12f, MAX_CELL = 200f, TITLE_H = 15f, WEEK_H = 11f, GAP = 2f;
+    private static final float MIN_CELL = 12f;
 
-    private static int weeks(int year, int month) {
+    /** 這個月有幾週 */
+    static int weeks(int year, int month) { return (lead(year, month) + days(year, month) + 6) / 7; }
+
+    /** 1 號前面空幾格 */
+    static int lead(int year, int month) { return month(year, month).get(Calendar.DAY_OF_WEEK) - 1; }
+
+    static int days(int year, int month) { return month(year, month).getActualMaximum(Calendar.DAY_OF_MONTH); }
+
+    private static GregorianCalendar month(int year, int month) {
         GregorianCalendar g = new GregorianCalendar(TimeZone.getTimeZone("UTC"));
         g.clear(); g.set(year, month - 1, 1);
-        return (g.get(Calendar.DAY_OF_WEEK) - 1 + g.getActualMaximum(Calendar.DAY_OF_MONTH) + 6) / 7;
+        return g;
     }
 
-    /** 這個月的月曆最少要多高（dp） */
-    static float minHeight(int year, int month) { return TITLE_H + WEEK_H + weeks(year, month) * (MIN_CELL + GAP); }
-
-    /** 只畫今天這一週時最少要多高（dp），不放年月標題 */
-    static float minWeekHeight() { return WEEK_H + MIN_CELL + GAP; }
-
-    /** 小工具用整張月曆圖（標題＋星期列＋格）：寬度一定填滿 wDp，格高依可用高度 hDp 調整；s 是每 dp 幾個像素 */
-    static Bitmap calendarBitmap(float wDp, float hDp, float s, int year, int month, JSONObject marks, long today, int p) {
-        return calendarBitmap(wDp, hDp, s, year, month, marks, today, p, false);
-    }
-
-    /** week＝true 時只畫今天這一週（小工具很矮時用） */
-    static Bitmap calendarBitmap(float wDp, float hDp, float s, int year, int month, JSONObject marks, long today, int p, boolean week) {
-        int rows = week ? 1 : weeks(year, month);
-        float titleH = week ? 0 : TITLE_H;
-        float cell = (hDp - titleH - WEEK_H - GAP * rows) / rows;
-        cell = Math.max(MIN_CELL, Math.min(MAX_CELL, cell));
-        int w = Math.round(wDp * s), h = Math.round((titleH + WEEK_H + rows * (cell + GAP)) * s);
+    /** 小工具一格的內容（日期、農曆、標籤），底透明；底色與大小由版面決定，字等比例縮放不變形。s 是每 dp 幾個像素 */
+    static Bitmap cellBitmap(float wDp, float hDp, float s, long dayNo, int day, boolean isToday, boolean weekend, JSONObject marks, int p) {
+        int w = Math.max(1, Math.round(wDp * s)), h = Math.max(1, Math.round(hDp * s));
         Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-        Canvas cv = new Canvas(out);
-        if (!week) cv.drawText("國曆 " + year + " 年 " + month + " 月", w / 2f, 12 * s, text(12.5f * s, WidgetData.head(p), true));
-        String[] wk = {"日", "一", "二", "三", "四", "五", "六"};
-        float gap = GAP * s, cellW = (w - gap * 6) / 7f, cellH = cell * s;
-        for (int i = 0; i < 7; i++) {
-            TextPaint t = text(9.5f * s, i == 0 || i == 6 ? WidgetData.weekend(p) : WidgetData.sub(p), true);
-            cv.drawText(wk[i], i * (cellW + gap) + cellW / 2f, (titleH + 9) * s, t);
-        }
-        GregorianCalendar g = new GregorianCalendar(TimeZone.getTimeZone("UTC"));
-        g.clear(); g.set(year, month - 1, 1);
-        int lead = g.get(Calendar.DAY_OF_WEEK) - 1, days = g.getActualMaximum(Calendar.DAY_OF_MONTH);
-        long first = WidgetData.dayNumber(year, month, 1);
-        int skip = week ? (int) Math.max(0, today - first + lead) / 7 * 7 : 0;
-        for (int i = 0; i < rows * 7; i++) {
-            float x = (i % 7) * (cellW + gap), y = (titleH + WEEK_H) * s + (i / 7) * (cellH + gap);
-            int d = i + skip - lead + 1;
-            RectF box = new RectF(x, y, x + cellW, y + cellH);
-            if (d < 1 || d > days) {
-                cv.drawRoundRect(box, 4 * s, 4 * s, fill(WidgetData.blank(p)));
-                continue;
-            }
-            long dayNo = first + d - 1;
-            JSONArray mk = marks == null ? null : marks.optJSONArray(WidgetData.dateKey(dayNo));
-            widgetCell(cv, box, d, dayNo == today, i % 7 == 0 || i % 7 == 6, lines(dayNo, mk, new int[1]), s, p);
-        }
+        JSONArray mk = marks == null ? null : marks.optJSONArray(WidgetData.dateKey(dayNo));
+        widgetCell(new Canvas(out), new RectF(0, 0, w, h), day, isToday, weekend, lines(dayNo, mk, new int[1]), s, p);
         return out;
     }
 
     /** 小工具的一格：上排日期＋農曆，下面放標籤；格子矮到放不下標籤時，標籤排在日期右邊 */
     private static void widgetCell(Canvas cv, RectF r, int day, boolean isToday, boolean weekend, List<InfoLine> info, float s, int p) {
-        cv.drawRoundRect(r, 4 * s, 4 * s, fill(isToday ? WidgetData.todayBg(p) : WidgetData.cell(p)));
         List<InfoLine> tags = new ArrayList<>();
         String lunar = "";
         for (InfoLine l : info) { if (l.lunar) lunar = l.s; else tags.add(l); }

@@ -37,7 +37,7 @@ jobs:
             adb install app/android/android/app/build/outputs/apk/debug/app-debug.apk
             adb install app/android/android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
             adb shell am instrument -w -r -e class com.bearbaby.webos.WidgetLayoutTest com.bearbaby.webos.test/androidx.test.runner.AndroidJUnitRunner | tee widget-test-output.txt
-            grep -q 'OK (6 tests)' widget-test-output.txt
+            grep -q 'OK (5 tests)' widget-test-output.txt
             adb pull /sdcard/Android/data/com.bearbaby.webos/files/widget-tests "$GITHUB_WORKSPACE/widget-shots"
       - name: 把小工具畫面縮圖印在執行紀錄（成品檔案在部分環境下載不到）
         if: always()

@@ -60,27 +60,6 @@ public class WidgetLayoutTest {
         if (root != t) ((ViewGroup) root).offsetDescendantRectToMyCoords(t, r);
         assertTrue("text below row", r.bottom <= root.getHeight());
     }
-    @Test public void calendarUsesFullWidthForFourFiveSixWeekMonths() {
-        ui(() -> {
-            Context c = context(1f);
-            for (int month : new int[]{2, 12, 8}) {
-                int year = 2026;
-                for (int widthDp : new int[]{226, 336, 576}) {
-                    Bitmap bitmap = CalDraw.calendarBitmap(widthDp, month == 8 ? 60 : 200, 2f, year, month, null, WidgetData.dayNumber(year, month, 20), WidgetData.DAY);
-                    RemoteViews rv = new RemoteViews(c.getPackageName(), R.layout.widget_calendar);
-                    rv.setImageViewBitmap(R.id.calImg, bitmap);
-                    ImageView image = (ImageView) rv.apply(c, new FrameLayout(c));
-                    int width = px(c, widthDp);
-                    layout(image, width, -1);
-                    if (month == 12 && widthDp == 336) saveView(c, image, "calendar-336dp");
-                    Rect bounds = image.getDrawable().getBounds();
-                    float[] values = new float[9]; image.getImageMatrix().getValues(values);
-                    assertEquals("calendar must fill width", width, bounds.width() * values[0], 2f);
-                    assertEquals("calendar aspect ratio", width * bitmap.getHeight() / (float) bitmap.getWidth(), image.getHeight(), 2f);
-                }
-            }
-        });
-    }
     @Test public void narrowAndLargeFontRowsKeepAllText() {
         ui(() -> {
             for (float scale : new float[]{1f, 1.5f, 2f}) {
@@ -116,7 +95,7 @@ public class WidgetLayoutTest {
                 layout(host, px(c, s[0]), px(c, s[2]));
                 String at = s[0] + "x" + s[2] + " reported " + s[1];
                 View root = host.findViewById(R.id.root);
-                ImageView cal = host.findViewById(R.id.calImg);
+                View cal = host.findViewById(R.id.cal);
                 View conditions = host.findViewById(R.id.conditions);
                 saveView(c, host, "fixed-" + s[0] + "x" + s[2] + "-reported-" + s[1]);
                 assertNotNull("fixed layout expected " + at, conditions);
@@ -125,9 +104,6 @@ public class WidgetLayoutTest {
                 assertEquals("conditions reach bottom " + at, root.getHeight() - root.getPaddingBottom(), conditions.getBottom(), 2);
                 assertTrue("calendar above conditions " + at, cal.getBottom() <= conditions.getTop());
                 for (int id : new int[]{R.id.tideBody, R.id.wxBody}) assertTextFits(conditions, id);
-                float drawn = cal.getDrawable().getIntrinsicWidth() / (float) cal.getDrawable().getIntrinsicHeight();
-                float shown = cal.getWidth() / (float) cal.getHeight();
-                assertEquals("calendar not squashed " + at, 1f, shown / drawn, 0.12f);
             }
         });
         WidgetData.memCal = null;
@@ -155,6 +131,8 @@ public class WidgetLayoutTest {
             int[] wx = {R.drawable.widget_wx_dawn, R.drawable.widget_wx_day, R.drawable.widget_wx_dusk, R.drawable.widget_wx_night};
             for (int p = 0; p < 4; p++) {
                 int bg = solid(c, root[p]), tb = solid(c, tide[p]), wb = solid(c, wx[p]);
+                assertEquals("cell color " + p, WidgetData.cell(p), solid(c, new int[]{R.drawable.widget_cell_dawn, R.drawable.widget_cell_day, R.drawable.widget_cell_dusk, R.drawable.widget_cell_night}[p]));
+                assertEquals("today color " + p, WidgetData.todayBg(p), solid(c, new int[]{R.drawable.widget_today_dawn, R.drawable.widget_today_day, R.drawable.widget_today_dusk, R.drawable.widget_today_night}[p]));
                 readable("head " + p, WidgetData.head(p), bg);
                 readable("week " + p, WidgetData.sub(p), bg);
                 readable("weekend head " + p, WidgetData.weekend(p), bg);
@@ -171,9 +149,9 @@ public class WidgetLayoutTest {
                     readable("tag " + k + " " + p, WidgetData.tagText(t, p), WidgetData.tagBg(t, p));
                 }
                 android.appwidget.AppWidgetHostView host = new android.appwidget.AppWidgetHostView(c);
-                layout(host, px(c, 360), px(c, 224));
-                host.updateAppWidget(ReminderWidget.build(c, 0, 360, 240, p));
-                layout(host, px(c, 360), px(c, 224));
+                layout(host, px(c, 505), px(c, 311));
+                host.updateAppWidget(ReminderWidget.build(c, 0, 505, 200, p));
+                layout(host, px(c, 505), px(c, 311));
                 assertCalendarDrawn(host, "period " + p);
                 saveView(c, host, "color-" + p);
             }
@@ -183,18 +161,34 @@ public class WidgetLayoutTest {
     private static int solid(Context c, int id) {
         return ((android.graphics.drawable.GradientDrawable) c.getDrawable(id)).getColor().getDefaultColor();
     }
-    /* 月曆真的有畫出東西，不是一片空白 */
-    private void assertCalendarDrawn(View root, String at) {
-        ImageView cal = root.findViewById(R.id.calImg);
-        assertNotNull("calendar exists " + at, cal);
-        assertNotNull("calendar has picture " + at, cal.getDrawable());
-        assertTrue("calendar visible " + at + " height " + cal.getHeight(), cal.getHeight() >= px(root.getContext(), 20));
-        Bitmap image = Bitmap.createBitmap(cal.getWidth(), cal.getHeight(), Bitmap.Config.ARGB_8888);
-        cal.draw(new Canvas(image));
-        java.util.Set<Integer> colors = new java.util.HashSet<>();
-        for (int x = 0; x < image.getWidth(); x += 3) for (int y = 0; y < image.getHeight(); y += 3) colors.add(image.getPixel(x, y));
-        image.recycle();
-        assertTrue("calendar not blank " + at, colors.size() > 8);
+    /* 一定是整個月、每一天都有、每週一樣高、字沒有拉長變形 */
+    private void assertCalendarDrawn(View root, String at) { assertCalendarDrawn(root, at, 0); }
+    private void assertCalendarDrawn(View root, String at, int minCellDp) {
+        ViewGroup rows = root.findViewById(R.id.calRows);
+        assertNotNull("calendar exists " + at, rows);
+        java.util.Calendar now = java.util.Calendar.getInstance(WidgetData.TPE);
+        int year = now.get(java.util.Calendar.YEAR), month = now.get(java.util.Calendar.MONTH) + 1, drawn = 0;
+        assertEquals("whole month " + at, CalDraw.weeks(year, month), rows.getChildCount());
+        assertEquals("widget title " + at, View.VISIBLE, root.findViewById(R.id.headRow).getVisibility());
+        for (int r = 0; r < rows.getChildCount(); r++) {
+            ViewGroup week = (ViewGroup) rows.getChildAt(r);
+            assertTrue("week inside " + at, week.getBottom() <= rows.getHeight() && Math.abs(week.getHeight() - ((View) rows.getChildAt(0)).getHeight()) <= 2);
+            for (int i = 0; i < 7; i++) {
+                ImageView cell = (ImageView) week.getChildAt(i);
+                assertNotNull("cell background " + at, cell.getBackground());
+                assertTrue("cell size " + at + " " + cell.getHeight(), cell.getWidth() > 0 && cell.getHeight() >= px(root.getContext(), minCellDp));
+                if (cell.getDrawable() == null) continue;
+                drawn++;
+                if (minCellDp == 0) continue;
+                float[] m = new float[9]; cell.getImageMatrix().getValues(m);
+                assertEquals("text not stretched " + at, m[0], m[4], 0.001f);
+                Bitmap image = ((android.graphics.drawable.BitmapDrawable) cell.getDrawable()).getBitmap();
+                int ink = 0;
+                for (int x = 0; x < image.getWidth(); x += 2) for (int y = 0; y < image.getHeight(); y += 2) if (image.getPixel(x, y) != 0) ink++;
+                assertTrue("day has text " + at, ink > 5);
+            }
+        }
+        assertEquals("every day drawn " + at, CalDraw.days(year, month), drawn);
     }
     private void realData() throws Exception {
         WidgetData.memCal = "{}";
@@ -218,14 +212,14 @@ public class WidgetLayoutTest {
             if (data) realData(); else clearData();
             ui(() -> {
                 Context c = context(1f);
-                for (int width : new int[]{300, 360, 505}) for (int real : new int[]{160, 200, 224, 260, 311, 480, 700}) for (int reported : new int[]{160, real, real * 3 / 2, real * 3}) {
+                for (int width : new int[]{300, 360, 505}) for (int real : new int[]{200, 260, 311, 480, 700}) for (int reported : new int[]{110, 200, real, real * 3 / 2, real * 3}) {
                     android.appwidget.AppWidgetHostView host = new android.appwidget.AppWidgetHostView(c);
                     layout(host, px(c, width), px(c, real));
                     host.updateAppWidget(ReminderWidget.build(c, 0, width, reported));
                     layout(host, px(c, width), px(c, real));
                     String at = width + "x" + real + " reported " + reported + " data " + data;
-                    if (data && reported == real && real < 480) saveView(c, host, "color-size-" + width + "x" + real);
-                    assertCalendarDrawn(host, at);
+                    if (data && real < 480 && (reported == real || width == 505 && real == 311)) saveView(c, host, "color-size-" + width + "x" + real + "-" + reported);
+                    assertCalendarDrawn(host, at, real >= 311 ? width == 505 ? 16 : 12 : 0);
                     for (int id : new int[]{R.id.tideBody, R.id.wxBody}) {
                         assertTrue("conditions have text " + at, ((TextView) host.findViewById(id)).length() > 0);
                         assertTextFits(host.findViewById(R.id.conditions), id);
@@ -243,15 +237,9 @@ public class WidgetLayoutTest {
             View first = ReminderWidget.build(c, 0, 505, 311).apply(c, new FrameLayout(c));
             layout(first, px(c, 505), px(c, 311));
             assertCalendarDrawn(first, "size unknown");
-            assertEquals("full layout when size unknown", View.VISIBLE, first.findViewById(R.id.headRow).getVisibility());
-            for (int h : new int[]{160, 224, 311, 700}) {
-                View one = ReminderWidget.build(c, 505, h, WidgetData.NIGHT, false).apply(c, new FrameLayout(c));
-                layout(one, px(c, 505), px(c, h));
-                assertCalendarDrawn(one, "single " + h);
-            }
             android.appwidget.AppWidgetHostView host = new android.appwidget.AppWidgetHostView(c);
             host.updateAppWidget(ReminderWidget.build(c, 0, 505, 311));
-            for (int h : new int[]{311, 160, 224, 700, 311}) {
+            for (int h : new int[]{311, 200, 224, 700, 311}) {
                 layout(host, px(c, 505), px(c, h));
                 layout(host, px(c, 505), px(c, h));
                 assertCalendarDrawn(host, "resized " + h);
