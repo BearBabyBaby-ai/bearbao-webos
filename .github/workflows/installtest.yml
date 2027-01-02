@@ -1,0 +1,38 @@
+name: 安裝實測（舊版執行中時裝新版）
+on:
+  workflow_dispatch:
+    inputs:
+      old: { description: '先裝的舊版', default: '1.5.28' }
+      new: { description: '要測的新版', default: '1.5.29' }
+jobs:
+  install:
+    runs-on: windows-latest
+    steps:
+      - name: 舊版執行中、再裝新版
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OLD: ${{ inputs.old }}
+          NEW: ${{ inputs.new }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          gh release download "v$env:OLD" --repo $env:GITHUB_REPOSITORY --pattern "BearbaoWebOS-Setup-$env:OLD.exe" --dir old
+          gh release download "v$env:NEW" --repo $env:GITHUB_REPOSITORY --pattern "BearbaoWebOS-Setup-$env:NEW.exe" --dir new
+          $p = Start-Process "old\BearbaoWebOS-Setup-$env:OLD.exe" -ArgumentList '/S' -Wait -PassThru
+          Write-Host "舊版安裝結束碼 $($p.ExitCode)"
+          $exe = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter '*.exe' | Where-Object { $_.Name -notlike 'Uninstall*' -and $_.Directory.Name -like '*WebOS*' } | Select-Object -First 1
+          if (-not $exe) { throw '找不到舊版程式' }
+          Write-Host "舊版 $($exe.FullName) $($exe.VersionInfo.ProductVersion)"
+          Start-Process $exe.FullName
+          Start-Sleep 15
+          $run = @(Get-Process | Where-Object { $_.Path -like "$($exe.DirectoryName)\*" })
+          Write-Host "執行中程序 $($run.Count) 個"
+          if (-not $run.Count) { throw '舊版沒有在執行，無法重現' }
+          $q = Start-Process "new\BearbaoWebOS-Setup-$env:NEW.exe" -ArgumentList '/S' -Wait -PassThru
+          Write-Host "新版安裝結束碼 $($q.ExitCode)"
+          $exe2 = Get-Item $exe.FullName
+          Write-Host "安裝後版本 $($exe2.VersionInfo.ProductVersion)"
+          $left = @(Get-Process | Where-Object { $_.Path -like "$($exe.DirectoryName)\*" -and $_.StartTime -lt (Get-Date).AddSeconds(-60) })
+          Write-Host "殘留舊程序 $($left.Count) 個"
+          if ($q.ExitCode -ne 0) { throw '新版安裝失敗' }
+          if ($exe2.VersionInfo.ProductVersion -notlike "$env:NEW*") { throw '版本沒有換成新版' }

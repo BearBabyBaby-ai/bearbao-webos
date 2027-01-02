@@ -36,6 +36,7 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: |
           npm install --no-audit --no-fund
+          node scripts/fix-nsis.js
           npx electron-builder --win nsis --x64 --publish always
   android:
     needs: windows

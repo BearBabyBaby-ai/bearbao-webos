@@ -1,7 +1,7 @@
 {
   "name": "bearbao-webos",
   "productName": "熊寶WebOS",
-  "version": "1.5.28",
+  "version": "1.5.29",
   "description": "熊寶 WebOS",
   "author": "BearBabyBaby-ai",
   "main": "main.js",
@@ -23,7 +23,8 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "熊寶WebOS"
+      "shortcutName": "熊寶WebOS",
+      "include": "build/installer.nsh"
     },
     "publish": [{ "provider": "github", "owner": "BearBabyBaby-ai", "repo": "bearbao-webos", "releaseType": "release" }]
   }
