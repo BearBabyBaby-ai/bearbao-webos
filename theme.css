@@ -513,5 +513,5 @@ html:not(.m) #dv .home-config-table .hmi:has(.hmcd) .hmcd{flex-basis:70px!import
 /* 電腦端首頁顯示區：收支列高度、吉時宜忌間距縮小（只改這兩列） */
 html:not(.m) #dv .home-config-table tr:is([data-hm="fin"],[data-hm="alm"]) td{padding-top:5px!important;padding-bottom:5px!important}
 html:not(.m) #dv .home-config-table tr[data-hm="fin"] .pv-rowic{width:30px;height:30px;margin:0 13px 0 3px}
-html:not(.m) #dv .home-config-table .alm{gap:3px;line-height:1.38}
-html:not(.m) #dv .home-config-table .almk{line-height:21px}
+html:not(.m) #dv .home-config-table .alm{gap:5px;line-height:1.42}
+html:not(.m) #dv .home-config-table .almk{line-height:22px}
