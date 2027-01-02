@@ -20,7 +20,8 @@ import java.util.TimeZone;
 /** 月曆格共用版型（WebOS／桌面小工具／鎖屏同一版型）：
  *  上區置中日期、下區置中多行資訊、格間分開；
  *  資訊依優先順序：生日＞國曆節慶＞農曆節慶＞24節氣＞搶票／特殊＞農曆。
- *  顏色全部還原改版前原配色：一般格白底、今天藍格、週末紅字、農曆灰字、標籤用原本類別色底白字，不新創顏色。 */
+ *  顏色全部還原改版前原配色：一般格白底、今天藍格、週末紅字、農曆灰字、標籤用原本類別色底白字，不新創顏色（鎖屏）；
+ *  桌面小工具的顏色在 WidgetData，依時段跟外框一起換。 */
 final class CalDraw {
     private CalDraw() {}
 
@@ -153,18 +154,18 @@ final class CalDraw {
     static float minHeight(int year, int month) { return TITLE_H + WEEK_H + weeks(year, month) * (MIN_CELL + GAP); }
 
     /** 小工具用整張月曆圖（標題＋星期列＋格）：寬度一定填滿 wDp，格高依可用高度 hDp 調整；s 是每 dp 幾個像素 */
-    static Bitmap calendarBitmap(float wDp, float hDp, float s, int year, int month, JSONObject marks, long today) {
+    static Bitmap calendarBitmap(float wDp, float hDp, float s, int year, int month, JSONObject marks, long today, int p) {
         int rows = weeks(year, month);
         float cell = (hDp - TITLE_H - WEEK_H - GAP * rows) / rows;
         cell = Math.max(MIN_CELL, Math.min(MAX_CELL, cell));
         int w = Math.round(wDp * s), h = Math.round((TITLE_H + WEEK_H + rows * (cell + GAP)) * s);
         Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         Canvas cv = new Canvas(out);
-        cv.drawText("國曆 " + year + " 年 " + month + " 月", w / 2f, 12 * s, text(12.5f * s, col("#075985", Color.BLUE), true));
+        cv.drawText("國曆 " + year + " 年 " + month + " 月", w / 2f, 12 * s, text(12.5f * s, WidgetData.head(p), true));
         String[] wk = {"日", "一", "二", "三", "四", "五", "六"};
         float gap = GAP * s, cellW = (w - gap * 6) / 7f, cellH = cell * s;
         for (int i = 0; i < 7; i++) {
-            TextPaint t = text(9.5f * s, col(i == 0 || i == 6 ? "#DC2626" : "#334155", Color.BLACK), true);
+            TextPaint t = text(9.5f * s, i == 0 || i == 6 ? WidgetData.weekend(p) : WidgetData.sub(p), true);
             cv.drawText(wk[i], i * (cellW + gap) + cellW / 2f, (TITLE_H + 9) * s, t);
         }
         GregorianCalendar g = new GregorianCalendar(TimeZone.getTimeZone("UTC"));
@@ -176,27 +177,27 @@ final class CalDraw {
             int d = i - lead + 1;
             RectF box = new RectF(x, y, x + cellW, y + cellH);
             if (d < 1 || d > days) {
-                cv.drawRoundRect(box, 4 * s, 4 * s, fill(Color.argb(140, 255, 255, 255)));
+                cv.drawRoundRect(box, 4 * s, 4 * s, fill(WidgetData.blank(p)));
                 continue;
             }
             long dayNo = first + d - 1;
             JSONArray mk = marks == null ? null : marks.optJSONArray(WidgetData.dateKey(dayNo));
-            widgetCell(cv, box, d, dayNo == today, i % 7 == 0 || i % 7 == 6, lines(dayNo, mk, new int[1]), s);
+            widgetCell(cv, box, d, dayNo == today, i % 7 == 0 || i % 7 == 6, lines(dayNo, mk, new int[1]), s, p);
         }
         return out;
     }
 
     /** 小工具的一格：上排日期＋農曆，下面放標籤；格子矮到放不下標籤時，標籤排在日期右邊 */
-    private static void widgetCell(Canvas cv, RectF r, int day, boolean isToday, boolean weekend, List<InfoLine> info, float s) {
-        cv.drawRoundRect(r, 4 * s, 4 * s, fill(isToday ? col("#0A6FB3", Color.BLUE) : Color.argb(238, 255, 255, 255)));
+    private static void widgetCell(Canvas cv, RectF r, int day, boolean isToday, boolean weekend, List<InfoLine> info, float s, int p) {
+        cv.drawRoundRect(r, 4 * s, 4 * s, fill(isToday ? WidgetData.todayBg(p) : WidgetData.cell(p)));
         List<InfoLine> tags = new ArrayList<>();
         String lunar = "";
         for (InfoLine l : info) { if (l.lunar) lunar = l.s; else tags.add(l); }
         float headH = Math.min(r.height(), Math.max(MIN_CELL * s, Math.min(18 * s, r.height() * 0.52f)));
         int slots = Math.min(tags.size(), (int) ((r.height() - headH) / (9 * s)));
         boolean inline = slots == 0 && !tags.isEmpty();
-        TextPaint num = text(Math.min(14 * s, headH * 0.82f), isToday ? Color.WHITE : col(weekend ? "#DC2626" : "#1F2937", Color.BLACK), true);
-        TextPaint lun = text(Math.min(10 * s, headH * 0.64f), isToday ? col("#DBEAFE", Color.WHITE) : col("#64748B", Color.GRAY), false);
+        TextPaint num = text(Math.min(14 * s, headH * 0.82f), isToday ? WidgetData.todayText(p) : weekend ? WidgetData.weekend(p) : WidgetData.text(p), true);
+        TextPaint lun = text(Math.min(10 * s, headH * 0.64f), isToday ? WidgetData.todayText(p) : WidgetData.sub(p), false);
         num.setTextAlign(Paint.Align.LEFT);
         lun.setTextAlign(Paint.Align.LEFT);
         String ds = String.valueOf(day);
@@ -210,7 +211,7 @@ final class CalDraw {
             cv.drawText(ds, x, base, num);
             x += nw + sp;
             if (both) { cv.drawText(lunar, x, base, lun); x += lw + sp; }
-            tag(cv, tag, new RectF(x, r.top + 1.5f * s, r.right - pad, r.bottom - 1.5f * s), s);
+            tag(cv, tag, new RectF(x, r.top + 1.5f * s, r.right - pad, r.bottom - 1.5f * s), s, p);
             return;
         }
         if (nw + sp + lw > room) { lun.setTextScaleX(Math.max(0.6f, (room - nw - sp) / lw)); lw = lun.measureText(lunar); }
@@ -221,14 +222,14 @@ final class CalDraw {
         float slotH = Math.min(13 * s, (r.height() - headH - s) / slots);
         for (int j = 0; j < slots; j++) {
             float ty = r.top + headH + j * slotH;
-            tag(cv, tags.get(j), new RectF(r.left + pad, ty, r.right - pad, ty + slotH - s), s);
+            tag(cv, tags.get(j), new RectF(r.left + pad, ty, r.right - pad, ty + slotH - s), s, p);
         }
     }
 
-    /** 標籤：類別色底白字；字太長先縮字，再橫向壓進格子，不截斷 */
-    private static void tag(Canvas cv, InfoLine line, RectF r, float s) {
-        cv.drawRoundRect(r, 3 * s, 3 * s, fill(line.color));
-        TextPaint tp = text(Math.min(10 * s, r.height() * 0.78f), Color.WHITE, true);
+    /** 標籤：類別同色系底與字；字太長先縮字，再橫向壓進格子，不截斷 */
+    private static void tag(Canvas cv, InfoLine line, RectF r, float s, int p) {
+        cv.drawRoundRect(r, 3 * s, 3 * s, fill(WidgetData.tagBg(line.color, p)));
+        TextPaint tp = text(Math.min(10 * s, r.height() * 0.78f), WidgetData.tagText(line.color, p), true);
         float room = r.width() - 2 * s;
         while (tp.getTextSize() > 7 * s && tp.measureText(line.s) > room) tp.setTextSize(tp.getTextSize() - 0.5f * s);
         float w = tp.measureText(line.s);

@@ -15,10 +15,10 @@ while read -r k bg line tide wx; do
   shape "$tide" "" 14 > "$R/drawable/widget_tide_$k.xml"
   shape "$wx" "" 14 > "$R/drawable/widget_wx_$k.xml"
 done <<'PAL'
-dawn #FFFFFBF5 #59B45309 #FFE6F4F1 #FFFDF1E2
-day #FFF2F8FD #590A6FB3 #FFE1F3EF #FFFDF5E1
-dusk #FF26132B #66F472B6 #FF123039 #FF3A1C2B
-night #FF0B1430 #73818CF8 #FF0F2A40 #FF221D45
+dawn #FFFFF8EA #66E0B277 #FFDDF1E9 #FFFBE8CF
+day #FFF1FAF6 #662FAE97 #FFD5EFE6 #FFFCF0D2
+dusk #FF24403D #66E8B877 #FF1B5249 #FF55432E
+night #FF12302E #663FBFA6 #FF1A4642 #FF3B3628
 PAL
 M=$A/AndroidManifest.xml
 python3 - "$M" <<'PY'

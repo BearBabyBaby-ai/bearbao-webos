@@ -189,19 +189,19 @@ public class ReminderWidget extends AppWidgetProvider {
         }
     }
 
-    private static Bitmap calendar(float wDp, float hDp, float scale) {
+    private static Bitmap calendar(float wDp, float hDp, float scale, int p) {
         org.json.JSONObject cal = null;
         try { cal = new org.json.JSONObject(WidgetData.memCal == null ? "{}" : WidgetData.memCal); } catch (Exception ignored) {}
         Calendar now = Calendar.getInstance(WidgetData.TPE);
         return CalDraw.calendarBitmap(wDp, hDp, scale, now.get(Calendar.YEAR), now.get(Calendar.MONTH) + 1,
-            cal == null ? null : cal.optJSONObject("marks"), WidgetData.today());
+            cal == null ? null : cal.optJSONObject("marks"), WidgetData.today(), p);
     }
 
     static RemoteViews calendarRow(Context context, float wDp, float hDp) {
         RemoteViews v = new RemoteViews(context.getPackageName(), R.layout.widget_calendar);
         /* 月曆（與 WebOS／鎖屏同一版型：上日期下彩色多行資訊） */
         try {
-            Bitmap calBmp = calendar(wDp, hDp, Math.min(context.getResources().getDisplayMetrics().density, 1100f / wDp));
+            Bitmap calBmp = calendar(wDp, hDp, Math.min(context.getResources().getDisplayMetrics().density, 1100f / wDp), WidgetData.period());
             v.setImageViewBitmap(R.id.calImg, calBmp);
         } catch (Throwable ignored) {
             RemoteViews error = new RemoteViews(context.getPackageName(), R.layout.widget_empty);
@@ -314,8 +314,9 @@ public class ReminderWidget extends AppWidgetProvider {
     }
 
     /** w、h 是桌面回報的大小（dp） */
-    static RemoteViews build(Context context, int id, float w, float h) {
-        int p = WidgetData.period();
+    static RemoteViews build(Context context, int id, float w, float h) { return build(context, id, w, h, WidgetData.period()); }
+
+    static RemoteViews build(Context context, int id, float w, float h, int p) {
         RemoteViews scroll = scrolling(context, id, p);
         try {
             float cw = contentSize(context, w, h)[0];
@@ -334,10 +335,10 @@ public class ReminderWidget extends AppWidgetProvider {
             /* 系統限制一個小工具的圖片總量（螢幕的 1.5 倍），留一點餘裕 */
             android.util.DisplayMetrics dm = context.getResources().getDisplayMetrics();
             float scale = Math.min(dm.density, (float) Math.sqrt(1.2f * dm.widthPixels * dm.heightPixels / area));
-            if (!sized) return fixed(context, p, wide, calendar(cw, sizes.get(0)[1], scale));
+            if (!sized) return fixed(context, p, wide, calendar(cw, sizes.get(0)[1], scale, p));
             java.util.Map<android.util.SizeF, RemoteViews> views = new java.util.HashMap<>();
             views.put(new android.util.SizeF(40, 40), scroll);
-            for (float[] s : sizes) views.put(new android.util.SizeF(100, s[0]), fixed(context, p, wide, calendar(cw, s[1], scale)));
+            for (float[] s : sizes) views.put(new android.util.SizeF(100, s[0]), fixed(context, p, wide, calendar(cw, s[1], scale, p)));
             return new RemoteViews(views);
         } catch (Throwable e) {
             return scroll;

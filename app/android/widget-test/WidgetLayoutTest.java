@@ -68,7 +68,7 @@ public class WidgetLayoutTest {
             for (int month : new int[]{2, 12, 8}) {
                 int year = 2026;
                 for (int widthDp : new int[]{226, 336, 576}) {
-                    Bitmap bitmap = CalDraw.calendarBitmap(widthDp, month == 8 ? 60 : 200, 2f, year, month, null, WidgetData.dayNumber(year, month, 20));
+                    Bitmap bitmap = CalDraw.calendarBitmap(widthDp, month == 8 ? 60 : 200, 2f, year, month, null, WidgetData.dayNumber(year, month, 20), WidgetData.DAY);
                     RemoteViews rv = new RemoteViews(c.getPackageName(), R.layout.widget_calendar);
                     rv.setImageViewBitmap(R.id.calImg, bitmap);
                     ImageView image = (ImageView) rv.apply(c, new FrameLayout(c));
@@ -155,6 +155,56 @@ public class WidgetLayoutTest {
             assertNotNull("short widget scrolls", small.findViewById(R.id.list));
         });
         WidgetData.memCal = null;
+    }
+    private static double lum(int c) {
+        double[] v = {android.graphics.Color.red(c) / 255.0, android.graphics.Color.green(c) / 255.0, android.graphics.Color.blue(c) / 255.0};
+        for (int i = 0; i < 3; i++) v[i] = v[i] <= 0.03928 ? v[i] / 12.92 : Math.pow((v[i] + 0.055) / 1.055, 2.4);
+        return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+    }
+    private static void readable(String what, int a, int b) {
+        double x = lum(a), y = lum(b), r = (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+        assertTrue(what + " contrast " + r, r >= 4.5);
+    }
+    /* 四個時段的配色：字都要看得清楚，並各存一張畫面 */
+    @Test public void everyPeriodIsReadable() throws Exception {
+        String month = WidgetData.dateKey(WidgetData.today()).substring(0, 8);
+        WidgetData.memCal = new JSONObject().put("marks", new JSONObject()
+            .put(month + "03", new JSONArray().put(new JSONObject().put("t", "🎂 測試").put("c", "#BE185D").put("r", 0)))
+            .put(month + "13", new JSONArray().put(new JSONObject().put("t", "搶票測試").put("c", "#C2410C").put("r", 4)))
+            .put(month + "26", new JSONArray().put(new JSONObject().put("t", "活動").put("c", "#1D4ED8").put("r", 4)))).toString();
+        ui(() -> {
+            Context c = context(1f);
+            int[] root = {R.drawable.widget_bg_dawn, R.drawable.widget_bg_day, R.drawable.widget_bg_dusk, R.drawable.widget_bg_night};
+            int[] tide = {R.drawable.widget_tide_dawn, R.drawable.widget_tide_day, R.drawable.widget_tide_dusk, R.drawable.widget_tide_night};
+            int[] wx = {R.drawable.widget_wx_dawn, R.drawable.widget_wx_day, R.drawable.widget_wx_dusk, R.drawable.widget_wx_night};
+            for (int p = 0; p < 4; p++) {
+                int bg = solid(c, root[p]), tb = solid(c, tide[p]), wb = solid(c, wx[p]);
+                readable("head " + p, WidgetData.head(p), bg);
+                readable("week " + p, WidgetData.sub(p), bg);
+                readable("weekend head " + p, WidgetData.weekend(p), bg);
+                readable("day " + p, WidgetData.text(p), WidgetData.cell(p));
+                readable("lunar " + p, WidgetData.sub(p), WidgetData.cell(p));
+                readable("weekend " + p, WidgetData.weekend(p), WidgetData.cell(p));
+                readable("today " + p, WidgetData.todayText(p), WidgetData.todayBg(p));
+                for (int b : new int[]{tb, wb}) { readable("text " + p, WidgetData.text(p), b); readable("sub " + p, WidgetData.sub(p), b); }
+                readable("sep " + p, WidgetData.sep(p), tb);
+                readable("mer " + p, WidgetData.mer(p), tb);
+                for (int l = 0; l < 3; l++) readable("risk " + l + " " + p, WidgetData.risk(l, p), wb);
+                for (String k : new String[]{"#BE185D", "#854D0E", "#C2410C", "#B91C1C", "#1D4ED8", "#6D28D9", "#0E7490", "#15803D", "#4D7C0F", "#A21CAF", "#1F2937", "#0F766E"}) {
+                    int t = android.graphics.Color.parseColor(k);
+                    readable("tag " + k + " " + p, WidgetData.tagText(t, p), WidgetData.tagBg(t, p));
+                }
+                android.appwidget.AppWidgetHostView host = new android.appwidget.AppWidgetHostView(c);
+                layout(host, px(c, 360), px(c, 224));
+                host.updateAppWidget(ReminderWidget.build(c, 0, 360, 240, p));
+                layout(host, px(c, 360), px(c, 224));
+                saveView(c, host, "color-" + p);
+            }
+        });
+        WidgetData.memCal = null;
+    }
+    private static int solid(Context c, int id) {
+        return ((android.graphics.drawable.GradientDrawable) c.getDrawable(id)).getColor().getDefaultColor();
     }
     @Test public void shortWidgetCanScrollToLastSectionAfterResize() {
         ui(() -> {

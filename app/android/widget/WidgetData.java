@@ -73,11 +73,25 @@ final class WidgetData {
 
     private static int c(String hex) { return Color.parseColor(hex); }
 
-    static int head(int p) { return c(new String[]{"#7C2D12", "#075985", "#FBCFE8", "#E0E7FF"}[p]); }
-    static int text(int p) { return c(dark(p) ? "#F1F5F9" : "#111827"); }
-    static int sub(int p) { return c(dark(p) ? "#CBD5E1" : "#374151"); }
-    static int sep(int p) { return c(dark(p) ? "#99F6E4" : "#115E59"); }
-    static int mer(int p) { return c(dark(p) ? "#FED7AA" : "#92400E"); }
+    static int head(int p) { return c(new String[]{"#0F6B5C", "#0F6B5C", "#C9F0E4", "#C9F0E4"}[p]); }
+    static int text(int p) { return c(dark(p) ? "#FFF8EA" : "#4A2F1D"); }
+    static int sub(int p) { return c(dark(p) ? "#DAD4C4" : "#6B5440"); }
+    static int sep(int p) { return c(dark(p) ? "#96E6CF" : "#0F6B5C"); }
+    static int mer(int p) { return c(dark(p) ? "#FFD3A1" : "#96490F"); }
+
+    /* 小工具月曆：跟外框同一組顏色，深色時段整張一起變深 */
+    static int cell(int p) { return c(new String[]{"#FFFFFF", "#FFFFFF", "#31524E", "#1F4441"}[p]); }
+    static int blank(int p) { return c(new String[]{"#80F3E6CF", "#80DCEFE7", "#402F504C", "#40234A46"}[p]); }
+    static int weekend(int p) { return c(dark(p) ? "#FFAE9E" : "#B93A2B"); }
+    static int todayBg(int p) { return c(dark(p) ? "#8FDCC8" : "#16806D"); }
+    static int todayText(int p) { return c(dark(p) ? "#12302E" : "#FFFFFF"); }
+    private static int mix(int a, int b, float t) {
+        return Color.rgb(Math.round(Color.red(a) + (Color.red(b) - Color.red(a)) * t),
+            Math.round(Color.green(a) + (Color.green(b) - Color.green(a)) * t), Math.round(Color.blue(a) + (Color.blue(b) - Color.blue(a)) * t));
+    }
+    /* 標籤：同色系淡底深字（深色時段為深底亮字），類別仍看得出來 */
+    static int tagBg(int color, int p) { return dark(p) ? mix(cell(p), color, 0.45f) : mix(Color.WHITE, color, 0.15f); }
+    static int tagText(int color, int p) { return dark(p) ? mix(color, Color.WHITE, 0.82f) : mix(color, Color.BLACK, 0.12f); }
 
     static int category(String cat, int p) {
         boolean d = dark(p);
