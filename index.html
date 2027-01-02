@@ -1597,10 +1597,12 @@ function almOf(key){var a=String(key||'').split('/').map(Number),y=a[0],m=a[1],d
  var G='甲乙丙丁戊己庚辛壬癸',Z='子丑寅卯辰巳午未申酉戌亥',n=((Math.round(Date.UTC(y,m-1,d)/864e5)+17)%60+60)%60,z=n%12,c=(n+54)%60;
  var mz=(d>=+ALMJ.charAt((y-1990)*12+m-1)?m:m-1)%12,t=ALMT[mz*60+n].split('-'),W=function(s){return(s.match(/../g)||[]).map(function(x){return ALMW[parseInt(x,36)]})};
  return{day:G[n%10]+Z[z],hours:Z.split('').filter(function(x,i){return ALMH[z]>>i&1}),yi:W(t[0]),ji:W(t[1]),chong:'鼠牛虎兔龍蛇馬羊猴雞狗豬'[c%12]+'（'+G[c%10]+Z[c%12]+'）',sha:['南','東','北','西'][z%4]}}
+/* 時辰後面加時間區間，起點整點過一分，例 丑(01:01-03:00) */
+function almHr(h){var i='子丑寅卯辰巳午未申酉戌亥'.indexOf(h),f=function(x){return(x<10?'0':'')+x};return i<0?h:h+'('+f((23+2*i)%24)+':01-'+f((1+2*i)%24)+':00)'}
 function almRow(c,name,text){return'<div class="almr"><span class="almk '+c+'">'+name+'</span><span class="almv">'+esc(text)+'</span></div>'}
 /* full：宜忌全部列出並加沖煞；首頁那一列只放吉時、宜、忌，放不下的點進去看 */
 function almHtml(k,full){var a=almOf(k);if(!a)return'<span class="hmn">沒有資料</span>';
- return'<div class="alm'+(full?' full':'')+'">'+almRow('k-sh','吉時',a.hours.join('、'))+almRow('k-yi','宜',a.yi.join('、'))+almRow('k-ji','忌',a.ji.join('、'))+(full?almRow('k-ch','沖煞','沖'+a.chong+'、煞'+a.sha+'方'):'')+'</div>'}
+ return'<div class="alm'+(full?' full':'')+'">'+almRow('k-sh','吉時',a.hours.map(almHr).join('、'))+almRow('k-yi','宜',a.yi.join('、'))+almRow('k-ji','忌',a.ji.join('、'))+(full?almRow('k-ch','沖煞','沖'+a.chong+'、煞'+a.sha+'方'):'')+'</div>'}
 function viewAlm(k){show('吉時宜忌','<h3>'+dlab(k)+'　'+lunar(k)+'</h3>'+almHtml(k,1),'')}
 
 /* ---------- 讀資料（直接讀，不存裝置） ---------- */
