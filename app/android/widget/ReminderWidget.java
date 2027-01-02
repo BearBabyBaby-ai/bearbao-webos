@@ -270,12 +270,22 @@ public class ReminderWidget extends AppWidgetProvider {
     }
 
     /** 唯一的版面：月曆填滿標題與分海風浪之間的空間，內容全部直接畫好，不靠背景服務載入，所以不會空白 */
-    private static RemoteViews fixed(Context context, int p, boolean wide, Bitmap calendar, boolean head) {
+    private static RemoteViews fixed(Context context, int p, boolean wide, Bitmap calendar, boolean head, boolean tight) {
         RemoteViews v = shell(context, R.layout.reminder_widget_fixed, p);
         if (!head) v.setViewVisibility(R.id.headRow, android.view.View.GONE);
         if (calendar != null) v.setImageViewBitmap(R.id.calImg, calendar);
         v.setOnClickPendingIntent(R.id.calImg, tap(context, "calendar", 11));
         RemoteViews c = conditionsRow(context, p, wide);
+        if (tight) {   /* 最矮時：字縮小、拿掉日期，把高度讓給月曆 */
+            c.setViewVisibility(R.id.tideDate, android.view.View.GONE);
+            c.setViewVisibility(R.id.wxDate, android.view.View.GONE);
+            for (int t : new int[]{R.id.tideTitle, R.id.wxTitle}) c.setTextViewTextSize(t, android.util.TypedValue.COMPLEX_UNIT_SP, 11);
+            for (int t : new int[]{R.id.tideBody, R.id.wxBody}) c.setTextViewTextSize(t, android.util.TypedValue.COMPLEX_UNIT_SP, 10);
+            for (int b : new int[]{R.id.tideBox, R.id.wxBox}) {
+                int d = Math.round(context.getResources().getDisplayMetrics().density);
+                c.setViewPadding(b, 7 * d, 3 * d, 5 * d, 3 * d);
+            }
+        }
         c.setOnClickPendingIntent(R.id.tideBox, tap(context, "split", 12));
         c.setOnClickPendingIntent(R.id.wxBox, tap(context, "wx", 13));
         c.setOnClickPendingIntent(R.id.wxTitle, tap(context, "area", 14));
@@ -289,11 +299,11 @@ public class ReminderWidget extends AppWidgetProvider {
 
     /** 一種高度的畫法：key 是小工具至少要多高才用，cal 是月曆高 */
     private static final class Plan {
-        final float key, cal; final boolean head, week;
-        Plan(float key, float cal, boolean head, boolean week) { this.key = key; this.cal = cal; this.head = head; this.week = week; }
+        final float key, cal; final boolean head, week, tight;
+        Plan(float key, float cal, boolean head, boolean week, boolean tight) { this.key = key; this.cal = cal; this.head = head; this.week = week; this.tight = tight; }
     }
 
-    /** 放得下就標題＋整月；矮一點拿掉標題；再矮只畫這一週。分海風浪每一種都有 */
+    /** 放得下就標題＋整月；矮一點拿掉標題；再矮只畫這一週；最矮時分海風浪的字縮小。分海風浪每一種都有 */
     private static List<Plan> plans(Context context, float w, float h, float under, float least, boolean sized) {
         List<Plan> out = new java.util.ArrayList<>();
         float full = h - contentSize(context, w, h)[1] + under + least;   /* 標題＋整月最少要的總高 */
@@ -303,11 +313,11 @@ public class ReminderWidget extends AppWidgetProvider {
             for (int i = 0; i < STEPS; i++) totals.add(low + (h - low) * i / (STEPS - 1));
             if (low > full * 1.02f) { totals.add(full); totals.add((float) Math.sqrt(full * low)); }   /* 桌面回報得比實際大很多時 */
         } else if (sized || h >= full) totals.add(Math.max(full, h));
-        for (float t : totals) out.add(new Plan(t, contentSize(context, w, t)[1] - under, true, false));
+        for (float t : totals) out.add(new Plan(t, contentSize(context, w, t)[1] - under, true, false, false));
         float bare = BARE + under + least, week = CalDraw.minWeekHeight();
-        if (sized || (out.isEmpty() && h >= bare)) out.add(new Plan(bare, least, false, false));
-        if (sized) out.add(new Plan(BARE + under + week * 1.6f, week * 1.6f, false, true));
-        if (sized || out.isEmpty()) out.add(new Plan(Math.min(100, BARE + under + week), week, false, true));
+        if (sized || (out.isEmpty() && h >= bare)) out.add(new Plan(bare, least, false, false, false));
+        if (sized) out.add(new Plan(BARE + under + week * 1.6f, week * 1.6f, false, true, false));
+        if (sized || out.isEmpty()) out.add(new Plan(Math.min(100, BARE + under + week), week, false, true, true));
         return out;
     }
 
@@ -331,17 +341,17 @@ public class ReminderWidget extends AppWidgetProvider {
         float scale = Math.min(dm.density, (float) Math.sqrt(1.2f * dm.widthPixels * dm.heightPixels / area));
         if (!sized) {
             Plan a = plans.get(0);
-            return fixed(context, p, wide, calendar(cw, a.cal, scale, p, a.week), a.head);
+            return fixed(context, p, wide, calendar(cw, a.cal, scale, p, a.week), a.head, a.tight);
         }
         java.util.Map<android.util.SizeF, RemoteViews> views = new java.util.HashMap<>();
         Plan main = null; Bitmap mainCal = null;
         for (Plan a : plans) {
             Bitmap cal = calendar(cw, a.cal, scale, p, a.week);
-            views.put(new android.util.SizeF(100, a.key), fixed(context, p, wide, cal, a.head));
+            views.put(new android.util.SizeF(100, a.key), fixed(context, p, wide, cal, a.head, a.tight));
             if (a.key <= h && (main == null || a.key > main.key)) { main = a; mainCal = cal; }
         }
         /* 桌面還不知道大小時系統會拿最小的這一張：給它正常大小的完整畫面 */
-        if (main != null) views.put(new android.util.SizeF(1, 1), fixed(context, p, wide, mainCal, main.head));
+        if (main != null) views.put(new android.util.SizeF(1, 1), fixed(context, p, wide, mainCal, main.head, main.tight));
         return new RemoteViews(views);
     }
 

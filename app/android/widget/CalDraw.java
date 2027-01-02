@@ -153,8 +153,8 @@ final class CalDraw {
     /** 這個月的月曆最少要多高（dp） */
     static float minHeight(int year, int month) { return TITLE_H + WEEK_H + weeks(year, month) * (MIN_CELL + GAP); }
 
-    /** 只畫今天這一週時最少要多高（dp） */
-    static float minWeekHeight() { return TITLE_H + WEEK_H + MIN_CELL + GAP; }
+    /** 只畫今天這一週時最少要多高（dp），不放年月標題 */
+    static float minWeekHeight() { return WEEK_H + MIN_CELL + GAP; }
 
     /** 小工具用整張月曆圖（標題＋星期列＋格）：寬度一定填滿 wDp，格高依可用高度 hDp 調整；s 是每 dp 幾個像素 */
     static Bitmap calendarBitmap(float wDp, float hDp, float s, int year, int month, JSONObject marks, long today, int p) {
@@ -164,17 +164,18 @@ final class CalDraw {
     /** week＝true 時只畫今天這一週（小工具很矮時用） */
     static Bitmap calendarBitmap(float wDp, float hDp, float s, int year, int month, JSONObject marks, long today, int p, boolean week) {
         int rows = week ? 1 : weeks(year, month);
-        float cell = (hDp - TITLE_H - WEEK_H - GAP * rows) / rows;
+        float titleH = week ? 0 : TITLE_H;
+        float cell = (hDp - titleH - WEEK_H - GAP * rows) / rows;
         cell = Math.max(MIN_CELL, Math.min(MAX_CELL, cell));
-        int w = Math.round(wDp * s), h = Math.round((TITLE_H + WEEK_H + rows * (cell + GAP)) * s);
+        int w = Math.round(wDp * s), h = Math.round((titleH + WEEK_H + rows * (cell + GAP)) * s);
         Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         Canvas cv = new Canvas(out);
-        cv.drawText("國曆 " + year + " 年 " + month + " 月", w / 2f, 12 * s, text(12.5f * s, WidgetData.head(p), true));
+        if (!week) cv.drawText("國曆 " + year + " 年 " + month + " 月", w / 2f, 12 * s, text(12.5f * s, WidgetData.head(p), true));
         String[] wk = {"日", "一", "二", "三", "四", "五", "六"};
         float gap = GAP * s, cellW = (w - gap * 6) / 7f, cellH = cell * s;
         for (int i = 0; i < 7; i++) {
             TextPaint t = text(9.5f * s, i == 0 || i == 6 ? WidgetData.weekend(p) : WidgetData.sub(p), true);
-            cv.drawText(wk[i], i * (cellW + gap) + cellW / 2f, (TITLE_H + 9) * s, t);
+            cv.drawText(wk[i], i * (cellW + gap) + cellW / 2f, (titleH + 9) * s, t);
         }
         GregorianCalendar g = new GregorianCalendar(TimeZone.getTimeZone("UTC"));
         g.clear(); g.set(year, month - 1, 1);
@@ -182,7 +183,7 @@ final class CalDraw {
         long first = WidgetData.dayNumber(year, month, 1);
         int skip = week ? (int) Math.max(0, today - first + lead) / 7 * 7 : 0;
         for (int i = 0; i < rows * 7; i++) {
-            float x = (i % 7) * (cellW + gap), y = (TITLE_H + WEEK_H) * s + (i / 7) * (cellH + gap);
+            float x = (i % 7) * (cellW + gap), y = (titleH + WEEK_H) * s + (i / 7) * (cellH + gap);
             int d = i + skip - lead + 1;
             RectF box = new RectF(x, y, x + cellW, y + cellH);
             if (d < 1 || d > days) {

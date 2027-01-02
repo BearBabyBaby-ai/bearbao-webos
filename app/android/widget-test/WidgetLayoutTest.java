@@ -188,7 +188,7 @@ public class WidgetLayoutTest {
         ImageView cal = root.findViewById(R.id.calImg);
         assertNotNull("calendar exists " + at, cal);
         assertNotNull("calendar has picture " + at, cal.getDrawable());
-        assertTrue("calendar visible " + at + " height " + cal.getHeight(), cal.getHeight() >= px(root.getContext(), 30));
+        assertTrue("calendar visible " + at + " height " + cal.getHeight(), cal.getHeight() >= px(root.getContext(), 20));
         Bitmap image = Bitmap.createBitmap(cal.getWidth(), cal.getHeight(), Bitmap.Config.ARGB_8888);
         cal.draw(new Canvas(image));
         java.util.Set<Integer> colors = new java.util.HashSet<>();
@@ -200,8 +200,17 @@ public class WidgetLayoutTest {
         WidgetData.memCal = "{}";
         WidgetData.memTide = new JSONObject().put(WidgetData.dateKey(WidgetData.today()), new JSONObject()
             .put("sep", new JSONArray().put("09:44")).put("mer", new JSONArray().put("04:01").put("15:08")).put("safe", new JSONArray().put("10:00-14:30"))).toString();
+        Context c = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        JSONObject fc = new JSONObject(), ma = new JSONObject().put("wave_height_max", new JSONArray().put(2.5));
+        Object[][] day = {{"weather_code", 2}, {"temperature_2m_min", 16}, {"temperature_2m_max", 18}, {"wind_speed_10m_max", 12}, {"wind_direction_10m_dominant", 45}, {"wind_gusts_10m_max", 18}, {"precipitation_probability_max", 10}};
+        for (Object[] x : day) fc.put((String) x[0], new JSONArray().put(x[1]));
+        WidgetData.memWx = new JSONObject().put("area", WidgetData.area(c)).put("date", WidgetData.dateKey(WidgetData.today())).put("at", System.currentTimeMillis())
+            .put("fc", new JSONObject().put("daily", fc)).put("ma", new JSONObject().put("daily", ma)).toString();
+        WidgetData.Weather wx = WidgetData.weather(c);
+        assertNotNull("test weather", wx);
+        assertTrue("test weather complete", wx.hasForecast && wx.hasWave);
     }
-    private void clearData() { WidgetData.memCal = null; WidgetData.memTide = null; }
+    private void clearData() { WidgetData.memCal = null; WidgetData.memTide = null; WidgetData.memWx = null; }
 
     /* 任何大小、回報的大小不準、沒有資料，都不可以空白 */
     @Test public void neverBlankAtAnySize() throws Exception {
@@ -215,7 +224,7 @@ public class WidgetLayoutTest {
                     host.updateAppWidget(ReminderWidget.build(c, 0, width, reported));
                     layout(host, px(c, width), px(c, real));
                     String at = width + "x" + real + " reported " + reported + " data " + data;
-                    if (data && width != 300 && reported == real && real < 480) saveView(c, host, "color-size-" + width + "x" + real);
+                    if (data && reported == real && real < 480) saveView(c, host, "color-size-" + width + "x" + real);
                     assertCalendarDrawn(host, at);
                     for (int id : new int[]{R.id.tideBody, R.id.wxBody}) {
                         assertTrue("conditions have text " + at, ((TextView) host.findViewById(id)).length() > 0);
