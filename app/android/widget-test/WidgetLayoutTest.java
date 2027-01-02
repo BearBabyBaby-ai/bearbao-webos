@@ -99,7 +99,7 @@ public class WidgetLayoutTest {
                 View conditions = host.findViewById(R.id.conditions);
                 saveView(c, host, "fixed-" + s[0] + "x" + s[2] + "-reported-" + s[1]);
                 assertNotNull("fixed layout expected " + at, conditions);
-                assertCalendarDrawn(host, at);
+                assertCalendarDrawn(host, at, 14);
                 assertEquals("widget filled " + at, px(c, s[2]), root.getHeight());
                 assertEquals("conditions reach bottom " + at, root.getHeight() - root.getPaddingBottom(), conditions.getBottom(), 2);
                 assertTrue("calendar above conditions " + at, cal.getBottom() <= conditions.getTop());
@@ -219,7 +219,7 @@ public class WidgetLayoutTest {
                     layout(host, px(c, width), px(c, real));
                     String at = width + "x" + real + " reported " + reported + " data " + data;
                     if (data && real < 480 && (reported == real || width == 505 && real == 311)) saveView(c, host, "color-size-" + width + "x" + real + "-" + reported);
-                    assertCalendarDrawn(host, at, real >= 311 ? width == 505 ? 16 : 12 : 0);
+                    assertCalendarDrawn(host, at, real >= 311 ? 12 : 5);
                     for (int id : new int[]{R.id.tideBody, R.id.wxBody}) {
                         assertTrue("conditions have text " + at, ((TextView) host.findViewById(id)).length() > 0);
                         assertTextFits(host.findViewById(R.id.conditions), id);

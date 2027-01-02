@@ -291,6 +291,14 @@ public class ReminderWidget extends AppWidgetProvider {
         float[] size = contentSize(context, w, h);
         boolean wide = wide(context, size[0]);
         RemoteViews c = conditionsRow(context, p, wide);
+        if (!wide) {   /* 窄的小工具：分海風浪字縮小、不放日期，少折行，高度讓給月曆 */
+            c.setViewVisibility(R.id.tideDate, android.view.View.GONE);
+            c.setViewVisibility(R.id.wxDate, android.view.View.GONE);
+            for (int t : new int[]{R.id.tideTitle, R.id.wxTitle}) c.setTextViewTextSize(t, android.util.TypedValue.COMPLEX_UNIT_SP, 11.5f);
+            for (int t : new int[]{R.id.tideBody, R.id.wxBody}) c.setTextViewTextSize(t, android.util.TypedValue.COMPLEX_UNIT_SP, 10.5f);
+            float d = context.getResources().getDisplayMetrics().density;
+            for (int b : new int[]{R.id.tideBox, R.id.wxBox}) c.setViewPadding(b, Math.round(7 * d), Math.round(4 * d), Math.round(5 * d), Math.round(4 * d));
+        }
         float under = rowHeight(context, c, size[0], 110) + 6, rows = 6;
         float cell = Math.max(18, Math.min(60, (size[1] - under - 32) / rows - 2));
         RemoteViews v = shell(context, R.layout.reminder_widget_fixed, p);
